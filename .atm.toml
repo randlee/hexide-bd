@@ -1,0 +1,79 @@
+# ATM team configuration for hexide-bd.
+#
+# Team:    hexide-bd
+# Prefix:  hex- for the lead and the quality agent; the two codex developers use
+#          the six/hex theme (hexad = a group of six, senary = base-6 numerals).
+# Model pins are the exact strings the CLIs accept:
+#   opus / sonnet = claude aliases
+#   gpt-6.1-sol   = codex sol   (6.1 exists for sol)
+#   gpt-6-luna    = codex luna  (gpt-6.1-luna is REJECTED by the API)
+#
+# Provision the roster once (add-member creates the team if it does not exist).
+# The alias is mandatory: herdr agent names must be unique database-wide, so
+# each member's alias equals its name here. Verified free at provisioning:
+# hex-lead, hexad, senary, hex-quality (unique-name = alias ?? name).
+#
+#   atm teams add-member hexide-bd hex-lead    --agent-type lead --model opus        --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hex-lead
+#   atm teams add-member hexide-bd hexad       --agent-type dev  --model gpt-6.1-sol --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hexad
+#   atm teams add-member hexide-bd senary      --agent-type dev  --model gpt-6-luna  --home-dir "$HOME/github/hexide-bd" --backend herdr --alias senary
+#   atm teams add-member hexide-bd hex-quality --agent-type qa   --model sonnet      --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hex-quality
+#
+# IMPORTANT: add-member records harness=claude-code for EVERY member, including
+# the codex agents. After provisioning, correct them or the roster lies:
+#   atm teams update-member hexide-bd hexad  --harness codex-cli
+#   atm teams update-member hexide-bd senary --harness codex-cli
+# update-member is team-scoped: only a member of the team can run it.
+#
+# Launch: hmux (reads this file). Panes must be started with the ATM_* env below
+# or no nudge ever reaches them.
+
+[atm]
+default_team = "hexide-bd"
+
+[rmux]
+session = "hexide-bd"
+
+[[rmux.windows]]
+name = "main"
+layout = "even-horizontal"
+
+[[rmux.windows.panes]]
+name = "hex-lead"
+alias = "hex-lead"
+model = "opus"
+dir = "/Users/randlee/github/hexide-bd"
+env = { ATM_IDENTITY = "hex-lead", ATM_TEAM = "hexide-bd", CLAUDE_CODE_TASK_LIST_ID = "hexide-bd" }
+
+[[rmux.windows.panes]]
+name = "hexad"
+alias = "hexad"
+command = "codex --no-daemon -c features.hooks=true --model gpt-6.1-sol --yolo"
+dir = "/Users/randlee/github/hexide-bd"
+env = { ATM_IDENTITY = "hexad", ATM_TEAM = "hexide-bd", CLAUDE_CODE_TASK_LIST_ID = "hexide-bd" }
+
+[[rmux.windows]]
+name = "quality"
+layout = "even-horizontal"
+
+[[rmux.windows.panes]]
+name = "senary"
+alias = "senary"
+command = "codex --no-daemon -c features.hooks=true --model gpt-6-luna --yolo"
+dir = "/Users/randlee/github/hexide-bd"
+env = { ATM_IDENTITY = "senary", ATM_TEAM = "hexide-bd", CLAUDE_CODE_TASK_LIST_ID = "hexide-bd" }
+
+[[rmux.windows.panes]]
+name = "hex-quality"
+alias = "hex-quality"
+model = "sonnet"
+dir = "/Users/randlee/github/hexide-bd"
+env = { ATM_IDENTITY = "hex-quality", ATM_TEAM = "hexide-bd", CLAUDE_CODE_TASK_LIST_ID = "hexide-bd" }
+
+[[rmux.windows]]
+name = "terminal"
+layout = "even-horizontal"
+
+[[rmux.windows.panes]]
+name = "terminal"
+command = ""
+dir = "/Users/randlee/github/hexide-bd"
