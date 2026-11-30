@@ -19,7 +19,7 @@ hexide-bd runs as a profile of [atm-bd](https://github.com/randlee/atm-bd). A ph
 | `atm-bd cron` | Runs one orchestration tick: reads the current state, lets the profile decide, executes the resulting commands (`--dry-run` prints them) |
 | `atm-bd console` | A live dashboard that combines `queues` and `cron` on an interval |
 
-Example phase file, `.atm-bd/phase-<x>.toml`:
+A hexide-bd phase file, `.atm-bd/phase-<x>.toml`, keeps the standard atm-bd fields (`root`, `integration_branch`, `lead`). In place of the default orchestration's `plan` file and `[templates]` table, it has a `profile` line and a `profile_path` line that select the Hexide profile. The plan is read from beads, and the templates ship with the profile.
 
 ```toml
 profile = "hexide-swarm"            # or "hexide-lite"
