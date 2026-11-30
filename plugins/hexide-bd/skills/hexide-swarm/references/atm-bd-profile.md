@@ -14,13 +14,15 @@ Rules for everything on this page (owner, 30 Nov 2026):
 `.atm-bd/phase-<x>.toml`, exactly:
 
 ```toml
-profile = "hexide"
+profile = "hexide-swarm"   # or "hexide-lite"; Rand, 30 Nov 2026 13:24 PT
 profile_path = ".claude/skills/hexide-swarm/profile.toml"
 lead = "<lead identity>"
 root = "<p>-phase-<x>"
 integration_branch = "integrate/phase-<x>"
 repo = "<owner>/<repo>"
 ```
+
+`profile` selects the orchestration; `profile_path` stays in the phase file (owner, 30 Nov 2026). lite and swarm install side by side.
 
 No `[templates]`, no plan file, no wave or module list.
 
