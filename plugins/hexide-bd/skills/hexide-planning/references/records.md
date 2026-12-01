@@ -19,4 +19,4 @@ $P $R/scripts/raptor_query.py get REQ-ABT-0010 REQ-HXB-0001 --db "$D"
 
 Look up a record: `$P $R/scripts/raptor_query.py get <id> --db .sc/raptor/records.db`.
 
-REQ-ABL records are on atm-bd PR #13 until it merges; to cite an ABL id, import from a checkout of that branch (or a later one built on it) and say which revision.
+Import atm-bd from develop. If you cite a record or definition that is still on an open atm-bd PR, import from that PR's branch and name its revision.
