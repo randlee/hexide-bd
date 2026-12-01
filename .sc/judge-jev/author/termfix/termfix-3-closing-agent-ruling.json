@@ -1,0 +1,211 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": false,
+    "results": [
+      {
+        "record": {
+          "id": "REQ-HXB-0004",
+          "kind": "req",
+          "source": {
+            "raptor_index": "/private/tmp/claude-501/-Users-randlee-github-hexide-bd/b6c068c3-5b46-474b-a9c1-7dc8398c9962/scratchpad/defs/index.json"
+          }
+        },
+        "tree": {
+          "id": "quality-req",
+          "sha256": "36c00a0d3d318e065ececdb6d1fae1a291dd833552ae93a662802ab02769081c",
+          "source": "shipped",
+          "path": "/Users/randlee/github/hexide-bd/.claude/skills/judge-jev/assets/questions/quality-req.json"
+        },
+        "definitions": [
+          {
+            "iri": "urn:judge-jev:definition:accepting-a-close",
+            "term": "accepting a close",
+            "digest": "a9092c8cae1fbfcd98d0152cefebfe150bf91beba35fa2a6ec140a383dd7b921"
+          },
+          {
+            "iri": "urn:judge-jev:definition:agent",
+            "term": "agent",
+            "digest": "7ee3a0278e022225d39633ee14cf68289fdba54251fa7d6f57e3d8d5e8b79c69"
+          },
+          {
+            "iri": "urn:judge-jev:definition:bead",
+            "term": "bead",
+            "digest": "c232d3eaee997b803c13dbbfe1c2ada065532c8a6f95bddf245eb01314acac9c"
+          },
+          {
+            "iri": "urn:judge-jev:definition:belongs-to-a-phase",
+            "term": "belongs to a phase",
+            "digest": "ff6c40fd7f392cbd8609a04d9591b2a9238bd01a138f961e7fe86ac0f96aac23"
+          },
+          {
+            "iri": "urn:judge-jev:definition:closing-agent",
+            "term": "closing agent",
+            "digest": "b5f6c189b455f3b9c311bea0ac36a18785b2a3b64ec9e76c310329ab0d22c5b4"
+          },
+          {
+            "iri": "urn:judge-jev:definition:handled",
+            "term": "handled",
+            "digest": "a35ff28262e2dfe87cc24b429a86c15e8603d9a0a8f1bafbad33148879f620c1"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-lite",
+            "term": "hexide-lite",
+            "digest": "d7b43bb43956b837f5a0621ee8128a664a441f64a0ed7fe909d30d45ecf5be9f"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-lite-task-close-hook",
+            "term": "hexide-lite task-close hook",
+            "digest": "e0bf3158182fb7ff271ead21bc5e4661ff54afbe89070f88e23629f9b655311d"
+          },
+          {
+            "iri": "urn:judge-jev:definition:next-bead",
+            "term": "next bead",
+            "digest": "f9a6bcf5aa7d57402e75d096afda88d3cf05fbb560c70e727be496c69ebd986c"
+          },
+          {
+            "iri": "urn:judge-jev:definition:ready-bead",
+            "term": "ready bead",
+            "digest": "60f4785ec180ea32eead7184f3b4abea56b161c885fd9d9df9c68b40c41486ce"
+          },
+          {
+            "iri": "urn:judge-jev:definition:task-close",
+            "term": "task close",
+            "digest": "ae307520bc48ced3eaffa34bab70b3ae536ac5aedddf673c36052b48f05c7b27"
+          },
+          {
+            "iri": "urn:judge-jev:definition:task-close-hook",
+            "term": "task-close hook",
+            "digest": "976d450c5a3a7c0fa5b00aec6d2613087d55538b050ad26efad509d858277bcb"
+          }
+        ],
+        "verdict": "yes",
+        "path": [
+          "wave-1",
+          "yes"
+        ],
+        "waves": [
+          {
+            "node": "wave-1",
+            "per": "statement",
+            "request_ids": [
+              "quality/REQ-HXB-0004.s1/wave-1/r1"
+            ],
+            "reason": [
+              {
+                "statement": {
+                  "index": 1,
+                  "modal": "Must",
+                  "text": "After accepting a close, the hexide-lite task-close hook MUST return an `atm task assign` command for the closing agent's next bead when one exists."
+                },
+                "answers": [
+                  {
+                    "id": "obligations",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. How many independent obligations does this statement impose?",
+                    "choice": "1",
+                    "criterion": "One obligation.",
+                    "confidence": 0.79,
+                    "probabilities": {
+                      "1": 0.84,
+                      "2": 0.08,
+                      "3": 0.06,
+                      "4+": 0.02
+                    },
+                    "runner_up": {
+                      "choice": "2",
+                      "probability": 0.08,
+                      "criterion": "Two independent obligations."
+                    }
+                  },
+                  {
+                    "id": "term",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. Is every term in this statement common usage, defined in this record, or defined in a linked record?",
+                    "choice": "yes",
+                    "criterion": "Every term is common usage, defined in this record, or defined in a linked record.",
+                    "confidence": 0.5,
+                    "probabilities": {
+                      "no": 0.25,
+                      "yes": 0.75
+                    },
+                    "runner_up": {
+                      "choice": "no",
+                      "probability": 0.25,
+                      "criterion": "At least one term is none of these."
+                    }
+                  },
+                  {
+                    "id": "checkable",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. Can a tester decide whether this statement holds?",
+                    "choice": "yes",
+                    "criterion": "Yes, by a test, a command run, or reading files.",
+                    "confidence": 0.97,
+                    "probabilities": {
+                      "needs a measure": 0.02,
+                      "no": 0.0,
+                      "yes": 0.98
+                    },
+                    "runner_up": {
+                      "choice": "needs a measure",
+                      "probability": 0.02,
+                      "criterion": "A check exists only once a measure is stated."
+                    }
+                  },
+                  {
+                    "id": "d_term_kind",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. What kind of term in this statement is unclear?",
+                    "choice": "none",
+                    "criterion": "Every term is common usage or defined in the record.",
+                    "confidence": 0.7,
+                    "probabilities": {
+                      "none": 0.76,
+                      "project term defined in a linked record": 0.02,
+                      "project term defined nowhere": 0.17,
+                      "undefined acronym": 0.04,
+                      "vague qualifier": 0.01
+                    },
+                    "runner_up": {
+                      "choice": "project term defined nowhere",
+                      "probability": 0.17,
+                      "criterion": "A project term defined neither here nor in a linked record. Fix: define it or link the record."
+                    }
+                  },
+                  {
+                    "id": "d_check_method",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. What would check this statement?",
+                    "choice": "unit test",
+                    "criterion": "A unit or integration test.",
+                    "confidence": 0.87,
+                    "probabilities": {
+                      "CLI run": 0.1,
+                      "inspection or grep": 0.0,
+                      "needs a measure": 0.0,
+                      "none": 0.0,
+                      "unit test": 0.9
+                    },
+                    "runner_up": {
+                      "choice": "CLI run",
+                      "probability": 0.1,
+                      "criterion": "Running a command and reading its output or exit code."
+                    }
+                  }
+                ]
+              }
+            ],
+            "matched_statements": [
+              1
+            ],
+            "next": "yes",
+            "verdict": null,
+            "models": [
+              "jev-1.14.0"
+            ]
+          }
+        ]
+      }
+    ],
+    "log": {
+      "run": "hxb-0004-closing-agent-ruling"
+    }
+  }
+}
