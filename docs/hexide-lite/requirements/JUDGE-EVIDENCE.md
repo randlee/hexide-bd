@@ -1,7 +1,7 @@
 # Judge evidence: hexide-lite close-hook records
 
 Judge: judge-jev 0.10.0, installed under `.claude/skills/judge-jev`. Threshold 0.6, gate questions checkable, obligations and term, with three runs when the first lands in the uncertain band.
-Shared definitions: atm-bd `.sc/judge-jev/definitions.ttl` at revision 8ab9d0580ee4b735ed924febce40c097397a5c5b (atm-bd PR #14). REQ-HXB-0001 and NFR-HXB-0001 were judged at 173efad, which carries the same attachments for those two records.
+Shared definitions: atm-bd `.sc/judge-jev/definitions.ttl` pinned at atm-bd develop b71c53b (PR #14 merged). Its content is byte-identical to PR #14 rev 8ab9d0580ee4b735ed924febce40c097397a5c5b, which the runs used. REQ-HXB-0001 and NFR-HXB-0001 were judged at 173efad, which carries the same attachments for those two records.
 Index: hexide-bd only (`extract.py`, 0 issues). No diagnostics were filtered out.
 Runs: `.sc/judge-jev/author/<record id>/`.
 
