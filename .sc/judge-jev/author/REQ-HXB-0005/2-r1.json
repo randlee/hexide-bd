@@ -1,0 +1,147 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": false,
+    "results": [
+      {
+        "record": {
+          "id": "REQ-HXB-0005",
+          "kind": "req",
+          "source": {
+            "raptor_index": ".sc/judge-jev/author/REQ-HXB-0005/index.json"
+          }
+        },
+        "tree": {
+          "id": "quality-req",
+          "sha256": "8eaaf148dec7279955af7fd39a82b7e96373407e6bd7d7bd63c86daac24e1525",
+          "source": "shipped",
+          "path": "/Users/randlee/github/sc-agent-prerelease-pre4/.codex/skills/judge-jev/assets/questions/quality-req.json"
+        },
+        "definitions": [
+          {
+            "iri": "urn:judge-jev:definition:profile",
+            "term": "profile",
+            "digest": "ddd4bc2212b6f0926fda6fd935b05cfda0ad12e7c916ed9b5962511eb143c97b"
+          },
+          {
+            "iri": "urn:judge-jev:definition:task-close-hook",
+            "term": "task-close hook",
+            "digest": "976d450c5a3a7c0fa5b00aec6d2613087d55538b050ad26efad509d858277bcb"
+          }
+        ],
+        "verdict": "yes",
+        "path": [
+          "wave-1"
+        ],
+        "waves": [
+          {
+            "node": "wave-1",
+            "per": "statement",
+            "request_ids": [
+              "quality/REQ-HXB-0005.s1/wave-1/r1"
+            ],
+            "reason": [
+              {
+                "statement": {
+                  "index": 1,
+                  "modal": "MustNot",
+                  "text": "The commands returned by each hexide-lite caller MUST NOT include an agent-session command."
+                },
+                "answers": [
+                  {
+                    "id": "obligations",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. How many independent obligations does this statement impose?",
+                    "choice": "1",
+                    "criterion": "One obligation.",
+                    "confidence": 0.88,
+                    "probabilities": {
+                      "1": 0.91,
+                      "2": 0.08,
+                      "3": 0.0,
+                      "4+": 0.01
+                    },
+                    "runner_up": {
+                      "choice": "2",
+                      "probability": 0.08,
+                      "criterion": "Two independent obligations."
+                    }
+                  },
+                  {
+                    "id": "joined_by",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. What joins its obligations?",
+                    "choice": "none",
+                    "criterion": "One obligation; nothing is joined.",
+                    "confidence": 0.91,
+                    "probabilities": {
+                      "none": 0.93,
+                      "and-list": 0.01,
+                      "condition+obligation": 0.06,
+                      "alternatives": 0.0,
+                      "obligation+rationale": 0.0
+                    },
+                    "runner_up": {
+                      "choice": "condition+obligation",
+                      "probability": 0.06,
+                      "criterion": "A condition (when, if, unless) plus one obligation. Acceptable: a condition is not a second obligation."
+                    }
+                  },
+                  {
+                    "id": "term",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. What kind of term in this statement is unclear?",
+                    "choice": "none",
+                    "criterion": "Every term is common usage or defined in the record.",
+                    "confidence": 0.77,
+                    "probabilities": {
+                      "none": 0.82,
+                      "project term defined in a linked record": 0.01,
+                      "project term defined nowhere": 0.08,
+                      "vague qualifier": 0.01,
+                      "undefined acronym": 0.08
+                    },
+                    "runner_up": {
+                      "choice": "project term defined nowhere",
+                      "probability": 0.08,
+                      "criterion": "A project term defined neither here nor in a linked record. Fix: define it or link the record."
+                    }
+                  },
+                  {
+                    "id": "check",
+                    "text": "`item.text` is JSON: `statement` is one MUST or MUST NOT statement of the requirement record in `record`. Judge only `statement`; use `record` as context. What would check this statement?",
+                    "choice": "unit test",
+                    "criterion": "A unit or integration test.",
+                    "confidence": 0.75,
+                    "probabilities": {
+                      "unit test": 0.8,
+                      "CLI run": 0.13,
+                      "inspection or grep": 0.07,
+                      "needs a measure": 0.0,
+                      "none": 0.0
+                    },
+                    "runner_up": {
+                      "choice": "CLI run",
+                      "probability": 0.13,
+                      "criterion": "Running a command and reading its output or exit code."
+                    }
+                  }
+                ]
+              }
+            ],
+            "matched_statements": [
+              1
+            ],
+            "next": null,
+            "verdict": "yes",
+            "models": [
+              "jev-1.14.0"
+            ]
+          }
+        ]
+      }
+    ],
+    "log": {
+      "run": "REQ-HXB-0005-2-r1",
+      "log_root": "/Users/randlee/.judge-jev/hexide-bd/2026-12-01"
+    }
+  }
+}

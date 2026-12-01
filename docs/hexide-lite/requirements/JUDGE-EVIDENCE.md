@@ -1,0 +1,17 @@
+# Judge evidence: hexide-lite close-hook records
+
+Judge: judge-jev 0.10.0, installed under `.claude/skills/judge-jev`. Threshold 0.6, gate questions checkable, obligations and term, with three runs when the first lands in the uncertain band.
+Shared definitions: atm-bd `.sc/judge-jev/definitions.ttl` at revision 8ab9d0580ee4b735ed924febce40c097397a5c5b (atm-bd PR #14). REQ-HXB-0001 and NFR-HXB-0001 were judged at 173efad, which carries the same attachments for those two records.
+Index: hexide-bd only (`extract.py`, 0 issues). No diagnostics were filtered out.
+Runs: `.sc/judge-jev/author/<record id>/`.
+
+| Record | Result | Term median (runs) | Deciding runs |
+|---|---|---|---|
+| REQ-HXB-0001 | pass | 0.70 / 0.72 (2 statements) | 4-r1..r3 |
+| REQ-HXB-0003 | pass | 0.60 (0.60, 0.60, 0.52) | 3-r1..r3 |
+| NFR-HXB-0001 | pass | 0.66 (0.68, 0.58, 0.66) | 1-r1..r3 |
+| REQ-HXB-0002 | **unresolved** | 0.56 (0.56, 0.56, 0.58) | 9-r1..r3 |
+| REQ-HXB-0004 | **unresolved** | 0.30, then 0.12 | 11-r1, 12-r1 |
+| REQ-HXB-0005 | **unresolved** | 0.54; obligations reads 2 (0.32) | 4-r1..r3 |
+
+The three unresolved records are with arch-ai and with jj-lead (judge-jev) as judge questions. Diagnosis named no part of the statement for any of them. Per the H14b rule, they must pass before this PR merges.
