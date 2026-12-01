@@ -1,5 +1,0 @@
-{"id":"NFR-HXB-0001","title":"hexide-lite close hook is at most 100 lines","status":"Draft","version":"0.1.0","created":"2026-11-30","last_updated":"2026-11-30","owner":"Rand Lee",
-"definitions":"hexide-lite is the profile of hexide-bd whose phase file registers its task-close hook. The hexide-lite task-close hook script is the one file that profile registers as its task-close hook. Its line count is the number that `wc -l` prints for that file.",
-"must_not":["The line count of the hexide-lite task-close hook script MUST NOT exceed 100."],
-"rationale":"The owner's 08:50 statement says a limit of about 100 lines would have served the project, and the owner set the start at 100 lines for the close hook (anchor ANC-001).",
-"acceptance_criteria":["A check runs `wc -l` on the hexide-lite task-close hook script and observes a number no greater than 100."]}
