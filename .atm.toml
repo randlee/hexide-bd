@@ -6,6 +6,7 @@
 # Model pins are the exact strings the CLIs accept:
 #   opus / sonnet = claude aliases
 #   gpt-6.1-sol   = codex sol   (6.1 exists for sol)
+#   gpt-6.1-terra = codex terra
 #   gpt-6-luna    = codex luna  (gpt-6.1-luna is REJECTED by the API)
 #
 # Provision the roster once (add-member creates the team if it does not exist).
@@ -14,7 +15,7 @@
 # hex-lead, hexad, senary, hex-quality (unique-name = alias ?? name).
 #
 #   atm teams add-member hexide-bd hex-lead    --agent-type lead --model opus        --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hex-lead
-#   atm teams add-member hexide-bd hexad       --agent-type dev  --model gpt-6-luna --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hexad
+#   atm teams add-member hexide-bd hexad       --agent-type dev  --model gpt-6.1-terra --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hexad
 #   atm teams add-member hexide-bd senary      --agent-type dev  --model gpt-6.1-sol  --home-dir "$HOME/github/hexide-bd" --backend herdr --alias senary
 #   atm teams add-member hexide-bd hex-quality --agent-type qa   --model sonnet      --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hex-quality
 #
@@ -47,7 +48,7 @@ env = { ATM_IDENTITY = "hex-lead", ATM_TEAM = "hexide-bd", CLAUDE_CODE_TASK_LIST
 [[rmux.windows.panes]]
 name = "hexad"
 alias = "hexad"
-command = "codex --no-daemon -c features.hooks=true --model gpt-6-luna --yolo"
+command = "codex --no-daemon -c features.hooks=true --model gpt-6.1-terra --yolo"
 dir = "/Users/randlee/github/hexide-bd"
 env = { ATM_IDENTITY = "hexad", ATM_TEAM = "hexide-bd", CLAUDE_CODE_TASK_LIST_ID = "hexide-bd" }
 
