@@ -40,13 +40,12 @@ def assign(agent: str, bead: Bead) -> HookAction: ...                          #
 3. The chain does not reach this phase's root, or the phase's profile is not `hexide-lite`: `not-applicable` (REQ-ABL-0003, 0004).
 4. The bead is not closed: `refused`, with the fix from the fix lookup (REQ-HXB-0002, REQ-ABT-0006).
 5. The closing agent has an unread message or a pending ack: `refused` (REQ-HXB-0003).
-6. Otherwise: `handled`. Its actions are `[assign(agent, next)]` when `next_bead` finds a bead, and otherwise none (REQ-HXB-0004, REQ-ABL-0008). No action launches or stops an agent (REQ-HXB-0005).
+6. Otherwise: `handled`. `handled` with `[assign(agent, next)]` when `next_bead` finds a bead, and `pass-through` otherwise (REQ-HXB-0004, REQ-ABT-0010, REQ-ABL-0008). No action launches or stops an agent (REQ-HXB-0005).
 
 ## Gaps to settle before code (atm-bd)
 
-- **ErrorId for step 4.** `ErrorId` has `BEAD_CLOSED` (the opposite case) but nothing for "bead not closed at task close". The fix lookup (REQ-ABT-0006) needs an id to return a fix for. Ask ab-lead for one id, for example `BEAD_OPEN`.
-- **ErrorId for step 5.** There is no id for "unread messages or pending ack". Ask ab-lead, for example `INBOX_NOT_CLEAR`.
-- **`handled` with no actions.** REQ-ABT-0010 requires 1 to 32 actions. When there is no next bead, the answer must be `pass-through`, not `handled` with an empty list. Confirm this with arch-ai; REQ-HXB-0004 says "when one exists".
+- **ErrorIds for steps 4 and 5.** ab-lead is adding `BEAD_NOT_CLOSED` and `INBOX_NOT_CLEAR`, with their fix rows, to atm-bd-types (records first, no crate release). Build against the atm-bd develop revision that carries them, and record that revision.
+- **No next bead.** Settled by arch-ai: the answer is `pass-through`, because the close is accepted and there is nothing to add. `handled` is used only with at least one action (REQ-ABT-0010).
 
 ## Test list
 
@@ -60,14 +59,14 @@ All tests are deterministic. Each drives `decide` with a fake `Reads` built from
 | 4 | parent chain has a cycle | `refused` | REQ-ABL-0007 |
 | 5 | chain stops at a bead with no parent, not the root | `not-applicable` | REQ-ABL-0003, 0007 |
 | 6 | phase profile `hexide-swarm` | `not-applicable` | REQ-ABL-0004 |
-| 7 | bead status `open` (and each other non-closed status) | `refused` with the lookup's fix | REQ-HXB-0002, REQ-ABT-0006 |
-| 8 | bead closed, 1 unread message | `refused` | REQ-HXB-0003 |
-| 9 | bead closed, 1 pending ack | `refused` | REQ-HXB-0003 |
+| 7 | bead status `open` (and each other non-closed status) | `refused`, `BEAD_NOT_CLOSED`, with the lookup's fix | REQ-HXB-0002, REQ-ABT-0006 |
+| 8 | bead closed, 1 unread message | `refused`, `INBOX_NOT_CLEAR` | REQ-HXB-0003 |
+| 9 | bead closed, 1 pending ack | `refused`, `INBOX_NOT_CLEAR` | REQ-HXB-0003 |
 | 10 | bead closed, inbox clear, two ready beads for the agent | `handled`, one action `atm task assign <agent> <first in bd ready order>` | REQ-HXB-0004 |
 | 11 | ready bead assigned to another agent only | no assign for it | REQ-HXB-0001 |
 | 12 | ready bead in a crate with another bead `in_progress` | no assign for it | REQ-HXB-0001 |
 | 13 | ready bead in another phase | no assign for it | REQ-HXB-0004, REQ-ABL-0003 |
-| 14 | no next bead | `pass-through` (pending the gap above) | REQ-HXB-0004, REQ-ABT-0010 |
+| 14 | no next bead | `pass-through` | REQ-HXB-0004, REQ-ABT-0010 |
 | 15 | every reply from 1 to 14 | no action launches or stops an agent | REQ-HXB-0005 |
 | 16 | malformed stdin (edge) | `refused` with `REQUEST_INVALID` | REQ-ABT-0011 |
 | 17 | any path | the fake records no write | REQ-ABL-0009 |
