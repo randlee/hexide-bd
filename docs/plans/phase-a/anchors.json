@@ -294,15 +294,15 @@
       "stated_at": "2026-11-30",
       "context": "hexide-bd planning, relayed by arch-ai rev3 (H12a)",
       "summary": "H12a",
-      "scope": "the hexide-bd repository, the installer",
+      "scope": "the hexide-bd repository, the hexide-bd installer and the documents it takes from the hexide repository",
       "deterministic_check": "",
       "fixtures": {
         "pass": [],
         "fail": []
       },
       "question_overrides": {},
-      "version": 1,
-      "status": "proposed",
+      "version": 2,
+      "status": "locked",
       "promoted_to": null,
       "beads": {
         "anchor": null,
@@ -314,6 +314,19 @@
           "at": "2026-12-01T04:44:21+00:00",
           "event": "created",
           "status": "proposed"
+        },
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "updated",
+          "fields": [
+            "scope"
+          ]
+        },
+        {
+          "at": "2026-12-01T05:00:51+00:00",
+          "event": "locked",
+          "status": "locked",
+          "reason": "Rand 2026-11-30 21:00 PT: \"yes\" to the 21 rows (relayed by arch-ai@sc-ai); passes rubric with approved intent"
         }
       ]
     },
@@ -336,7 +349,7 @@
       },
       "question_overrides": {},
       "version": 1,
-      "status": "proposed",
+      "status": "locked",
       "promoted_to": null,
       "beads": {
         "anchor": null,
@@ -348,6 +361,318 @@
           "at": "2026-12-01T04:44:33+00:00",
           "event": "created",
           "status": "proposed"
+        },
+        {
+          "at": "2026-12-01T05:00:51+00:00",
+          "event": "locked",
+          "status": "locked",
+          "reason": "Rand 2026-11-30 21:00 PT: \"yes\" to the 21 rows (relayed by arch-ai@sc-ai); passes rubric with approved intent"
+        }
+      ]
+    },
+    {
+      "id": "ANC-010",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "Code must not be added to the hexide-bd repository before the REQ and ADR records for that code are in place in the hexide-bd repository.",
+      "quote": "I don't want it 'moved' w/out getting records in place first.",
+      "kind": "prohibition",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H0",
+      "scope": "the hexide-bd repository, every pull request that adds code to the hexide-lite or hexide-swarm skill",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-011",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The hexide-lite cron must assign each ready bead that has an assignee to that assignee with `atm task assign`.",
+      "quote": "I expect hexide-lite would include a small cron which did simple agent dispatch of any bd assigned as a team-mate automatically",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H3",
+      "scope": "the hexide-bd repository, the cron script of hexide-lite",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-012",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The hexide-swarm cron must include the hexide-lite cron's dispatch of beads assigned to team-mates.",
+      "quote": "I expect hexide-lite would include a small cron which did simple agent dispatch of any bd assigned as a team-mate automatically (I would expect the hexide-swarm cron to include this + more advanced swarm checks).",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H4",
+      "scope": "the hexide-bd repository, the cron script of hexide-swarm",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-013",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "A plan created by hexide-planning must work for both hexide-lite and hexide-swarm.",
+      "quote": "hexide-planning would create a plan that would work for both.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H6",
+      "scope": "the hexide-bd repository, the hexide-planning skill and the plans it writes",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-014",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "After verifying a close, the ATM task-close hook must check for a ready bead and assign it with `atm task assign <agent> <bead-id>`.",
+      "quote": "ATM task close hook would a) verify bd closed (or reject) b) check bd ready for another task 'atm task assign <agent> bead-id'",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H8",
+      "scope": "the hexide-bd repository, the task-close hook of hexide-lite and of hexide-swarm",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-015",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The hexide-bd installer or packager must pull documents referenced from hexide out of the hexide repository.",
+      "quote": "if hexide-bd references documents from hexide:  a) they should land in the same place on destination repo. b) hexide-bd installer or packager would pull from hexide repo.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H12b",
+      "scope": "the hexide-bd repository, the hexide-bd installer and the documents it takes from the hexide repository",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-016",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "A hexide-bd record must reference an atm-bd ADR, REQ or NFR by its id where it depends on one.",
+      "quote": "ADR/REQ/NFR on atm-bd can/should be referenced by hexide-bd (atm-bd consumer)",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H13",
+      "scope": "the hexide-bd repository, every ADR, REQ and NFR record file under `docs/`",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-017",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "Every ADR and REQ in the hexide-bd repository must be created with the record template of the randlee/raptor repository.",
+      "quote": "Remember all adr/req created with raptor template and pass judge-jev quality from the start.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H14a",
+      "scope": "the hexide-bd repository, every ADR and REQ record file under `docs/`",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-018",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "Every ADR and REQ in the hexide-bd repository must pass the `quality` check of the judge-jev skill before the pull request that adds it is merged.",
+      "quote": "Remember all adr/req created with raptor template and pass judge-jev quality from the start.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "H14b",
+      "scope": "the hexide-bd repository, every ADR and REQ record file under `docs/`",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:00:45+00:00",
+          "event": "created",
+          "status": "locked"
         }
       ]
     }
