@@ -25,3 +25,7 @@ arch-ai ruling (one "closing agent", REQ-ABT-0020's wording "the agent that requ
 Repinned to atm-bd #15 head 024eb591b3d8244563b84e07a54dc84f9543f470 (ruling applied; definitions file identical to the local edit above). REQ-HXB-0004 re-judged once, run `hxb-0004-atm-bd-024eb59`, `termfix/termfix-4-atm-bd-024eb59.json`: verdict yes, term 0.56, under the 0.6 gate. With arch-ai; wording unchanged.
 arch-ai ruling: REQ-HXB-0004 stays "term below gate, judge-jev#170"; merged definition kept, no rewording, no extra runs. Runs sent to jj-lead as evidence for the optional gate change.
 atm-bd #15 merged to develop as 8bd475f; its definitions.ttl is byte-identical to 024eb59, so the runs above stand. Pin: atm-bd develop 8bd475f.
+
+## Error ids (arch-ai ruling 11:50 PT 1 Dec, judge-jev 0.11.1)
+REQ-HXB-0002 now refuses with `BEAD_NOT_CLOSED` (atm-bd REQ-ABT-0019): pass, term median 0.62 (0.62, 0.52, 0.68), runs REQ-HXB-0002/1-r1..r3, atm-bd develop 8eba074 definitions.
+REQ-HXB-0003 now refuses with `INBOX_NOT_CLEAR` (atm-bd REQ-ABT-0020); prose Definitions removed (terms renamed to atm-bd's existing "unread message", "pending ack"): pass, term median 0.68 (0.70, 0.68, 0.62), runs REQ-HXB-0003/1-r1..r3, judged with five attachments not yet on atm-bd (REQ-HXB-0003/atm-bd-definitions.patch). Counts only once those land.

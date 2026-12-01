@@ -14,24 +14,24 @@
 
 ### Requirement Statement
 
-Definitions: The hexide-lite task-close hook is the task-close hook of the hexide-lite profile. The closing agent is the ATM agent that requests the task close. An unread ATM message is a message in the closing agent's ATM inbox that the agent has not read; `atm list --pending-ack` counts these in its `unread` bucket. A pending acknowledgement is a message in the closing agent's ATM inbox that asks for an acknowledgement the agent has not yet sent; `atm list --pending-ack` counts these in its `pending_ack` bucket.
-
 **MUST statements:**
 
-- The hexide-lite task-close hook MUST answer refused for a task close while the closing agent has at least one unread ATM message or at least one pending acknowledgement.
+- The hexide-lite task-close hook MUST refuse a task close with the error identifier `INBOX_NOT_CLEAR` while the closing agent has at least one unread message or at least one pending ack.
 
 ### Rationale
 
-Rand proposed this rule on 30 Nov 2026 at 09:44 PT and approved it at 18:13 PT (anchor ANC-005).
+Rand proposed this rule on 30 Nov 2026 at 09:44 PT and approved it at 18:13 PT (anchor ANC-005). On 1 Dec 2026 arch-ai ruled that this record holds the refusal policy for an unclear inbox; atm-bd REQ-ABT-0020 defines the error identifier `INBOX_NOT_CLEAR` and its Fix. `atm list --pending-ack` counts unread messages in its `unread` bucket and pending acks in its `pending_ack` bucket.
 
 ### Success Criteria
 
 **Acceptance Criteria:**
 
-- [ ] With one unread ATM message and no pending acknowledgement for the closing agent, the hexide-lite task-close hook answers refused.
-- [ ] With one pending acknowledgement and no unread ATM message for the closing agent, the hexide-lite task-close hook answers refused.
-- [ ] With `unread` and `pending_ack` both 0 in `atm list --pending-ack` for the closing agent, the hexide-lite task-close hook does not answer refused on account of this rule.
+- [ ] With one unread message and no pending ack for the closing agent, the hexide-lite task-close hook refuses the task close with the error identifier `INBOX_NOT_CLEAR`.
+- [ ] With one pending ack and no unread message for the closing agent, the hexide-lite task-close hook refuses the task close with the error identifier `INBOX_NOT_CLEAR`.
+- [ ] With `unread` and `pending_ack` both 0 in `atm list --pending-ack` for the closing agent, the hexide-lite task-close hook does not refuse the task close with the error identifier `INBOX_NOT_CLEAR`.
 
 ### Related Documents
 
 docs/notes/2026-11-30-owner-statements.md
+
+atm-bd REQ-ABT-0020 (error identifier `INBOX_NOT_CLEAR`; cited by id, not in Requires).

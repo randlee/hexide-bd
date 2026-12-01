@@ -16,7 +16,7 @@
 
 **MUST statements:**
 
-- For a task close whose bead is not closed, the hexide-lite task-close hook MUST answer refused.
+- For a task close whose bead is not closed, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`.
 
 ### Rationale
 
@@ -26,5 +26,9 @@ The owner's 09:32 statement says the ATM task close hook would verify the bead i
 
 **Acceptance Criteria:**
 
-- [ ] A test runs the hexide-lite task-close hook on a task close whose bead has status open and observes the answer refused.
+- [ ] A test runs the hexide-lite task-close hook on a task close whose bead has status open and observes a refusal with the error identifier `BEAD_NOT_CLOSED`.
 - [ ] A test runs the hexide-lite task-close hook on a task close whose bead has status closed and observes an answer other than refused.
+
+### Related Documents
+
+- atm-bd REQ-ABT-0019: defines the error identifier `BEAD_NOT_CLOSED`.

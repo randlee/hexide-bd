@@ -1,0 +1,25 @@
+159c159,160
+<     jj:attachedTo a:closing-agent-abt-0020, a:closing-agent-req-hxb-0004 .
+---
+>     jj:attachedTo a:closing-agent-abt-0020, a:closing-agent-req-hxb-0004, a:closing-agent-req-hxb-0003 .
+> a:closing-agent-req-hxb-0003 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0003> .
+165c166,167
+<     jj:attachedTo a:unread-message-abt-0020 .
+---
+>     jj:attachedTo a:unread-message-abt-0020, a:unread-message-req-hxb-0003 .
+> a:unread-message-req-hxb-0003 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0003> .
+170c172,173
+<     jj:attachedTo a:pending-ack-abt-0020 .
+---
+>     jj:attachedTo a:pending-ack-abt-0020, a:pending-ack-req-hxb-0003 .
+> a:pending-ack-req-hxb-0003 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0003> .
+175c178,179
+<     jj:attachedTo a:error-identifier-abt-0006, a:error-identifier-abt-0019, a:error-identifier-abt-0020 .
+---
+>     jj:attachedTo a:error-identifier-abt-0006, a:error-identifier-abt-0019, a:error-identifier-abt-0020, a:error-identifier-req-hxb-0003 .
+> a:error-identifier-req-hxb-0003 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0003> .
+196c200,201
+<     jj:attachedTo a:hexide-lite-task-close-hook-req-hxb-0002, a:hexide-lite-task-close-hook-req-hxb-0004, a:hexide-lite-task-close-hook-req-hxb-0005 .
+---
+>     jj:attachedTo a:hexide-lite-task-close-hook-req-hxb-0002, a:hexide-lite-task-close-hook-req-hxb-0004, a:hexide-lite-task-close-hook-req-hxb-0005, a:hexide-lite-task-close-hook-req-hxb-0003 .
+> a:hexide-lite-task-close-hook-req-hxb-0003 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0003> .
