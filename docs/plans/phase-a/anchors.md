@@ -6,13 +6,13 @@ Intent: `docs/plans/phase-a/intent.md`
 
 | ID | Status | Summary | Stated |
 | --- | --- | --- | --- |
-| ANC-001 | proposed | H1b | 2026-11-30 |
-| ANC-002 | proposed | H2 | 2026-11-30 |
-| ANC-003 | proposed | H5 | 2026-11-30 |
-| ANC-004 | proposed | H7 | 2026-11-30 |
-| ANC-005 | proposed | H9 | 2026-11-30 |
-| ANC-006 | proposed | H10 | 2026-11-30 |
-| ANC-007 | proposed | H11 | 2026-11-30 |
+| ANC-001 | locked | H1b | 2026-11-30 |
+| ANC-002 | locked | H2 | 2026-11-30 |
+| ANC-003 | locked | H5 | 2026-11-30 |
+| ANC-004 | locked | H7 | 2026-11-30 |
+| ANC-005 | locked | H9 | 2026-11-30 |
+| ANC-006 | locked | H10 | 2026-11-30 |
+| ANC-007 | locked | H11 | 2026-11-30 |
 | ANC-008 | proposed | H12a | 2026-11-30 |
 | ANC-009 | proposed | H1a | 2026-11-30 |
 
@@ -22,7 +22,7 @@ Anchor: The close hook of a hexide-bd profile must not exceed 100 lines.
 
 > start w/ 100 for cron, 100 for close hook.
 
-Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H1b), 2026-11-30. Status: proposed. Version 1.
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H1b), 2026-11-30. Status: locked. Version 1.
 
 Summary: H1b
 
@@ -36,7 +36,7 @@ Anchor: The hexide-lite profile must not spawn an agent.
 
 > running hexide process w/ no agent spawning.
 
-Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H2), 2026-11-30. Status: proposed. Version 1.
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H2), 2026-11-30. Status: locked. Version 1.
 
 Summary: H2
 
@@ -48,7 +48,7 @@ Anchor: The hexide-lite skill and the hexide-swarm skill must both be installabl
 
 > hexide-lite can be installed side-by-side w/ hexide-swarm and user selects which to use.
 
-Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H5), 2026-11-30. Status: proposed. Version 1.
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H5), 2026-11-30. Status: locked. Version 1.
 
 Summary: H5
 
@@ -60,7 +60,7 @@ Anchor: The ATM task-close hook must reject a task close when the bead of that t
 
 > ATM task close hook would a) verify bd closed (or reject) b) check bd ready for another task 'atm task assign <agent> bead-id'
 
-Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H7), 2026-11-30. Status: proposed. Version 1.
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H7), 2026-11-30. Status: locked. Version 1.
 
 Summary: H7
 
@@ -72,7 +72,7 @@ Anchor: The ATM task-close hook must deny a task close while the closing agent h
 
 > We could deny close if unread messages/pending acks.
 
-Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H9), 2026-11-30. Status: proposed. Version 1.
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H9), 2026-11-30. Status: locked. Version 1.
 
 Summary: H9
 
@@ -84,7 +84,7 @@ Anchor: Every work bead must have its assignee set when the bead is poured.
 
 > asignee should be assigned at pour.
 
-Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H10), 2026-11-30. Status: proposed. Version 1.
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H10), 2026-11-30. Status: locked. Version 1.
 
 Summary: H10
 
@@ -96,7 +96,7 @@ Anchor: A crate must have at most one agent working on it at a time.
 
 > max 1-per-crate
 
-Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H11), 2026-11-30. Status: proposed. Version 1.
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H11), 2026-11-30. Status: locked. Version 1.
 
 Summary: H11
 
