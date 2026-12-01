@@ -40,7 +40,7 @@ def assign(agent: str, bead: Bead) -> HookAction: ...                          #
 3. The chain does not reach this phase's root, or the phase's profile is not `hexide-lite`: `not-applicable` (REQ-ABL-0003, 0004).
 4. The bead is not closed: `refused`, with the fix from the fix lookup (REQ-HXB-0002, REQ-ABT-0006).
 5. The closing agent has an unread message or a pending ack: `refused` (REQ-HXB-0003).
-6. Otherwise: `handled`. `handled` with `[assign(agent, next)]` when `next_bead` finds a bead, and `pass-through` otherwise (REQ-HXB-0004, REQ-ABT-0010, REQ-ABL-0008). No action launches or stops an agent (REQ-HXB-0005).
+6. Otherwise: `handled` with `[assign(agent, next)]` when `next_bead` finds a bead, and `pass-through` otherwise (REQ-HXB-0004, REQ-ABT-0010, REQ-ABL-0008). No action launches or stops an agent (REQ-HXB-0005).
 
 ## Gaps to settle before code (atm-bd)
 
