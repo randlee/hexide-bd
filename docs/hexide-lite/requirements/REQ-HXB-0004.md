@@ -14,8 +14,6 @@
 
 ### Requirement Statement
 
-Definitions: hexide-lite is the profile of hexide-bd whose phase file registers this task-close hook. The closing agent is the agent assigned the task being closed. Accepting a close means the hook answers handled for a task close. The next bead of an agent is a ready bead in the same phase that is assigned to that agent.
-
 **MUST statements:**
 
 - After accepting a close, the hexide-lite task-close hook MUST return an `atm task assign` command for the closing agent's next bead when one exists.

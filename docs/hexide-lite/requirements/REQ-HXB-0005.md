@@ -14,8 +14,6 @@
 
 ### Requirement Statement
 
-Definitions: hexide-lite is the profile of hexide-bd for small tasks or phases run with no agent spawning. The hexide-lite close hook is the task-close hook of that profile. The hexide-lite cron is the small periodic job of that profile that dispatches beads assigned to a team-mate. Like the hexide-lite close hook, the cron returns ATM commands for ATM to run and does not run their effects itself. A command launches or stops an agent when running it starts a new agent process or ends a running one; this is one kind of command. Handing a bead to an agent that is already running, such as with `atm task assign`, launches no agent and stops none.
-
 **MUST NOT statements:**
 
 - The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent.

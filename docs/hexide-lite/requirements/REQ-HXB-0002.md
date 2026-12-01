@@ -14,8 +14,6 @@
 
 ### Requirement Statement
 
-Definitions: The hexide-lite task-close hook is the task-close hook of the hexide-lite profile, one of the two hexide-bd orchestration profiles. The bead of a task close is the bead of the task being closed. A bead is closed when its bd status is `closed`; a bead with any other bd status is not closed. The what-to-fix of the refused answer is the one the refusal fix lookup of REQ-ABT-0006 gives.
-
 **MUST statements:**
 
 - For a task close whose bead is not closed, the hexide-lite task-close hook MUST answer refused.

@@ -10,8 +10,13 @@ Runs: `.sc/judge-jev/author/<record id>/`.
 | REQ-HXB-0001 | pass | 0.70 / 0.72 (2 statements) | 4-r1..r3 |
 | REQ-HXB-0003 | pass | 0.60 (0.60, 0.60, 0.52) | 3-r1..r3 |
 | NFR-HXB-0001 | pass | 0.66 (0.68, 0.58, 0.66) | 1-r1..r3 |
-| REQ-HXB-0002 | **term below gate, judge-jev#170** | 0.56 (0.56, 0.56, 0.58) | 9-r1..r3 |
-| REQ-HXB-0004 | **term below gate, judge-jev#170** | 0.30, then 0.12 | 11-r1, 12-r1 |
-| REQ-HXB-0005 | **term below gate, judge-jev#170** | 0.56 / 0.50 (2 statements, split per arch-ai); obligations 1 | 1-r1..r3 (round after split) |
+| REQ-HXB-0002 | pass (term fix) | 0.76 | termfix/termfix-1.json |
+| REQ-HXB-0004 | pass (term fix) | 0.60 | termfix/termfix-1.json |
+| REQ-HXB-0005 | pass (term fix) | 0.80 / 0.84 (2 statements) | termfix/termfix-1.json |
 
 jj-lead (judge-jev owner) found the cause of the term results for REQ-HXB-0002 and 0004 (randlee/judge-jev#170). With 0.10.0, the term question returns P(yes) near 0.63 for any statement that uses project terms. The supplied definitions do not change that, and a plain control statement scores 0.91. These two are not defects in the records: no further rewording until #170 is decided. REQ-HXB-0005 was split into two statements per arch-ai: obligations now 1 each, term below gate with diagnosis none, same issue. All three are with arch-ai and with jj-lead (judge-jev) as judge questions. Diagnosis named no part of the statement for any of them. Per the H14b rule, they must pass before this PR merges.
+
+## Term fix (2026-12-01)
+
+Cause (jj-lead, judge-jev#170 / PR #171): Jev does not credit terms defined in a record's prose `Definitions:` paragraph, only definitions-file entries. Per arch-ai, every term REQ-HXB-0002, 0004 and 0005 defined for itself moved, in the record's own wording, into definitions entries attached to that record (`.sc/judge-jev/author/termfix/hxb.definitions.ttl`, to land in atm-bd `.sc/judge-jev/definitions.ttl` via ab-lead's PR #15). The two wordings of "hexide-lite" (0004, 0005) became one, 0005's, which quotes the owner. The 0002 what-to-fix sentence was dropped: the existing atm-bd term "fix of a refused answer" is already attached to 0002. The prose paragraphs were removed.
+Re-judged once each (judge-jev 0.10.0, threshold 0.6, atm-bd definitions at b71c53b plus the new entries, run `hxb-termfix-1`): all three pass. REQ-HXB-0004's term is exactly at the gate (0.60).
