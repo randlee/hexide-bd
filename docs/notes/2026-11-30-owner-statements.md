@@ -12,6 +12,10 @@ Verbatim, with Pacific time. These are the source for anchors and records; nothi
 
 "We will be rewriting queues, cron, console following hexide patterns.  Do not copy the mess from atm-bd without an architecture review first"
 
+## 09:32: the task-close hook
+
+"ATM task close hook would a) verify bd closed (or reject) b) check bd ready for another task 'atm task assign <agent> bead-id'"
+
 ## 11:27: the shared interface
 
 "I would like to define the shared atm-bd tool interface necessary to support atm-bd-lite and hexide-bd orchestration we are defining now."
