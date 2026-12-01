@@ -274,6 +274,40 @@
           "status": "proposed"
         }
       ]
+    },
+    {
+      "id": "ANC-009",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The cron of a hexide-bd profile must not exceed 100 lines.",
+      "quote": "start w/ 100 for cron, 100 for close hook.",
+      "kind": "structural",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "hexide-bd planning, relayed by arch-ai rev3 (H1a)",
+      "summary": "H1a",
+      "scope": "the hexide-bd repository, the cron script of hexide-lite and of hexide-swarm",
+      "deterministic_check": "wc -l on each hexide-bd profile's cron script is <= 100",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "proposed",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T04:44:33+00:00",
+          "event": "created",
+          "status": "proposed"
+        }
+      ]
     }
   ]
 }

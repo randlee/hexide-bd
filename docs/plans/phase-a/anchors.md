@@ -14,6 +14,7 @@ Intent: `docs/plans/phase-a/intent.md`
 | ANC-006 | proposed | H10 | 2026-11-30 |
 | ANC-007 | proposed | H11 | 2026-11-30 |
 | ANC-008 | proposed | H12a | 2026-11-30 |
+| ANC-009 | proposed | H1a | 2026-11-30 |
 
 ## ANC-001
 
@@ -112,3 +113,17 @@ Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H12a), 2026-11-30. St
 Summary: H12a
 
 Scope: the hexide-bd repository, the installer
+
+## ANC-009
+
+Anchor: The cron of a hexide-bd profile must not exceed 100 lines.
+
+> start w/ 100 for cron, 100 for close hook.
+
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H1a), 2026-11-30. Status: proposed. Version 1.
+
+Summary: H1a
+
+Scope: the hexide-bd repository, the cron script of hexide-lite and of hexide-swarm
+
+Deterministic check to pair with the development gate: wc -l on each hexide-bd profile's cron script is <= 100
