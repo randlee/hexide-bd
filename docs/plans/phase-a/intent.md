@@ -1,7 +1,5 @@
 # Intent — hexide-bd Phase A
 
-Written 2026-11-30 by arch-ai@sc-ai (draft), placed by hex-lead@hexide-bd. **Status: draft, not approved by Rand.**
-
 ## What this plan is for
 
 **Hexide is hexagonal architecture (ports and adapters) with onion-style layering, plus four rules: flat layers, data over code, errors as values, and one source of truth.**
