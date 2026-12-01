@@ -13,6 +13,7 @@ Intent: `docs/plans/phase-a/intent.md`
 | ANC-005 | proposed | H9 | 2026-11-30 |
 | ANC-006 | proposed | H10 | 2026-11-30 |
 | ANC-007 | proposed | H11 | 2026-11-30 |
+| ANC-008 | proposed | H12a | 2026-11-30 |
 
 ## ANC-001
 
@@ -99,3 +100,15 @@ Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H11), 2026-11-30. Sta
 Summary: H11
 
 Scope: the hexide-bd repository, cron dispatch in each profile
+
+## ANC-008
+
+Anchor: A document that hexide-bd references from hexide must land at the same path in the destination repository.
+
+> if hexide-bd references documents from hexide:  a) they should land in the same place on destination repo. b) hexide-bd installer or packager would pull from hexide repo.
+
+Said by Rand, hexide-bd planning, relayed by arch-ai rev3 (H12a), 2026-11-30. Status: proposed. Version 1.
+
+Summary: H12a
+
+Scope: the hexide-bd repository, the installer
