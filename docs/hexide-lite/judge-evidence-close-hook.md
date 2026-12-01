@@ -11,7 +11,7 @@ Runs: `.sc/judge-jev/author/<record id>/`.
 | REQ-HXB-0003 | pass | 0.60 (0.60, 0.60, 0.52) | 3-r1..r3 |
 | NFR-HXB-0001 | pass | 0.66 (0.68, 0.58, 0.66) | 1-r1..r3 |
 | REQ-HXB-0002 | pass (term fix) | 0.76 | termfix/termfix-1.json |
-| REQ-HXB-0004 | pass (term fix) | 0.60 | termfix/termfix-1.json |
+| REQ-HXB-0004 | **term below gate, judge-jev#170** (arch-ai: keep merged `closing agent`, no rewording) | 0.60 / 0.62 before merge; 0.50 / 0.56 after | termfix/termfix-1, -2, -3, -4 |
 | REQ-HXB-0005 | pass (term fix) | 0.80 / 0.84 (2 statements) | termfix/termfix-1.json |
 
 jj-lead (judge-jev owner) found the cause of the term results for REQ-HXB-0002 and 0004 (randlee/judge-jev#170). With 0.10.0, the term question returns P(yes) near 0.63 for any statement that uses project terms. The supplied definitions do not change that, and a plain control statement scores 0.91. These two are not defects in the records: no further rewording until #170 is decided. REQ-HXB-0005 was split into two statements per arch-ai: obligations now 1 each, term below gate with diagnosis none, same issue. All three are with arch-ai and with jj-lead (judge-jev) as judge questions. Diagnosis named no part of the statement for any of them. Per the H14b rule, they must pass before this PR merges.
@@ -23,3 +23,4 @@ Re-judged once each (judge-jev 0.10.0, threshold 0.6, atm-bd definitions at b71c
 Re-judged against atm-bd PR #15 head 457da07b8c6041d0db2a8c228f5b0e82dcf6b231 (the entries as landed; `closing agent` is `d:closing-agent-hxb` there), run `hxb-termfix-457da07`, `termfix/termfix-2-atm-bd-457da07.json`: REQ-HXB-0002 term 0.82, REQ-HXB-0004 0.62, REQ-HXB-0005 0.82 / 0.84. All pass. Pin: atm-bd 457da07 until #15 merges, then its develop merge.
 arch-ai ruling (one "closing agent", REQ-ABT-0020's wording "the agent that requested the task close", attached to REQ-ABT-0020 and REQ-HXB-0004; `d:closing-agent-hxb` deleted): REQ-HXB-0004 re-judged once on #15 457da07 with that edit, run `hxb-0004-closing-agent-ruling`, `termfix/termfix-3-closing-agent-ruling.json`: verdict yes, but term 0.50, under the 0.6 confidence gate. Reported to arch-ai; wording unchanged pending their answer.
 Repinned to atm-bd #15 head 024eb591b3d8244563b84e07a54dc84f9543f470 (ruling applied; definitions file identical to the local edit above). REQ-HXB-0004 re-judged once, run `hxb-0004-atm-bd-024eb59`, `termfix/termfix-4-atm-bd-024eb59.json`: verdict yes, term 0.56, under the 0.6 gate. With arch-ai; wording unchanged.
+arch-ai ruling: REQ-HXB-0004 stays "term below gate, judge-jev#170"; merged definition kept, no rewording, no extra runs. Runs sent to jj-lead as evidence for the optional gate change.
