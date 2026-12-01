@@ -1,0 +1,245 @@
+{
+  "schema": "plan-anchoring/anchors/1",
+  "plan": "phase-a",
+  "intent_ref": "docs/plans/phase-a/intent.md",
+  "anchors": [
+    {
+      "id": "ANC-001",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The close hook of a hexide-bd profile must not exceed 100 lines.",
+      "quote": "start w/ 100 for cron, 100 for close hook.",
+      "kind": "structural",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "hexide-bd planning, relayed by arch-ai rev3 (H1b)",
+      "summary": "H1b",
+      "scope": "the hexide-bd repository, the task-close hook of hexide-lite and of hexide-swarm",
+      "deterministic_check": "wc -l on each hexide-bd profile's task-close hook script is <= 100",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "proposed",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T04:22:13+00:00",
+          "event": "created",
+          "status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "ANC-002",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The hexide-lite profile must not spawn an agent.",
+      "quote": "running hexide process w/ no agent spawning.",
+      "kind": "prohibition",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "hexide-bd planning, relayed by arch-ai rev3 (H2)",
+      "summary": "H2",
+      "scope": "the hexide-bd repository, the hexide-lite skill, cron and hooks",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "proposed",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T04:22:18+00:00",
+          "event": "created",
+          "status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "ANC-003",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The hexide-lite skill and the hexide-swarm skill must both be installable in one repository at the same time.",
+      "quote": "hexide-lite can be installed side-by-side w/ hexide-swarm and user selects which to use.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "hexide-bd planning, relayed by arch-ai rev3 (H5)",
+      "summary": "H5",
+      "scope": "the hexide-bd repository, the installer and the two skills",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "proposed",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T04:22:18+00:00",
+          "event": "created",
+          "status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "ANC-004",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The ATM task-close hook must reject a task close when the bead of that task is not closed.",
+      "quote": "ATM task close hook would a) verify bd closed (or reject) b) check bd ready for another task 'atm task assign <agent> bead-id'",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "hexide-bd planning, relayed by arch-ai rev3 (H7)",
+      "summary": "H7",
+      "scope": "the hexide-bd repository, the task-close hook of each profile",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "proposed",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T04:22:18+00:00",
+          "event": "created",
+          "status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "ANC-005",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The ATM task-close hook must deny a task close while the closing agent has an unread ATM message or a pending acknowledgement.",
+      "quote": "We could deny close if unread messages/pending acks.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "hexide-bd planning, relayed by arch-ai rev3 (H9)",
+      "summary": "H9",
+      "scope": "the hexide-bd repository, the task-close hook of each profile",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "proposed",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T04:22:18+00:00",
+          "event": "created",
+          "status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "ANC-006",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "Every work bead must have its assignee set when the bead is poured.",
+      "quote": "asignee should be assigned at pour.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "hexide-bd planning, relayed by arch-ai rev3 (H10)",
+      "summary": "H10",
+      "scope": "the hexide-bd repository, beads poured by the hexide-planning skill",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "proposed",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T04:22:18+00:00",
+          "event": "created",
+          "status": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "ANC-007",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "A crate must have at most one agent working on it at a time.",
+      "quote": "max 1-per-crate",
+      "kind": "prohibition",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "hexide-bd planning, relayed by arch-ai rev3 (H11)",
+      "summary": "H11",
+      "scope": "the hexide-bd repository, cron dispatch in each profile",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "proposed",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T04:22:18+00:00",
+          "event": "created",
+          "status": "proposed"
+        }
+      ]
+    }
+  ]
+}
