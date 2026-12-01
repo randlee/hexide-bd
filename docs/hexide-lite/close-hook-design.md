@@ -20,7 +20,7 @@ The hook writes nothing to a file (REQ-ABL-0009). All state is read on each call
 class Reads(Protocol):
     def bead(self, bead_id: str) -> Bead | NotABead | ReadFailure: ...          # REQ-ABL-0006
     def phase_file(self, phase: str) -> PhaseFile | ReadFailure: ...            # REQ-ABL-0004, 0006
-    def parent_chain(self, bead_id: str) -> list[str] | Cycle | ReadFailure: ...  # REQ-ABL-0003, 0007
+    def parent_chain(self, bead_id: str) -> list[str] | ReadFailure: ...  # REQ-ABL-0003, 0007; ancestors via `bd dep tree --json`, parent-child rows
     def inbox(self, agent: str) -> Inbox | ReadFailure: ...                     # unread, pending_ack counts; REQ-HXB-0003
     def ready(self) -> list[Bead] | ReadFailure: ...                            # `bd ready` order; REQ-HXB-0004
     def in_progress(self) -> list[Bead] | ReadFailure: ...                      # crate busy check; REQ-HXB-0001
@@ -36,7 +36,7 @@ def assign(agent: str, bead: Bead) -> HookAction: ...                          #
 ## The order inside `decide`
 
 1. Task id is not a bead id: `not-applicable` (REQ-ABL-0006).
-2. A read fails: `refused`, naming the read (REQ-ABL-0006). A parent-chain cycle: `refused` (REQ-ABL-0007).
+2. A read fails: `refused`, naming the read (REQ-ABL-0006).
 3. The chain does not reach this phase's root, or the phase's profile is not `hexide-lite`: `not-applicable` (REQ-ABL-0003, 0004).
 4. The bead is not closed: `refused`, with the fix from the fix lookup (REQ-HXB-0002, REQ-ABT-0006).
 5. The closing agent has an unread message or a pending ack: `refused` (REQ-HXB-0003).
@@ -56,18 +56,17 @@ All tests are deterministic. Each drives `decide` with a fake `Reads` built from
 | 1 | task id not a bead id | `not-applicable` | REQ-ABL-0006 |
 | 2 | bead read fails | `refused`, names the bead read | REQ-ABL-0006 |
 | 3 | phase file read fails | `refused`, names the phase-file read | REQ-ABL-0006 |
-| 4 | parent chain has a cycle | `refused` | REQ-ABL-0007 |
-| 5 | chain stops at a bead with no parent, not the root | `not-applicable` | REQ-ABL-0003, 0007 |
-| 6 | phase profile `hexide-swarm` | `not-applicable` | REQ-ABL-0004 |
-| 7 | bead status `open` (and each other non-closed status) | `refused`, `BEAD_NOT_CLOSED`, with the lookup's fix | REQ-HXB-0002, REQ-ABT-0006 |
-| 8 | bead closed, 1 unread message | `refused`, `INBOX_NOT_CLEAR` | REQ-HXB-0003 |
-| 9 | bead closed, 1 pending ack | `refused`, `INBOX_NOT_CLEAR` | REQ-HXB-0003 |
-| 10 | bead closed, inbox clear, two ready beads for the agent | `handled`, one action `atm task assign <agent> <first in bd ready order>` | REQ-HXB-0004 |
-| 11 | ready bead assigned to another agent only | no assign for it | REQ-HXB-0001 |
-| 12 | ready bead in a crate with another bead `in_progress` | no assign for it | REQ-HXB-0001 |
-| 13 | ready bead in another phase | no assign for it | REQ-HXB-0004, REQ-ABL-0003 |
-| 14 | no next bead | `pass-through` | REQ-HXB-0004, REQ-ABT-0010 |
-| 15 | every reply from 1 to 14 | no action launches or stops an agent | REQ-HXB-0005 |
-| 16 | malformed stdin (edge) | `refused` with `REQUEST_INVALID` | REQ-ABT-0011 |
-| 17 | any path | the fake records no write | REQ-ABL-0009 |
-| 18 | script file | `wc -l` is at most 100 | NFR-HXB-0001 |
+| 4 | chain stops at a bead with no parent, not the root | `not-applicable` | REQ-ABL-0003, 0007 |
+| 5 | phase profile `hexide-swarm` | `not-applicable` | REQ-ABL-0004 |
+| 6 | bead status `open` (and each other non-closed status) | `refused`, `BEAD_NOT_CLOSED`, with the lookup's fix | REQ-HXB-0002, REQ-ABT-0006 |
+| 7 | bead closed, 1 unread message | `refused`, `INBOX_NOT_CLEAR` | REQ-HXB-0003 |
+| 8 | bead closed, 1 pending ack | `refused`, `INBOX_NOT_CLEAR` | REQ-HXB-0003 |
+| 9 | bead closed, inbox clear, two ready beads for the agent | `handled`, one action `atm task assign <agent> <first in bd ready order>` | REQ-HXB-0004 |
+| 10 | ready bead assigned to another agent only | no assign for it | REQ-HXB-0001 |
+| 11 | ready bead in a crate with another bead `in_progress` | no assign for it | REQ-HXB-0001 |
+| 12 | ready bead in another phase | no assign for it | REQ-HXB-0004, REQ-ABL-0003 |
+| 13 | no next bead | `pass-through` | REQ-HXB-0004, REQ-ABT-0010 |
+| 14 | every reply from 1 to 13 | no action launches or stops an agent | REQ-HXB-0005 |
+| 15 | malformed stdin (edge) | `refused` with `REQUEST_INVALID` | REQ-ABT-0011 |
+| 16 | any path | the fake records no write | REQ-ABL-0009 |
+| 17 | script file | `wc -l` is at most 100 | NFR-HXB-0001 |
