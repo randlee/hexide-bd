@@ -14,11 +14,11 @@
 
 ### Requirement Statement
 
-Definitions: hexide-lite is the profile of hexide-bd for small tasks or phases run with no agent spawning. The hexide-lite cron is the small periodic job of that profile that dispatches beads assigned to a team-mate. Like the task-close hook, the cron returns ATM commands for ATM to run and does not run their effects itself. A hexide-lite caller is either of these two: the hexide-lite task-close hook and the hexide-lite cron. An agent session is one running process of an agent, such as a Claude Code or Codex session. An agent-session command is a command that, when run, starts a new agent session or ends a running one. Handing a bead to an agent that is already running, such as with `atm task assign`, is not an agent-session command.
+Definitions: hexide-lite is the profile of hexide-bd for small tasks or phases run with no agent spawning. The hexide-lite close hook is the task-close hook of that profile. The hexide-lite cron is the small periodic job of that profile that dispatches beads assigned to a team-mate. Like the hexide-lite close hook, the cron returns ATM commands for ATM to run and does not run their effects itself. A command launches or stops an agent when running it starts a new agent process or ends a running one; this is one kind of command. Handing a bead to an agent that is already running, such as with `atm task assign`, launches no agent and stops none.
 
 **MUST NOT statements:**
 
-- The commands returned by each hexide-lite caller MUST NOT include an agent-session command.
+- The commands the hexide-lite close hook and cron return MUST NOT include a command that launches or stops an agent.
 
 ### Rationale
 
@@ -28,4 +28,4 @@ The owner's 13:12 statement describes hexide-lite as "running hexide process w/ 
 
 **Acceptance Criteria:**
 
-- [ ] A test runs the hexide-lite task-close hook on a task close, and the hexide-lite cron once, each with a ready bead assigned to a team-mate, and observes that no returned command starts or ends an agent session.
+- [ ] A test runs the hexide-lite task-close hook on a task close, and the hexide-lite cron once, each with a ready bead assigned to a team-mate, and observes that no returned command launches or stops an agent.

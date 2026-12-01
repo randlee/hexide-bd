@@ -1,8 +1,8 @@
 {
   "metadata": {
     "repository": "urn:raptor:repo:hexide-bd",
-    "generated": "2026-12-01T06:10:31.869635+00:00",
-    "files": 6,
+    "generated": "2026-12-01T06:26:32.965781+00:00",
+    "files": 7,
     "records": 6
   },
   "requirements": [
@@ -139,7 +139,7 @@
       "supersedes": null,
       "superseded_by": null,
       "requirement_statement": {
-        "text": "Definitions: The hexide-lite task-close hook is the task-close hook of the hexide-lite profile, one of the two hexide-bd orchestration profiles. The bead of a task close is the bead of the task being closed. A bead is closed when its bd status is `closed`; a bead with any other bd status is not closed. The refused answer carries a fix of a refused answer, as REQ-ABT-0006 defines it.",
+        "text": "Definitions: The hexide-lite task-close hook is the task-close hook of the hexide-lite profile, one of the two hexide-bd orchestration profiles. The bead of a task close is the bead of the task being closed. A bead is closed when its bd status is `closed`; a bead with any other bd status is not closed. The what-to-fix of the refused answer is the one the refusal fix lookup of REQ-ABT-0006 gives.",
         "statements": [
           {
             "modal": "Must",
@@ -265,7 +265,7 @@
       "supersedes": null,
       "superseded_by": null,
       "requirement_statement": {
-        "text": "Definitions: hexide-lite is the profile of hexide-bd whose phase file registers this task-close hook. The closing agent is the agent assigned the task being closed. Accepting a close means the hook answers handled for a task close. The closing agent's next bead is the first ready bead of the phase whose assignee is the closing agent, in the order `bd ready` reports.",
+        "text": "Definitions: hexide-lite is the profile of hexide-bd whose phase file registers this task-close hook. The closing agent is the agent assigned the task being closed. Accepting a close means the hook answers handled for a task close. The next bead of an agent is a ready bead in the same phase that is assigned to that agent.",
         "statements": [
           {
             "modal": "Must",
@@ -331,7 +331,11 @@
         "statements": [
           {
             "modal": "MustNot",
-            "text": "The commands the hexide-lite close hook and cron return MUST NOT include a command that launches or stops an agent."
+            "text": "The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent."
+          },
+          {
+            "modal": "MustNot",
+            "text": "The commands the hexide-lite cron returns MUST NOT include a command that launches or stops an agent."
           }
         ]
       },
@@ -340,7 +344,11 @@
         "text": "",
         "acceptance_criteria": [
           {
-            "text": "A test runs the hexide-lite task-close hook on a task close, and the hexide-lite cron once, each with a ready bead assigned to a team-mate, and observes that no returned command launches or stops an agent.",
+            "text": "A test runs the hexide-lite task-close hook on a task close with a ready bead assigned to a team-mate, and observes that no returned command launches or stops an agent.",
+            "checked": false
+          },
+          {
+            "text": "A test runs the hexide-lite cron once with a ready bead assigned to a team-mate, and observes that no returned command launches or stops an agent.",
             "checked": false
           }
         ],
@@ -376,11 +384,49 @@
   ],
   "decisions": [],
   "diagnostics": {
-    "issues": [],
+    "issues": [
+      {
+        "file": "docs/hexide-lite/requirements/JUDGE-EVIDENCE.md",
+        "line": 1,
+        "column": 1,
+        "rule": "MISSING_ID",
+        "id": null,
+        "record": null,
+        "section": null,
+        "label": null,
+        "value": "",
+        "allowed": [
+          "a record heading"
+        ],
+        "message": "Found ''; expected ['a record heading'].",
+        "remedy": "Add the required field.",
+        "source": "# Judge evidence: hexide-lite close-hook records",
+        "fix": "Add the required field (line 1)",
+        "edit": null
+      }
+    ],
     "summary": {
       "records": 6,
-      "counts": {},
-      "groups": [],
+      "counts": {
+        "MISSING_ID": 1
+      },
+      "groups": [
+        {
+          "rule": "MISSING_ID",
+          "section": null,
+          "label": null,
+          "allowed": [
+            "a record heading"
+          ],
+          "count": 1,
+          "files": {
+            "docs/hexide-lite/requirements/JUDGE-EVIDENCE.md": [
+              1
+            ]
+          },
+          "remedy": "Add the required field."
+        }
+      ],
       "aliases": {}
     }
   }
