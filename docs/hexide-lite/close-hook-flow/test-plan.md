@@ -80,7 +80,7 @@ The kinds differ only in their evidence step:
 - QA: `qa_pass()`/`qa_findings()`;
 - dev/fix: the proposed `fix_evidence()`.
 
-So one script with an outer switch fits the existing cap of 100 (NFR-HXB-0001). Two separate scripts would come to about 55 each, with the reads duplicated.
+So one script with an outer switch fits the existing cap of 100 (NFR-HXB-0001). Two separate scripts would come to about 70 each, with the reads duplicated.
 
 ## What this replaces
 
