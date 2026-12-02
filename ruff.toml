@@ -1,0 +1,8 @@
+# Formatting only (Rand 2 Dec). No lint rules here; `ruff check` is a separate decision.
+include = ["*.py", "*.pyi"]
+extend-exclude = [
+  # Vendored: installed copies of the judge-jev and plan-anchoring skills, owned upstream; reformatting would fork them.
+  ".claude/skills",
+  ".codex/skills",
+  ".cursor/skills",
+]

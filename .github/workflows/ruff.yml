@@ -1,0 +1,12 @@
+name: ruff
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff@0.17.6 format --check .
