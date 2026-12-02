@@ -6,8 +6,8 @@ Status: design for review (arch-ai, then Rand). No code until Rand approves. Red
 
 | File | What it is |
 |---|---|
-| `dev-fix-close.yaml` → `dev-fix-close.md` | dev/fix beads: 7 decisions, 25 transitions, 9 outcomes |
-| `qa-close.yaml` → `qa-close.md` | QA beads: 7 decisions, 25 transitions, 9 outcomes |
+| `dev-fix-close.yaml` → `dev-fix-close.md` | dev/fix beads: 6 decisions, 21 transitions, 8 outcomes |
+| `qa-close.yaml` → `qa-close.md` | QA beads: 6 decisions, 21 transitions, 8 outcomes |
 | `flow.md.j2` | the sc-compose template that renders either data file as a Mermaid flowchart |
 | `schema.md` | the request: atm-bd-types' `HookRequest` and Evidence, plus the one addition atm-bd-types needs |
 
@@ -24,7 +24,7 @@ CI (`mermaid` job) parses every rendered diagram and fails the build on a parse 
 5. **Only Rand's checks, plus routing:**
    - bead closed, else `BEAD_NOT_CLOSED`;
    - inbox clear, else `INBOX_NOT_CLEAR`;
-   - next ready bead, which is assigned; else done.
+   - done. Assigning the next bead moves to a cron trigger (`cron trigger --phase x`, Rand 12:59; designed later).
 
    Gone from the hook:
    - commit, message and path checks (QA's job);
@@ -47,10 +47,10 @@ The tests live in one pytest module, `plugins/hexide-bd/tests/test_hexide_lite_c
    - Every outcome is reached.
 
    A prototype passes on both files today.
-2. **`test_transition[<file>:<edge id>]`:** 50 cases (25 + 25).
+2. **`test_transition[<file>:<edge id>]`:** 42 cases (21 + 21).
    - Facts are the baseline with `given` applied.
    - A fake `Reads` is built from a small table, input value → fake read. This table is the only hand-written part.
-   - The test runs `decide(HookRequest.parse(stdin), reads)` and compares the reply to the derived outcome: `result`, the `error` id, and for `assign` the command and bead.
+   - The test runs `decide(HookRequest.parse(stdin), reads)` and compares the reply to the derived outcome: `result`, and the `error` id.
    - The expected outcome is not written in the case. It is the terminal reached from the edge's `to` by following later baseline edges.
    - A cross-kind edge is checked against the other file's baseline outcome.
    - No subprocess, clock, sleep or ordering dependency.
@@ -71,10 +71,10 @@ The code and diagram can't drift:
 | Part | Lines |
 |---|---|
 | Imports, `Reads` protocol and value types | 15 |
-| CLI reads: bead and stage, route (stage label + metadata.phase phase file), inbox, next ready + queued | 30 |
-| `decide`: request and give-back, bead, route, evidence, closed, inbox, next | 25 |
+| CLI reads: bead and stage, route (stage label + metadata.phase phase file), inbox | 20 |
+| `decide`: request and give-back, bead, route, evidence, closed, inbox | 20 |
 | Edge: parse stdin, reply | 6 |
-| **One script, both kinds** | **~76** |
+| **One script, both kinds** | **~61** |
 
 The kinds differ only in their evidence step:
 - QA: `qa_pass()`/`qa_findings()`;
@@ -85,7 +85,7 @@ So one script with an outer switch fits the existing cap of 100 (NFR-HXB-0001). 
 ## What this replaces
 
 - **#14** (`hexide_task_close_hook.py`, 203 lines): the ownership, reason-regex, commit/path and QA-dispatch logic is retired. Close #14 unmerged once Rand approves.
-- **#15** (`hexide-lite-task-close-hook.py`, 100 lines): the base for the new script. It already has the typed request, read failures, BEAD_NOT_CLOSED and INBOX_NOT_CLEAR. It gains the stage switch, the evidence step and next-bead assign (REQ-HXB-0004, PR #16).
+- **#15** (`hexide-lite-task-close-hook.py`, 100 lines): the base for the new script. It already has the typed request, read failures, BEAD_NOT_CLOSED and INBOX_NOT_CLEAR. It gains the stage switch and the evidence step.
 
 ## Needs, outside hexide-bd
 
