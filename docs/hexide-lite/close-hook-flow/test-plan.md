@@ -71,7 +71,7 @@ The code and diagram can't drift:
 | Part | Lines |
 |---|---|
 | Imports, `Reads` protocol and value types | 15 |
-| CLI reads: bead and stage, route (phase file + parent chain), inbox, next ready + queued | 30 |
+| CLI reads: bead and stage, route (stage label + metadata.phase phase file), inbox, next ready + queued | 30 |
 | `decide`: request and give-back, bead, route, evidence, closed, inbox, next | 25 |
 | Edge: parse stdin, reply | 6 |
 | **One script, both kinds** | **~76** |
