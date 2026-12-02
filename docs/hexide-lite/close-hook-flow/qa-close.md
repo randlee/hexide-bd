@@ -11,6 +11,8 @@ flowchart TD
   verdict{"report carries one typed verdict (PASS or FINDINGS, sha)?"}
   closed{"bead closed?"}
   inbox{"caller's inbox clear?"}
+  next{"caller's next ready hexide-lite bead?"}
+  assign["handled<br/>atm task assign #lt;caller#gt; #lt;next bead#gt;"]:::ok
   denied-inbox["refused: INBOX_NOT_CLEAR"]:::refused
   dev-fix-flow["see dev-fix-close"]:::ok
   done["pass-through"]:::ok
@@ -39,7 +41,11 @@ flowchart TD
   inbox -->|"read fails"| refused-read
   inbox -->|"unread"| denied-inbox
   inbox -->|"pending ack"| denied-inbox
-  inbox -->|"clear"| done
+  inbox -->|"clear"| next
+  next -->|"read fails"| refused-read
+  next -->|"none"| done
+  next -->|"already queued for the caller"| done
+  next -->|"one"| assign
   classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647
   classDef na fill:#eaecf0,stroke:#475467

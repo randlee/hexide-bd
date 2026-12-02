@@ -1,7 +1,7 @@
 # hexide-lite task.close, dev/fix beads (Rand 09:38-09:55, 2 Dec): the behaviour as data.
 # One flow per bead kind. The diagram (flow.md.j2) and the tests (test-plan.md) read this file.
 hook: hexide-lite task.close (dev/fix)
-records: [REQ-HXB-0002, REQ-HXB-0003, REQ-HXB-0005, REQ-ABL-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
+records: [REQ-HXB-0002, REQ-HXB-0003, REQ-HXB-0004, REQ-HXB-0005, REQ-ABL-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 
 # What the hook reads. Tests fake each one.
 inputs:
@@ -9,8 +9,9 @@ inputs:
   bead: {values: [closed, open, in_progress, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [dev-fix, qa, other-phase, read-fails], read: "bead stage: label + metadata.phase -> ./.atm-bd/phase-<metadata.phase>.toml under the registration cwd (abd-fht; no parent-chain walk)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "atm list --as <caller> --json"}
+  next: {values: [one-ready, none, already-queued, read-fails], read: "bd ready -l hexide-lite --assignee <caller>; atm task list --as <caller>"}
 
-baseline: {request: valid-fixed, bead: closed, route: dev-fix, inbox: clear}
+baseline: {request: valid-fixed, bead: closed, route: dev-fix, inbox: clear, next: one-ready}
 
 start: request
 
@@ -53,7 +54,14 @@ decisions:
       - {id: inbox.fails, when: "read fails", given: {inbox: read-fails}, to: refused-read, records: [REQ-ABL-0006]}
       - {id: inbox.unread, when: "unread", given: {inbox: unread}, to: denied-inbox, records: [REQ-HXB-0003]}
       - {id: inbox.pending, when: "pending ack", given: {inbox: pending-ack}, to: denied-inbox, records: [REQ-HXB-0003]}
-      - {id: inbox.clear, when: "clear", baseline: true, to: done}
+      - {id: inbox.clear, when: "clear", baseline: true, to: next}
+  - id: next
+    ask: "caller's next ready hexide-lite bead?"
+    edges:
+      - {id: next.fails, when: "read fails", given: {next: read-fails}, to: refused-read, records: [REQ-ABL-0006]}
+      - {id: next.none, when: "none", given: {next: none}, to: done, records: [REQ-HXB-0004]}
+      - {id: next.queued, when: "already queued for the caller", given: {next: already-queued}, to: done, records: [REQ-HXB-0004]}
+      - {id: next.one, when: "one", baseline: true, to: assign, records: [REQ-HXB-0004]}
 
 # No outcome launches or stops an agent (REQ-HXB-0005).
 outcomes:
@@ -64,4 +72,5 @@ outcomes:
   refused-evidence: {result: refused, error: FIX_EVIDENCE (proposed)}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED}
   denied-inbox: {result: refused, error: INBOX_NOT_CLEAR}
+  assign: {result: handled, actions: ["atm task assign <caller> <next bead>"]}
   done: {result: pass-through}
