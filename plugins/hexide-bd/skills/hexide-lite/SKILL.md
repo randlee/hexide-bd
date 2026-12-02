@@ -8,6 +8,14 @@ description: Lead-run hexide waves on the existing ATM team, with no cron and no
 
 hexide-swarm without its automation: the lead dispatches by hand to the team that already exists. For small waves. The rules are hexide-swarm's (`../hexide-swarm/references/` in this plugin); this file is only what differs.
 
+## Phase registration and end
+
+At phase start, use the phase's profile manifest to register each declared task hook for **every team on the phase**, with `--cwd` set to the repository root. A hook registration is keyed by `(team, phase, hook)`; there is no global hook. Start each declared cron schedule for each team, keyed by `(team, phase, name)`, with the same repository root as its cwd. The current hexide-lite profile declares no cron schedule, so it has none to start. Use the per-team start mechanism once its ATM interface is available; its command syntax is still being settled with atm-bd-lite.
+
+A phase hook is not applicable unless `./.atm-bd/phase-<phase>.toml` exists relative to the registered cwd and the task id is a bead in that repository's database. This prevents a registration for one repository from handling another repository's task.
+
+At phase end, disable the phase's hook registrations and end any cron schedules **for each team on the phase**, using the per-team end mechanism. Do not assume ending one team's registrations affects another team. The exact per-team command syntax is still being settled with atm-bd-lite.
+
 ## Wave
 
 1. **Worktree.** One per wave: a new branch cut from the pushed top of the stack. Record the base commit.

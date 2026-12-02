@@ -13,9 +13,14 @@ The wave-0 (scratch) build is written beside planning, on the integration branch
 3. The trunk is merged into the integration branch, which already holds the wave-0 work.
 4. The start signal is given: `/hexide-swarm start`.
 5. The planner pours the wave-1 formula: the wave's dev beads, one module per bead, with their edges, and the wave's QA and report beads.
-6. The planner launches the first architect, `hex-arch-1`, with the start script.
+6. For every team on the phase, register every hook declared by the phase's profile, and start each declared cron schedule. Set `--cwd` to the repository root for each registration and schedule. Hook registrations are keyed by `(team, phase, hook)` and cron schedules by `(team, phase, name)`; there is no global hook. Profiles that declare no cron have no schedule to start. The per-team start commands are being settled with atm-bd-lite and are not yet specified here.
+7. The planner launches the first architect, `hex-arch-1`, with the start script.
 
-After step 6, `bd ready` returns work and the cron launches and assigns each ready bead's assignee, at most one agent per module.
+A phase hook is not applicable unless `./.atm-bd/phase-<phase>.toml` exists relative to its registered cwd and the task id is a bead in that repository's database. After step 7, where the profile has a dispatch cron, `bd ready` returns work and the cron launches and assigns each ready bead's assignee, at most one agent per module.
+
+## Phase end
+
+For every team on the phase, disable that phase's hook registrations and end its cron schedules. These are per-team operations: ending one team's hooks or schedules does not end another team's. The per-team end commands are being settled with atm-bd-lite and are not yet specified here.
 
 ## Record updates after the transition
 
@@ -27,4 +32,4 @@ The phase file (`.atm-bd/phase-<x>.toml`, naming the Hexide profile), the intent
 
 ## Status
 
-Steps 5 and 6 need the pour and the architect start, and dispatch needs the Hexide atm-bd profile; all are **not written yet** (`../../hexide-swarm/references/scripts-needed.md`).
+Steps 5–7 need the pour, per-team registration and architect start, and dispatch needs the Hexide atm-bd profile; all are **not written yet** (`../../hexide-swarm/references/scripts-needed.md`).
