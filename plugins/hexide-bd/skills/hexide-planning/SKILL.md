@@ -33,7 +33,7 @@ If a CLI is missing or not on PATH: **read `references/installation-and-troubles
 
 ## Step 2 — Create the phase
 
-Names are in `references/naming.md`.
+Names are in `references/naming.md`. Record ids (REQ, NFR, ADR, from hexide-bd or atm-bd) are looked up as `references/records.md` says.
 
 1. Create the phase epic in beads.
 2. Create the plan branch and its worktree off the trunk.
