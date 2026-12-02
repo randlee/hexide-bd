@@ -1,0 +1,5 @@
+schema_version = "1.0.0"
+[[sources]]
+root = "docs"
+include = ["hexide-bd/requirements/*.md", "hexide-lite/requirements/*.md", "hexide-bd/adr/*.md", "hexide-lite/adr/*.md"]
+exclude = []
