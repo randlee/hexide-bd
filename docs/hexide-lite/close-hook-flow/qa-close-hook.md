@@ -14,18 +14,18 @@ flowchart TD
   commit{"commit checks in the worktree"}
   inbox{"caller's inbox clear?"}
   dispatch{"next ready bead for the caller; QA checks this close unblocked"}
-  handled-both["handled<br/>task.close + task.assign next + task.assign check"]
-  handled-check["handled<br/>task.close + task.assign check (qa-check, head = origin/#lt;branch#gt; now)"]
-  handled-close-only["handled<br/>task.close"]
-  handled-next["handled<br/>task.close + task.assign next (dev-assignment)"]
-  not-applicable["not-applicable"]
-  refused-brief["refused: BEAD.BRIEF"]
-  refused-commit["refused: COMMIT.*"]
-  refused-inbox["refused: INBOX.NOT_CLEAR"]
-  refused-not-yours["refused: BEAD.NOT_YOURS"]
-  refused-open["refused: BEAD.OPEN"]
-  refused-read["refused: COMMAND.FAILED"]
-  refused-reason["refused: BEAD.REASON"]
+  handled-both["handled<br/>task.close + task.assign next + task.assign check"]:::ok
+  handled-check["handled<br/>task.close + task.assign check (qa-check, head = origin/#lt;branch#gt; now)"]:::ok
+  handled-close-only["handled<br/>task.close"]:::ok
+  handled-next["handled<br/>task.close + task.assign next (dev-assignment)"]:::ok
+  not-applicable["not-applicable"]:::na
+  refused-brief["refused: BEAD.BRIEF"]:::refused
+  refused-commit["refused: COMMIT.*"]:::refused
+  refused-inbox["refused: INBOX.NOT_CLEAR"]:::refused
+  refused-not-yours["refused: BEAD.NOT_YOURS"]:::refused
+  refused-open["refused: BEAD.OPEN"]:::refused
+  refused-read["refused: COMMAND.FAILED"]:::refused
+  refused-reason["refused: BEAD.REASON"]:::refused
   applies -->|"other hook"| not-applicable
   applies -->|"no task id"| not-applicable
   applies -->|"phase not hexide-lite"| not-applicable
@@ -69,4 +69,4 @@ flowchart TD
   classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647
   classDef na fill:#eaecf0,stroke:#475467
-  class handled-both ok  class handled-check ok  class handled-close-only ok  class handled-next ok  class not-applicable na  class refused-brief refused  class refused-commit refused  class refused-inbox refused  class refused-not-yours refused  class refused-open refused  class refused-read refused  class refused-reason refused```
+```

@@ -225,3 +225,5 @@ __marimo__/
 # Generated Raptor database (plugins/hexide-bd/skills/hexide-planning/references/records.md)
 .sc/raptor/
 .sc/judge-jev/author/
+node_modules/
+.sc-compose/

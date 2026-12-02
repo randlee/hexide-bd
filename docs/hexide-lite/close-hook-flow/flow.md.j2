@@ -9,11 +9,10 @@ Rendered by sc-compose from `{{ hook_file }}` with `flow.md.j2`. Do not edit; ed
 flowchart TD
   start(["{{ hook }}"]) --> {{ start }}
 {% for d in decisions %}  {{ d.id }}{"{{ d.ask | replace("<", "#lt;") | replace(">", "#gt;") }}"}
-{% endfor %}{% for id, o in outcomes | items %}  {{ id }}["{{ o.result }}{% if o.error %}: {{ o.error }}{% endif %}{% if o.message %}: {{ o.message }}{% endif %}{% if o.actions %}<br/>{{ o.actions | join(' + ') | replace("<", "#lt;") | replace(">", "#gt;") }}{% endif %}"]
+{% endfor %}{% for id, o in outcomes | items %}  {{ id }}["{{ o.result }}{% if o.error %}: {{ o.error }}{% endif %}{% if o.message %}: {{ o.message }}{% endif %}{% if o.actions %}<br/>{{ o.actions | join(' + ') | replace("<", "#lt;") | replace(">", "#gt;") }}{% endif %}"]:::{{ "refused" if o.result == "refused" else ("na" if o.result == "not-applicable" else "ok") }}
 {% endfor %}{% for d in decisions %}{% for e in d.edges %}  {{ d.id }} -->|"{{ e.when | replace("<", "#lt;") | replace(">", "#gt;") }}"| {{ e.to }}
 {% endfor %}{% endfor %}  classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647
   classDef na fill:#eaecf0,stroke:#475467
-{% for id, o in outcomes | items %}  class {{ id }} {% if o.result == "refused" %}refused{% elif o.result == "not-applicable" %}na{% else %}ok{% endif %}
-{% endfor %}
 ```
+

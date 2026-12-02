@@ -12,12 +12,12 @@ flowchart TD
   owns{"profile is hexide-lite and chain reaches the phase root?"}
   closed{"bead status is closed?"}
   inbox{"caller's inbox clear?"}
-  accepted["pass-through"]
-  not-applicable["not-applicable"]
-  refused-inbox["refused: INBOX_NOT_CLEAR"]
-  refused-not-closed["refused: BEAD_NOT_CLOSED"]
-  refused-read["refused: CACHE_UNAVAILABLE"]
-  refused-request["refused: REQUEST_INVALID"]
+  accepted["pass-through"]:::ok
+  not-applicable["not-applicable"]:::na
+  refused-inbox["refused: INBOX_NOT_CLEAR"]:::refused
+  refused-not-closed["refused: BEAD_NOT_CLOSED"]:::refused
+  refused-read["refused: CACHE_UNAVAILABLE"]:::refused
+  refused-request["refused: REQUEST_INVALID"]:::refused
   parse -->|"malformed"| refused-request
   parse -->|"valid"| bead
   bead -->|"task id is not a bead"| not-applicable
@@ -41,4 +41,4 @@ flowchart TD
   classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647
   classDef na fill:#eaecf0,stroke:#475467
-  class accepted ok  class not-applicable na  class refused-inbox refused  class refused-not-closed refused  class refused-read refused  class refused-request refused```
+```
