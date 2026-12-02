@@ -10,6 +10,7 @@ each qa-check this close unblocked (metadata.checks), at the worktree's pushed h
 """
 
 TIMEOUT_MS = 2500
+CLEARED = "task_complete task_op parent_message_id thread_mode placement origin_message_id origin_timestamp acknowledges_message_id activity_observation caller_chat_id".split()
 
 import json, re, subprocess, sys, tomllib
 from pathlib import Path
@@ -37,22 +38,30 @@ def meta_of(bead):
     return {**(feature.get("metadata") or {}), **(bead.get("metadata") or {})}
 
 
+def ok(*cmd, cwd, capture_output=False):
+    return subprocess.run(cmd, cwd=cwd, capture_output=capture_output).returncode == 0
+
+
+def inside(file, paths):
+    return any(
+        file == p.rstrip("/") or file.startswith(p.rstrip("/") + "/") for p in paths
+    )
+
+
 def check_commit(bead_id, sha, meta):
     wt, paths = meta.get("worktree"), meta.get("paths") or []
     if not wt or not paths:
         raise Refuse(
             "BEAD.BRIEF: no worktree (wave bead) or paths (crate feature); ask the lead"
         )
-    if subprocess.run(
-        ["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=wt, capture_output=True
-    ).returncode:
+    if not ok(
+        "git", "cat-file", "-e", f"{sha}^{{commit}}", cwd=wt, capture_output=True
+    ):
         raise Refuse(
             f"COMMIT.UNKNOWN: {sha} is not a commit in {wt}; put the full sha of your pushed commit in the close reason"
         )
     branch = run("git", "rev-parse", "--abbrev-ref", "HEAD", cwd=wt)
-    if subprocess.run(
-        ["git", "merge-base", "--is-ancestor", sha, f"origin/{branch}"], cwd=wt
-    ).returncode:
+    if not ok("git", "merge-base", "--is-ancestor", sha, f"origin/{branch}", cwd=wt):
         raise Refuse(
             f"COMMIT.NOT_PUSHED: push {sha[:8]} to origin/{branch}, then close again"
         )
@@ -61,16 +70,8 @@ def check_commit(bead_id, sha, meta):
         raise Refuse(
             f"COMMIT.MESSAGE: first line '{bead_id}: <title>' and trailer 'Bead: {bead_id}' are required"
         )
-    outside = [
-        f
-        for f in run(
-            "git", "show", "--format=", "--name-only", sha, cwd=wt
-        ).splitlines()
-        if f
-        and not any(
-            f == p.rstrip("/") or f.startswith(p.rstrip("/") + "/") for p in paths
-        )
-    ]
+    files = run("git", "show", "--format=", "--name-only", sha, cwd=wt).splitlines()
+    outside = [f for f in files if f and not inside(f, paths)]
     if outside:
         raise Refuse(f"COMMIT.OUTSIDE_MODULE: {outside}; commit only {paths}")
 
@@ -148,13 +149,10 @@ def under_root(bead, root):
 
 def assign_action(envelope, bead, custom):
     meta, req = meta_of(bead), dict(envelope["request"])
-    values = {
+    values = {k: meta.get(k) for k in ("base_commit", "module", "commands")} | {
         "task_id": bead["id"],
         "worktree_path": meta.get("worktree"),
-        "base_commit": meta.get("base_commit"),
-        "module": meta.get("module"),
         "paths": ", ".join(meta.get("paths") or []),
-        "commands": meta.get("commands"),
         "lead": custom["lead"],
         "retry_limit": custom["retry_limit"],
     }
@@ -171,18 +169,7 @@ def assign_action(envelope, bead, custom):
             head=head,
         )
         template = template.parent / "qa-check.xml.j2"
-    for f in (
-        "task_complete",
-        "task_op",
-        "parent_message_id",
-        "thread_mode",
-        "placement",
-        "origin_message_id",
-        "origin_timestamp",
-        "acknowledges_message_id",
-        "activity_observation",
-        "caller_chat_id",
-    ):
+    for f in CLEARED:
         req.pop(f, None)
     req.update(
         caller_identity=custom["lead"],
@@ -221,10 +208,6 @@ def hook(envelope):
     caller = envelope["caller"]["identity"]
     try:
         bead = show(task)
-    except Refuse:
-        # Escalation tasks without a bead are outside this hook.
-        return {"result": "not-applicable"}
-    try:
         mine = (
             bead.get("issue_type") == "task"
             and "hexide-lite" in (bead.get("labels") or [])
