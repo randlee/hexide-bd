@@ -8,6 +8,14 @@ description: Lead-run hexide waves on the existing ATM team, with no cron and no
 
 hexide-swarm without its automation: the lead dispatches by hand to the team that already exists. For small waves. The rules are hexide-swarm's (`../hexide-swarm/references/` in this plugin); this file is only what differs.
 
+## Phase registration and end
+
+At phase start, run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for the team, plugin, hooks and cron; runs the start checks; and calls the plugin's start only after all checks pass. Phase registration follows the plugin's start: each declared task hook is registered for **the phase file's team**, with `--cwd` set to the repository root. A hook registration is keyed by `(team, phase, hook)`; there is no global hook. Each declared cron schedule starts for that team, keyed by `(team, phase, name)`, with the same repository root as its cwd. The current hexide-lite profile declares no cron schedule, so it has none to start.
+
+A phase hook is not applicable unless the task id is a bead in the database of the registered cwd, the bead has a stage: label, and the phase named in the bead's metadata phase has a phase file in that cwd's .atm-bd/. Hooks do not walk the parent chain and never use the caller's current directory.
+
+At phase end, run `atm-bd stop --phase <x>`. It reads the same phase config, disables the phase's hook registrations and ends any cron schedules **for the phase file's team**, then calls the plugin's stop. A phase config names one team; a second team needs its own phase file and its own start and stop (ADR-ABD-0001). Both commands are safe to run twice; restart with start after stop. There is no pause command.
+
 ## Wave
 
 1. **Worktree.** One per wave: a new branch cut from the pushed top of the stack. Record the base commit.
@@ -37,3 +45,8 @@ hexide-swarm without its automation: the lead dispatches by hand to the team tha
 ## Not in hexide-lite
 
 No cron, launch or stop step, pool table, per-wave architect teammate, or decision-bead feature; decisions go to the architect by ATM. The close hook does not check the dev's inbox, because reading it would mark messages read. The template's step h asks the dev to clear it.
+
+## Related documents
+
+- [ADR-ABD-0001](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/adr/ADR-ABD-0001.md)
+- [REQ-ABD-0001](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/requirements/REQ-ABD-0001.md), [REQ-ABD-0002](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/requirements/REQ-ABD-0002.md), [REQ-ABD-0003](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/requirements/REQ-ABD-0003.md), [REQ-ABD-0004](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/requirements/REQ-ABD-0004.md)
