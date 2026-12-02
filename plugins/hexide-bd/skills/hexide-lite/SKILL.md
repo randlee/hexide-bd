@@ -10,11 +10,11 @@ hexide-swarm without its automation: the lead dispatches by hand to the team tha
 
 ## Phase registration and end
 
-At phase start, use the phase's profile manifest to register each declared task hook for **every team on the phase**, with `--cwd` set to the repository root. A hook registration is keyed by `(team, phase, hook)`; there is no global hook. Start each declared cron schedule for each team, keyed by `(team, phase, name)`, with the same repository root as its cwd. The current hexide-lite profile declares no cron schedule, so it has none to start. Use the per-team start mechanism once its ATM interface is available; its command syntax is still being settled with atm-bd-lite.
+At phase start, run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for the team, plugin, hooks and cron; runs the start checks; and calls the plugin's start only after all checks pass. Phase registration follows the plugin's start: each declared task hook is registered for **every team on the phase**, with `--cwd` set to the repository root. A hook registration is keyed by `(team, phase, hook)`; there is no global hook. Each declared cron schedule starts for each team, keyed by `(team, phase, name)`, with the same repository root as its cwd. The current hexide-lite profile declares no cron schedule, so it has none to start.
 
 A phase hook is not applicable unless `./.atm-bd/phase-<phase>.toml` exists relative to the registered cwd and the task id is a bead in that repository's database. This prevents a registration for one repository from handling another repository's task.
 
-At phase end, disable the phase's hook registrations and end any cron schedules **for each team on the phase**, using the per-team end mechanism. Do not assume ending one team's registrations affects another team. The exact per-team command syntax is still being settled with atm-bd-lite.
+At phase end, run `atm-bd stop --phase <x>`. It reads the same phase config, disables the phase's hook registrations and ends any cron schedules **for each team on the phase**, then calls the plugin's stop. Both commands are safe to run twice; restart with start after stop. There is no pause command.
 
 ## Wave
 
@@ -45,3 +45,8 @@ At phase end, disable the phase's hook registrations and end any cron schedules 
 ## Not in hexide-lite
 
 No cron, launch or stop step, pool table, per-wave architect teammate, or decision-bead feature; decisions go to the architect by ATM. The close hook does not check the dev's inbox, because reading it would mark messages read. The template's step h asks the dev to clear it.
+
+## Related documents
+
+- [ADR-ABD-0001](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/adr/ADR-ABD-0001.md)
+- [REQ-ABD-0001](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/requirements/REQ-ABD-0001.md), [REQ-ABD-0002](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/requirements/REQ-ABD-0002.md), [REQ-ABD-0003](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/requirements/REQ-ABD-0003.md), [REQ-ABD-0004](https://github.com/randlee/atm-bd/blob/1ed78a8/docs/atm-bd/requirements/REQ-ABD-0004.md)
