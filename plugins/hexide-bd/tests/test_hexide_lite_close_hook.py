@@ -245,3 +245,27 @@ def test_cli_distinguishes_unknown_bead_from_read_failure(monkeypatch):
     assert hook.CliReads().bead("missing") == hook.ReadFailure(
         "bead", "database unavailable"
     )
+
+
+def test_foreign_repository_task_is_not_applicable(monkeypatch):
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        return type(
+            "Result",
+            (),
+            {
+                "returncode": 1,
+                "stdout": json.dumps(
+                    {"error": "no issues found matching the provided IDs"}
+                ),
+                "stderr": "",
+            },
+        )()
+
+    monkeypatch.setattr(hook.subprocess, "run", run)
+    req = HookRequest.parse(request_json("foreign-123"))
+    reply = hook.decide(req, hook.CliReads())
+    assert json.loads(reply.to_json(Hook.TASK_CLOSE)) == {"result": "not-applicable"}
+    assert calls == [["bd", "show", "foreign-123", "--json"]]
