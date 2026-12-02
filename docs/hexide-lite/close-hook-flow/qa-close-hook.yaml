@@ -1,0 +1,108 @@
+# hexide-lite task.close hook with QA-check dispatch (PR #14): the behaviour as data.
+# The diagram (flow.mmd.j2) and the tests (test-plan.md) both read this file.
+hook: hexide_task_close_hook
+script: plugins/hexide-bd/skills/hexide-lite/scripts/hexide_task_close_hook.py
+records: [REQ-HXB-0001, REQ-HXB-0002, REQ-HXB-0003, REQ-HXB-0004, REQ-HXB-0005, REQ-ABL-0003, REQ-ABL-0004, REQ-ABL-0006]
+
+inputs:
+  envelope: {values: [task-close, other-hook, no-task-id]}
+  phase: {values: [hexide-lite, other-profile, missing], read: ".atm-bd/phase-<phase>.toml + profile.toml"}
+  bead: {values: [hexide-lite-task, not-a-bead, not-a-task, no-label, outside-root], read: "bd show (bead, then parent walk)"}
+  owner: {values: [caller, other-agent]}
+  status: {values: [closed, open, blocked-partial, blocked-no-notes]}
+  kind: {values: [fix, qa-check]}
+  reason: {values: [fixed-at-sha, not-reproducible, verified-at-sha, failed-bead, other]}
+  brief: {values: [complete, no-worktree-or-paths], read: "bead + parent feature metadata"}
+  commit: {values: [ok, unknown, not-pushed, bad-message, outside-paths], read: "git in the worktree"}
+  inbox: {values: [clear, unread, pending-ack, read-fails], read: "atm list --pending-ack --as <caller> --json"}
+  next: {values: [one-ready, none, already-queued, read-fails], read: "bd ready -l hexide-lite --assignee <caller>; atm task list"}
+  checks: {values: [none, one-unblocked, other-fix], read: "bd ready -l qa-check, metadata.checks == task"}
+
+baseline: {envelope: task-close, phase: hexide-lite, bead: hexide-lite-task, owner: caller, status: closed, kind: fix,
+           reason: fixed-at-sha, brief: complete, commit: ok, inbox: clear, next: one-ready, checks: one-unblocked}
+
+start: applies
+
+decisions:
+  - id: applies
+    ask: "task.close, phase runs hexide-lite, task id given?"
+    edges:
+      - {id: applies.hook, when: "other hook", given: {envelope: other-hook}, to: not-applicable}
+      - {id: applies.task, when: "no task id", given: {envelope: no-task-id}, to: not-applicable}
+      - {id: applies.profile, when: "phase not hexide-lite", given: {phase: other-profile}, to: not-applicable, records: [REQ-ABL-0004]}
+      - {id: applies.phase-missing, when: "phase file unreadable", given: {phase: missing}, to: not-applicable}
+      - {id: applies.yes, when: "yes", baseline: true, to: mine}
+  - id: mine
+    ask: "a hexide-lite task bead under the phase root?"
+    edges:
+      - {id: mine.not-a-bead, when: "bd show fails", given: {bead: not-a-bead}, to: not-applicable, records: [REQ-ABL-0006]}
+      - {id: mine.type, when: "not a task", given: {bead: not-a-task}, to: not-applicable}
+      - {id: mine.label, when: "no hexide-lite label", given: {bead: no-label}, to: not-applicable}
+      - {id: mine.root, when: "parent chain misses root", given: {bead: outside-root}, to: not-applicable, records: [REQ-ABL-0003]}
+      - {id: mine.yes, when: "yes", baseline: true, to: owner}
+  - id: owner
+    ask: "bead assigned to the caller?"
+    edges:
+      - {id: owner.other, when: "other agent", given: {owner: other-agent}, to: refused-not-yours}
+      - {id: owner.yes, when: "caller", baseline: true, to: status}
+  - id: status
+    ask: "bead status"
+    edges:
+      - {id: status.partial, when: "blocked with '## Not done'", given: {status: blocked-partial}, to: inbox}
+      - {id: status.open, when: "open", given: {status: open}, to: refused-open, records: [REQ-HXB-0002]}
+      - {id: status.blocked, when: "blocked, no notes", given: {status: blocked-no-notes}, to: refused-open, records: [REQ-HXB-0002]}
+      - {id: status.closed, when: "closed", baseline: true, to: kind}
+  - id: kind
+    ask: "qa-check bead?"
+    edges:
+      - {id: kind.qa-verified, when: "qa-check, 'verified at <sha>'", given: {kind: qa-check, reason: verified-at-sha}, to: inbox}
+      - {id: kind.qa-failed, when: "qa-check, 'failed: <bead>'", given: {kind: qa-check, reason: failed-bead}, to: inbox}
+      - {id: kind.qa-other, when: "qa-check, other reason", given: {kind: qa-check, reason: other}, to: refused-reason}
+      - {id: kind.fix, when: "fix bead", baseline: true, to: reason}
+  - id: reason
+    ask: "close reason"
+    edges:
+      - {id: reason.not-reproducible, when: "'not_reproducible: ...'", given: {reason: not-reproducible}, to: inbox}
+      - {id: reason.other, when: "other", given: {reason: other}, to: refused-reason}
+      - {id: reason.fixed, when: "'fixed at <sha>'", baseline: true, to: commit}
+  - id: commit
+    ask: "commit checks in the worktree"
+    edges:
+      - {id: commit.brief, when: "no worktree or paths", given: {brief: no-worktree-or-paths}, to: refused-brief}
+      - {id: commit.unknown, when: "sha not a commit", given: {commit: unknown}, to: refused-commit}
+      - {id: commit.not-pushed, when: "not on origin/<branch>", given: {commit: not-pushed}, to: refused-commit}
+      - {id: commit.message, when: "subject or trailer wrong", given: {commit: bad-message}, to: refused-commit}
+      - {id: commit.outside, when: "path outside metadata.paths", given: {commit: outside-paths}, to: refused-commit, records: [REQ-HXB-0001]}
+      - {id: commit.ok, when: "ok", baseline: true, to: inbox}
+  - id: inbox
+    ask: "caller's inbox clear?"
+    edges:
+      - {id: inbox.fails, when: "read fails", given: {inbox: read-fails}, to: refused-read}
+      - {id: inbox.unread, when: "unread > 0", given: {inbox: unread}, to: refused-inbox, records: [REQ-HXB-0003]}
+      - {id: inbox.pending, when: "pending ack > 0", given: {inbox: pending-ack}, to: refused-inbox, records: [REQ-HXB-0003]}
+      - {id: inbox.clear, when: "clear", baseline: true, to: dispatch}
+  - id: dispatch
+    ask: "next ready bead for the caller; QA checks this close unblocked"
+    edges:
+      - {id: dispatch.read-fails, when: "read fails", given: {next: read-fails}, to: refused-read}
+      - {id: dispatch.none, when: "no next, no checks", given: {next: none, checks: none}, to: handled-close-only, records: [REQ-HXB-0004]}
+      - {id: dispatch.queued, when: "next already queued, no checks", given: {next: already-queued, checks: none}, to: handled-close-only, records: [REQ-HXB-0004]}
+      - {id: dispatch.next-only, when: "next, no checks", given: {checks: none}, to: handled-next, records: [REQ-HXB-0004]}
+      - {id: dispatch.check-only, when: "no next, a check", given: {next: none}, to: handled-check}
+      - {id: dispatch.other-fix, when: "check belongs to another fix", given: {checks: other-fix, next: none}, to: handled-close-only}
+      - {id: dispatch.both, when: "next and a check", baseline: true, to: handled-both, records: [REQ-HXB-0004]}
+
+# No outcome launches or stops an agent (REQ-HXB-0005).
+outcomes:
+  not-applicable: {result: not-applicable}
+  refused-not-yours: {result: refused, message: "BEAD.NOT_YOURS"}
+  refused-open: {result: refused, message: "BEAD.OPEN"}
+  refused-reason: {result: refused, message: "BEAD.REASON"}
+  refused-brief: {result: refused, message: "BEAD.BRIEF"}
+  refused-commit: {result: refused, message: "COMMIT.*"}
+  refused-inbox: {result: refused, message: "INBOX.NOT_CLEAR"}
+  refused-read: {result: refused, message: "COMMAND.FAILED"}
+  handled-close-only: {result: handled, actions: [task.close]}
+  handled-next: {result: handled, actions: [task.close, "task.assign next (dev-assignment)"]}
+  handled-check: {result: handled, actions: [task.close, "task.assign check (qa-check, head = origin/<branch> now)"]}
+  handled-both: {result: handled, actions: [task.close, "task.assign next", "task.assign check"]}
