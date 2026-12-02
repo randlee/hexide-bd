@@ -2,26 +2,18 @@
 Settings: .atm-bd/phase-<x>.toml (profile = "hexide-lite", profile_path, lead, root) and the profile.toml it names.
 Applies only when the phase runs hexide-lite and the bead's parent chain reaches the phase root; else not-applicable.
 
-A dev closes with `atm task close <bead> completed ...`; this decides. In order:
-  1. the bead is the caller's and is closed ("fixed at <sha>" / "not_reproducible: <evidence>"), or blocked with
-     "## Not done" in its notes (partial); for a sha: pushed, subject "<bead>: ", trailer "Bead: <bead>", paths inside
-     the crate feature's metadata.paths;
-  2. the caller has no unread messages and no pending acks;
-  3. then the caller's next ready hexide-lite bead is assigned in the same reply (task.assign action), and so is
-     every qa-check bead the closed bead just unblocked (metadata.checks == this bead), to its assignee, with the
-     wave worktree's pushed head at dispatch time (never the fix commit: others may have pushed on top).
-A qa-check bead closes "verified at <head sha>" or "failed: <new finding bead>"; no commit is checked.
+`atm task close <bead> completed ...` is decided in order: 1. the bead is the caller's and closed ("fixed at <sha>":
+pushed, subject "<bead>: ", trailer "Bead: <bead>", paths inside the feature's metadata.paths; "not_reproducible: ..."),
+or blocked with "## Not done" (partial); a qa-check bead closes "verified at <sha>" or "failed: <bead>", no commit.
+2. the caller has no unread messages or pending acks. 3. the reply assigns the caller's next ready hexide-lite bead and
+each qa-check this close unblocked (metadata.checks), at the worktree's pushed head now, never the fix commit.
 """
 TIMEOUT_MS = 2500
 
 import copy, json, re, subprocess, sys, tomllib
 from pathlib import Path
 
-
-
-class Refuse(Exception):
-    pass
-
+class Refuse(Exception): pass
 
 def run(*cmd, cwd=None):
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=2)
@@ -29,15 +21,12 @@ def run(*cmd, cwd=None):
         raise Refuse(f"COMMAND.FAILED: {' '.join(cmd)}: {(p.stderr or p.stdout).strip()}")
     return p.stdout.strip()
 
-
 def show(bead):
     return json.loads(run("bd", "show", bead, "--json"))[0]
-
 
 def meta_of(bead):
     feature = show(bead["parent"]) if bead.get("parent") else {}
     return {**(feature.get("metadata") or {}), **(bead.get("metadata") or {})}
-
 
 def check_commit(bead_id, sha, meta):
     wt, paths = meta.get("worktree"), meta.get("paths") or []
@@ -55,7 +44,6 @@ def check_commit(bead_id, sha, meta):
                if f and not any(f == p.rstrip("/") or f.startswith(p.rstrip("/") + "/") for p in paths)]
     if outside:
         raise Refuse(f"COMMIT.OUTSIDE_MODULE: {outside}; commit only {paths}")
-
 
 def check_bead(bead, caller):
     if bead.get("assignee") != caller:
@@ -77,22 +65,18 @@ def check_bead(bead, caller):
         raise Refuse("BEAD.REASON: close reason must be 'fixed at <sha>' or 'not_reproducible: <evidence>'")
     check_commit(bead["id"], m.group(1), meta)
 
-
 def check_inbox(caller):
     counts = json.loads(run("atm", "list", "--pending-ack", "--as", caller, "--json"))["bucket_counts"]
     if counts.get("unread") or counts.get("pending_ack"):
         raise Refuse(f"INBOX.NOT_CLEAR: {counts.get('unread')} unread, {counts.get('pending_ack')} pending ack; "
                      "read and ack them, then close again")
 
-
 def phase_file(phase):
     """The phase's settings from its phase file and the profile.toml it names; None unless it runs hexide-lite."""
     try:
         data = tomllib.loads((Path.cwd() / ".atm-bd" / f"phase-{phase}.toml").read_text())
-        if data.get("profile") != "hexide-lite":
-            return None
-        profile_path = Path.cwd() / data["profile_path"]
-        profile = tomllib.loads(profile_path.read_text())
+        profile_path = Path.cwd() / data["profile_path"] if data.get("profile") == "hexide-lite" else None
+        profile = tomllib.loads(profile_path.read_text()) if profile_path else {}
     except (OSError, KeyError, tomllib.TOMLDecodeError):
         return None
     if profile.get("name") != "hexide-lite":
@@ -101,18 +85,13 @@ def phase_file(phase):
             "assignment": profile_path.parent / profile["templates"]["assignment"],
             "retry_limit": profile.get("params", {}).get("retry_limit", "10 tries, 1 minute apart")}
 
-
 def under_root(bead, root):
     """The bead belongs to the phase when its parent chain reaches the phase root."""
     for _ in range(6):
-        parent = bead.get("parent")
-        if not parent:
-            return False
-        if parent == root:
-            return True
-        bead = show(parent)
+        if not bead.get("parent") or bead["parent"] == root:
+            return bead.get("parent") == root
+        bead = show(bead["parent"])
     return False
-
 
 def assign_action(envelope, bead, custom):
     meta, req = meta_of(bead), copy.deepcopy(envelope["request"])
@@ -135,7 +114,6 @@ def assign_action(envelope, bead, custom):
                                             "raw_file_bytes": list(template.read_bytes()), "input_defaults": {},
                                             "var_file_values": values, "explicit_values": {}, "environment_values": {}}})
     return {"command": "task.assign", "as": custom["lead"], "request": req}
-
 
 def hook(envelope):
     req, custom = envelope.get("request", {}), phase_file(envelope.get("phase"))
@@ -167,7 +145,6 @@ def hook(envelope):
     except (Refuse, subprocess.TimeoutExpired, ValueError, KeyError) as e:
         return {"result": "refused", "message": str(e)}
     return {"result": "handled", "atm-action": actions}
-
 
 if __name__ == "__main__":
     print(json.dumps(hook(json.load(sys.stdin))))

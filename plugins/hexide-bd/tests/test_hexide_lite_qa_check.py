@@ -93,3 +93,31 @@ def test_a_check_closes_verified_or_failed(env, reason, result):
     beads["p.ty.2"] = dict(CHECK, status="closed", close_reason=reason)
     state["ready_checks"] = []
     assert hook.hook(envelope("p.ty.2", "quality-mgr"))["result"] == result
+
+
+@pytest.mark.parametrize("phase_profile,profile_name,applies", [("hexide-lite", "hexide-lite", True),
+                                                               ("atm-bd-lite", "hexide-lite", False),
+                                                               ("hexide-lite", "other", False)])
+def test_phase_file_applies_only_to_hexide_lite(monkeypatch, tmp_path, phase_profile, profile_name, applies):
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / "prof").mkdir()
+    (tmp_path / ".atm-bd" / "phase-x.toml").write_text(
+        f'profile = "{phase_profile}"\nprofile_path = "prof/profile.toml"\nroot = "p"\nlead = "lead"\n')
+    (tmp_path / "prof" / "profile.toml").write_text(f'name = "{profile_name}"\n[templates]\nassignment = "t.j2"\n')
+    monkeypatch.chdir(tmp_path)
+    got = hook.phase_file("x")
+    assert (got is not None) == applies
+    if applies:
+        assert got["root"] == "p" and got["assignment"] == tmp_path / "prof" / "t.j2"
+
+
+def test_phase_file_missing_is_not_applicable(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    assert hook.phase_file("x") is None
+
+
+@pytest.mark.parametrize("chain,expected", [({"a": {"parent": "p"}}, True), ({"a": {"parent": "q"}, "q": {}}, False),
+                                            ({"a": {"parent": "b"}, "b": {"parent": "p"}}, True), ({"a": {}}, False)])
+def test_under_root_follows_the_parent_chain(monkeypatch, chain, expected):
+    monkeypatch.setattr(hook, "show", lambda bead_id: chain[bead_id])
+    assert hook.under_root(chain["a"], "p") is expected
