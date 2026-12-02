@@ -1,17 +1,20 @@
-# hexide-lite task.close, dev/fix beads (Rand 09:38-09:55, 2 Dec): the behaviour as data.
-# One flow per bead kind. The diagram (flow.md.j2) and the tests (test-plan.md) read this file.
-hook: hexide-lite task.close (dev/fix)
-records: [REQ-HXB-0002, REQ-HXB-0003, REQ-HXB-0004, REQ-HXB-0005, REQ-ABL-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
+# task.close, dev/fix beads: the LOCKED design (Rand 14:52, 2 Dec 2026), as data.
+# Source: ~/.config/atm/share/atm-bd/task-close-hook-dev.html. One shared hook in atm_bd;
+# the plugin supplies only verify_dev_evidence (hexide: fix sha; lite: sha + layer evidence).
+# The diagram (flow.md.j2) and the tests (test-plan.md) read this file. QA close is a separate design.
+hook: task.close (dev/fix), shared atm_bd hook
+records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 
 # What the hook reads. Tests fake each one.
 inputs:
-  request: {values: [valid-fixed, valid-not-reproducible, malformed, no-evidence, bad-evidence, give-back], read: "stdin envelope -> atm_bd_types.HookRequest; evidence via the proposed fix_evidence() (schema.md)"}
-  bead: {values: [closed, open, in_progress, not-a-bead, read-fails], read: "bd show <task> --json"}
-  route: {values: [dev-fix, qa, other-phase, read-fails], read: "bead stage: label + metadata.phase -> ./.atm-bd/phase-<metadata.phase>.toml under the registration cwd (abd-fht; no parent-chain walk)"}
+  request: {values: [completed-fixed, completed-not-reproducible, completed-no-evidence, completed-bad-evidence, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest; evidence via fix_evidence()"}
+  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
+  route: {values: [dev-fix, qa, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml under the registration cwd (abd-fht)"}
+  claim: {values: [caller, other, none], read: "bead assignee for in_progress/hooked, from bd show"}
+  plugin: {values: [ok, refuses], read: "PhaseProfile.verify_dev_evidence(req, bead)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "atm list --as <caller> --json"}
-  next: {values: [one-ready, none, already-queued, read-fails], read: "bd ready -l hexide-lite --assignee <caller>; atm task list --as <caller>"}
 
-baseline: {request: valid-fixed, bead: closed, route: dev-fix, inbox: clear, next: one-ready}
+baseline: {request: completed-fixed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
 
 start: request
 
@@ -20,33 +23,52 @@ decisions:
     ask: "stdin deserializes to a typed close request?"
     edges:
       - {id: request.malformed, when: "no", given: {request: malformed}, to: refused-request, records: [REQ-ABT-0011]}
-      - {id: request.give-back, when: "outcome refused or cancelled", given: {request: give-back}, to: done}
-      - {id: request.ok, when: "completed", baseline: true, to: bead}
+      - {id: request.ok, when: "yes", baseline: true, to: bead}
   - id: bead
     ask: "read the bead"
     edges:
-      - {id: bead.not-a-bead, when: "task id is not a bead in this repo's DB", given: {bead: not-a-bead}, to: not-applicable, records: [REQ-ABL-0006]}
+      - {id: bead.not-a-bead, when: "not a bead in this repo's DB", given: {bead: not-a-bead}, to: not-applicable}
       - {id: bead.fails, when: "read fails", given: {bead: read-fails}, to: refused-read, records: [REQ-ABL-0006]}
       - {id: bead.ok, when: "bead", baseline: true, to: route}
   - id: route
-    ask: "hexide-lite bead under the phase root; which kind?"
+    ask: "this phase's dev/fix bead?"
     edges:
-      - {id: route.other, when: "no stage: label, or no phase file for metadata.phase under cwd", given: {route: other-phase}, to: not-applicable, records: [REQ-ABL-0004]}
-      - {id: route.qa, when: "stage:qa", given: {route: qa}, to: qa-flow}
-      - {id: route.fails, when: "read fails", given: {route: read-fails}, to: refused-read, records: [REQ-ABL-0006]}
-      - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: evidence}
+      - {id: route.other, when: "no stage: label, or no phase file for metadata.phase", given: {route: other-phase}, to: not-applicable, records: [REQ-ABL-0004]}
+      - {id: route.qa, when: "stage:qa", given: {route: qa}, to: not-applicable}
+      - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
+  - id: outcome
+    ask: "task_op.outcome?"
+    edges:
+      - {id: outcome.refused, when: "refused", given: {request: refused, bead: in_progress, claim: other}, to: claim}
+      - {id: outcome.cancelled, when: "cancelled", given: {request: cancelled, bead: open}, to: claim}
+      - {id: outcome.completed, when: "completed", baseline: true, to: evidence}
+  - id: claim
+    ask: "caller still holds the claim (in_progress or hooked, assignee = caller)?"
+    edges:
+      - {id: claim.caller, when: "yes", given: {request: refused, bead: in_progress, claim: caller}, to: refused-claimed}
+      - {id: claim.hooked, when: "yes, hooked", given: {request: refused, bead: hooked, claim: caller}, to: refused-claimed}
+      - {id: claim.no, when: "no", given: {request: refused, bead: in_progress, claim: other}, to: accept-give-back}
   - id: evidence
-    ask: "report carries one typed fix evidence (fixed sha, or not_reproducible)?"
+    ask: "report carries one typed fix evidence block {fixed: sha}?"
     edges:
-      - {id: evidence.none, when: "no evidence block", given: {request: no-evidence}, to: refused-evidence}
-      - {id: evidence.bad, when: "block doesn't decode", given: {request: bad-evidence}, to: refused-evidence}
-      - {id: evidence.not-reproducible, when: "not_reproducible", given: {request: valid-not-reproducible}, to: closed}
-      - {id: evidence.fixed, when: "fixed sha", baseline: true, to: closed}
+      - {id: evidence.none, when: "no block", given: {request: completed-no-evidence}, to: refused-evidence}
+      - {id: evidence.bad, when: "block doesn't decode", given: {request: completed-bad-evidence}, to: refused-evidence}
+      - {id: evidence.not-reproducible, when: "not_reproducible (not completion evidence; close as refused)", given: {request: completed-not-reproducible}, to: refused-evidence}
+      - {id: evidence.fixed, when: "fixed sha", baseline: true, to: verify}
+  - id: verify
+    ask: "plugin verify_dev_evidence passes?"
+    edges:
+      - {id: verify.refuses, when: "refusal", given: {plugin: refuses}, to: refused-plugin}
+      - {id: verify.ok, when: "none", baseline: true, to: closed}
   - id: closed
     ask: "bead closed?"
     edges:
       - {id: closed.open, when: "open", given: {bead: open}, to: refused-not-closed, records: [REQ-HXB-0002]}
       - {id: closed.in-progress, when: "in_progress", given: {bead: in_progress}, to: refused-not-closed, records: [REQ-HXB-0002]}
+      - {id: closed.hooked, when: "hooked", given: {bead: hooked}, to: refused-not-closed, records: [REQ-HXB-0002]}
+      - {id: closed.blocked, when: "blocked", given: {bead: blocked}, to: refused-not-closed, records: [REQ-HXB-0002]}
+      - {id: closed.deferred, when: "deferred", given: {bead: deferred}, to: refused-not-closed, records: [REQ-HXB-0002]}
+      - {id: closed.pinned, when: "pinned", given: {bead: pinned}, to: refused-not-closed, records: [REQ-HXB-0002]}
       - {id: closed.yes, when: "closed", baseline: true, to: inbox}
   - id: inbox
     ask: "caller's inbox clear?"
@@ -54,23 +76,17 @@ decisions:
       - {id: inbox.fails, when: "read fails", given: {inbox: read-fails}, to: refused-read, records: [REQ-ABL-0006]}
       - {id: inbox.unread, when: "unread", given: {inbox: unread}, to: denied-inbox, records: [REQ-HXB-0003]}
       - {id: inbox.pending, when: "pending ack", given: {inbox: pending-ack}, to: denied-inbox, records: [REQ-HXB-0003]}
-      - {id: inbox.clear, when: "clear", baseline: true, to: next}
-  - id: next
-    ask: "caller's next ready hexide-lite bead?"
-    edges:
-      - {id: next.fails, when: "read fails", given: {next: read-fails}, to: refused-read, records: [REQ-ABL-0006]}
-      - {id: next.none, when: "none", given: {next: none}, to: done, records: [REQ-HXB-0004]}
-      - {id: next.queued, when: "already queued for the caller", given: {next: already-queued}, to: done, records: [REQ-HXB-0004]}
-      - {id: next.one, when: "one", baseline: true, to: assign, records: [REQ-HXB-0004]}
+      - {id: inbox.clear, when: "clear", baseline: true, to: accept}
 
-# No outcome launches or stops an agent (REQ-HXB-0005).
+# No next-bead assign; after atm-core 1.6.7 accept becomes handled [task.close, cron.trigger].
 outcomes:
   refused-request: {result: refused, error: REQUEST_INVALID}
   not-applicable: {result: not-applicable}
-  qa-flow: {result: "see qa-close"}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE}
-  refused-evidence: {result: refused, error: FIX_EVIDENCE (proposed)}
+  refused-claimed: {result: refused, error: "BEAD_STILL_CLAIMED (proposed)", remedy: "bd update <id> --status open"}
+  accept-give-back: {result: pass-through}
+  refused-evidence: {result: refused, error: FIX_EVIDENCE}
+  refused-plugin: {result: refused, error: "plugin refusal"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED}
   denied-inbox: {result: refused, error: INBOX_NOT_CLEAR}
-  assign: {result: handled, actions: ["atm task assign <caller> <next bead>"]}
-  done: {result: pass-through}
+  accept: {result: pass-through}

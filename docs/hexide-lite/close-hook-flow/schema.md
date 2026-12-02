@@ -24,7 +24,7 @@ Serde deserializes it into `HookRequest`. A missing or ill-typed field is refuse
 |---|---|---|---|
 | QA pass | `{"verdict": "PASS", "sha": "<sha>"}` | `QaPass {sha}` | `HookRequest.qa_pass()` |
 | QA findings | `{"verdict": "FINDINGS", "sha": "<sha>", "findings": [{"id": "<bead>", "blocking": bool}]}` | `QaFail {sha, findings}` | `HookRequest.qa_findings()` |
-| dev/fix | none today | **missing** | see below |
+| dev/fix | `{"fixed": "<sha>"}` | `FixEvidence` (atm-bd #35, #36) | `HookRequest.fix_evidence()` |
 
 Unknown keys are rejected (`deny_unknown_fields`). A missing, duplicate or undecodable block is refused with `QA_VERDICT`.
 
