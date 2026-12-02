@@ -7,7 +7,10 @@ A dev closes with `atm task close <bead> completed ...`; this decides. In order:
      "## Not done" in its notes (partial); for a sha: pushed, subject "<bead>: ", trailer "Bead: <bead>", paths inside
      the crate feature's metadata.paths;
   2. the caller has no unread messages and no pending acks;
-  3. then the caller's next ready hexide-lite bead is assigned in the same reply (task.assign action).
+  3. then the caller's next ready hexide-lite bead is assigned in the same reply (task.assign action), and so is
+     every qa-check bead the closed bead just unblocked (metadata.checks == this bead), to its assignee, with the
+     wave worktree's pushed head at dispatch time (never the fix commit: others may have pushed on top).
+A qa-check bead closes "verified at <head sha>" or "failed: <new finding bead>"; no commit is checked.
 """
 TIMEOUT_MS = 2500
 
@@ -63,6 +66,10 @@ def check_bead(bead, caller):
     if bead.get("status") != "closed":
         raise Refuse("BEAD.OPEN: bd close <bead> --reason 'fixed at <sha>' (or 'not_reproducible: <test>'), "
                      "or for partial: bd update <bead> --status blocked --append-notes '## Not done ...'; then close again")
+    if "qa-check" in (bead.get("labels") or []):
+        if not re.fullmatch(r"verified at [0-9a-f]{7,40}|failed: \S.*", reason.strip()):
+            raise Refuse("BEAD.REASON: a QA check closes 'verified at <head sha>' or 'failed: <new finding bead>'")
+        return
     if reason.startswith("not_reproducible:"):
         return
     m = re.fullmatch(r"fixed at ([0-9a-f]{7,40})", reason.strip())
@@ -113,6 +120,11 @@ def assign_action(envelope, bead, custom):
               "module": meta.get("module"), "paths": ", ".join(meta.get("paths") or []), "commands": meta.get("commands"),
               "lead": custom["lead"], "retry_limit": custom["retry_limit"]}
     template = custom["assignment"]
+    if "qa-check" in (bead.get("labels") or []):  # review the head as it is now, which contains the fix
+        wt = meta.get("worktree")
+        head = run("git", "rev-parse", f"origin/{run('git', 'rev-parse', '--abbrev-ref', 'HEAD', cwd=wt)}", cwd=wt)
+        values.update(checks=meta.get("checks"), reviewer=meta.get("reviewer") or "req-qa", file=meta.get("file") or "", head=head)
+        template = template.parent / "qa-check.xml.j2"
     for f in ("task_complete", "task_op", "parent_message_id", "thread_mode", "placement", "origin_message_id",
               "origin_timestamp", "acknowledges_message_id", "activity_observation", "caller_chat_id"):
         req.pop(f, None)
@@ -148,11 +160,12 @@ def hook(envelope):
         ready = json.loads(run("bd", "ready", "-l", "hexide-lite", "--assignee", caller, "-n", "0", "--json") or "[]")
         queued = {t["task_id"] for t in json.loads(run("atm", "task", "list", "--as", caller, "--json") or "[]")}
         nxt = next((b for b in ready if b["id"] != task and b["id"] not in queued), None)  # never assign twice
+        checks = [b for b in json.loads(run("bd", "ready", "-l", "qa-check", "-n", "0", "--json") or "[]")
+                  if (b.get("metadata") or {}).get("checks") == task]
+        actions = [{"command": "task.close", "request": req}]
+        actions += [assign_action(envelope, b, custom) for b in ([nxt] if nxt else []) + checks]
     except (Refuse, subprocess.TimeoutExpired, ValueError, KeyError) as e:
         return {"result": "refused", "message": str(e)}
-    actions = [{"command": "task.close", "request": req}]
-    if nxt:
-        actions.append(assign_action(envelope, nxt, custom))
     return {"result": "handled", "atm-action": actions}
 
 
