@@ -1,6 +1,6 @@
 # Dev/fix close-hook flow: data, diagram and tests from one file
 
-Status: LOCKED by Rand, 14:52 PT, 2 Dec 2026 (`~/.config/atm/share/atm-bd/task-close-hook-dev.html`). Records (ADR with this mermaid, REQ per edge) come next via req-author; code after the records. QA close is a separate design and was removed from this PR.
+Status: LOCKED by Rand, 14:52 PT, 2 Dec 2026 (`~/.config/atm/share/atm-bd/task-close-hook-dev.html`). Records (ADR with this mermaid, REQ per edge, each pointing to its code with a sitr query) come next via req-author; code after the records. QA close is a separate design; `qa-close.yaml`/`.md` stay here, unchanged, for Rand to compare against his earlier spec.
 
 ## Files
 
@@ -20,7 +20,7 @@ CI (`mermaid` job) parses the rendered diagram and fails the build on a parse er
 2. Switch on `task_op.outcome`:
    - **completed:** one `{"fixed": "<sha>"}` block, then plugin verify, then bead closed (`BEAD_NOT_CLOSED` otherwise, any other state), then inbox clear (`INBOX_NOT_CLEAR`), then accept.
    - **refused / cancelled:** if the caller still holds the claim (in_progress or hooked, assignee = caller), refuse with `BEAD_STILL_CLAIMED` (proposed) and the remedy `bd update <id> --status open`; otherwise accept. The assignee is kept; the lead may reassign.
-3. `{"not_reproducible": ...}` is not completion evidence for now: refused with `FIX_EVIDENCE`; a bug that won't reproduce closes as refused.
+3. `{"not_reproducible": ...}` is valid dev/fix evidence (Rand 15:01): the bead closes, the QA bead opens, and quality-mgr decides.
 4. No ownership check at close, no next-bead assign. After atm-core 1.6.7, accept becomes `handled` with `[task.close, cron.trigger]`.
 5. Not on the locked page, kept here: `REQUEST_INVALID`, not-applicable (not this repo's bead, no phase file, or a QA bead), and read failures refused (REQ-ABL-0006). Confirmation asked of arch-ai.
 

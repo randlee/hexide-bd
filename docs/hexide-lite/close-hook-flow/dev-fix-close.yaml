@@ -49,11 +49,11 @@ decisions:
       - {id: claim.hooked, when: "yes, hooked", given: {request: refused, bead: hooked, claim: caller}, to: refused-claimed}
       - {id: claim.no, when: "no", given: {request: refused, bead: in_progress, claim: other}, to: accept-give-back}
   - id: evidence
-    ask: "report carries one typed fix evidence block {fixed: sha}?"
+    ask: "report carries one typed fix evidence block (fixed sha or not_reproducible)?"
     edges:
       - {id: evidence.none, when: "no block", given: {request: completed-no-evidence}, to: refused-evidence}
       - {id: evidence.bad, when: "block doesn't decode", given: {request: completed-bad-evidence}, to: refused-evidence}
-      - {id: evidence.not-reproducible, when: "not_reproducible (not completion evidence; close as refused)", given: {request: completed-not-reproducible}, to: refused-evidence}
+      - {id: evidence.not-reproducible, when: "not_reproducible (valid; QA bead opens, quality-mgr decides)", given: {request: completed-not-reproducible}, to: verify}
       - {id: evidence.fixed, when: "fixed sha", baseline: true, to: verify}
   - id: verify
     ask: "plugin verify_dev_evidence passes?"

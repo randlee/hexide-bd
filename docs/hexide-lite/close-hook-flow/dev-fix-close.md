@@ -10,7 +10,7 @@ flowchart TD
   route{"this phase's dev/fix bead?"}
   outcome{"task_op.outcome?"}
   claim{"caller still holds the claim (in_progress or hooked, assignee = caller)?"}
-  evidence{"report carries one typed fix evidence block {fixed: sha}?"}
+  evidence{"report carries one typed fix evidence block (fixed sha or not_reproducible)?"}
   verify{"plugin verify_dev_evidence passes?"}
   closed{"bead closed?"}
   inbox{"caller's inbox clear?"}
@@ -40,7 +40,7 @@ flowchart TD
   claim -->|"no"| accept-give-back
   evidence -->|"no block"| refused-evidence
   evidence -->|"block doesn't decode"| refused-evidence
-  evidence -->|"not_reproducible (not completion evidence; close as refused)"| refused-evidence
+  evidence -->|"not_reproducible (valid; QA bead opens, quality-mgr decides)"| verify
   evidence -->|"fixed sha"| verify
   verify -->|"refusal"| refused-plugin
   verify -->|"none"| closed
