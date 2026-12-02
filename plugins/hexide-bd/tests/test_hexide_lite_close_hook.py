@@ -202,3 +202,46 @@ def test_script_stays_within_one_hundred_production_lines():
         if token.type not in ignored:
             code.update(range(token.start[0], token.end[0] + 1))
     assert len(code - docstrings) <= 100
+
+
+def test_cli_parent_chain_follows_parent_and_stops(monkeypatch):
+    responses = {
+        "child": [{"id": "child", "parent": "root"}],
+        "root": [{"id": "root"}],
+    }
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        return type(
+            "Result", (), {"returncode": 0, "stdout": json.dumps(responses[args[2]])}
+        )()
+
+    monkeypatch.setattr(hook.subprocess, "run", run)
+    assert hook.CliReads().parent_chain("child") == ["child", "root"]
+    assert calls == [
+        ["bd", "show", "child", "--json"],
+        ["bd", "show", "root", "--json"],
+    ]
+
+
+def test_cli_distinguishes_unknown_bead_from_read_failure(monkeypatch):
+    def result(error):
+        return type(
+            "Result",
+            (),
+            {"returncode": 1, "stdout": json.dumps({"error": error}), "stderr": ""},
+        )()
+
+    monkeypatch.setattr(
+        hook.subprocess,
+        "run",
+        lambda *args, **kwargs: result("no issues found matching IDs"),
+    )
+    assert isinstance(hook.CliReads().bead("missing"), hook.NotABead)
+    monkeypatch.setattr(
+        hook.subprocess, "run", lambda *args, **kwargs: result("database unavailable")
+    )
+    assert hook.CliReads().bead("missing") == hook.ReadFailure(
+        "bead", "database unavailable"
+    )

@@ -5,39 +5,17 @@ import json
 import subprocess
 import sys
 import tomllib
-from dataclasses import dataclass
+from collections import namedtuple
 from pathlib import Path
 from typing import Protocol
 from atm_bd_types import ErrorId, Hook, HookReply, HookRequest, Refusal
 
 
-@dataclass(frozen=True)
-class Bead:
-    id: str
-    status: str
-
-
-@dataclass(frozen=True)
-class NotABead:
-    pass
-
-
-@dataclass(frozen=True)
-class ReadFailure:
-    read: str
-    detail: str
-
-
-@dataclass(frozen=True)
-class PhaseFile:
-    root: str
-    profile: str
-
-
-@dataclass(frozen=True)
-class Inbox:
-    unread: int
-    pending_ack: int
+Bead = namedtuple("Bead", "id status")
+NotABead = namedtuple("NotABead", "")
+ReadFailure = namedtuple("ReadFailure", "read detail")
+PhaseFile = namedtuple("PhaseFile", "root profile")
+Inbox = namedtuple("Inbox", "unread pending_ack")
 
 
 class Reads(Protocol):
@@ -82,71 +60,58 @@ def failed(error: ReadFailure) -> HookReply:
 
 
 class CliReads:
-    def command(self, name, *args):
+    def read(self, name, fetch):
         try:
+            return fetch()
+        except Exception as e:
+            return ReadFailure(name, str(e))
+
+    def command(self, name, args, parse):
+        def fetch():
             p = subprocess.run(args, capture_output=True, text=True, timeout=10)
             data = json.loads(p.stdout)
             if p.returncode:
-                return ReadFailure(name, str(data.get("error", p.stderr)))
-            return data
-        except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError) as e:
-            return ReadFailure(name, str(e))
+                raise ValueError(data.get("error", p.stderr))
+            return parse(data)
+
+        return self.read(name, fetch)
 
     def bead(self, bead_id):
-        data = self.command("bead", "bd", "show", bead_id, "--json")
-        if isinstance(data, ReadFailure):
-            return (
-                NotABead()
-                if data.detail == "no issues found matching the provided IDs"
-                else data
-            )
-        try:
-            return Bead(data[0]["id"], data[0]["status"])
-        except (IndexError, KeyError, TypeError) as e:
-            return ReadFailure("bead", str(e))
+        data = self.command(
+            "bead",
+            ["bd", "show", bead_id, "--json"],
+            lambda d: Bead(d[0]["id"], d[0]["status"]),
+        )
+        # bd 1.3.4 reports unknown IDs with "no issues found".
+        if isinstance(data, ReadFailure) and "no issues found" in data.detail:
+            return NotABead()
+        return data
 
     def phase_file(self, phase):
-        try:
+        def fetch():
             data = tomllib.loads(
                 (Path.cwd() / ".atm-bd" / f"phase-{phase}.toml").read_text()
             )
             return PhaseFile(data["root"], data["profile"])
-        except (OSError, ValueError, KeyError, TypeError) as e:
-            return ReadFailure("phase_file", str(e))
+
+        return self.read("phase_file", fetch)
 
     def parent_chain(self, bead_id):
-        chain, current = [bead_id], bead_id
-        while True:
-            data = self.command(
-                "parent_chain", "bd", "dep", "tree", current, "--json", "-d", "2"
-            )
-            if isinstance(data, ReadFailure):
-                return data
-            try:
-                matches = [
-                    r
-                    for r in data
-                    if r.get("parent_id") == current
-                    and r.get("edge_from_parent") == "parent-child"
-                ]
-                if not matches:
-                    return chain
-                if len(matches) != 1:
-                    raise ValueError("ambiguous parent chain")
-                current = matches[0]["id"]
-                chain.append(current)
-            except (KeyError, TypeError, AttributeError, ValueError) as e:
-                return ReadFailure("parent_chain", str(e))
+        chain, current = [], bead_id
+        while current:
+            chain.append(current)
+            args = ["bd", "show", current, "--json"]
+            current = self.command("parent_chain", args, lambda d: d[0].get("parent"))
+            if isinstance(current, ReadFailure):
+                return current
+        return chain
 
     def inbox(self, agent):
-        data = self.command("inbox", "atm", "list", "--as", agent, "--json")
-        if isinstance(data, ReadFailure):
-            return data
-        try:
+        def parse(data):
             counts = data["bucket_counts"]
             return Inbox(counts["unread"], counts["pending_ack"])
-        except (KeyError, TypeError) as e:
-            return ReadFailure("inbox", str(e))
+
+        return self.command("inbox", ["atm", "list", "--as", agent, "--json"], parse)
 
 
 def main(reads=None):
