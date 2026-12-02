@@ -24,10 +24,10 @@ flowchart TD
   request -->|"no"| refused-request
   request -->|"outcome refused or cancelled"| done
   request -->|"completed"| bead
-  bead -->|"task id is not a bead"| not-applicable
+  bead -->|"task id is not a bead in this repo's DB"| not-applicable
   bead -->|"read fails"| refused-read
   bead -->|"bead"| route
-  route -->|"not this phase's hexide-lite bead"| not-applicable
+  route -->|"no phase file under cwd, or not this phase's hexide-lite bead"| not-applicable
   route -->|"stage:dev or stage:fix"| dev-fix-flow
   route -->|"read fails"| refused-read
   route -->|"stage:qa"| verdict
