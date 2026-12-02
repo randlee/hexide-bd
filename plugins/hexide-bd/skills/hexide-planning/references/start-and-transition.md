@@ -16,7 +16,7 @@ The wave-0 (scratch) build is written beside planning, on the integration branch
 6. Run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for team, plugin, hooks and cron, runs its start checks, and calls the plugin's start only after all pass. After the plugin's start returns, it registers each declared hook and starts each declared cron schedule for every team on the phase, with `--cwd` set to the repository root. Hook registrations are keyed by `(team, phase, hook)` and cron schedules by `(team, phase, name)`; there is no global hook. Profiles that declare no cron have no schedule to start.
 7. The planner launches the first architect, `hex-arch-1`, with the start script.
 
-A phase hook is not applicable unless `./.atm-bd/phase-<phase>.toml` exists relative to its registered cwd and the task id is a bead in that repository's database. After step 7, where the profile has a dispatch cron, `bd ready` returns work and the cron launches and assigns each ready bead's assignee, at most one agent per module.
+A phase hook is not applicable unless the task id is a bead in the database of the registered cwd, the bead has a stage: label, and the phase named in the bead's metadata phase has a phase file in that cwd's .atm-bd/. Hooks do not walk the parent chain and never use the caller's current directory. After step 7, where the profile has a dispatch cron, `bd ready` returns work and the cron launches and assigns each ready bead's assignee, at most one agent per module.
 
 ## Phase end
 

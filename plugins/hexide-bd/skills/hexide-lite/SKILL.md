@@ -12,7 +12,7 @@ hexide-swarm without its automation: the lead dispatches by hand to the team tha
 
 At phase start, run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for the team, plugin, hooks and cron; runs the start checks; and calls the plugin's start only after all checks pass. Phase registration follows the plugin's start: each declared task hook is registered for **every team on the phase**, with `--cwd` set to the repository root. A hook registration is keyed by `(team, phase, hook)`; there is no global hook. Each declared cron schedule starts for each team, keyed by `(team, phase, name)`, with the same repository root as its cwd. The current hexide-lite profile declares no cron schedule, so it has none to start.
 
-A phase hook is not applicable unless `./.atm-bd/phase-<phase>.toml` exists relative to the registered cwd and the task id is a bead in that repository's database. This prevents a registration for one repository from handling another repository's task.
+A phase hook is not applicable unless the task id is a bead in the database of the registered cwd, the bead has a stage: label, and the phase named in the bead's metadata phase has a phase file in that cwd's .atm-bd/. Hooks do not walk the parent chain and never use the caller's current directory.
 
 At phase end, run `atm-bd stop --phase <x>`. It reads the same phase config, disables the phase's hook registrations and ends any cron schedules **for each team on the phase**, then calls the plugin's stop. Both commands are safe to run twice; restart with start after stop. There is no pause command.
 
