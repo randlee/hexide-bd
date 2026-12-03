@@ -47,8 +47,9 @@ carry `stage:dev` or `stage:fix` and no `class:` label. QA beads and repeat find
 never count as dev, even with related links to findings. FINAL fix children must
 also carry the current wave's label. `fixed` counts distinct findings; two fixes
 for one finding count once. `churn_reached_dev` counts distinct dev beads; two churn
-links from one dev count once. A wave with no matching beads is an error. A wave bead with a related link to a finding and neither a `class:` nor a
-`stage:` label is an error naming that bead, even when other dev beads are staged.
+links from one dev count once. A wave with no matching beads is an error. A wave
+bead with a related link to a finding and neither a `class:` nor a `stage:` label
+is an error naming that bead, even when other dev beads are staged.
 Repeat-finding and QA links do not trigger that error or count as dev work.
 
 Counting windows for `fixed` and `rejected` are defined separately in the Field sources table below.
@@ -131,7 +132,12 @@ The table has one row per `waves/*.json`, the baseline first. It shows percentag
 
 1. Finding beads carry `wave:<n>` and `reviewer:hexide|quality-mgr` labels, `blocking` when the reviewer marks it, and `metadata.claimed_lines` on simplifications. After triage each carries one `class:` label, `repeated` when it repeats an earlier finding, and `declined` when rejected.
 2. Dev beads, fix beads included, carry `wave:<n>` and `stage:dev` or `stage:fix`, and no `class:` label. Fix beads link to their finding with `bd dep add <fix> <finding> -t related` (ADR-HXB-0001).
-3. A wave-end message with `base`, `head`, the merged PR numbers and the countermetrics.
+3. Any `wave:<n>` bead with a `related` link to a finding needs a role label:
+   findings carry `class:`, dev and fix beads `stage:dev` or `stage:fix`, and every
+   other bead (decision, docs, QA) a different `stage:` such as `stage:decision`,
+   `stage:doc` or `stage:qa`, never `class:`. The collector names unlabelled beads
+   as errors.
+4. A wave-end message with `base`, `head`, the merged PR numbers and the countermetrics.
 
 ## Deferred
 
