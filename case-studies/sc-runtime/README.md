@@ -42,17 +42,14 @@ counts. Keep that pin throughout this case study. A line-limit failure with vali
 sc-lint counts still yields measurements; a command or JSON error aborts collection.
 Prerequisites are Python 3.11+, uvx, Git, bd, and gh authenticated for sc-runtime.
 
-The collector reads all bead statuses, including closed findings/fixes. Dev/fix
-beads use `stage:dev` or `stage:fix`; fix children use `parent-child` edges and
-fix-to-finding links use `related` edges. `fixed` counts distinct findings, so two
+The collector reads all bead statuses, including closed findings/fixes. A dev bead
+is identified by its `wave:<n>` label and `related` link to a finding; no `stage:`
+label is required. FINAL fix children use `parent-child` edges and must also carry
+that wave's label. `fixed` counts distinct findings, so two
 closed fixes for one finding count once. `churn_reached_dev` counts distinct dev
 beads, so two churn links from one dev count once.
 
-**Counting windows:** `fixed` is attributed to the fix-close wave, including
-findings raised in earlier waves; FINAL also includes findings with a closed fix
-child. `rejected` is attributed to the finding's wave. These are different windows,
-so they should not be subtracted from each other as a per-wave balance. The wave
-table's class columns count findings raised in that wave, across both reviewers.
+Counting windows for `fixed` and `rejected` are defined separately in the Field sources table below.
 
 Fixture tests (no live commands, clocks or network):
 
@@ -97,13 +94,13 @@ Every field has exactly one source. The collector reads nothing else. With two s
 |---|---|
 | `baseline.json` (`head`, `lines`) | written on the collector's first run, when it doesn't exist: `head` is wave 0's `base` from run-lead's wave-end message; `lines` from sc-lint run in a checkout of that sha |
 | `wave`, `base`, `head`, `final` | run-lead's wave-end message |
-| `lines.prod`, `lines.test` | `python -m sc_lint.lint_line_counts --json` run in a checkout of `head`: each `data.crate_totals[]` entry's `prod` and `test`, keyed by its `crate`, plus their sum as `total` |
+| `lines.prod`, `lines.test` | `uvx --from sc-lint==0.8.9 python -m sc_lint.lint_line_counts --json` run in a checkout of `head`: each `data.crate_totals[]` entry's `prod` and `test`, keyed by its `crate`, plus their sum as `total` |
 | `findings.hexide`, `findings.quality-mgr` | finding beads labelled `wave:<n>`, counted by their `reviewer:hexide\|quality-mgr` label and their `class:real-bug\|spec-gap\|simplification\|churn` label |
 | `findings.repeated` | finding beads labelled `repeated` (set at triage when the finding repeats an earlier one) |
 | `findings.blocking` | finding beads labelled `blocking` (set by the reviewer) |
 | `findings.churn_reached_dev` | dev beads labelled `wave:<n>` with a `related` link to a finding labelled `class:churn`, from any wave (target 0) |
 | `findings.claimed_lines` | sum of `metadata.claimed_lines` on the wave's `class:simplification` findings |
-| `findings.fixed` | findings, from any wave, whose fix closed in wave n: a closed dev bead labelled `wave:<n>` with a `related` link to the finding, or, in the FINAL wave, a closed fix child. So wave n's file counts the fixes that landed in wave n (Q25: wave n-1's findings are fixed in wave n). |
+| `findings.fixed` | findings, from any wave, whose fix closed in wave n: a closed dev bead labelled `wave:<n>` with a `related` link to the finding, or, in the FINAL wave, a closed fix child labelled `wave:<n>`. So wave n's file counts the fixes that landed in wave n (Q25: wave n-1's findings are fixed in wave n). |
 | `findings.rejected` | findings labelled `wave:<n>` and `declined` |
 | `prod_drop.deleted`, `prod_drop.moved_to_test`, `new_test_lines` | sc-lint `data.files[]` at `base` and at `head`, per file: where prod fall = `max(0, base prod - head prod)` and test rise = `max(0, head test - base test)`, `moved_to_test` sums `min(prod fall, test rise)`; `deleted` is the rest of the prod fall; `new_test_lines` is the rest of the test rise. This is arithmetic on sc-lint output, not a second counter. It is an approximation: a move between files counts as delete plus new test. |
 | `prs` | `gh pr view <n> --json number,mergeCommit,additions,deletions` for each PR in run-lead's message |

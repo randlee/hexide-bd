@@ -11,12 +11,12 @@
     {"id": "f4", "labels": ["wave:0", "reviewer:quality-mgr", "class:churn"]},
     {"id": "old-churn", "labels": ["wave:older", "reviewer:hexide", "class:churn"]},
     {"id": "old-bug", "labels": ["wave:older", "reviewer:hexide", "class:real-bug", "declined", "blocking"]},
-    {"id": "dev1", "labels": ["wave:0", "stage:dev"], "status": "closed", "dependencies": [{"depends_on_id": "f1", "type": "related"}]},
-    {"id": "dev2", "labels": ["wave:0", "stage:fix"], "status": "closed", "dependencies": [{"depends_on_id": "f1", "type": "related"}]},
-    {"id": "dev3", "labels": ["wave:0", "stage:dev"], "status": "open", "dependencies": [{"depends_on_id": "old-churn", "type": "related"}, {"depends_on_id": "f4", "type": "related"}]},
-    {"id": "child", "labels": ["wave:older", "stage:fix"], "status": "closed", "dependencies": [{"depends_on_id": "old-bug", "type": "parent-child"}]},
-    {"id": "blocked-only", "labels": ["wave:0", "stage:dev"], "status": "closed", "dependencies": [{"depends_on_id": "f3", "type": "blocks"}]},
-    {"id": "other-stage", "labels": ["wave:0", "stage:qa"], "status": "closed", "dependencies": [{"depends_on_id": "f3", "type": "related"}]}
+    {"id": "dev1", "labels": ["wave:0"], "status": "closed", "dependencies": [{"depends_on_id": "f1", "type": "related"}]},
+    {"id": "dev2", "labels": ["wave:0"], "status": "closed", "dependencies": [{"depends_on_id": "f1", "type": "related"}]},
+    {"id": "dev3", "labels": ["wave:0"], "status": "open", "dependencies": [{"depends_on_id": "old-churn", "type": "related"}, {"depends_on_id": "f4", "type": "related"}]},
+    {"id": "child", "labels": ["wave:older"], "status": "closed", "dependencies": [{"depends_on_id": "old-bug", "type": "parent-child"}]},
+    {"id": "blocked-only", "labels": ["wave:0"], "status": "closed", "dependencies": [{"depends_on_id": "f3", "type": "blocks"}]},
+    {"id": "current-child", "labels": ["wave:0"], "status": "closed", "dependencies": [{"depends_on_id": "f3", "type": "parent-child"}]}
   ],
   "pr": {"number": 42, "mergeCommit": {"oid": "merge-sha"}, "additions": 12, "deletions": 20}
 }

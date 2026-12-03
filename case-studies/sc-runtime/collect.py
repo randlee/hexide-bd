@@ -95,8 +95,6 @@ def finding_counts(beads, wave, final):
     fixed, churn_devs = set(), set()
     for bead in beads:
         labels = bead.get("labels", [])
-        if not {"stage:dev", "stage:fix"}.intersection(labels):
-            continue
         for link in bead.get("dependencies", []):
             target = link["depends_on_id"]
             if target not in findings:
@@ -104,7 +102,7 @@ def finding_counts(beads, wave, final):
             related = link["type"] == "related" and tagged in labels
             if related and "class:churn" in findings[target]["labels"]:
                 churn_devs.add(bead["id"])
-            child = final and link["type"] == "parent-child" and "stage:fix" in labels
+            child = final and tagged in labels and link["type"] == "parent-child"
             if bead["status"] == "closed" and (related or child):
                 fixed.add(target)
     counts.update(fixed=len(fixed), churn_reached_dev=len(churn_devs))
@@ -216,6 +214,8 @@ def collect(message, repo, output, runner=run):
                 cwd=repo,
             )
         )
+        if pr["mergeCommit"] is None:
+            raise ValueError(f"PR #{number} is not merged")
         prs.append(
             {
                 "number": pr["number"],

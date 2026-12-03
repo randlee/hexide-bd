@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,7 +157,37 @@ class CollectorTests(unittest.TestCase):
         self.assertFalse((self.output / "waves").exists())
         self.assertIn("old table", self.readme.read_text())
 
-    def test_non_final_excludes_older_closed_fix_child(self):
+    def test_line_limit_exit_one_is_tolerated_only_for_pinned_counter(self):
+        payload = json.dumps(self.fixtures["lint"]["head-sha"])
+        response = SimpleNamespace(
+            returncode=1, stdout=payload, stderr="line limit exceeded"
+        )
+        with patch.object(collector.subprocess, "run", return_value=response):
+            self.assertEqual(
+                collector.run(list(collector.LINT), cwd=self.output), payload
+            )
+            with self.assertRaisesRegex(RuntimeError, "line limit exceeded"):
+                collector.run(["bd", "list"], cwd=self.output)
+        response.returncode = 3
+        with (
+            patch.object(collector.subprocess, "run", return_value=response),
+            self.assertRaises(RuntimeError),
+        ):
+            collector.run(list(collector.LINT), cwd=self.output)
+
+    def test_later_wave_without_baseline_has_clear_error_before_commands(self):
+        self.fixtures["message"]["wave"] = 1
+        with self.assertRaisesRegex(ValueError, "collect wave 0 first"):
+            self.collect()
+        self.assertEqual(self.runner.calls, [])
+
+    def test_unmerged_pr_names_the_pr_and_writes_no_metrics(self):
+        self.fixtures["pr"]["mergeCommit"] = None
+        with self.assertRaisesRegex(ValueError, "PR #42 is not merged"):
+            self.collect()
+        self.assertFalse((self.output / "waves").exists())
+
+    def test_non_final_excludes_fix_children(self):
         self.fixtures["message"]["final"] = False
         self.assertEqual(self.collect()["findings"]["fixed"], 1)
 
