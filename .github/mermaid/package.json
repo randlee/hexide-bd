@@ -1,0 +1,11 @@
+{
+  "name": "hexide-bd-mermaid-check",
+  "private": true,
+  "type": "module",
+  "description": "CI: parse every rendered Mermaid diagram so one that doesn't parse fails the build.",
+  "dependencies": {
+    "dompurify": "3.2.3",
+    "jsdom": "25.0.1",
+    "mermaid": "11.4.1"
+  }
+}
