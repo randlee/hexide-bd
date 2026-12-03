@@ -8,7 +8,7 @@ Hexide, run on existing code, should shrink sc-runtime to a baseline that can't 
 
 ## Baseline
 
-- **Baseline** is sc-runtime `develop` at the start of the case study (plan: at or after 8cbfd22). It is written once to `waves/baseline.json` (same schema: `head` sha and `lines` only) when run-lead starts wave 0, and is never rewritten.
+- **Baseline** is sc-runtime `develop` at the start of the case study (plan: at or after 8cbfd22). It is written once to `waves/baseline.json` (same schema: `head` sha and `lines` only) on the collector's first run, at wave 0's end, and is never rewritten.
 - **Wave 0** is the first work wave (plan §4: records tightening). Like every wave, it is written to `waves/wave-0.json` at its end.
 - **History** from 07f57ba (before hexide) to the baseline is reported separately. It is not part of the per-wave table.
 
@@ -55,16 +55,16 @@ Every field has exactly one source. The collector reads nothing else. With two s
 
 | Field | Source |
 |---|---|
-| `baseline.json` (`head`, `lines`) | written on the collector's first run, when it doesn't exist: `head` from run-lead's wave-0 start message, `lines` from sc-lint at that sha |
+| `baseline.json` (`head`, `lines`) | written on the collector's first run, when it doesn't exist: `head` is wave 0's `base` from run-lead's wave-end message; `lines` from sc-lint run in a checkout of that sha |
 | `wave`, `base`, `head`, `final` | run-lead's wave-end message |
-| `lines.prod`, `lines.test` | `python -m sc_lint.lint_line_counts --json` at `head`: each `data.crate_totals[]` entry's `prod` and `test`, keyed by its `crate`, plus their sum as `total` |
+| `lines.prod`, `lines.test` | `python -m sc_lint.lint_line_counts --json` run in a checkout of `head`: each `data.crate_totals[]` entry's `prod` and `test`, keyed by its `crate`, plus their sum as `total` |
 | `findings.hexide`, `findings.quality-mgr` | finding beads labelled `wave:<n>`, counted by their `reviewer:hexide\|quality-mgr` label and their `class:real-bug\|spec-gap\|simplification\|churn` label |
 | `findings.repeated` | finding beads labelled `repeated` (set at triage when the finding repeats an earlier one) |
 | `findings.blocking` | finding beads labelled `blocking` (set by the reviewer) |
 | `findings.churn_reached_dev` | dev beads labelled `wave:<n>` with a `related` link to a finding labelled `class:churn`, from any wave (target 0) |
 | `findings.claimed_lines` | sum of `metadata.claimed_lines` on the wave's `class:simplification` findings |
 | `findings.fixed` | findings, from any wave, whose fix closed in wave n: a closed dev bead labelled `wave:<n>` with a `related` link to the finding, or, in the FINAL wave, a closed fix child. So wave n's file counts the fixes that landed in wave n (Q25: wave n-1's findings are fixed in wave n). |
-| `findings.rejected` | findings labelled `declined` at wave n's triage |
+| `findings.rejected` | findings labelled `wave:<n>` and `declined` |
 | `prod_drop.deleted`, `prod_drop.moved_to_test`, `new_test_lines` | sc-lint `data.files[]` at `base` and at `head`, per file: where prod fall = `max(0, base prod - head prod)` and test rise = `max(0, head test - base test)`, `moved_to_test` sums `min(prod fall, test rise)`; `deleted` is the rest of the prod fall; `new_test_lines` is the rest of the test rise. This is arithmetic on sc-lint output, not a second counter. It is an approximation: a move between files counts as delete plus new test. |
 | `prs` | `gh pr view <n> --json number,mergeCommit,additions,deletions` for each PR in run-lead's message |
 | `countermetrics` | copied from run-lead's message; `null` when not given. The collector runs no benchmarks or tests. |
