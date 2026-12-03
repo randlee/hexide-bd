@@ -9,7 +9,7 @@ Status column: **existing** = already the convention in the first project that r
 | Phase epic | id `<p>-phase-<x>`, title `phase-<x>: <one line>` | existing |
 | Plan branch / worktree | `plan/phase-<x>` / `<repo>-worktrees/plan/phase-<x>`, off the trunk | owner |
 | Integration branch / worktree | `integrate/phase-<x>` / `<repo>-worktrees/integrate/phase-<x>`, off the trunk or the branch named in planning | owner |
-| Hexide plugin | `[plugin] profile = "hexide_bd:PhaseProfile"` | proposal, for Rand (names are his) |
+| Hexide plugin | `[plugin] profile = "hexide_bd:PhaseProfile"` | owner (Rand Q35, 15:45) |
 | Phase file | `.atm-bd/phase-<x>.toml`, rendered from the profile’s `phase-<x>.toml.j2` with sc-compose (status: `../../hexide-swarm/references/scripts-needed.md`); see phase-file layout below | owner |
 | Intent, anchors | `docs/plans/phase-<x>/intent.md`, `anchors.json`, `anchors.md`; anchors are `ANC-nnn` | existing |
 | Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module records in `docs/requirements/`, `docs/adr/` | existing |
@@ -25,15 +25,15 @@ Status column: **existing** = already the convention in the first project that r
 | A wave's branch / worktree | `scratch/phase-<x>-<wave>`, one main worktree per wave; a matching main worktree in each other repository the wave touches; additional parallel worktrees follow `parallel-work.md` rule 9 | owner (one main per wave); as run (the name) |
 | Wave architect | teammate name `hex-arch-<wave>` | owner |
 | Dev agent, and a dev bead's assignee set at pour | `<level>-<short>-<prefix>`, for example `f-types-agt` (fast, module `sc-agent-types`, prefix `agt`); level letter `f`, `n` or `h`; no wave in the name | owner |
-| Module short name | `module:<short>` label, one per module (`sc-agent-types` is `types`) | proposal, for Rand (names are his) |
-| Decision bead | Child of the phase bead | proposal, for Rand (names are his) |
+| Module short name | `module:<short>` label, one per module (`sc-agent-types` is `types`) | owner (Rand Q35, 15:45) |
+| Decision bead | Child of the phase bead | owner (Rand Q35, 15:45) |
 | ATM task id | the bead id | existing |
 | Dev commit | first line `<bead id>: <bead title>`, trailer `Bead: <bead id>` | proposal |
 
 ## Phase file and close hook
 
-The shared phase-file fields are `phase`, `team`, `[[hooks]]`, `[[cron]]`, optional `external_repo`, and a `[plugin]` table with `profile = "<package>:<Class>"` and plugin-specific keys. The proposed hexide package and class are in the table above, for Rand to decide. The `team` field names one team. Look up ADR-ABD-0001 through `records.md` for the phase config contract.
+The shared phase-file fields are `phase`, `team`, `[[hooks]]`, `[[cron]]`, optional `external_repo`, and a `[plugin]` table with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile`. The `team` field names one team. Look up ADR-ABD-0001 through `records.md` for the phase config contract.
 
 Plan against the shared dev/fix close hook in ADR-ABD-0003; the hexide plugin supplies `verify_dev_evidence`. It checks closed status and the inbox; it neither assigns the next bead nor walks parents. The QA close hook is a separate design.
 
-The wave graph and fix-to-finding `related` links are in ADR-HXB-0001 and `parallel-work.md`; resolve record ids using `records.md`. The table marks the decision-bead placement and short-name label as proposals for Rand.
+The wave graph and fix-to-finding `related` links are in ADR-HXB-0001 and `parallel-work.md`; resolve record ids using `records.md`.
