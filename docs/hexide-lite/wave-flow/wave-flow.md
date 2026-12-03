@@ -97,4 +97,4 @@ Notes:
 2. **Cap on FINAL fix/QA rounds:** none; the lead decides (Q8).
 3. **Two-way references:** a bd `related` dependency between the fix bead and its finding (`bd dep add <fix> <finding> -t related`). It shows on both beads and doesn't block.
 
-Record: ADR-HXB-0001 (in progress, req-author + judge-jev).
+Record: ADR-HXB-0001 (passes judge-jev).
