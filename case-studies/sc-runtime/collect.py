@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Collect one wave from run-lead's JSON message; commands are injectable."""
+
+import argparse
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+SC_LINT_VERSION = "0.8.9"
+LINT = (
+    "uvx",
+    "--from",
+    f"sc-lint=={SC_LINT_VERSION}",
+    "python",
+    "-m",
+    "sc_lint.lint_line_counts",
+    "--json",
+)
+CLASSES = ("real-bug", "spec-gap", "simplification", "churn")
+REVIEWERS = ("hexide", "quality-mgr")
+START, END = "<!-- wave-table:start -->", "<!-- wave-table:end -->"
+
+
+def run(argv, *, cwd):
+    result = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, check=False)
+    # sc-lint still supplies valid counts when configured line limits fail.
+    if result.returncode and not (tuple(argv) == LINT and result.returncode == 1):
+        raise RuntimeError(f"{argv}: {result.stderr.strip() or result.stdout.strip()}")
+    return result.stdout
+
+
+def line_totals(data):
+    totals = {
+        kind: {row["crate"]: row[kind] for row in data["crate_totals"]}
+        for kind in ("prod", "test")
+    }
+    for values in totals.values():
+        values["total"] = sum(values.values())
+    return totals
+
+
+def line_changes(base, head):
+    before = {row["path"]: row for row in base["files"]}
+    after = {row["path"]: row for row in head["files"]}
+    deleted = moved = new_test = 0
+    for path in before.keys() | after.keys():
+        fall = max(
+            0, before.get(path, {}).get("prod", 0) - after.get(path, {}).get("prod", 0)
+        )
+        rise = max(
+            0, after.get(path, {}).get("test", 0) - before.get(path, {}).get("test", 0)
+        )
+        transfer = min(fall, rise)
+        moved += transfer
+        deleted += fall - transfer
+        new_test += rise - transfer
+    return {"deleted": deleted, "moved_to_test": moved}, new_test
+
+
+def finding_counts(beads, wave, final):
+    tagged = f"wave:{wave}"
+    findings = {
+        b["id"]: b
+        for b in beads
+        if any(f"class:{c}" in b.get("labels", []) for c in CLASSES)
+    }
+    current = [b for b in findings.values() if tagged in b.get("labels", [])]
+    counts = {
+        reviewer: {
+            c: sum(
+                f"reviewer:{reviewer}" in b.get("labels", [])
+                and f"class:{c}" in b["labels"]
+                for b in current
+            )
+            for c in CLASSES
+        }
+        for reviewer in REVIEWERS
+    }
+    counts.update(
+        {
+            name: sum(label in b.get("labels", []) for b in current)
+            for name, label in (
+                ("repeated", "repeated"),
+                ("blocking", "blocking"),
+                ("rejected", "declined"),
+            )
+        }
+    )
+    counts["claimed_lines"] = sum(
+        (b.get("metadata") or {}).get("claimed_lines", 0)
+        for b in current
+        if "class:simplification" in b["labels"]
+    )
+    fixed, churn_devs = set(), set()
+    for bead in beads:
+        labels = bead.get("labels", [])
+        if not {"stage:dev", "stage:fix"}.intersection(labels):
+            continue
+        for link in bead.get("dependencies", []):
+            target = link["depends_on_id"]
+            if target not in findings:
+                continue
+            related = link["type"] == "related" and tagged in labels
+            if related and "class:churn" in findings[target]["labels"]:
+                churn_devs.add(bead["id"])
+            child = final and link["type"] == "parent-child" and "stage:fix" in labels
+            if bead["status"] == "closed" and (related or child):
+                fixed.add(target)
+    counts.update(fixed=len(fixed), churn_reached_dev=len(churn_devs))
+    return counts
+
+
+def percentage(value, reference):
+    return (
+        f"{(value - reference) / reference:+.1%}"
+        if reference
+        else ("0.0%" if not value else "n/a")
+    )
+
+
+def wave_table(waves):
+    baseline = json.loads((waves / "baseline.json").read_text())
+    files = sorted(waves.glob("wave-*.json"), key=lambda p: int(p.stem.split("-")[-1]))
+    header = "| Wave | Head | Prod | Δ prod vs previous wave | Δ prod vs baseline | Test | Real bugs | Spec gaps | Simplif. | Churn | Churn reached dev | Lines claimed / removed |"
+    rows = [header, "|" + "---|" * 12]
+    prod = baseline["lines"]["prod"]["total"]
+    rows.append(
+        f"| baseline | {baseline['head']} | {prod} | — | 0.0% | {baseline['lines']['test']['total']} | — | — | — | — | — | — |"
+    )
+    previous = prod
+    for path in files:
+        wave = json.loads(path.read_text())
+        total, f = wave["lines"]["prod"]["total"], wave["findings"]
+        classes = [sum(f[r][c] for r in REVIEWERS) for c in CLASSES]
+        cells = [
+            str(wave["wave"]) + (" FINAL" if wave["final"] else ""),
+            wave["head"],
+            total,
+            percentage(total, previous),
+            percentage(total, prod),
+            wave["lines"]["test"]["total"],
+            *classes,
+            f["churn_reached_dev"],
+            f"{f['claimed_lines']} / {wave['prod_drop']['deleted']}",
+        ]
+        rows.append("| " + " | ".join(map(str, cells)) + " |")
+        previous = total
+    return "\n\n" + "\n".join(rows) + "\n"
+
+
+def collect(message, repo, output, runner=run):
+    repo, output = Path(repo).resolve(), Path(output)
+    wave = message["wave"]
+    if type(wave) is not int or wave < 0:
+        raise ValueError("wave must be a non-negative integer")
+    for key in ("base", "head"):
+        if (
+            not isinstance(message[key], str)
+            or not message[key]
+            or message[key].startswith("-")
+        ):
+            raise ValueError(f"invalid {key} revision")
+    if type(message["final"]) is not bool:
+        raise ValueError("final must be a boolean")
+    waves = output / "waves"
+    baseline_path = waves / "baseline.json"
+    if not baseline_path.exists() and wave != 0:
+        raise ValueError("collect wave 0 first to establish the baseline")
+    readme_path = output / "README.md"
+    readme = readme_path.read_text()
+    if (
+        readme.count(START) != 1
+        or readme.count(END) != 1
+        or readme.index(START) >= readme.index(END)
+    ):
+        raise ValueError("README must contain one ordered pair of wave-table markers")
+    cache = {}
+
+    def lint(sha):
+        if sha not in cache:
+            with tempfile.TemporaryDirectory(prefix="sc-runtime-collect-") as temp:
+                checkout = Path(temp) / "checkout"
+                runner(
+                    ["git", "worktree", "add", "--detach", str(checkout), sha], cwd=repo
+                )
+                try:
+                    payload = json.loads(runner(list(LINT), cwd=checkout))
+                    if not payload.get("ok", False):
+                        raise ValueError(f"sc-lint failed: {payload}")
+                    cache[sha] = payload["data"]
+                finally:
+                    runner(
+                        ["git", "worktree", "remove", "--force", str(checkout)],
+                        cwd=repo,
+                    )
+        return cache[sha]
+
+    base, head = lint(message["base"]), lint(message["head"])
+    beads = json.loads(
+        runner(["bd", "list", "--all", "--limit", "0", "--json"], cwd=repo)
+    )
+    changes, test_lines = line_changes(base, head)
+    prs = []
+    for number in message["prs"]:
+        pr = json.loads(
+            runner(
+                [
+                    "gh",
+                    "pr",
+                    "view",
+                    str(number),
+                    "--json",
+                    "number,mergeCommit,additions,deletions",
+                ],
+                cwd=repo,
+            )
+        )
+        prs.append(
+            {
+                "number": pr["number"],
+                "merged_sha": pr["mergeCommit"]["oid"],
+                "additions": pr["additions"],
+                "deletions": pr["deletions"],
+            }
+        )
+    result = {
+        "wave": wave,
+        "base": message["base"],
+        "head": message["head"],
+        "final": message["final"],
+        "lines": line_totals(head),
+        "findings": finding_counts(beads, wave, message["final"]),
+        "prod_drop": changes,
+        "new_test_lines": test_lines,
+        "prs": prs,
+        "countermetrics": {
+            key: message.get("countermetrics", {}).get(key)
+            for key in ("bench", "integration", "records", "api_removals")
+        },
+    }
+    waves.mkdir(parents=True, exist_ok=True)
+    if not baseline_path.exists():
+        with baseline_path.open("x") as stream:
+            json.dump(
+                {"head": message["base"], "lines": line_totals(base)}, stream, indent=2
+            )
+            stream.write("\n")
+    (waves / f"wave-{wave}.json").write_text(json.dumps(result, indent=2) + "\n")
+    prefix, rest = readme.split(START)
+    _, suffix = rest.split(END)
+    readme_path.write_text(prefix + START + wave_table(waves) + END + suffix)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("message", type=Path, help="run-lead wave-end JSON file")
+    parser.add_argument("--repo", required=True, type=Path, help="sc-runtime checkout")
+    args = parser.parse_args()
+    collect(json.loads(args.message.read_text()), args.repo, Path(__file__).parent)
+
+
+if __name__ == "__main__":
+    main()

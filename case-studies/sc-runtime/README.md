@@ -1,6 +1,6 @@
 # sc-runtime hexide case study
 
-Status: design for review. No code until this and its record (REQ-HXB-0006, docs/hexide-lite/requirements/) are approved. Plan: `~/.config/atm/share/sc-ai/sc-runtime-hexide-case-study-plan.md`, approved by Rand at 23:42 on 2 Dec 2026 (Q20). hex-lead owns this folder, the collector and the wave table (plan §7). run-lead runs the waves in sc-runtime.
+Status: collector implemented per REQ-HXB-0006 (docs/hexide-lite/requirements/). Plan: `~/.config/atm/share/sc-ai/sc-runtime-hexide-case-study-plan.md`, approved by Rand at 23:42 on 2 Dec 2026 (Q20). hex-lead owns this folder, the collector and the wave table (plan §7). run-lead runs the waves in sc-runtime.
 
 ## Goal
 
@@ -19,6 +19,46 @@ Hexide, run on existing code, should shrink sc-runtime to a baseline that can't 
 | `waves/wave-<n>.json` | one wave's numbers, schema below | the collector, once per wave at the wave's end |
 | `README.md` § Wave table | the per-wave table | the collector, generated from every `waves/*.json` |
 | `collect.py` | the collector (REQ-HXB-0006; code after records) | hex-lead |
+
+## Running the collector
+
+Save run-lead's wave-end message as JSON, with `wave` (integer), `base`, `head`,
+`final` (boolean), `prs` (merged PR numbers) and optional `countermetrics`:
+
+```json
+{"wave": 0, "base": "<start sha>", "head": "<end sha>", "final": false, "prs": [123], "countermetrics": {"bench": "run-lead's result"}}
+```
+
+```sh
+python3 case-studies/sc-runtime/collect.py wave-end.json --repo /path/to/sc-runtime
+```
+
+Run wave 0 first. The collector creates temporary detached Git worktrees at the
+message's base and head; it removes them afterward and leaves the source checkout
+in place. All counts use **sc-lint 0.8.9**, invoked as
+`uvx --from sc-lint==0.8.9 python -m sc_lint.lint_line_counts --json`. The same
+pin applies to base, head and the baseline; the baseline reuses wave 0's base
+counts. Keep that pin throughout this case study. A line-limit failure with valid
+sc-lint counts still yields measurements; a command or JSON error aborts collection.
+Prerequisites are Python 3.11+, uvx, Git, bd, and gh authenticated for sc-runtime.
+
+The collector reads all bead statuses, including closed findings/fixes. Dev/fix
+beads use `stage:dev` or `stage:fix`; fix children use `parent-child` edges and
+fix-to-finding links use `related` edges. `fixed` counts distinct findings, so two
+closed fixes for one finding count once. `churn_reached_dev` counts distinct dev
+beads, so two churn links from one dev count once.
+
+**Counting windows:** `fixed` is attributed to the fix-close wave, including
+findings raised in earlier waves; FINAL also includes findings with a closed fix
+child. `rejected` is attributed to the finding's wave. These are different windows,
+so they should not be subtracted from each other as a per-wave balance. The wave
+table's class columns count findings raised in that wave, across both reviewers.
+
+Fixture tests (no live commands, clocks or network):
+
+```sh
+python3 -m unittest discover -s case-studies/sc-runtime/tests -v
+```
 
 ## Wave JSON (`waves/wave-<n>.json`)
 
