@@ -1,7 +1,7 @@
 ---
 name: hexide-planning
 version: 0.1.0
-description: Write a phase plan the Hexide way, as anchors, records, modules and one feature of beads per module, repeating a check-and-fix loop until mechanical plan checks print nothing. Use when starting a new phase, when the user says "plan phase", "hexide planning" or "write the plan", or when a plan must be good enough to start hexide-swarm.
+description: Write a phase plan the Hexide way, as anchors, records, modules and a wave graph of beads, repeating a check-and-fix loop until mechanical plan checks print nothing. Use when starting a new phase, when the user says "plan phase", "hexide planning" or "write the plan", or when a plan must be good enough to start hexide-swarm.
 requires:
   cli:
     - name: bd
@@ -38,6 +38,7 @@ Names are in `references/naming.md`. Record ids (REQ, NFR, ADR, from hexide-bd o
 1. Create the phase epic in beads.
 2. Create the plan branch and its worktree off the trunk.
 3. Create the integration branch and its worktree off the trunk, or off the branch the user names.
+4. Render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template with sc-compose; do not hand-edit the generated phase file. See `references/naming.md` for the shared fields.
 
 The wave-0 (scratch) build may start now, beside planning, on the integration branch: see the `hexide-swarm` skill.
 
@@ -62,7 +63,7 @@ What the planners write, across the rounds:
 
 - **a. Records**: requirements and decisions, written with the project's record template, in each module's record folder.
 - **b. Modules and responsibilities**: the record of named layers and each module's boundary file.
-- **c. Beads**: one feature per module, holding the module's initial deliverables. Each bead states the types, traits and method signatures it delivers, as code, the record ids it serves and the anchors it must pass. An edge runs from a bead that needs another module's item to the bead that writes it.
+- **c. Beads**: a phase with wave children; each wave holds its dev, review and finding beads. The phase also holds the post-mortem. Attribute each deliverable to its module through its label or assignee, not its parent. Each planning bead states the types, traits and method signatures it delivers, as code, the record ids it serves and the anchors it must pass. An edge runs from a bead that needs another module's item to the bead that writes it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
 
 Stop when the checks print nothing and no review finding is open. A line that needs a decision becomes a decision bead; it does not stop the other modules.
 

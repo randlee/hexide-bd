@@ -9,16 +9,16 @@ Status column: **existing** = already the convention in the first project that r
 | Phase epic | id `<p>-phase-<x>`, title `phase-<x>: <one line>` | existing |
 | Plan branch / worktree | `plan/phase-<x>` / `<repo>-worktrees/plan/phase-<x>`, off the trunk | owner |
 | Integration branch / worktree | `integrate/phase-<x>` / `<repo>-worktrees/integrate/phase-<x>`, off the trunk or the branch named in planning | owner |
-| Phase file | `.atm-bd/phase-<x>.toml` with `profile = "hexide"`; its six keys are in `hexide-swarm/references/atm-bd-profile.md` | owner |
+| Phase file | `.atm-bd/phase-<x>.toml`, rendered from the profile’s `phase-<x>.toml.j2` with sc-compose; see phase-file layout below | owner |
 | Intent, anchors | `docs/plans/phase-<x>/intent.md`, `anchors.json`, `anchors.md`; anchors are `ANC-nnn` | existing |
 | Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module records in `docs/requirements/`, `docs/adr/` | existing |
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
-| Feature for one module | `<p>-<x>-<module>`, title `<x>: <module>` | proposal |
-| Work bead in a module | `<p>-<x>-<module>.<n>`, title `<x> <module>: <deliverable>` | proposal |
-| A wave's QA bead | `<p>-<x>-qa.<wave>` | proposal |
-| A review report | `<p>-<x>-report.<wave>.<reviewer>` | proposal |
-| Decision feature | `<p>-<x>-decisions`; each decision bead is filed under it | owner (the feature); proposal (the id) |
-| Milestone | `<p>-<x>-mvp`, blocked by every QA fix bead | proposal |
+| Wave bead | Child of the phase; contains that wave’s dev, review and finding beads | owner |
+| Dev bead | Child of its wave; module is identified by label or assignee | owner |
+| Fix and QA in FINAL wave | Children of their finding; the fix blocks QA | owner |
+| Hexide and quality-mgr review beads | Children of the wave, blocked by that wave’s dev beads | owner |
+| Finding bead | Child of the wave that found it | owner |
+| Phase post-mortem | Child of the phase, blocked by every finding | owner |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, the first layer of the stack on the integration branch | as run |
 | A wave's branch / worktree | `scratch/phase-<x>-<wave>`, one worktree per wave; a matching worktree in each other repository the wave touches | owner (one per wave); as run (the name) |
 | Wave architect | teammate name `hex-arch-<wave>` | owner |
@@ -26,3 +26,11 @@ Status column: **existing** = already the convention in the first project that r
 | Module short name | one per module (`sc-agent-types` is `types`) | owner; where it is recorded is open |
 | ATM task id | the bead id | existing |
 | Dev commit | first line `<bead id>: <bead title>`, trailer `Bead: <bead id>` | proposal |
+
+## Phase file and close hook
+
+The shared phase-file fields are `phase`, `team`, `[[hooks]]`, `[[cron]]`, optional `external_repo`, and a `[plugin]` table with `profile = "<package>:<Class>"` and plugin-specific keys. The actual hexide package and class are not yet decided. The `team` field names one team. Look up ADR-ABD-0001 through `records.md` for the phase config contract.
+
+Plan against the shared dev/fix close hook in ADR-ABD-0003; the hexide plugin supplies `verify_dev_evidence`. The close hook does not assign the next bead. The QA close hook is a separate design.
+
+The wave graph and fix-to-finding `related` links are in ADR-HXB-0001 and `docs/hexide-lite/wave-flow/wave-flow.md`; resolve record ids using `records.md`. Do not infer a decision-feature location or module-short-name storage until those choices are settled.
