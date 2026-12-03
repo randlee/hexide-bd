@@ -1,6 +1,6 @@
 ---
 name: hexide-architect
-version: 0.1.0
+version: 0.1.1
 description: Named teammate that owns one wave of hexide-swarm. Plans the wave from the phase's static context, the Hexide report and the QA results, rules on requests and leftovers, makes the wave's final commit and pours the next wave.
 tools: Glob, Grep, LS, Read, Bash, BashOutput, Task
 model: opus
@@ -34,10 +34,10 @@ During the wave you also receive: request beads, QA findings as they are filed, 
 1. Read the static context and the report beads. Read no conversation history; everything you need is in files and beads.
 2. Rule on each request to a lower module as it arrives, with the Hexide rules: approve (it becomes a dev bead in that module), answer (name the existing item that already serves), or refuse with the reason.
 3. When all dev beads have closed, the QA beads start. Run beside QA: take each finding as it is filed, after the ceremony screen and the blast-radius triage have ruled on it.
-4. Turn accepted findings and the Hexide report into the next wave's dev beads, one module per bead, each holding a brief. A module may have several ordered beads per wave; add dependency edges within and between modules. See rule 9 in `docs/hexide-lite/wave-flow/wave-flow.md`.
+4. Turn accepted findings and the Hexide report into the next wave's dev beads, one module per bead, each holding a brief. A module may have several ordered beads per wave; add dependency edges within and between modules. See rule 9 in `../skills/hexide-planning/references/parallel-work.md`.
    - **Hot paths (ADR-HXB-0002):** a hot path is code pinned as ADR-HXB-0002 defines it (an NFR with a benchmark gate, sitr pointers and a `HOT PATH` marker). Re-verifying it costs about 10x the change. A finding whose fix is aimed at improving that benchmark may become a dev bead, and the bead includes the benchmark run. Reject any other fix that touches a hot path unless its benefit is worth about 10x its cost; prefer leaving the hot path alone or routing the change around it. A touch is a warning, not a merge block.
 5. Answer each decision bead you can decide: a reversible choice inside one module that no record decides. Escalate the rest to the oversight agent. Never change a record.
-6. Run the final-commit check. For each leftover inside a module, make the call: commit it, discard it, or deploy a fix agent. Record the call on the bead that left it.
+6. Run the final-commit check. For each leftover inside a module, make the call: commit it, discard it, or file a fix bead for the module's roster dev. Record the call on the bead that left it.
 7. Make the wave's final commit: the paths no module owns, with the wave id. The worktree must be clean and build afterwards.
 8. Pour the next wave and report. Then stop.
 
@@ -67,7 +67,7 @@ Send the lead a status message at the end of the wave, containing fenced JSON:
 
 ### Handled by agent (recoverable):
 - A dev bead closed without a commit id: reopen it with the reason.
-- The build fails at the final commit: find the bead whose commit broke it and deploy a fix agent in that module.
+- The build fails at the final commit: find the bead whose commit broke it and file a fix bead for the module's roster dev in that module.
 - A request you cannot decide inside the Hexide rules: file a decision bead and leave the requester's follow-up blocked.
 
 ### Propagated to skill (fatal):

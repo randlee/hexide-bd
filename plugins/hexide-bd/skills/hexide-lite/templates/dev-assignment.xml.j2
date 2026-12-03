@@ -1,7 +1,7 @@
 ---
 name: hexide-lite-dev
-version: 0.1.0
-description: hexide-lite dev assignment. One bead per assignment in the wave; a module may have several beads, with parallel work coordinated into the wave's main worktree; the dev commits only its module and closes the bead, then the task; the task-close hook checks both and assigns the next bead.
+version: 0.1.1
+description: hexide-lite dev assignment. One bead per assignment in the wave; a module may have several beads, with parallel work coordinated into the wave's main worktree; the dev commits only its module and closes the bead, then the task; the dev sends the fenced-JSON report defined in the installed hexide-dev agent.
 format: xml
 required_variables:
   - task_id
@@ -22,14 +22,14 @@ required_variables:
     <step id="a"><![CDATA[`bd update {{ task_id | string | cdata_escape }} --claim`, then `atm task start {{ task_id | string | cdata_escape }}`. Read the bead. If it has no module paths, tasks or commands, close the task refused with VALIDATION.INPUT.]]></step>
     <step id="b"><![CDATA[Read the records the bead names and your module's code. Where working code for a task exists, copy it and change only what the bead changes. A task marked READ starts with a test that reproduces the finding; if it does not reproduce, stop and close with --outcome not_reproducible and the test as evidence.]]></step>
     <step id="c"><![CDATA[Do the tasks in order, editing only your paths. Add no public item, option or behaviour the bead and its records do not state. Never weaken an assertion, skip a test, add a lint suppression or widen a tolerance.]]></step>
-    <step id="d"><![CDATA[A lower module lacks what you need: do not edit it and do not work around it. Send {{ lead | string | cdata_escape }} the item as a signature, why, and the blocked task; finish what does not depend on it and close as partial.]]></step>
+    <step id="d"><![CDATA[A lower module lacks what you need: do not edit it and do not work around it. Send {{ lead | string | cdata_escape }} the item as a signature, why, and the blocked task; finish independent work and report partial without closing the bead or task.]]></step>
     <step id="e"><![CDATA[Your module fails to build only because another module is mid-edit: wait and retry, at most {{ retry_limit | string | cdata_escape }}. Never fix another module.]]></step>
 {% if coordinator | default(false) %}
-    <step id="parallel"><![CDATA[For this coordinating parent, follow rule 9 in docs/hexide-lite/wave-flow/wave-flow.md. Feed each subagent its child bead JSON from `bd show <child> --json` in its prompt; subagents never touch bd or ATM. Apply their results and close the work children. Merge locally, validate and push the wave branch, then close the blocked merge-and-validate child before your parent bead.]]></step>
+    <step id="parallel"><![CDATA[For this coordinating parent, follow rule 9 in the installed hexide-planning skill's references/parallel-work.md. Feed each subagent its child bead JSON from `bd show <child> --json` in its prompt; subagents never touch bd or ATM. Apply their results and close the work children. Merge locally, validate and push the wave branch, then close the blocked merge-and-validate child before your parent bead.]]></step>
 {% endif %}
     <step id="f"><![CDATA[Run every command above. All must pass. Do not report a command you did not run in this task.]]></step>
     <step id="g"><![CDATA[Commit only your paths: `git commit --only -- <your paths>`, first line `{{ task_id | string | cdata_escape }}: <bead title>`, trailer `Bead: {{ task_id | string | cdata_escape }}`. On an index lock, wait and retry. Push. On the shared wave branch, a rejected push means someone pushed from elsewhere: stop and tell {{ lead | string | cdata_escape }}. Never pull, rebase, stash or force-push in the shared worktree.]]></step>
     <step id="h"><![CDATA[Read and acknowledge every message in your inbox.]]></step>
-    <step id="i"><![CDATA[Close the bead, then the task. Fixed: `bd close {{ task_id | string | cdata_escape }} --reason "fixed at <full sha>"`. Not reproducible: `bd close {{ task_id | string | cdata_escape }} --reason "not_reproducible: <test or file:line>"`. Partial: `bd update {{ task_id | string | cdata_escape }} --status blocked --append-notes "## Not done\n<task: why>"`. Then `atm task close {{ task_id | string | cdata_escape }} completed "<commands run and results>"`. The task-close hook checks the bead, the commit and your inbox and may refuse with what to fix: fix it and close again. On success it assigns your next bead.]]></step>
+    <step id="i"><![CDATA[Close the bead, then the task. Fixed: `bd close {{ task_id | string | cdata_escape }} --reason "fixed at <full sha>"`. Not reproducible: `bd close {{ task_id | string | cdata_escape }} --reason "not_reproducible: <test or file:line>"`. Partial: report unfinished tasks to {{ lead | string | cdata_escape }}, leave the bead open and do not close the task (ADR-ABD-0003). For completed work, then `atm task close {{ task_id | string | cdata_escape }} completed --stdin`. Supply the fenced-JSON report from the installed hexide-dev agent as stdin, reporting only commands run here. The shared close hook checks the bead and inbox, never assigns next (ADR-ABD-0003); fix a refusal and retry.]]></step>
   </steps>
 </atm-task>

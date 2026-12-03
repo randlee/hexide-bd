@@ -10,7 +10,7 @@
 
 A worktree has one index and one index lock. Two agents committing at once can fail on the lock, and a plain commit takes whatever is staged, including another agent's files.
 
-## The dev commit (proposal, not yet run)
+## The dev commit (proposal)
 
 The dev agent makes it, as a step of its bead:
 
@@ -21,7 +21,7 @@ The dev agent makes it, as a step of its bead:
 
 One agent per module at a time means no two agents commit the same path. An edit outside the agent's module is never committed by it; it becomes a leftover.
 
-## The architect's final commit (proposal, not yet built)
+## The architect's final commit (proposal)
 
 It covers the paths no module owns: workspace root files (for a Rust workspace, the root manifest and lock file, which any agent's build rewrites), boundary files, CI files.
 
@@ -37,3 +37,5 @@ Then the commit, with the wave id, and the worktree status prints nothing. Inter
 ## Builds
 
 Agents building at once contend for the build directory. Builds and tests are coordinated: one at a time per worktree. Giving an agent its own worktree or build directory also works and costs more processor time and disk.
+
+Implementation status and manual fallbacks: `scripts-needed.md`.

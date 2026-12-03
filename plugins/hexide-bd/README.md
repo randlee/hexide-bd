@@ -39,7 +39,7 @@ A document this plugin refers to from `hexide` lands at the same path in the des
 
 ## Status: 0.1.0
 
-- Written from the first run, done by hand on 29 Nov 2026 (`skills/hexide-swarm/references/run-1.md`), and the owner's statements of that day.
+- Written from the first run, done by hand on 29 Nov 2026, and the owner's statements of that day.
 - Skills and agents only. Hexide runs on atm-bd as a profile (`skills/hexide-swarm/references/atm-bd-profile.md`); the profile, its cron script and close hook, and the other pieces are specified and **not written** (`skills/hexide-swarm/references/scripts-needed.md`). No installer.
 - Nothing here has been run as written. Wave 0 was run once by hand; wave 1 onward, bead-driven dispatch and the planning loop have not been run.
 - References mark each rule as the owner's, existing convention, or proposal.

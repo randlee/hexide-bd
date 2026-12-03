@@ -14,4 +14,4 @@ The wave's architect reviews each request against the Hexide rules and rules on 
 
 A request the architect cannot decide inside the Hexide rules becomes a decision bead (`decisions.md`). The follow-up stays blocked; everything else continues.
 
-**Status:** steps 1 and 2 are a proposal. A helper that does step 1 in one call and makes step 2 mechanical is listed in `scripts-needed.md` and not written.
+Implementation status: `scripts-needed.md`.

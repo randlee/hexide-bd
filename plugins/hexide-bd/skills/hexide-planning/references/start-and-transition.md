@@ -12,7 +12,7 @@ The wave-0 (scratch) build is written beside planning, on the integration branch
 2. The plan pull request is completed into the trunk.
 3. The trunk is merged into the integration branch, which already holds the wave-0 work.
 4. The start signal is given: `/hexide-swarm start`.
-5. The planner pours wave 1: its dev beads and the Hexide and quality-mgr review beads, blocked by those dev beads. Use rule 9 in `docs/hexide-lite/wave-flow/wave-flow.md` for wave sizing and parallel work. Pour subsequent waves while the current wave runs: put new work in the new wave and fixes for wave n-1 findings in wave n, with a non-blocking `related` link to each finding (ADR-HXB-0001). Reviews start once the wave’s dev beads are done.
+5. The planner pours wave 1: its dev beads and the Hexide and quality-mgr review beads, blocked by those dev beads. Use rule 9 in `parallel-work.md` for wave sizing and parallel work. Pour subsequent waves while the current wave runs: put new work in the new wave and fixes for wave n-1 findings in wave n, with a non-blocking `related` link to each finding (ADR-HXB-0001). Reviews start once the wave’s dev beads are done.
 6. Run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for team, plugin, hooks and cron, runs its start checks, and calls the plugin's start only after all pass. After the plugin's start returns, it registers each declared hook and starts each declared cron schedule for the phase file's team, with `--cwd` set to the repository root. Hook registrations are keyed by `(team, phase, hook)` and cron schedules by `(team, phase, name)`; there is no global hook. Profiles that declare no cron have no schedule to start.
 7. The planner launches the first architect, `hex-arch-1`, with the start script.
 
@@ -30,10 +30,8 @@ A record change found during the swarm merges to the trunk first, then is cherry
 
 The phase file (`.atm-bd/phase-<x>.toml`, naming the hexide plugin class in `[plugin] profile`), the intent, the anchors, the records, and the integration branch. The plan itself is in beads. Nothing else from planning lands on the trunk.
 
-## Status
-
-Steps 5–7 need the pour, per-team registration and architect start, and dispatch needs the Hexide atm-bd profile; all are **not written yet** (`../../hexide-swarm/references/scripts-needed.md`).
+Implementation status and manual fallbacks: `../../hexide-swarm/references/scripts-needed.md`.
 
 ## Related documents
 
-Look up ADR-ABD-0001, ADR-ABD-0003, ADR-ABD-0004, REQ-ABL-0027, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. The graph and wave loop are also described in `docs/hexide-lite/wave-flow/wave-flow.md`.
+Look up ADR-ABD-0001, ADR-ABD-0003, ADR-ABD-0004, REQ-ABL-0027, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. The graph and wave loop are also described in `parallel-work.md`.

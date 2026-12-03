@@ -1,7 +1,7 @@
-# Paths are relative to the plugin root.
+# Paths are relative to the plugin root. Registry validation is not yet run; see skills/hexide-swarm/references/scripts-needed.md.
 agents:
   hexide-architect:
-    version: 0.1.0
+    version: 0.1.1
     path: agents/hexide-architect.md
   hexide-reviewer:
     version: 0.1.0
@@ -10,13 +10,16 @@ agents:
     version: 0.1.0
     path: agents/hexide-planner.md
   hexide-dev:
-    version: 0.1.0
+    version: 0.1.1
     path: agents/hexide-dev.md
   hexide-simplify:
     version: 0.1.0
     path: agents/hexide-simplify.md
 
 skills:
+  hexide-lite:
+    depends_on:
+      hexide-reviewer: "0.x"
   hexide-planning:
     depends_on:
       hexide-planner: "0.x"

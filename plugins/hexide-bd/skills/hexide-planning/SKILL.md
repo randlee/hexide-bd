@@ -1,6 +1,6 @@
 ---
 name: hexide-planning
-version: 0.1.0
+version: 0.1.1
 description: Write a phase plan the Hexide way, as anchors, records, modules and a wave graph of beads, repeating a check-and-fix loop until mechanical plan checks print nothing. Use when starting a new phase, when the user says "plan phase", "hexide planning" or "write the plan", or when a plan must be good enough to start hexide-swarm.
 requires:
   cli:
@@ -9,9 +9,8 @@ requires:
     - name: git
     - name: gh
     - name: sc-compose
-depends_on:
-  hexide-planner: 0.x
-  hexide-reviewer: 0.x
+    - name: atm
+    - name: atm-bd
 ---
 
 # Hexide Planning
@@ -25,8 +24,8 @@ This skill gets a plan written down. Agents do not decide when the plan is good 
 ## Step 1 — Verify CLI Installation
 
 ```bash
-for c in bd git gh sc-compose; do command -v "$c" >/dev/null && echo "ok $c" || echo "MISSING $c"; done
-bd version   # 1.3.0 or newer
+for c in bd git gh sc-compose atm atm-bd; do command -v "$c" >/dev/null && echo "ok $c" || echo "MISSING $c"; done
+bd version   # stop if older than 1.3.0
 ```
 
 If a CLI is missing or not on PATH: **read `references/installation-and-troubleshooting.md` before proceeding.** Do not continue without it.
@@ -38,7 +37,7 @@ Names are in `references/naming.md`. Record ids (REQ, NFR, ADR, from hexide-bd o
 1. Create the phase epic in beads.
 2. Create the plan branch and its worktree off the trunk.
 3. Create the integration branch and its worktree off the trunk, or off the branch the user names.
-4. Render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template with sc-compose; the template is not yet written (atm-bd abd-kof). Do not hand-edit the generated phase file. See `references/naming.md` for the shared fields.
+4. Render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template with sc-compose; do not hand-edit the generated phase file. See `references/naming.md` for the shared fields.
 
 The wave-0 (scratch) build may start now, beside planning, on the integration branch: see the `hexide-swarm` skill.
 
@@ -63,7 +62,7 @@ What the planners write, across the rounds:
 
 - **a. Records**: requirements and decisions, written with the project's record template, in each module's record folder.
 - **b. Modules and responsibilities**: the record of named layers and each module's boundary file.
-- **c. Beads**: a phase with wave children; each wave holds its dev, review and finding beads. The phase also holds the post-mortem. Attribute each deliverable to its module through its label or assignee, not its parent. Size waves by review cadence. For parallel work, follow rule 9 in `docs/hexide-lite/wave-flow/wave-flow.md` and the strategy table in `references/parallel-work.md`. Each planning bead states the types, traits and method signatures it delivers, as code, the record ids it serves and the anchors it must pass. An edge runs from a bead that needs another module's item to the bead that writes it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
+- **c. Beads**: a phase with wave children; each wave holds its dev, review and finding beads. The phase also holds the post-mortem. Attribute each deliverable to its module through its label or assignee, not its parent. Size waves by review cadence. For parallel work, follow rule 9 and the strategy table in `references/parallel-work.md`. Each planning bead states the types, traits and method signatures it delivers, as code, the record ids it serves and the anchors it must pass. An edge runs from a bead that needs another module's item to the bead that writes it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
 
 Stop when the checks print nothing and no review finding is open. A line that needs a decision becomes a decision bead, proposed as a child of the phase bead (for Rand); it does not stop the other modules.
 
@@ -90,6 +89,4 @@ Planners run in parallel, one per module, at most four at a time. Reviewers run 
 - Do not analyse without writing. A round that changes no file and files no bead is a failed round: report it and stop.
 - Do not ask the user about anything a record or an anchor already decides.
 
-## Status
-
-The plan checks and the transition script are specified in the references and are **not written yet** (`../hexide-swarm/references/scripts-needed.md`). Until they are, step 4.1 is done by reading the check list and reporting each failing line by hand, and the result must say so.
+Implementation status and manual fallbacks: `../hexide-swarm/references/scripts-needed.md`.

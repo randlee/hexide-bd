@@ -7,24 +7,11 @@ Rules for everything on this page (owner, 30 Nov 2026):
 - Simple enough that the lead, the architect and a person understand it.
 - State lives in beads. No file tracks state.
 - No new config files to manage. The software discovers what it can, including the DAG.
-- The cron script and the task-close hook are each at most 100 lines.
+- The cron script is at most 100 lines; legacy lite hook exempt until hxd-lyl.
 
-## Phase file (decided)
+## Phase file
 
-`.atm-bd/phase-<x>.toml`, exactly:
-
-```toml
-profile = "hexide-swarm"   # or "hexide-lite"; Rand, 30 Nov 2026 13:24 PT
-profile_path = ".claude/skills/hexide-swarm/profile.toml"
-lead = "<lead identity>"
-root = "<p>-phase-<x>"
-integration_branch = "integrate/phase-<x>"
-repo = "<owner>/<repo>"
-```
-
-`profile` selects the orchestration; `profile_path` stays in the phase file (owner, 30 Nov 2026). lite and swarm install side by side.
-
-No `[templates]`, no plan file, no wave or module list.
+Use the shared phase-file layout in `../../hexide-planning/references/naming.md` (ADR-ABD-0001). The plugin selects lite or swarm; both install side by side. Discover waves, modules and the DAG from beads, never another config file.
 
 ## What is read from beads (decided)
 
@@ -87,18 +74,11 @@ Each tick, for each ready bead:
 
 Nothing else. No CI, stack or ordering logic.
 
-## Task-close hook (decided: written for Hexide, at most 100 lines)
+## Task-close hook
 
-On `atm task close` by an agent:
-
-1. **Verify** the bead is closed. If not, reject the close.
-2. **Deny** the close if the agent has unread messages or pending acks. Agents do not ack while busy; the close is where it is enforced.
-3. **Next:** if another bead is ready for this assignee, assign it.
-4. **Otherwise:** clear the agent's inbox (everything in it is now read or acked, so it is clearable), shut the agent down and stop its session.
+The shared dev/fix hook (ADR-ABD-0003) checks closed status and unread/pending-ack inbox counts, using the registered cwd and bead stage/metadata phase for applicability. No parent-chain walk, next-bead assignment or agent launch/stop. Hexide supplies `verify_dev_evidence`; QA close is a separate design. Dispatch and agent lifetime belong to the lead/cron.
 
 Before closing its last task, the agent files any issue it knows of as a bead for the architect. There is no separate clean-up task.
-
-State of an agent: launched, assigned, active, closed, then next bead or shutdown.
 
 ## Files in the profile
 
@@ -106,16 +86,10 @@ State of an agent: launched, assigned, active, closed, then next bead or shutdow
 |---|---|
 | `profile.toml` | names the cron script and the close hook so the atm-bd cron host finds them |
 | cron script | the three steps above |
-| close hook | the four steps above |
+| close hook | shared validation above |
 | `policy.toml` | the profile loader requires it; kept near-empty |
 | templates | the assignment message (the brief pointer) and the close messages the loader requires |
 
 None holds state.
 
-## Not verified
-
-- Nothing on this page has been run. The files in the table are not written yet.
-- `atm-bd console` and `cron` route a phase file with `profile` through the profile's cron script, and `queues` reads the root from the phase file (read in `atm-bd-orchestration` at `994b312`); none has been run against a Hexide phase.
-- How launch and shutdown are expressed, given that cron and hooks return ATM commands only. Launch, roster add, shutdown and state check go through the installed hmux script (used, not copied); the commands are being asked for.
-- The launch and stop sequence on herdr, and the name to window and pane mapping.
-- The profile loader reads five fixed close templates and a closed set of stage names; whether Hexide can live inside those or needs them opened.
+Implementation status and manual fallbacks: `scripts-needed.md`.
