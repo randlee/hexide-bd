@@ -10,16 +10,16 @@ Status column: **existing** = already the convention in the first project that r
 | Plan branch / worktree | `plan/phase-<x>` / `<repo>-worktrees/plan/phase-<x>`, off the trunk | owner |
 | Integration branch / worktree | `integrate/phase-<x>` / `<repo>-worktrees/integrate/phase-<x>`, off the trunk or the branch named in planning | owner |
 | Hexide plugin | `[plugin] profile = "hexide_bd:PhaseProfile"` | proposal, for Rand (names are his) |
-| Phase file | `.atm-bd/phase-<x>.toml`, rendered from the profile’s `phase-<x>.toml.j2` with sc-compose; see phase-file layout below | owner |
+| Phase file | `.atm-bd/phase-<x>.toml`, rendered from the profile’s `phase-<x>.toml.j2` with sc-compose (template not yet written; atm-bd abd-kof); see phase-file layout below | owner |
 | Intent, anchors | `docs/plans/phase-<x>/intent.md`, `anchors.json`, `anchors.md`; anchors are `ANC-nnn` | existing |
 | Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module records in `docs/requirements/`, `docs/adr/` | existing |
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
-| Wave bead | Child of the phase; contains that wave’s dev, review and finding beads | ADR-HXB-0001 |
-| Dev bead | Child of its wave; module is identified by label or assignee | ADR-HXB-0001 |
-| Fix and QA in FINAL wave | Children of their finding; the fix blocks QA | ADR-HXB-0001 |
-| Hexide and quality-mgr review beads | Children of the wave, blocked by that wave’s dev beads | ADR-HXB-0001 |
-| Finding bead | Child of the wave that found it | ADR-HXB-0001 |
-| Phase post-mortem | Child of the phase, blocked by every finding | ADR-HXB-0001 |
+| Wave bead | Child of the phase; contains that wave’s dev, review and finding beads (ADR-HXB-0001) | proposal |
+| Dev bead | Child of its wave; module is identified by label or assignee (ADR-HXB-0001) | proposal |
+| Fix and QA in FINAL wave | Children of their finding; the fix blocks QA (ADR-HXB-0001) | proposal |
+| Hexide and quality-mgr review beads | Children of the wave, blocked by that wave’s dev beads (ADR-HXB-0001) | proposal |
+| Finding bead | Child of the wave that found it (ADR-HXB-0001) | proposal |
+| Phase post-mortem | Child of the phase, blocked by every finding (ADR-HXB-0001) | proposal |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, the first layer of the stack on the integration branch | as run |
 | A wave's branch / worktree | `scratch/phase-<x>-<wave>`, one worktree per wave; a matching worktree in each other repository the wave touches | owner (one per wave); as run (the name) |
 | Wave architect | teammate name `hex-arch-<wave>` | owner |

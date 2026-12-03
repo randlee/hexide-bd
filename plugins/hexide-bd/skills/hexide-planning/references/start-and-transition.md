@@ -16,7 +16,7 @@ The wave-0 (scratch) build is written beside planning, on the integration branch
 6. Run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for team, plugin, hooks and cron, runs its start checks, and calls the plugin's start only after all pass. After the plugin's start returns, it registers each declared hook and starts each declared cron schedule for the phase file's team, with `--cwd` set to the repository root. Hook registrations are keyed by `(team, phase, hook)` and cron schedules by `(team, phase, name)`; there is no global hook. Profiles that declare no cron have no schedule to start.
 7. The planner launches the first architect, `hex-arch-1`, with the start script.
 
-A phase hook is not applicable unless the task id is a bead in the database of the registered cwd, the bead has a stage: label, and the phase named in the bead's metadata phase has a phase file in that cwd's .atm-bd/. Hooks do not walk the parent chain and never use the caller's current directory. After step 7, where the profile has a dispatch cron, each tick reads the bd cache and closes beads with no open children bottom-up in one pass; it then assigns released and ready beads, at most one agent per module. The tick completes within the 30-second cron budget (ADR-ABD-0004).
+A phase hook is not applicable unless the task id is a bead in the database of the registered cwd, the bead has a stage: label, and the phase named in the bead's metadata phase has a phase file in that cwd's .atm-bd/. Hooks do not walk the parent chain and never use the caller's current directory. After step 7, where the profile has a dispatch cron, each tick reads the bd cache and closes parent beads whose children are all closed (never a leaf), bottom-up in one pass (ADR-ABD-0004, REQ-ABL-0027); it then assigns released and ready beads, at most one agent per module. The tick completes within the 30-second cron budget.
 
 ## Phase end
 
@@ -36,4 +36,4 @@ Steps 5–7 need the pour, per-team registration and architect start, and dispat
 
 ## Related documents
 
-Look up ADR-ABD-0001, ADR-ABD-0003, ADR-ABD-0004, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. The graph and wave loop are also described in `docs/hexide-lite/wave-flow/wave-flow.md`.
+Look up ADR-ABD-0001, ADR-ABD-0003, ADR-ABD-0004, REQ-ABL-0027, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. The graph and wave loop are also described in `docs/hexide-lite/wave-flow/wave-flow.md`.

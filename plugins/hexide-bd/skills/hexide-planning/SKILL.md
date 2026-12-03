@@ -38,7 +38,7 @@ Names are in `references/naming.md`. Record ids (REQ, NFR, ADR, from hexide-bd o
 1. Create the phase epic in beads.
 2. Create the plan branch and its worktree off the trunk.
 3. Create the integration branch and its worktree off the trunk, or off the branch the user names.
-4. Render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template with sc-compose; do not hand-edit the generated phase file. See `references/naming.md` for the shared fields.
+4. Render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template with sc-compose; the template is not yet written (atm-bd abd-kof). Do not hand-edit the generated phase file. See `references/naming.md` for the shared fields.
 
 The wave-0 (scratch) build may start now, beside planning, on the integration branch: see the `hexide-swarm` skill.
 
