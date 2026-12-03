@@ -19,6 +19,7 @@ Hexide is an optimisation loop run by a swarm, not scheduled sprints (Rand: "con
 6. Each fix references its finding and the finding references the fix, both ways (17:43 c).
 7. **Phase end:** the review accounts for every finding and confirms it done, in a post-mortem (standard quality-mgr) (17:43 d).
 8. Final-wave findings must be small, focused and verifiable per bead, or the phase never converges (16:58).
+9. A wave is a review cycle, not a dependency step. It can hold several dependent beads for the same crate, done in order by one dev; one open bead per crate means one being worked at a time, not one per wave (Rand 15:03, 3 Dec 2026, via arch-ai 01M8Z2CGBGBV8E5FDS9R9SSJ7C).
 
 ## 3. Wave flow
 
@@ -80,6 +81,7 @@ flowchart BT
 ```
 
 Notes:
+- **Order within a wave:** add `blocks` edges between dependent beads of the same crate inside the wave (`bd dep add <later> <earlier>`). The same dev works them in order, at most one at a time; separate dependency steps do not require separate waves (Rand 15:03, 3 Dec 2026).
 - **Where a finding lives:** a finding is a child of the wave that found it. In a normal wave its fix is a dev task in wave n+1 and the two reference each other (rule 6). A wave-n+1 dev task depends only on what it needs, not on the whole of wave n (minimal dependency graph).
 - **What closes a normal-wave finding:** the dev task that fixes it. The next wave's reviews see the result.
 - **Agent choice:** a `level:` label set at pour on lite (fast, normal, hard). Swarm sets `crate:` plus level and model.
