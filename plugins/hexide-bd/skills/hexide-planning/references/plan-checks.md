@@ -17,7 +17,7 @@ Every check is decidable from files and beads, with no model call. Judgement sta
 | C5 | Every record parses; ids are unique; every record sits under a module the layer record names, or under the cross-module folders | |
 | C6 | The record-overlap report lists zero duplicates and zero conflicts | `REQ-0601 / REQ-0803: conflict reported. Fix: resolve in one record and delete the other statement` |
 | C7 | The phase contains its wave beads and a phase-end post-mortem; every finding blocks the post-mortem | `<phase>: missing post-mortem. Fix: create it as a phase child` |
-| C8 | Each dev, review and finding bead is a child of its wave; each dev/fix bead’s module is identifiable by label or assignee and its paths are inside that module | `<bead>: missing wave parent. Fix: parent it under its wave` |
+| C8 | Each dev, review and finding bead is a child of its wave; each dev/fix bead’s module is identifiable by label or assignee and its paths are inside that module; multiple dependent beads for the same crate may be in one wave and use blocks edges for their order | `<bead>: missing wave parent. Fix: parent it under its wave` |
 | C9 | Every planning bead for an initial deliverable states its types, traits or signatures as code | `<bead>: no types, traits or signatures. Fix: add the declarations this bead delivers, as code` |
 | C10 | Every record id and anchor id a bead cites exists; every work bead cites at least one of each | `<bead>: cites REQ-0999, which does not exist` |
 | C11 | Every record of a module is cited by at least one bead of that module | `REQ-0503: cited by no bead. Fix: add it to the bead that delivers it, or a new bead` |
