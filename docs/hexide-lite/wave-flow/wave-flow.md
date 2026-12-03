@@ -22,7 +22,7 @@ Hexide is an optimisation loop run by a swarm, not scheduled sprints (Rand: "con
 
 ## 3. Wave flow
 
-Reviews wait for the wave's dev beads. "Pour continuously" means the next wave's beads are poured while the current wave runs (inferred; to confirm with Rand).
+Reviews wait for the wave's dev beads. "Pour continuously" means the next wave's beads are poured while the current wave runs (inferred; with Rand as Q25).
 
 ```mermaid
 flowchart TD
