@@ -20,7 +20,7 @@ depends_on:
 
 Hexide: hexagonal architecture (ports and adapters) with onion-style layering, plus four rules: flat layers, data over code, errors as values, one source of truth.
 
-This skill is a behavioural spec for named teammates. It runs from beads: nobody decides what is ready, `bd ready` answers it. The loop repeats until a wave results in zero changes.
+This skill is a behavioural spec for named teammates. It runs from beads: nobody decides what is ready, `bd ready` answers it. The loop repeats until the lead, with the architect, labels a wave FINAL (see Convergence).
 
 "Module" means one unit with one owner: a crate, a package, another repository, a dependency or a dependant, in any language.
 
@@ -63,6 +63,10 @@ No single agent is in charge across waves. The architect with the big picture re
 7. **Next wave.** The architect pours it from the phase's static context, the Hexide report and the QA results, reports, and ends. The next wave gets a fresh architect.
 
 The phase declares **mvp-done** when all QA fixes are verified. After it: Hexide and `hexide-simplify` loops with QA spot checks, and end-to-end tests. The phase ends with the phase-ending review. The lead lands the stack.
+
+## Convergence
+
+Each wave has a Hexide review and a quality-mgr review. The architect triages their findings into next-wave dev tasks, linked to the fix with `bd dep add <fix> <finding> -t related`, and declines churn. The lead and the architect pick the FINAL wave; the loop converges when real-bug findings fall and the code shrinks to a baseline. Decision and sources: ADR-HXB-0001.
 
 ## Sub-Agent Orchestration
 
