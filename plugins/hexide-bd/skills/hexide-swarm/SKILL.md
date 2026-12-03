@@ -1,7 +1,7 @@
 ---
 name: hexide-swarm
 version: 0.1.0
-description: Build a phase in waves from beads, with one dev agent per module working in parallel on one worktree, a per-wave architect, a Hexide review every wave and QA scheduled with the wave. Required reading for the hexide-architect teammate and the lead. Use when the user says "/hexide-swarm start", "start the swarm", "run the next wave", or asks to have agents write all modules in parallel.
+description: Build a phase in waves from beads, with one dev agent per module coordinating parallel work on a wave worktree, a per-wave architect, a Hexide review every wave and QA scheduled with the wave. Required reading for the hexide-architect teammate and the lead. Use when the user says "/hexide-swarm start", "start the swarm", "run the next wave", or asks to have agents write all modules in parallel.
 requires:
   cli:
     - name: bd
@@ -19,6 +19,8 @@ depends_on:
 # Hexide Swarm
 
 Hexide: hexagonal architecture (ports and adapters) with onion-style layering, plus four rules: flat layers, data over code, errors as values, one source of truth.
+
+Lite and swarm share one orchestration pattern: lite uses current team devs, while swarm uses a fresh dedicated dev per crate; see wave-flow rule 2 (`docs/hexide-lite/wave-flow/wave-flow.md`). QA and review run once after all wave work, never per bead.
 
 This skill is a behavioural spec for named teammates. It runs from beads: nobody decides what is ready, `bd ready` answers it. The loop repeats until the lead, with the architect, labels a wave FINAL (see Convergence).
 
@@ -54,11 +56,11 @@ No single agent is in charge across waves. The architect with the big picture re
 
 ## Wave Lifecycle
 
-1. **Pour.** The wave's beads exist before work starts: dev beads (one module each, each holding a brief: `references/dev-bead.md`), edges between modules, the Hexide report bead, and the QA beads with edges from the dev beads.
-2. **Worktree.** One worktree per wave, a new layer on top of the stack; a matching worktree in each other repository the wave touches.
+1. **Pour.** The wave's beads exist before work starts: dev beads (one module each, each holding a brief: `references/dev-bead.md`; a module may have several ordered beads per wave), edges within and between modules, the Hexide report bead, and the QA beads with edges from the dev beads.
+2. **Worktree.** One main worktree per wave, a new layer on top of the stack; a matching main worktree in each other repository the wave touches. Parallel agents may use their own worktrees as in rule 9 of `docs/hexide-lite/wave-flow/wave-flow.md`.
 3. **Dev.** The cron assigns every ready bead to its assignee, set at pour, launching that agent if it is not running; at most one agent per module, all modules at once (`references/atm-bd-profile.md`). Each agent commits its module with the bead id, closes the bead, then closes its task (`references/commits.md`). The close is denied while the bead is open or the agent has unread messages or pending acks. A missing item in a lower module is requested, never edited (`references/requests.md`).
 4. **Hexide review.** Every wave: one reviewer per active vertical slice, scoped to the boundaries under development; a cross-cutting reviewer when the wave changes a dependency edge or a public port, or when a larger scope is assigned. Reports are beads.
-5. **QA.** Starts when all of the wave's dev is complete. Light in early waves, full at the milestone; the ceremony screen and the blast-radius triage run on every QA's findings (`references/qa-and-review.md`).
+5. **QA.** Runs once after all of the wave's work is complete, never per bead. Scope review to the wave, with full phase-end review; the ceremony screen and the blast-radius triage run on every QA's findings (`references/qa-and-review.md`).
 6. **Architect.** Runs beside QA and takes findings as beads while they are filed. Rules on requests, answers or escalates decision beads (`references/decisions.md`), settles leftovers and makes the wave's final commit.
 7. **Next wave.** The architect pours it from the phase's static context, the Hexide report and the QA results, reports, and ends. The next wave gets a fresh architect.
 
