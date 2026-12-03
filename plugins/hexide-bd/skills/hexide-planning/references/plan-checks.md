@@ -23,7 +23,7 @@ Every check is decidable from files and beads, with no model call. Judgement sta
 | C11 | Every record of a module is cited by at least one bead of that module | `REQ-0503: cited by no bead. Fix: add it to the bead that delivers it, or a new bead` |
 | C12 | A bead whose text names an item from another module has an edge to a bead of that module | `<bead>: uses <other module>::<Item>, no edge. Fix: add the blocks edge` |
 | C13 | The graph has no cycle and `bd ready` returns at least one bead | |
-| C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; each fix and finding have a non-blocking `related` link | |
+| C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; each fix and finding have a non-blocking `related` link, including FINAL-wave fixes that are children of their finding | |
 | C15 | Every dev, fix and QA bead has exactly one `stage:dev`, `stage:fix` or `stage:qa` label matching its work, `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml` | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
 
 Rules for the script: never edit it, the plan or the graph to make it pass; exit 0 only on zero lines; print to stdout, errors to stderr, and never silence stderr.
