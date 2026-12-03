@@ -1,6 +1,6 @@
 # hexide-lite wave flow
 
-Status: design draft for Rand. No code. Sources: Rand 16:58 and 17:43 PT, 2 Dec 2026, relayed by arch-ai (01M8WPJTQ0QJ6NDNG67HKCANYJ, 01M8WS6NNTHM7V7C7RKDG0EZZH). It reuses the lite graph (atm-bd ADR-ABD-0004, PR #43) where it fits: finding beads with fix/qa rounds, and cron bottom-up close.
+Status: design draft for Rand. No code. Sources: Rand 16:58, 17:43, 19:02 and 19:31 PT, 2 Dec 2026, relayed by arch-ai (01M8WPJTQ0QJ6NDNG67HKCANYJ, 01M8WS6NNTHM7V7C7RKDG0EZZH, 01M8WXX667Y973D4YMCSBWS8T5, 01M8X1VBHWM8VBHE3M5V8K2P2A). It reuses the lite graph (atm-bd ADR-ABD-0004, PR #43) where it fits: finding beads with fix/qa rounds, and cron bottom-up close.
 
 ## 1. What hexide is
 
@@ -83,8 +83,18 @@ Notes:
 - **Agent choice:** a `level:` label set at pour on lite (fast, normal, hard). Swarm sets `crate:` plus level and model.
 - **Close:** cron closes bottom-up as in lite. The phase closes only after the post-mortem, which every finding blocks.
 
-## 5. Open questions
+## 5. Convergence (Rand 19:02, Q8, and 19:31)
 
-1. **Who labels a wave FINAL, and when:** the lead, the architect, or Rand?
-2. **A FINAL-wave fix that fails QA:** the flow loops fix and QA inside the FINAL wave (lite's rounds). Should there be a cap before it goes to the lead?
-3. **Bead mechanics for "references both ways":** use a `bd` relation (for example `discovered-from` plus a note) or a field in the bead's metadata?
+- **FINAL is decided with the lead**, with hexide-arch. There is no fixed round count.
+- **Expected shape:** with a Hexide review, a quality-mgr review and hexide-arch triage every wave, findings drop quickly wave over wave. On a tight codebase only adversarial findings remain, and hexide-arch is trained to counter them.
+- **Goal on existing code:** hexide shrinks the codebase to a baseline that can't easily be optimised further. This counters the growth agents manufacture by overspecifying and by heavy implementations.
+- **Finding quality is the measure:** real bugs must drop over time. Churn that QA turns up is squashed at Hexide review and hexide-arch triage (declined with a reason), not turned into dev tasks.
+- **Check:** arch-ai verifies the trend with a data pull from sc-agent and sc-runtime. The per-wave counts it needs (real-bug findings, declined churn, code size) come from the finding beads and the triage.
+
+## 6. Resolved questions
+
+1. **Who labels FINAL:** the lead, with hexide-arch (Q8).
+2. **Cap on FINAL fix/QA rounds:** none; the lead decides (Q8).
+3. **Two-way references:** a bd `related` dependency between the fix bead and its finding (`bd dep add <fix> <finding> -t related`). It shows on both beads and doesn't block.
+
+Record: ADR-HXB-0001 (in progress, req-author + judge-jev).

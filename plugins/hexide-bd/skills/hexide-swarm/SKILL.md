@@ -62,6 +62,12 @@ No single agent is in charge across waves. The architect with the big picture re
 6. **Architect.** Runs beside QA and takes findings as beads while they are filed. Rules on requests, answers or escalates decision beads (`references/decisions.md`), settles leftovers and makes the wave's final commit.
 7. **Next wave.** The architect pours it from the phase's static context, the Hexide report and the QA results, reports, and ends. The next wave gets a fresh architect.
 
+## Convergence
+
+Every wave: a Hexide review and a quality-mgr review; the architect (hexide-arch) triages every finding. Outside the FINAL wave a finding becomes a dev task in the next wave, with its dependencies; the fix bead and its finding are linked with `bd dep add <fix> <finding> -t related`. Churn is declined at triage with a reason, never turned into work. The lead decides with the architect when a wave is FINAL; there is no fixed round count. In the FINAL wave every finding is fixed and QA'd by the QA subagent that reported it, and the phase-end quality-mgr post-mortem accounts for every finding.
+
+The loop is converging when real-bug findings fall wave over wave and the code shrinks toward a baseline that can't easily be optimised further. On a tight codebase only adversarial findings remain, and the architect counters them. Source: Rand, 2 Dec 2026 (17:43, 19:02, 19:31); `docs/hexide-lite/wave-flow/wave-flow.md`.
+
 The phase declares **mvp-done** when all QA fixes are verified. After it: Hexide and `hexide-simplify` loops with QA spot checks, and end-to-end tests. The phase ends with the phase-ending review. The lead lands the stack.
 
 ## Sub-Agent Orchestration
