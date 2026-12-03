@@ -1,93 +1,90 @@
 # hexide-lite wave flow
 
-Status: design draft for Rand. No code. Source: Rand 16:58 PT, 2 Dec 2026, relayed by arch-ai (01M8WPJTQ0QJ6NDNG67HKCANYJ). It reuses the lite graph (atm-bd ADR-ABD-0004, PR #43): finding beads with fix/qa rounds, wave-to-wave blocking, and cron bottom-up close. **How hexide reaches closure is open** (section 4).
+Status: design draft for Rand. No code. Sources: Rand 16:58 and 17:43 PT, 2 Dec 2026, relayed by arch-ai (01M8WPJTQ0QJ6NDNG67HKCANYJ, 01M8WS6NNTHM7V7C7RKDG0EZZH). It reuses the lite graph (atm-bd ADR-ABD-0004, PR #43) where it fits: finding beads with fix/qa rounds, and cron bottom-up close.
 
-## 1. Rand's rules (16:58)
+## 1. What hexide is
 
-1. Beads are poured continuously while work runs, not all up front.
-2. lite picks the dev agent by level (fast, normal, hard). Swarm picks by crate, with level and model set at pour; swarm is otherwise the same flow.
-3. Every wave gets a Hexide review and a quality-mgr review.
-4. Reviewers pour their findings as beads in wave n.
-5. The architect (hexide agent) triages all of wave n's findings into wave n+1's dev graph.
-6. Final-wave findings must be small, focused and verifiable per bead, or the phase never converges.
+Hexide is an optimisation loop run by a swarm, not scheduled sprints (Rand: "controlled chaos with a control loop that removes bloat"):
+- Order comes from a minimal dependency graph, not a sprint sequence.
+- Everything lands on one branch.
+- Agents run in parallel.
 
-## 2. Wave flow
+## 2. Rand's rules
+
+1. Beads are poured continuously while work runs (16:58).
+2. lite picks the dev agent by level (fast, normal, hard). Swarm picks by crate, with level and model set at pour; it is otherwise the same flow (16:58).
+3. Every wave gets a Hexide review and a quality-mgr review. Reviewers pour their findings as beads in wave n (16:58).
+4. **Normal wave:** the architect turns wave n's findings into dev tasks in the NEXT wave, with proper dependencies. Work already in that wave may have landed (17:43 b).
+5. **FINAL wave:** a wave can be labelled FINAL. Every finding in it is fixed, then QA'd by the QA subagent that reported it (standard QA) (17:43 a).
+6. Each fix references its finding and the finding references the fix, both ways (17:43 c).
+7. **Phase end:** the review accounts for every finding and confirms it done, in a post-mortem (standard quality-mgr) (17:43 d).
+8. Final-wave findings must be small, focused and verifiable per bead, or the phase never converges (16:58).
+
+## 3. Wave flow
 
 ```mermaid
 flowchart TD
-  pour["Pour wave n dev beads<br/>(level set at pour)"] --> dev["Cron assigns ready dev beads<br/>agent by level: fast / normal / hard"]
+  pour["Pour dev beads into wave n<br/>(minimal dependency graph; level set at pour)"] --> dev["Cron assigns ready dev beads<br/>agents in parallel, one branch"]
   dev --> close["Dev commits, closes bead, closes task<br/>(dev/fix close hook, ADR-ABD-0003)"]
   close --> devdone{"All wave n dev beads closed?"}
   devdone -->|"no"| dev
-  devdone -->|"yes"| reviews["Hexide review + quality-mgr review<br/>(run in parallel)"]
+  devdone -->|"yes"| reviews["Hexide review + quality-mgr review"]
   reviews --> findings["Reviewers pour finding beads in wave n"]
-  findings --> triage["Architect triages every finding"]
-  triage -->|"blocking finding"| fix["Fix bead + QA bead in wave n+1<br/>(lite fix rN / qa rN shape)"]
-  triage -->|"non-blocking finding"| defer["Finding blocks the phase bead<br/>(lite shape)"]
-  triage -->|"declined"| declined["Finding closed with the reason"]
-  fix --> next["Wave n+1 dev graph poured<br/>(wave n blocks wave n+1)"]
-  next --> converge{"Closure? (OPEN)"}
-  converge -->|"not yet"| dev
-  converge -->|"yes"| phaseclose["Cron closes bottom-up:<br/>qa / fix, then finding, wave, phase"]
-  classDef open fill:#fef0c7,stroke:#b54708
-  class converge open
+  findings --> final{"Wave n labelled FINAL?"}
+  final -->|"no"| triage["Architect: each finding becomes a dev task<br/>in wave n+1, with dependencies<br/>fix references finding, finding references fix"]
+  triage --> pour
+  final -->|"yes"| fixfinal["Each finding fixed in wave n"]
+  fixfinal --> qafinal["QA'd by the QA subagent that reported it"]
+  qafinal -->|"fails"| fixfinal
+  qafinal -->|"passes"| postmortem["Phase-end review (quality-mgr post-mortem):<br/>every finding accounted for and confirmed done"]
+  postmortem --> phaseclose["Cron closes bottom-up:<br/>fix / qa, finding, wave, phase"]
 ```
 
-## 3. Bead graph
+## 4. Bead graph
 
-Solid arrows are parent-child; dotted arrows are blocks. It is the lite graph with waves in place of sprints, two review beads per wave and a triage bead.
+Solid arrows are parent-child; dotted arrows are blocks or references.
 
 ```mermaid
 flowchart BT
   phase["phase bead"]
-  w1["wave 1 bead"]
-  w2["wave 2 bead"]
-  d1["dev beads (wave 1)"]
-  hr1["Hexide review (wave 1)"]
-  qm1["quality-mgr review (wave 1)"]
-  t1["triage (wave 1, architect)"]
-  fb["finding bead (blocking)"]
-  fn["finding bead (non-blocking)"]
-  f1["fix r1 (wave 2)"]
-  q1["qa r1 (wave 2)"]
-  f2["fix r2 (wave 3)"]
-  q2["qa r2 (wave 3)"]
-  w1 -->|"child of"| phase
-  w2 -->|"child of"| phase
-  d1 -->|"child of"| w1
-  hr1 -->|"child of"| w1
-  qm1 -->|"child of"| w1
-  t1 -->|"child of"| w1
-  fb -->|"child of"| phase
-  fn -->|"child of"| phase
-  f1 -->|"child of"| fb
-  q1 -->|"child of"| fb
-  f2 -->|"child of"| fb
-  q2 -->|"child of"| fb
-  d1 -.->|"blocks"| hr1
-  d1 -.->|"blocks"| qm1
-  hr1 -.->|"blocks"| t1
-  qm1 -.->|"blocks"| t1
-  t1 -.->|"blocks until closed"| w2
-  f1 -.->|"blocks"| q1
-  q1 -.->|"failed fix: new round"| f2
-  f2 -.->|"blocks"| q2
-  fn -.->|"blocks"| phase
+  wn["wave n bead"]
+  wn1["wave n+1 bead"]
+  wf["wave FINAL bead"]
+  dn["dev beads (wave n)"]
+  rev["Hexide + quality-mgr review (wave n)"]
+  fnd["finding bead (wave n)"]
+  dfix["dev task fixing the finding (wave n+1)"]
+  ffin["finding bead (FINAL wave)"]
+  ffix["fix (FINAL wave)"]
+  fqa["QA by the reporting QA subagent"]
+  pm["phase-end post-mortem (quality-mgr)"]
+  wn -->|"child of"| phase
+  wn1 -->|"child of"| phase
+  wf -->|"child of"| phase
+  dn -->|"child of"| wn
+  rev -->|"child of"| wn
+  fnd -->|"child of"| wn
+  dfix -->|"child of"| wn1
+  ffin -->|"child of"| wf
+  ffix -->|"child of"| ffin
+  fqa -->|"child of"| ffin
+  pm -->|"child of"| phase
+  dn -.->|"blocks"| rev
+  fnd -.->|"fixed by"| dfix
+  dfix -.->|"fixes"| fnd
+  ffix -.->|"blocks"| fqa
+  fqa -.->|"blocks"| pm
+  fnd -.->|"blocks"| pm
 ```
 
 Notes:
-- **Where a finding lives:** a finding is a child of the phase, as in lite, so it survives the wave that found it. Its fix and QA beads are also tagged with the wave they run in, which is how the triage puts them into wave n+1's dev graph.
-- **Agent choice:** set at pour by a `level:` label on lite (fast, normal, hard). Swarm sets `crate:` plus level and model.
-- **Close:** cron closes bottom-up as in lite: a finding closes when its last QA round passes, a wave when all its children close, and the phase when its waves and findings close.
+- **Where a finding lives:** a finding is a child of the wave that found it. In a normal wave its fix is a dev task in wave n+1 and the two reference each other (rule 6). A wave-n+1 dev task depends only on what it needs, not on the whole of wave n (minimal dependency graph).
+- **What closes a normal-wave finding:** the dev task that fixes it. The next wave's reviews see the result.
+- **Agent choice:** a `level:` label set at pour on lite (fast, normal, hard). Swarm sets `crate:` plus level and model.
+- **Close:** cron closes bottom-up as in lite. The phase closes only after the post-mortem, which every finding blocks.
 
-## 4. Open: how hexide reaches closure
+## 5. Open questions
 
-This is open for Rand. These are the candidates seen so far, with no pick made:
-
-- **A. Zero blocking findings.** Stop when a wave's two reviews pour no blocking finding. Non-blocking findings stay on the phase for the phase-ending review.
-- **B. Converging finding size.** From wave k on, triage accepts a finding only if it is small, focused and verifiable per bead (rule 6). Anything else is declined, or goes to the phase as non-blocking.
-- **C. Wave budget.** A fixed maximum number of waves, after which the remaining findings go to the lead.
-
-Questions that also need an answer:
-1. Does `qa rN` mean a QA bead per fix, or does wave n+1's quality-mgr review verify wave n's fixes? (lite has one QA bead per fix round.)
-2. Does the triage bead's output need to be a bead set that cron can check, so that "wave n blocks wave n+1" closes without the architect?
+1. **Who labels a wave FINAL, and when:** the lead, the architect, or Rand?
+2. **A FINAL-wave fix that fails QA:** the flow loops fix and QA inside the FINAL wave (lite's rounds). Should there be a cap before it goes to the lead?
+3. **Bead mechanics for "references both ways":** use a `bd` relation (for example `discovered-from` plus a note) or a field in the bead's metadata?
