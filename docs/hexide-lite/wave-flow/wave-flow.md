@@ -22,6 +22,8 @@ Hexide is an optimisation loop run by a swarm, not scheduled sprints (Rand: "con
 
 ## 3. Wave flow
 
+Reviews wait for the wave's dev beads. "Pour continuously" means the next wave's beads are poured while the current wave runs (inferred; to confirm with Rand).
+
 ```mermaid
 flowchart TD
   pour["Pour dev beads into wave n<br/>(minimal dependency graph; level set at pour)"] --> dev["Cron assigns ready dev beads<br/>agents in parallel, one branch"]
@@ -94,7 +96,7 @@ Notes:
 ## 6. Resolved questions
 
 1. **Who labels FINAL:** the lead, with hexide-arch (Q8).
-2. **Cap on FINAL fix/QA rounds:** none; the lead decides (Q8).
-3. **Two-way references:** a bd `related` dependency between the fix bead and its finding (`bd dep add <fix> <finding> -t related`). It shows on both beads and doesn't block.
+2. **Cap on FINAL fix/QA rounds:** not ruled. Inferred from Q8 (the lead decides FINAL): no fixed cap.
+3. **Two-way references:** a bd `related` dependency between the fix bead and its finding (`bd dep add <fix> <finding> -t related`). It doesn't block: only `blocks` edges gate `bd ready` (`bd dep add --help`). That `bd show` lists it on both beads is to be checked at first use.
 
-Record: ADR-HXB-0001 (passes judge-jev).
+Record: ADR-HXB-0001.
