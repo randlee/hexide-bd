@@ -6,7 +6,7 @@ description: Lead-run hexide waves on the existing ATM team, with no cron and no
 
 # hexide-lite
 
-hexide-swarm without its automation: the lead dispatches by hand to the team that already exists. For small waves. The rules are hexide-swarm's (`../hexide-swarm/references/` in this plugin); this file is only what differs.
+Hexide-lite and hexide-swarm use the same orchestration pattern in two staffing modes: lite uses the team's current devs; swarm uses a fresh dedicated dev per crate. The lead dispatches lite by hand for small waves. See `docs/hexide-lite/wave-flow/wave-flow.md` rule 2 for the shared pattern.
 
 ## Phase registration and end
 
@@ -32,15 +32,15 @@ At phase end, run `atm-bd stop --phase <x>`. It reads the same phase config, dis
      - Within a crate, order dependent beads as in wave-flow rule 9.
      - Across crates, `bd dep add <later> <earlier>` where one needs the other's code.
      - A finding that names two crates becomes one bead under each crate's feature, joined by an edge.
-3. **Dispatch** beads `bd ready` lists, following wave-flow rule 9:
+3. **Dispatch** beads `bd ready` lists, at most one bead being worked per module (REQ-HXB-0001), following wave-flow rule 9:
    ```bash
    atm task assign <dev> --task-id <bead> --template .claude/skills/hexide-lite/templates/dev-assignment.xml.j2 --vars <vars.json>
    ```
-   The vars are the metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart") and `hook` (absolute path of `scripts/hexide-close.py`). For parallel work, give the coordinator a parent bead whose brief assigns coordination and merging into the wave’s main worktree, with one child per parallel agent or subagent. A dev may run independent child beads in parallel through background agents as wave-flow rule 9 specifies. A background agent never writes beads or ATM: the dev claims, starts and closes each bead.
+   The vars are the metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart") and `hook` (absolute path of `scripts/hexide-close.py`). A dev may run several independent beads in parallel through background agents; the coordinator follows wave-flow rule 9. A background agent never writes beads or ATM: the dev claims, starts and closes each bead.
 4. **Close.** The dev runs `scripts/hexide-close.py`. It refuses unless the bead is the caller's and in progress, the commit is pushed, the message has the bead id and trailer, and every changed path is inside `paths`. `not_reproducible` needs no commit. `partial` closes the task and leaves the bead open for the lead. No sanity bead and no per-bead QA.
 5. **Requests** for a lower module go to the lead, who takes them to the architect. Nobody edits a lower module.
 6. **End of dev.** The lead commits whatever no module owns: workspace root files, `Cargo.lock`, boundaries, CI. The worktree is then clean and passes CI's commands. The lead opens the PR and links the layer into the stack (`sc-gh-stack`).
-7. **Then, in parallel:** light QA by quality-mgr, covering each bead against its finding, lint, tests, and whether each task was done. Also a hexide review of the modules the wave touched, with `hexide-reviewer` as the prompt. Findings are beads. Both results go to the architect, who plans the next wave.
+7. **Then, in parallel:** run one wave-level QA after all wave work, covering each bead against its finding, lint, tests, and whether each task was done. Also a hexide review of the modules the wave touched, with `hexide-reviewer` as the prompt. Findings are beads. Both results go to the architect, who plans the next wave.
 
 ## Not in hexide-lite
 

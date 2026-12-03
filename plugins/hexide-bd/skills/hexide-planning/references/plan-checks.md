@@ -24,8 +24,8 @@ Every check is decidable from files and beads, with no model call. Judgement sta
 | C12 | A bead whose text names an item from another module has an edge to a bead of that module | `<bead>: uses <other module>::<Item>, no edge. Fix: add the blocks edge` |
 | C13 | The graph has no cycle and `bd ready` returns at least one bead | |
 | C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; each fix and finding have a non-blocking `related` link, including FINAL-wave fixes that are children of their finding | |
-| C15 | Every dev, fix and QA bead has exactly one `stage:dev`, `stage:fix` or `stage:qa` label matching its work, `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml` | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
-| C16 | Parallel work has one coordinating parent with one child per agent or subagent; the parent brief assigns its assignee coordination and merging into the wave’s main worktree | `<bead>: parallel children lack a coordinating parent brief. Fix: assign coordination and merging to the parent assignee` |
+| C15 | Every dev, fix and QA bead has exactly one `stage:dev`, `stage:fix` or `stage:qa` label matching its work (subtask children use `stage:subtask` only and are not dev beads), `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml` | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
+| C16 | For every parallel-work parent, check wave-flow rule 9 mechanically: the brief has `## Coordination`, every child is `stage:subtask` with no assignee or `hexide-lite` label, and the merge/validate child is blocked by every work child and named in `## Coordination` | `<bead>: missing coordination heading or blocked merge child. Fix: add the parent brief and final child as in wave-flow rule 9` |
 
 Rules for the script: never edit it, the plan or the graph to make it pass; exit 0 only on zero lines; print to stdout, errors to stderr, and never silence stderr.
 

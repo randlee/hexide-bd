@@ -16,7 +16,7 @@ Status column: **existing** = already the convention in the first project that r
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
 | Wave bead | Child of the phase; contains that wave’s dev, review and finding beads (ADR-HXB-0001) | proposal |
 | Dev bead | Child of its wave; module is identified by label or assignee (ADR-HXB-0001) | proposal |
-| Parallel work | One coordinating parent bead with one child per parallel agent or subagent; the parent brief assigns coordination and merging to its assignee (wave-flow rule 9) | owner |
+| Parallel work | Coordinating parent and subtask children: see wave-flow rule 9 | owner |
 | Fix and QA in FINAL wave | Children of their finding; the fix blocks QA (ADR-HXB-0001) | proposal |
 | Hexide and quality-mgr review beads | Children of the wave, blocked by that wave’s dev beads (ADR-HXB-0001) | proposal |
 | Finding bead | Child of the wave that found it (ADR-HXB-0001) | proposal |
