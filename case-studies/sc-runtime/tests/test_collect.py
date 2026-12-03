@@ -194,9 +194,34 @@ class CollectorTests(unittest.TestCase):
                 for label in bead["labels"]
                 if label not in ("stage:dev", "stage:fix")
             ]
-        with self.assertRaisesRegex(
-            ValueError, "wave:0 has related finding links but no stage:dev\\|stage:fix"
-        ):
+        with self.assertRaisesRegex(ValueError, "unknown dev roles:.*dev1"):
+            self.collect()
+        self.assertFalse((self.output / "waves").exists())
+
+    def test_repeat_and_qa_links_with_unrelated_dev_record_zero_fixes(self):
+        self.fixtures["beads"] = [
+            b
+            for b in self.fixtures["beads"]
+            if any(label.startswith("class:") for label in b["labels"])
+            or b["id"] == "qa-related"
+        ]
+        self.fixtures["beads"].append(
+            {"id": "unrelated-dev", "labels": ["wave:0", "stage:dev"], "status": "open"}
+        )
+        counts = self.collect()["findings"]
+        self.assertEqual(counts["fixed"], 0)
+        self.assertEqual(counts["churn_reached_dev"], 0)
+
+    def test_unstaged_link_is_named_even_beside_staged_dev(self):
+        self.fixtures["beads"].append(
+            {
+                "id": "unknown-dev",
+                "labels": ["wave:0"],
+                "status": "closed",
+                "dependencies": [{"depends_on_id": "f1", "type": "related"}],
+            }
+        )
+        with self.assertRaisesRegex(ValueError, "unknown dev roles: unknown-dev"):
             self.collect()
         self.assertFalse((self.output / "waves").exists())
 

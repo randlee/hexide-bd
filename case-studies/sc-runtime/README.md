@@ -47,9 +47,9 @@ carry `stage:dev` or `stage:fix` and no `class:` label. QA beads and repeat find
 never count as dev, even with related links to findings. FINAL fix children must
 also carry the current wave's label. `fixed` counts distinct findings; two fixes
 for one finding count once. `churn_reached_dev` counts distinct dev beads; two churn
-links from one dev count once. A wave with no matching beads is an error. A wave
-with related links to findings but no matching dev-role source bead is also an
-error, rather than a silent zero.
+links from one dev count once. A wave with no matching beads is an error. A wave bead with a related link to a finding and neither a `class:` nor a
+`stage:` label is an error naming that bead, even when other dev beads are staged.
+Repeat-finding and QA links do not trigger that error or count as dev work.
 
 Counting windows for `fixed` and `rejected` are defined separately in the Field sources table below.
 

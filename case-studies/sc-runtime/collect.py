@@ -76,16 +76,19 @@ def finding_counts(beads, wave, final):
         )
 
     linked = [
-        b
+        b["id"]
         for b in wave_beads
-        if any(
+        if not any(
+            label.startswith(("class:", "stage:")) for label in b.get("labels", [])
+        )
+        and any(
             link["type"] == "related" and link["depends_on_id"] in findings
             for link in b.get("dependencies", [])
         )
     ]
-    if linked and not any(is_dev(b) for b in linked):
+    if linked:
         raise ValueError(
-            f"{tagged} has related finding links but no stage:dev|stage:fix dev bead matches"
+            f"{tagged} related finding links have unknown dev roles: {', '.join(linked)}; add stage:dev or stage:fix"
         )
     current = [b for b in findings.values() if tagged in b.get("labels", [])]
     counts = {
