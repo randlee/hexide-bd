@@ -46,7 +46,7 @@ A touch on a pinned hot path raises a warning, not a merge block. hexide-arch at
 
 ### Rationale
 
-Rand Lee ruled that a touch on a hot path warns rather than blocks (Q18), and that, since re-verification costs about 10x the change, only benchmark-improving changes or changes worth that cost go ahead (Q27). Source: plan section 5, `sc-runtime-hexide-case-study-plan.md` (Rand Lee Q18 23:36 and Q27 23:59, 2 Dec 2026, relayed by arch-ai message 01M8XEMTB64ZFF3QQWB7BC7C3M).
+Rand Lee ruled that a touch on a hot path warns rather than blocks (Q18), and that, since re-verification costs about 10x the change, only benchmark-improving changes or changes worth that cost go ahead (Q27). The rule's scope, every repo hexide runs on rather than only sc-runtime, is arch-ai's request (message 01M8XEMTB64ZFF3QQWB7BC7C3M), not a Rand Lee ruling; plan section 5 pilots it on sc-runtime first. Source: plan section 5, `sc-runtime-hexide-case-study-plan.md` (Rand Lee Q18 23:36, Q27 23:57 with the verbatim 10% risk/reward wording, and Q27 settled 23:59, 2 Dec 2026, relayed by arch-ai message 01M8XEMTB64ZFF3QQWB7BC7C3M).
 
 ### Consequences
 
