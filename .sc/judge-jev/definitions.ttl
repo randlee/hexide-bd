@@ -1,0 +1,19 @@
+@prefix jj: <urn:judge-jev:ontology#> .
+@prefix d:  <urn:judge-jev:definition:> .
+@prefix a:  <urn:judge-jev:attachment:> .
+
+d:collector a jj:Definition ; jj:term "collector" ; jj:text "The collector is the script `case-studies/sc-runtime/collect.py`, which records one wave's numbers for the sc-runtime case study." ;
+    jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:collector-0006 .
+a:collector-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
+
+d:wave a jj:Definition ; jj:term "wave" ; jj:text "A wave is one numbered round of work on sc-runtime, from a base sha at its start to a head sha at its end; wave 0 is the first work wave." ;
+    jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-0006 .
+a:wave-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
+
+d:wave-file a jj:Definition ; jj:term "wave file" ; jj:text "A wave file is a JSON file holding one wave's numbers in the format given under Wave JSON in `case-studies/sc-runtime/README.md`." ;
+    jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-file-0006 .
+a:wave-file-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
+
+d:wave-table a jj:Definition ; jj:term "wave table" ; jj:text "The wave table is the table between the wave-table markers in `case-studies/sc-runtime/README.md`, with one row per file in `case-studies/sc-runtime/waves/`, the baseline first, whose Δ prod columns give each wave's prod total as a percentage change from the previous wave's prod total and from the baseline prod total in `case-studies/sc-runtime/waves/baseline.json`." ;
+    jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-table-0006 .
+a:wave-table-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
