@@ -17,7 +17,7 @@ Implementation status and manual fallback: `../../hexide-swarm/references/script
 | C5 | Every record parses; ids are unique; every record sits under a module the layer record names, or under the cross-module folders | |
 | C6 | The record-overlap report lists zero duplicates and zero conflicts | `REQ-0601 / REQ-0803: conflict reported. Fix: resolve in one record and delete the other statement` |
 | C7 | The phase contains its wave beads and a phase-end post-mortem; every finding blocks the post-mortem | `<phase>: missing post-mortem. Fix: create it as a phase child` |
-| C8 | Each dev, review and finding bead is a child of its wave, except parallel-work children under their coordinating parent; each dev/fix bead’s module is identifiable by label or assignee and its paths are inside that module; apply wave-flow rule 9 for same-crate dependencies | `<bead>: missing wave parent. Fix: parent it under its wave` |
+| C8 | Each dev, review and finding bead is a child of its wave, except parallel-work children under their coordinating parent; each dev/fix bead’s module is identifiable by label or assignee and its paths are inside that module; apply `parallel-work.md` rule 9 for same-crate dependencies | `<bead>: missing wave parent. Fix: parent it under its wave` |
 | C9 | Every planning bead for an initial deliverable states its types, traits or signatures as code | `<bead>: no types, traits or signatures. Fix: add the declarations this bead delivers, as code` |
 | C10 | Every record id and anchor id a bead cites exists; every work bead cites at least one of each | `<bead>: cites REQ-0999, which does not exist` |
 | C11 | Every record of a module is cited by at least one bead of that module | `REQ-0503: cited by no bead. Fix: add it to the bead that delivers it, or a new bead` |
@@ -25,7 +25,7 @@ Implementation status and manual fallback: `../../hexide-swarm/references/script
 | C13 | The graph has no cycle and `bd ready` returns at least one bead | |
 | C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; each fix and finding have a non-blocking `related` link, including FINAL-wave fixes that are children of their finding | |
 | C15 | Every dev, fix and QA bead has exactly one `stage:dev`, `stage:fix` or `stage:qa` label matching its work (subtask children use `stage:subtask` only and are not dev beads), `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml` | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
-| C16 | For every parallel-work parent, check wave-flow rule 9 mechanically: the brief has `## Coordination`, every child is `stage:subtask` with no assignee or `hexide-lite` label, and the merge/validate child is blocked by every work child and named in `## Coordination` | `<bead>: missing coordination heading or blocked merge child. Fix: add the parent brief and final child as in wave-flow rule 9` |
+| C16 | For every parallel-work parent, check `parallel-work.md` rule 9 mechanically: the brief has `## Coordination`, every child is `stage:subtask` with no assignee or `hexide-lite` label, and the merge/validate child is blocked by every work child and named in `## Coordination` | `<bead>: missing coordination heading or blocked merge child. Fix: add the parent brief and final child as in `parallel-work.md` rule 9` |
 
 Rules for the script: never edit it, the plan or the graph to make it pass; exit 0 only on zero lines; print to stdout, errors to stderr, and never silence stderr.
 

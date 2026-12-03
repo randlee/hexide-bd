@@ -35,7 +35,7 @@ See `atm-bd-profile.md` for the design of N1 to N6.
 - A separate proof-of-completion script: the dev's own close steps plus the close hook cover it.
 - A module map file: the module is the bead's feature; its paths and commands are in the bead.
 
-- Accepted guideline deviations: existing public names stay; Step 1 uses PATH checks with fallback details in installation-and-troubleshooting.md (A9). Lite shares swarm's installation reference.
+- Accepted guideline deviations: existing public names stay (A11); architect uses the Basic envelope (A12); Step 1 uses PATH checks with fallback details in installation-and-troubleshooting.md (A9). Lite shares swarm's installation reference.
 - Hook rebuild hxd-lyl must explicitly exclude stage:subtask; current child pour (no assignee or hexide-lite label) is only an interim dispatch safeguard.
 - Swarm cron is unwritten; launch/stop uses the installed hmux script and must stop the session too.
 - Loader-required assignment/close templates and per-team registration remain open integration checks; no generic launch/stop entry points have been established.

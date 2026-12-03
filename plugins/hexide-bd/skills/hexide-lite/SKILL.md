@@ -36,8 +36,8 @@ Follow phase start, applicability and end in `../hexide-planning/references/star
      Create it with `bd create --id <root>.<short> --type feature -l hexide-lite --title "<crate>" --metadata '{"module":"<crate>","short":"<short>","paths":["crates/<crate>"],"commands":"<CI commands>"}'` and `bd update <root>.<short> --parent <root>`.
      `short` is the crate's short name: 2 to 7 lowercase letters (about 5 is typical), unique in the phase, matching `^[a-z]{2,7}$`. It names the feature bead and, in hexide-swarm, the dev agent (`<level>-<short>-<prefix>`, e.g. `f-types-agt`).
    - **Each wave can hold one or more task beads per crate**, children of that crate's feature, labelled `hexide-lite` and `wave:<n>`. Apply rule 9 in `../hexide-planning/references/parallel-work.md`. The description is the brief (`hexide-swarm references/dev-bead.md`): the instruction quoted with its time, records, the finding's sentence and file:line, numbered tasks, signatures for new public items only, sources to copy, and the report. Metadata: `{"worktree": "<abs path>", "base_commit": "<sha>"}`. The hook reads it together with the feature's.
-   - **Ordering:** follow wave-flow rule 9 and `../hexide-planning/references/parallel-work.md`; split findings that name two crates into one bead per crate, joined by an edge.
-3. **Dispatch** beads `bd ready` lists, at most one bead being worked per module (REQ-HXB-0001), following wave-flow rule 9:
+   - **Ordering:** follow `parallel-work.md` rule 9 and `../hexide-planning/references/parallel-work.md`; split findings that name two crates into one bead per crate, joined by an edge.
+3. **Dispatch** beads `bd ready` lists, at most one bead being worked per module (REQ-HXB-0001), following `parallel-work.md` rule 9:
    ```bash
    atm task assign <dev> --task-id <bead> --template .claude/skills/hexide-lite/templates/dev-assignment.xml.j2 --vars <vars.json>
    ```

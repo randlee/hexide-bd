@@ -16,7 +16,7 @@ requires:
 
 Hexide: hexagonal architecture (ports and adapters) with onion-style layering, plus four rules: flat layers, data over code, errors as values, one source of truth.
 
-Lite and swarm share one orchestration pattern: lite uses current team devs, while swarm uses a fresh dedicated dev per crate; see wave-flow rule 2 (`../hexide-planning/references/parallel-work.md`). QA and review run once after all wave work, never per bead.
+Lite and swarm share one orchestration pattern: lite uses current team devs, while swarm uses a fresh dedicated dev per crate; see `parallel-work.md` rule 2 (`../hexide-planning/references/parallel-work.md`). QA and review run once after all wave work, never per bead.
 
 This skill is a behavioural spec for named teammates. It runs from beads: nobody decides what is ready, `bd ready` answers it. The loop repeats until the lead, with the architect, labels a wave FINAL (see Convergence).
 
