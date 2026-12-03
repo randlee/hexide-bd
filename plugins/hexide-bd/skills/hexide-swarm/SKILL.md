@@ -1,6 +1,6 @@
 ---
 name: hexide-swarm
-version: 0.1.0
+version: 0.1.1
 description: Build a phase in waves from beads, with one dev agent per module coordinating parallel work on a wave worktree, a per-wave architect, a Hexide review every wave and QA scheduled with the wave. Required reading for the hexide-architect teammate and the lead. Use when the user says "/hexide-swarm start", "start the swarm", "run the next wave", or asks to have agents write all modules in parallel.
 requires:
   cli:
@@ -9,18 +9,14 @@ requires:
     - name: git
     - name: gh
     - name: atm
-depends_on:
-  hexide-architect: 0.x
-  hexide-dev: 0.x
-  hexide-reviewer: 0.x
-  hexide-simplify: 0.x
+    - name: atm-bd
 ---
 
 # Hexide Swarm
 
 Hexide: hexagonal architecture (ports and adapters) with onion-style layering, plus four rules: flat layers, data over code, errors as values, one source of truth.
 
-Lite and swarm share one orchestration pattern: lite uses current team devs, while swarm uses a fresh dedicated dev per crate; see wave-flow rule 2 (`docs/hexide-lite/wave-flow/wave-flow.md`). QA and review run once after all wave work, never per bead.
+Lite and swarm share one orchestration pattern: lite uses current team devs, while swarm uses a fresh dedicated dev per crate; see wave-flow rule 2 (`../hexide-planning/references/parallel-work.md`). QA and review run once after all wave work, never per bead.
 
 This skill is a behavioural spec for named teammates. It runs from beads: nobody decides what is ready, `bd ready` answers it. The loop repeats until the lead, with the architect, labels a wave FINAL (see Convergence).
 
@@ -29,8 +25,14 @@ This skill is a behavioural spec for named teammates. It runs from beads: nobody
 ## Step 1 — Verify CLI Installation
 
 ```bash
-for c in bd git gh atm; do command -v "$c" >/dev/null && echo "ok $c" || echo "MISSING $c"; done
-bd version           # 1.3.0 or newer
+for c in bd git gh atm atm-bd; do
+  command -v "$c" >/dev/null && continue
+  for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /opt/homebrew/bin /usr/local/bin; do
+    [ -x "$d/$c" ] && export PATH="$d:$PATH" && break
+  done
+  command -v "$c" >/dev/null || { echo "MISSING $c: read references/installation-and-troubleshooting.md"; exit 1; }
+done
+bd version           # stop if older than 1.3.0
 gh stack --version   # the gh-stack extension
 ```
 
@@ -57,7 +59,7 @@ No single agent is in charge across waves. The architect with the big picture re
 ## Wave Lifecycle
 
 1. **Pour.** The wave's beads exist before work starts: dev beads (one module each, each holding a brief: `references/dev-bead.md`; a module may have several ordered beads per wave), edges within and between modules, the Hexide report bead, and the QA beads with edges from the dev beads.
-2. **Worktree.** One main worktree per wave, a new layer on top of the stack; a matching main worktree in each other repository the wave touches. Parallel agents may use their own worktrees as in rule 9 of `docs/hexide-lite/wave-flow/wave-flow.md`.
+2. **Worktree.** One main worktree per wave, a new layer on top of the stack; a matching main worktree in each other repository the wave touches. Parallel agents may use their own worktrees as in rule 9 of `../hexide-planning/references/parallel-work.md`.
 3. **Dev.** The cron assigns every ready bead to its assignee, set at pour, launching that agent if it is not running; at most one agent per module, all modules at once (`references/atm-bd-profile.md`). Each agent commits its module with the bead id, closes the bead, then closes its task (`references/commits.md`). The close is denied while the bead is open or the agent has unread messages or pending acks. A missing item in a lower module is requested, never edited (`references/requests.md`).
 4. **Hexide review.** Every wave: one reviewer per active vertical slice, scoped to the boundaries under development; a cross-cutting reviewer when the wave changes a dependency edge or a public port, or when a larger scope is assigned. Reports are beads.
 5. **QA.** Runs once after all of the wave's work is complete, never per bead. Scope review to the wave, with full phase-end review; the ceremony screen and the blast-radius triage run on every QA's findings (`references/qa-and-review.md`).
@@ -96,6 +98,4 @@ At the end of each wave the architect sends the lead a message containing the fe
 - State lives in beads. No file tracks state.
 - Do not ask the owner questions during a wave. Decisions are beads.
 
-## Status
-
-The Hexide atm-bd profile (its cron script and close hook, each at most 100 lines), the launch and stop step, the pool table, the pour and the later helpers are specified in `references/` and are **not written yet**: see `references/scripts-needed.md`. Wave 0 has been run once, by hand (`references/run-1.md`). Wave 1 onward has not been run.
+Implementation status and manual fallbacks: `references/scripts-needed.md`.

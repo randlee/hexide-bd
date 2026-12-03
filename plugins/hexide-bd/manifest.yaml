@@ -20,6 +20,8 @@ artifacts:
   skills:
     - skills/hexide-planning/SKILL.md
     - skills/hexide-planning/references/installation-and-troubleshooting.md
+    - skills/hexide-planning/references/records.md
+    - skills/hexide-planning/references/parallel-work.md
     - skills/hexide-planning/references/naming.md
     - skills/hexide-planning/references/plan-checks.md
     - skills/hexide-planning/references/start-and-transition.md
@@ -33,6 +35,7 @@ artifacts:
     - skills/hexide-swarm/references/decisions.md
     - skills/hexide-swarm/references/run-1.md
     - skills/hexide-swarm/references/scripts-needed.md
+    - skills/hexide-lite/references/installation-and-troubleshooting.md
     - skills/hexide-lite/SKILL.md
     - skills/hexide-lite/profile.toml
     - skills/hexide-lite/scripts/hexide_task_close_hook.py
@@ -54,4 +57,5 @@ requires:
     - name: git
     - name: gh
     - name: atm
+    - name: atm-bd
     - name: sc-compose

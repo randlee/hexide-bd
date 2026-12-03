@@ -1,8 +1,10 @@
 # What is still to be written
 
-None of this is written. The skills and agents were written first, from run 1's data and notes. Until a piece exists, the step that names it is done by hand and the result must say so. No placeholder ships.
+Single implementation-status list. Lite ships its profile, assignment template and legacy close scripts. The locked shared-hook design (ADR-ABD-0003: closed bead + inbox, no parent walk or next assignment) differs from the legacy hook; hxd-lyl tracks that rebuild. Until a listed piece exists, do its step by hand, disclose that fallback and ship no placeholder.
 
-Each row names its consumer; a piece with no consumer is not built. The cron script and the close hook are each at most 100 lines, checked by a test.
+The shared phase-file template (atm-bd abd-kof), swarm profile/cron, launch/stop, pool, pour and helpers below remain unwritten. Plan graph checks exist in atm-beads validate-plan; the content checks have not been run: read the checklist manually and report each failing line. Registry validation is not run. Wave 0 ran once by hand; wave 1 onward has not run.
+
+Each row names its consumer; a piece with no consumer is not built. Caps are specified in `atm-bd-profile.md`.
 
 ## To reach a first test
 
@@ -10,8 +12,8 @@ Each row names its consumer; a piece with no consumer is not built. The cron scr
 |---|---|---|---|
 | N1 | `profile.toml`, `policy.toml` | Make Hexide loadable as an atm-bd profile | `atm-bd cron`, `console` |
 | N2 | Cron script | Ready bead: skip if module busy, launch the assignee if not running, assign | the atm-bd cron host |
-| N3 | Task-close hook | Verify bead closed; deny on unread or pending acks; assign next or clear inbox and shut down | `atm task close` |
-| N4 | Launch and stop | Start an agent by name on a harness and model from the pool, add it to the roster if missing, check its state, stop it and its session, through the installed hmux script | N2, N3 |
+| N3 | Task-close hook | Shared dev/fix design: verify closed bead and clear inbox; no parent walk, next assignment or agent lifecycle | `atm task close` |
+| N4 | Launch and stop | Start an agent by name on a harness and model from the pool, add it to the roster if missing, check its state, stop it and its session, through the installed hmux script | N2, lead |
 | N5 | Harness ratio | Where the Claude/Codex ratio is set. The difficulty-to-model table already exists in atm-bd (`plan_contract.py`, `DIFFICULTY_MODELS`) | N4 |
 | N6 | Templates | The assignment message and the close messages the loader requires | N2, N3 |
 | N7 | Pour | Dev beads under each module's feature with assignee, edges, the wave's QA and report beads | the planner (wave 1), `hexide-architect` (later waves) |

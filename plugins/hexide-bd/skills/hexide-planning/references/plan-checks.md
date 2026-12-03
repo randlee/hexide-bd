@@ -6,7 +6,7 @@
 
 Every check is decidable from files and beads, with no model call. Judgement stays with the reviewers, whose findings are beads in the same form.
 
-**Status: specified, not written.** The graph checks exist in the `atm-beads` skill (`validate-plan`: one line per problem, exit 0 when valid). The content checks below are a proposal and have not been run.
+Implementation status and manual fallback: `../../hexide-swarm/references/scripts-needed.md`.
 
 | # | Check | Example line |
 |---|---|---|

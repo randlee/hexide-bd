@@ -1,11 +1,11 @@
 # Installation and troubleshooting
 
-CLIs this skill needs: `bd` (1.3.0 or newer), `git`, `gh` with the `gh stack` extension, `atm`.
+CLIs this skill needs: `bd` (1.3.0 or newer), `git`, `gh` with the `gh stack` extension, `atm`, `atm-bd`.
 
 ## Check First
 
 ```bash
-for c in bd git gh atm; do command -v "$c" && "$c" --version; done
+for c in bd git gh atm atm-bd; do command -v "$c" && "$c" --version; done
 gh stack --version
 ```
 
@@ -16,7 +16,7 @@ Skip installation for any CLI this finds.
 Claude Code's shell may not share PATH with the interactive shell. Look in the common locations before installing:
 
 ```bash
-for c in bd gh atm; do
+for c in bd gh atm atm-bd; do
   for p in "$HOME/.local/bin/$c" "$HOME/.cargo/bin/$c" "/opt/homebrew/bin/$c" "/usr/local/bin/$c"; do
     [ -x "$p" ] && echo "Found $c at: $p" && break
   done
@@ -37,6 +37,8 @@ Follow each tool's own instructions; this file does not restate them.
 | `git` | the platform's package manager |
 | `atm` | https://github.com/randlee/atm-core |
 
+| `atm-bd` | https://github.com/randlee/atm-bd |
+
 ## Minimum Version
 
 `bd` 1.3.0. No minimum is known for the others; none is claimed.
@@ -48,7 +50,7 @@ A CLI that works in a terminal and is missing here is a PATH difference: shell i
 ## Validation
 
 ```bash
-bd version && git --version && gh --version && gh stack --version && atm --version
+bd version && git --version && gh --version && gh stack --version && atm --version && atm-bd --version
 ```
 
 ## Known Issues

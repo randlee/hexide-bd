@@ -10,7 +10,7 @@ Status column: **existing** = already the convention in the first project that r
 | Plan branch / worktree | `plan/phase-<x>` / `<repo>-worktrees/plan/phase-<x>`, off the trunk | owner |
 | Integration branch / worktree | `integrate/phase-<x>` / `<repo>-worktrees/integrate/phase-<x>`, off the trunk or the branch named in planning | owner |
 | Hexide plugin | `[plugin] profile = "hexide_bd:PhaseProfile"` | proposal, for Rand (names are his) |
-| Phase file | `.atm-bd/phase-<x>.toml`, rendered from the profile’s `phase-<x>.toml.j2` with sc-compose (template not yet written; atm-bd abd-kof); see phase-file layout below | owner |
+| Phase file | `.atm-bd/phase-<x>.toml`, rendered from the profile’s `phase-<x>.toml.j2` with sc-compose (status: `../../hexide-swarm/references/scripts-needed.md`); see phase-file layout below | owner |
 | Intent, anchors | `docs/plans/phase-<x>/intent.md`, `anchors.json`, `anchors.md`; anchors are `ANC-nnn` | existing |
 | Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module records in `docs/requirements/`, `docs/adr/` | existing |
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
@@ -34,6 +34,6 @@ Status column: **existing** = already the convention in the first project that r
 
 The shared phase-file fields are `phase`, `team`, `[[hooks]]`, `[[cron]]`, optional `external_repo`, and a `[plugin]` table with `profile = "<package>:<Class>"` and plugin-specific keys. The proposed hexide package and class are in the table above, for Rand to decide. The `team` field names one team. Look up ADR-ABD-0001 through `records.md` for the phase config contract.
 
-Plan against the shared dev/fix close hook in ADR-ABD-0003; the hexide plugin supplies `verify_dev_evidence`. The close hook does not assign the next bead. The QA close hook is a separate design.
+Plan against the shared dev/fix close hook in ADR-ABD-0003; the hexide plugin supplies `verify_dev_evidence`. It checks closed status and the inbox; it neither assigns the next bead nor walks parents. The QA close hook is a separate design.
 
-The wave graph and fix-to-finding `related` links are in ADR-HXB-0001 and `docs/hexide-lite/wave-flow/wave-flow.md`; resolve record ids using `records.md`. The table marks the decision-bead placement and short-name label as proposals for Rand.
+The wave graph and fix-to-finding `related` links are in ADR-HXB-0001 and `parallel-work.md`; resolve record ids using `records.md`. The table marks the decision-bead placement and short-name label as proposals for Rand.
