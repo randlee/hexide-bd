@@ -1,23 +1,9 @@
-# Choosing a parallel-work shape
-
-Size waves by review cadence and use wave-flow rule 9 (`docs/hexide-lite/wave-flow/wave-flow.md`) for the governing graph, coordination and dispatch rules. The following is adapted to Hexide from `atm-bd-orchestration/plugins/atm-bd-orchestration/skills/atm-beads/resources/atm-beads-plan-guidelines.md`, `planning.md` (Sprint Container) and `orchestrating.md` (Passing A Bead To A Background Agent); it does not import their sprint or stack machinery (Rand 15:09, 3 Dec 2026).
-
-| When | Shape |
+| When | Shape / check |
 |---|---|
-| Independent work across boundaries with non-intersecting owned paths | Split along boundaries into same-wave siblings; `parallel_safe` is the default. Agents for different crates can use separate worktrees, coordinating and merging into the wave’s main worktree without PRs. |
-| A bead consumes a named contract artifact another bead must produce | Use `must_follow` and a `blocks` edge; dependent beads can remain in the same wave. Name the artifact and why it cannot be separated. |
-| A single dev bead is too large for one agent's context but needs one design owner | Use the coordinating parent, `stage:subtask` children and final merge/validate child in wave-flow rule 9; the lead does not dispatch the subtasks. |
-
-Split early if work spans boundaries without a justified vertical reason, mixes closure types, risks leaving deliverables incomplete, permits an acceptance criterion to hide a slipped deliverable, or duplicates a deliverable. Split along boundaries into siblings in the same wave where feasible. A vertical slice across boundaries is appropriate only with a concrete rationale; excessive horizontal slicing that adds no useful parallelism is `OVER-SPLIT`.
-
-`parallel_safe` requires non-intersecting `owned_paths` and independent contracts and artifacts. `must_follow` requires a named contract artifact such as a type, method, schema object or wire field; “both edit the same file” is a split defect, not a dependency rationale. Give the file one owner, move it to the appropriate contract or integration work, or combine the work. Assess the longest dependency chain (critical path), the maximum concurrently runnable work (width), and bead count; avoid a split that increases count without reducing the critical path or increasing useful width.
-
-## Cross-crate dependency inside a wave
-
-When a consumer crate needs a provider crate’s named contract artifact, block the consumer bead on the provider bead in the same wave; it is released as soon as that provider completes, without waiting for a new wave. For example, if `api-bead` supplies the `Store.read` contract used by `worker-bead`:
-
-```bash
-bd dep add worker-bead api-bead
-```
-
-The default edge is `blocks`: `api-bead` blocks `worker-bead`. This is a named-artifact `must_follow`, not a dependency invented because two beads edit the same file. QA and review happen once after the entire wave’s work, not for each bead.
+| Split early | Split across boundaries into same-wave siblings when work crosses an unjustified boundary, mixes closure types, risks incomplete deliverables, hides a slipped acceptance criterion, or duplicates work. |
+| Vertical vs horizontal | Justify a cross-boundary vertical slice; horizontal slicing that adds no usable parallelism is `OVER-SPLIT`. |
+| Independent work | `parallel_safe` is default: require non-intersecting `owned_paths`, contracts and artifacts. Different crates may use separate worktrees; see wave-flow rule 9. |
+| Required contract | `must_follow` requires a named type, method, schema object or wire field. “Both edit one file” is a split defect: give it one owner, move it to contract/integration work, or merge the beads. Example: `bd dep add worker-bead api-bead` adds a blocks edge; the worker using `Store.read` is released when `api-bead` completes, in the same wave. |
+| One dev needs help | Use the coordinating parent and `stage:subtask` children in wave-flow rule 9. |
+| Evaluate the cut | Compare critical path (longest dependency chain), width (maximum runnable work) and bead count; do not add beads without shortening the path or increasing useful width. |
+| Sources | Adapted (Rand 15:09) from `atm-bd-orchestration/plugins/atm-bd-orchestration/skills/atm-beads/resources/atm-beads-plan-guidelines.md`, `planning.md` and `orchestrating.md`. |

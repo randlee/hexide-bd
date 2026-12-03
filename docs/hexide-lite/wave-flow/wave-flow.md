@@ -90,7 +90,6 @@ flowchart BT
 Notes:
 - **Where a finding lives:** a finding is a child of the wave that found it. In a normal wave its fix is a dev task in wave n+1 and the two reference each other (rule 6). A wave-n+1 dev task depends only on what it needs, not on the whole of wave n (minimal dependency graph).
 - **What closes a normal-wave finding:** the dev task that fixes it. The next wave's reviews see the result.
-- **Agent choice:** a `level:` label set at pour on lite (fast, normal, hard). Swarm sets `crate:` plus level and model.
 - **Close:** cron closes bottom-up as in lite. The phase closes only after the post-mortem, which every finding blocks.
 
 ## 5. Convergence (Rand 19:02, Q8, and 19:31)
@@ -101,10 +100,4 @@ Notes:
 - **Finding quality is the measure:** real bugs must drop over time. Churn that QA turns up is squashed at Hexide review and hexide-arch triage (declined with a reason), not turned into dev tasks.
 - **Check:** arch-ai verifies the trend with a data pull from sc-agent and sc-runtime. The per-wave counts it needs (real-bug findings, declined churn, code size) come from the finding beads and the triage.
 
-## 6. Resolved questions
-
-1. **Who labels FINAL:** the lead, with hexide-arch (Q8).
-2. **Cap on FINAL fix/QA rounds:** not ruled. Inferred from Q8 (the lead decides FINAL): no fixed cap.
-3. **Two-way references:** a bd `related` dependency between the fix bead and its finding (`bd dep add <fix> <finding> -t related`). It doesn't block: only `blocks` edges gate `bd ready` (`bd dep add --help`). That `bd show` lists it on both beads is to be checked at first use.
-
-Record: ADR-HXB-0001.
+Two-way references use a non-blocking `related` dependency (`bd dep add <fix> <finding> -t related`). Check that `bd show` lists it on both beads at first use. Record: ADR-HXB-0001.
