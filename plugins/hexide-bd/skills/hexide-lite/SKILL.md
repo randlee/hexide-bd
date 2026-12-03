@@ -36,7 +36,7 @@ At phase end, run `atm-bd stop --phase <x>`. It reads the same phase config, dis
    ```bash
    atm task assign <dev> --task-id <bead> --template .claude/skills/hexide-lite/templates/dev-assignment.xml.j2 --vars <vars.json>
    ```
-   The vars are the metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart") and `hook` (absolute path of `scripts/hexide-close.py`). A dev may run several independent beads in parallel through background agents; the coordinator follows wave-flow rule 9. A background agent never writes beads or ATM: the dev claims, starts and closes each bead.
+   The vars are the metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart") and `hook` (absolute path of `scripts/hexide-close.py`). Independent beads in different modules may run in parallel through background agents; same-module parallelism is only through the coordinator’s rule 9 subtasks (REQ-HXB-0001). A background agent never writes beads or ATM: the dev claims, starts and closes each bead.
 4. **Close.** The dev runs `scripts/hexide-close.py`. It refuses unless the bead is the caller's and in progress, the commit is pushed, the message has the bead id and trailer, and every changed path is inside `paths`. `not_reproducible` needs no commit. `partial` closes the task and leaves the bead open for the lead. No sanity bead and no per-bead QA.
 5. **Requests** for a lower module go to the lead, who takes them to the architect. Nobody edits a lower module.
 6. **End of dev.** The lead commits whatever no module owns: workspace root files, `Cargo.lock`, boundaries, CI. The worktree is then clean and passes CI's commands. The lead opens the PR and links the layer into the stack (`sc-gh-stack`).

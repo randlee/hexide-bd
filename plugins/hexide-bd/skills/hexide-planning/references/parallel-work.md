@@ -1,13 +1,12 @@
 # Choosing a parallel-work shape
 
-Size waves by review cadence and use wave-flow rule 9 (`docs/hexide-lite/wave-flow/wave-flow.md`) for the governing graph, coordination and dispatch rules. The following is adapted to Hexide from `atm-bd-orchestration/plugins/atm-bd-orchestration/skills/atm-beads/resources/atm-beads-plan-guidelines.md`, `planning.md` (Sprint Container) and `orchestrating.md` (Passing A Bead To A Background Agent); it does not import their sprint or stack machinery.
+Size waves by review cadence and use wave-flow rule 9 (`docs/hexide-lite/wave-flow/wave-flow.md`) for the governing graph, coordination and dispatch rules. The following is adapted to Hexide from `atm-bd-orchestration/plugins/atm-bd-orchestration/skills/atm-beads/resources/atm-beads-plan-guidelines.md`, `planning.md` (Sprint Container) and `orchestrating.md` (Passing A Bead To A Background Agent); it does not import their sprint or stack machinery (Rand 15:09, 3 Dec 2026).
 
 | When | Shape |
 |---|---|
-| Independent work across boundaries with non-intersecting owned paths | Split along boundaries into same-wave siblings; `parallel_safe` is the default. Agents for different crates can use separate worktrees. |
+| Independent work across boundaries with non-intersecting owned paths | Split along boundaries into same-wave siblings; `parallel_safe` is the default. Agents for different crates can use separate worktrees, coordinating and merging into the wave’s main worktree without PRs. |
 | A bead consumes a named contract artifact another bead must produce | Use `must_follow` and a `blocks` edge; dependent beads can remain in the same wave. Name the artifact and why it cannot be separated. |
 | A single dev bead is too large for one agent's context but needs one design owner | Use the coordinating parent, `stage:subtask` children and final merge/validate child in wave-flow rule 9; the lead does not dispatch the subtasks. |
-| Independent work in different crates needs isolation | Use parallel agents in separate worktrees, then coordinate and merge into the wave's main worktree without PRs. |
 
 Split early if work spans boundaries without a justified vertical reason, mixes closure types, risks leaving deliverables incomplete, permits an acceptance criterion to hide a slipped deliverable, or duplicates a deliverable. Split along boundaries into siblings in the same wave where feasible. A vertical slice across boundaries is appropriate only with a concrete rationale; excessive horizontal slicing that adds no useful parallelism is `OVER-SPLIT`.
 
