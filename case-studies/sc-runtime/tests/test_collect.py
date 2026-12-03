@@ -187,6 +187,26 @@ class CollectorTests(unittest.TestCase):
             self.collect()
         self.assertFalse((self.output / "waves").exists())
 
+    def test_related_findings_without_dev_role_fail_loudly(self):
+        for bead in self.fixtures["beads"]:
+            bead["labels"] = [
+                label
+                for label in bead["labels"]
+                if label not in ("stage:dev", "stage:fix")
+            ]
+        with self.assertRaisesRegex(
+            ValueError, "wave:0 has related finding links but no stage:dev\\|stage:fix"
+        ):
+            self.collect()
+        self.assertFalse((self.output / "waves").exists())
+
+    def test_wave_without_any_matching_bead_fails_loudly(self):
+        for bead in self.fixtures["beads"]:
+            bead["labels"] = [label for label in bead["labels"] if label != "wave:0"]
+        with self.assertRaisesRegex(ValueError, "no bead carries wave:0"):
+            self.collect()
+        self.assertFalse((self.output / "waves").exists())
+
     def test_non_final_excludes_fix_children(self):
         self.fixtures["message"]["final"] = False
         self.assertEqual(self.collect()["findings"]["fixed"], 1)

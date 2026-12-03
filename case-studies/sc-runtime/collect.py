@@ -65,6 +65,28 @@ def finding_counts(beads, wave, final):
         for b in beads
         if any(f"class:{c}" in b.get("labels", []) for c in CLASSES)
     }
+    wave_beads = [b for b in beads if tagged in b.get("labels", [])]
+    if not wave_beads:
+        raise ValueError(f"no bead carries {tagged}")
+
+    def is_dev(bead):
+        labels = bead.get("labels", [])
+        return bool({"stage:dev", "stage:fix"}.intersection(labels)) and not any(
+            label.startswith("class:") for label in labels
+        )
+
+    linked = [
+        b
+        for b in wave_beads
+        if any(
+            link["type"] == "related" and link["depends_on_id"] in findings
+            for link in b.get("dependencies", [])
+        )
+    ]
+    if linked and not any(is_dev(b) for b in linked):
+        raise ValueError(
+            f"{tagged} has related finding links but no stage:dev|stage:fix dev bead matches"
+        )
     current = [b for b in findings.values() if tagged in b.get("labels", [])]
     counts = {
         reviewer: {
@@ -95,6 +117,8 @@ def finding_counts(beads, wave, final):
     fixed, churn_devs = set(), set()
     for bead in beads:
         labels = bead.get("labels", [])
+        if not is_dev(bead):
+            continue
         for link in bead.get("dependencies", []):
             target = link["depends_on_id"]
             if target not in findings:

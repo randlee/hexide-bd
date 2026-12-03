@@ -42,12 +42,14 @@ counts. Keep that pin throughout this case study. A line-limit failure with vali
 sc-lint counts still yields measurements; a command or JSON error aborts collection.
 Prerequisites are Python 3.11+, uvx, Git, bd, and gh authenticated for sc-runtime.
 
-The collector reads all bead statuses, including closed findings/fixes. A dev bead
-is identified by its `wave:<n>` label and `related` link to a finding; no `stage:`
-label is required. FINAL fix children use `parent-child` edges and must also carry
-that wave's label. `fixed` counts distinct findings, so two
-closed fixes for one finding count once. `churn_reached_dev` counts distinct dev
-beads, so two churn links from one dev count once.
+The collector reads all bead statuses, including closed findings/fixes. Dev beads
+carry `stage:dev` or `stage:fix` and no `class:` label. QA beads and repeat findings
+never count as dev, even with related links to findings. FINAL fix children must
+also carry the current wave's label. `fixed` counts distinct findings; two fixes
+for one finding count once. `churn_reached_dev` counts distinct dev beads; two churn
+links from one dev count once. A wave with no matching beads is an error. A wave
+with related links to findings but no matching dev-role source bead is also an
+error, rather than a silent zero.
 
 Counting windows for `fixed` and `rejected` are defined separately in the Field sources table below.
 
@@ -98,9 +100,9 @@ Every field has exactly one source. The collector reads nothing else. With two s
 | `findings.hexide`, `findings.quality-mgr` | finding beads labelled `wave:<n>`, counted by their `reviewer:hexide\|quality-mgr` label and their `class:real-bug\|spec-gap\|simplification\|churn` label |
 | `findings.repeated` | finding beads labelled `repeated` (set at triage when the finding repeats an earlier one) |
 | `findings.blocking` | finding beads labelled `blocking` (set by the reviewer) |
-| `findings.churn_reached_dev` | dev beads labelled `wave:<n>` with a `related` link to a finding labelled `class:churn`, from any wave (target 0) |
+| `findings.churn_reached_dev` | dev beads labelled `wave:<n>` and `stage:dev` or `stage:fix`, with no `class:` label, with a `related` link to a finding labelled `class:churn`, from any wave (target 0) |
 | `findings.claimed_lines` | sum of `metadata.claimed_lines` on the wave's `class:simplification` findings |
-| `findings.fixed` | findings, from any wave, whose fix closed in wave n: a closed dev bead labelled `wave:<n>` with a `related` link to the finding, or, in the FINAL wave, a closed fix child labelled `wave:<n>`. So wave n's file counts the fixes that landed in wave n (Q25: wave n-1's findings are fixed in wave n). |
+| `findings.fixed` | findings, from any wave, whose fix closed in wave n: a closed dev bead labelled `wave:<n>` and `stage:dev` or `stage:fix`, with no `class:` label, with a `related` link to the finding, or, in the FINAL wave, a closed fix child labelled `wave:<n>` and `stage:dev` or `stage:fix`, with no `class:` label. So wave n's file counts the fixes that landed in wave n (Q25: wave n-1's findings are fixed in wave n). |
 | `findings.rejected` | findings labelled `wave:<n>` and `declined` |
 | `prod_drop.deleted`, `prod_drop.moved_to_test`, `new_test_lines` | sc-lint `data.files[]` at `base` and at `head`, per file: where prod fall = `max(0, base prod - head prod)` and test rise = `max(0, head test - base test)`, `moved_to_test` sums `min(prod fall, test rise)`; `deleted` is the rest of the prod fall; `new_test_lines` is the rest of the test rise. This is arithmetic on sc-lint output, not a second counter. It is an approximation: a move between files counts as delete plus new test. |
 | `prs` | `gh pr view <n> --json number,mergeCommit,additions,deletions` for each PR in run-lead's message |
@@ -128,7 +130,7 @@ The table has one row per `waves/*.json`, the baseline first. It shows percentag
 ## Needs from run-lead (sc-runtime)
 
 1. Finding beads carry `wave:<n>` and `reviewer:hexide|quality-mgr` labels, `blocking` when the reviewer marks it, and `metadata.claimed_lines` on simplifications. After triage each carries one `class:` label, `repeated` when it repeats an earlier finding, and `declined` when rejected.
-2. Dev beads, fix beads included, carry `wave:<n>`. Fix beads link to their finding with `bd dep add <fix> <finding> -t related` (ADR-HXB-0001).
+2. Dev beads, fix beads included, carry `wave:<n>` and `stage:dev` or `stage:fix`, and no `class:` label. Fix beads link to their finding with `bd dep add <fix> <finding> -t related` (ADR-HXB-0001).
 3. A wave-end message with `base`, `head`, the merged PR numbers and the countermetrics.
 
 ## Deferred
