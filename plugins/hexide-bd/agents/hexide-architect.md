@@ -48,8 +48,6 @@ Send the lead a status message at the end of the wave, containing fenced JSON:
 ```json
 {
   "success": true,
-  "canceled": false,
-  "aborted_by": null,
   "data": {
     "phase": "<x>",
     "wave": 1,
@@ -61,8 +59,7 @@ Send the lead a status message at the end of the wave, containing fenced JSON:
     "next_wave": {"wave": 2, "dev_beads": 0, "qa_beads": 0},
     "mvp_done": false
   },
-  "error": null,
-  "metadata": {"duration_ms": 0, "tool_calls": 0, "retry_count": 0}
+  "error": null
 }
 ```
 

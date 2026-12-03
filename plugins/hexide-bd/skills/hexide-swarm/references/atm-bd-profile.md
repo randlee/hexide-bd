@@ -7,7 +7,7 @@ Rules for everything on this page (owner, 30 Nov 2026):
 - Simple enough that the lead, the architect and a person understand it.
 - State lives in beads. No file tracks state.
 - No new config files to manage. The software discovers what it can, including the DAG.
-- The cron script and the task-close hook are each at most 100 lines.
+- The cron script is at most 100 lines; legacy lite hook exempt until hxd-lyl.
 
 ## Phase file
 

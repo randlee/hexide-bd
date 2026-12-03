@@ -25,13 +25,7 @@ This skill is a behavioural spec for named teammates. It runs from beads: nobody
 ## Step 1 — Verify CLI Installation
 
 ```bash
-for c in bd git gh atm atm-bd; do
-  command -v "$c" >/dev/null && continue
-  for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /opt/homebrew/bin /usr/local/bin; do
-    [ -x "$d/$c" ] && export PATH="$d:$PATH" && break
-  done
-  command -v "$c" >/dev/null || { echo "MISSING $c: read references/installation-and-troubleshooting.md"; exit 1; }
-done
+for c in bd git gh atm atm-bd; do command -v "$c" >/dev/null && echo "ok $c" || echo "MISSING $c"; done
 bd version           # stop if older than 1.3.0
 gh stack --version   # the gh-stack extension
 ```
@@ -40,7 +34,7 @@ If a CLI is missing or not on PATH: **read `references/installation-and-troubles
 
 ## Scope
 
-- **Wave 0** (scratch) is written beside planning: one agent per module, all in parallel, on one worktree, to a fixed contract. `references/run-1.md` is the record of the first such run.
+- **Wave 0** (scratch) is written beside planning: one agent per module, all in parallel, on one worktree, to a fixed contract.
 - **Wave 1 onward** starts on the signal `/hexide-swarm start`, after the plan has reached the trunk and the trunk has been merged to the integration branch (see the `hexide-planning` skill, `references/start-and-transition.md`).
 
 ## Roles

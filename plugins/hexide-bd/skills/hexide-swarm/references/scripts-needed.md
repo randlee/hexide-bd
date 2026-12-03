@@ -1,6 +1,6 @@
 # What is still to be written
 
-Single implementation-status list. Lite ships its profile, assignment template and legacy close scripts. The locked shared-hook design (ADR-ABD-0003: closed bead + inbox, no parent walk or next assignment) differs from the legacy hook; hxd-lyl tracks that rebuild. Until a listed piece exists, do its step by hand, disclose that fallback and ship no placeholder.
+Single implementation-status list. Lite ships its profile, assignment template and legacy close scripts. All hook behavior statements in these skills describe the ADR-ABD-0003 target, not the shipped legacy hook. The locked shared-hook design (ADR-ABD-0003: closed bead + inbox, no parent walk or next assignment) differs from the legacy hook; hxd-lyl tracks that rebuild. Until a listed piece exists, do its step by hand, disclose that fallback and ship no placeholder.
 
 The shared phase-file template (atm-bd abd-kof), swarm profile/cron, launch/stop, pool, pour and helpers below remain unwritten. Plan graph checks exist in atm-beads validate-plan; the content checks have not been run: read the checklist manually and report each failing line. Registry validation is not run. Wave 0 ran once by hand; wave 1 onward has not run.
 
@@ -34,3 +34,8 @@ See `atm-bd-profile.md` for the design of N1 to N6.
 
 - A separate proof-of-completion script: the dev's own close steps plus the close hook cover it.
 - A module map file: the module is the bead's feature; its paths and commands are in the bead.
+
+- Accepted guideline deviations: existing public names stay; Step 1 uses PATH checks with fallback details in installation-and-troubleshooting.md (A9). Lite shares swarm's installation reference.
+- Hook rebuild hxd-lyl must explicitly exclude stage:subtask; current child pour (no assignee or hexide-lite label) is only an interim dispatch safeguard.
+- Swarm cron is unwritten; launch/stop uses the installed hmux script and must stop the session too.
+- Loader-required assignment/close templates and per-team registration remain open integration checks; no generic launch/stop entry points have been established.

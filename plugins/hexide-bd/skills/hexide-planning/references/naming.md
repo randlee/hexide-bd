@@ -16,13 +16,13 @@ Status column: **existing** = already the convention in the first project that r
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
 | Wave bead | Child of the phase; contains that wave’s dev, review and finding beads (ADR-HXB-0001) | proposal |
 | Dev bead | Child of its wave; module is identified by label or assignee (ADR-HXB-0001) | proposal |
-| Parallel work | Coordinating parent and subtask children: see wave-flow rule 9 | owner |
+| Parallel work | Coordinating parent and subtask children: see `parallel-work.md` rule 9 | owner |
 | Fix and QA in FINAL wave | Children of their finding; the fix blocks QA (ADR-HXB-0001) | proposal |
 | Hexide and quality-mgr review beads | Children of the wave, blocked by that wave’s dev beads (ADR-HXB-0001) | proposal |
 | Finding bead | Child of the wave that found it (ADR-HXB-0001) | proposal |
 | Phase post-mortem | Child of the phase, blocked by every finding (ADR-HXB-0001) | proposal |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, the first layer of the stack on the integration branch | as run |
-| A wave's branch / worktree | `scratch/phase-<x>-<wave>`, one main worktree per wave; a matching main worktree in each other repository the wave touches; additional parallel worktrees follow wave-flow rule 9 | owner (one main per wave); as run (the name) |
+| A wave's branch / worktree | `scratch/phase-<x>-<wave>`, one main worktree per wave; a matching main worktree in each other repository the wave touches; additional parallel worktrees follow `parallel-work.md` rule 9 | owner (one main per wave); as run (the name) |
 | Wave architect | teammate name `hex-arch-<wave>` | owner |
 | Dev agent, and a dev bead's assignee set at pour | `<level>-<short>-<prefix>`, for example `f-types-agt` (fast, module `sc-agent-types`, prefix `agt`); level letter `f`, `n` or `h`; no wave in the name | owner |
 | Module short name | `module:<short>` label, one per module (`sc-agent-types` is `types`) | proposal, for Rand (names are his) |

@@ -33,12 +33,12 @@ Complete one dev bead in one module. Other agents work in other modules of the s
 2. Read the records the bead names and the existing code of your module. Where working code for a task already exists in the repository, copy it and change only what the bead changes.
 3. Do the tasks in order, editing only paths inside your module.
 4. Write to the bead's signatures. Add no public item the bead does not state. If the bead cannot be built as written, do the smallest thing that compiles and record it under `brief_problems`.
-5. If a lower module lacks something you need: in lite, send the lead the signature, reason and blocked task; in swarm, file a request bead in that module's feature with those fields. Do not edit the lower module and do not work around it. Finish what does not depend on the request.
+5. If a lower module lacks something you need: in lite, send the lead the signature, reason and blocked task; in swarm, file a request bead in that module's feature with those fields. Do not edit the lower module and do not work around it. Finish independent work; if partial, report unfinished tasks to the lead and leave bead and task open.
 6. If your module fails to build only because another module is mid-edit, wait and retry. Never fix another module.
 7. Run the bead's commands. All must pass.
 8. Commit only your module's paths, one commit, first line `<bead id>: <bead title>`, trailer `Bead: <bead id>`.
 9. File any issue you know of as a bead for the architect. Read and acknowledge every message in your inbox.
-10. Close the bead with the commit id, then `atm task close`. The close is refused while the bead is open or your inbox has unread messages or pending acks; fix what it names and close again.
+10. For complete work, close the bead with the commit id, then `atm task close`. The close is refused while the bead is open or your inbox has unread messages or pending acks; fix what it names and close again.
 
 After closing, wait for lead/cron dispatch or shutdown. The close hook does not assign the next bead (ADR-ABD-0003).
 

@@ -74,7 +74,7 @@ flowchart BT
 ```
 
 Notes:
-- **Where a finding lives:** a finding is a child of the wave that found it. In a normal wave its fix is a dev task in wave n+1 and the two reference each other (rule 6). A wave-n+1 dev task depends only on what it needs, not on the whole of wave n (minimal dependency graph).
+- **Where a finding lives:** a finding is a child of the wave that found it. In a normal wave its fix is a dev task in wave n+1 and the two reference each other (`parallel-work.md` rule 6). A wave-n+1 dev task depends only on what it needs, not on the whole of wave n (minimal dependency graph).
 - **What closes a normal-wave finding:** the dev task that fixes it. The next wave's reviews see the result.
 - **Close:** cron closes bottom-up as in lite. The phase closes only after the post-mortem, which every finding blocks.
 

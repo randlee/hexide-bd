@@ -18,17 +18,11 @@ Hexide-lite and hexide-swarm use the same orchestration pattern in two staffing 
 ## Step 1 — Verify CLI Installation
 
 ```bash
-for c in bd git atm atm-bd; do
-  command -v "$c" >/dev/null && continue
-  for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /opt/homebrew/bin /usr/local/bin; do
-    [ -x "$d/$c" ] && export PATH="$d:$PATH" && break
-  done
-  command -v "$c" >/dev/null || { echo "MISSING $c: read references/installation-and-troubleshooting.md"; exit 1; }
-done
+for c in bd git atm atm-bd; do command -v "$c" >/dev/null && echo "ok $c" || echo "MISSING $c"; done
 bd version # stop if older than 1.3.0
 ```
 
-If a CLI is missing, read `references/installation-and-troubleshooting.md`; stop until it is available.
+If a CLI is missing, read `../hexide-swarm/references/installation-and-troubleshooting.md`; stop until it is available.
 
 ## Phase registration and end
 
@@ -48,7 +42,7 @@ Follow phase start, applicability and end in `../hexide-planning/references/star
    atm task assign <dev> --task-id <bead> --template .claude/skills/hexide-lite/templates/dev-assignment.xml.j2 --vars <vars.json>
    ```
    The vars are the metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart"). Independent beads in different modules may run in parallel through background agents; same-module parallelism is only through the coordinator’s rule 9 subtasks (REQ-HXB-0001). A background agent never writes beads or ATM: the dev claims and starts its own bead and closes its subtask children as in rule 9.
-4. **Close.** Follow the assignment template: commit and push only the module, close the bead, then close its ATM task with the fenced-JSON report in `../../agents/hexide-dev.md`. The shared close design checks closed status and inbox; no parent walk or next-bead assignment (ADR-ABD-0003). Not reproducible needs test/file evidence, not a commit; partial reports unfinished tasks to the lead. No sanity bead or per-bead QA. Legacy helper status: `../hexide-swarm/references/scripts-needed.md`.
+4. **Close.** Follow the assignment template: commit and push only the module, close the bead, then close its ATM task with the installed `hexide-dev` agent's fenced-JSON report. The shared close design checks closed status and inbox; no parent walk or next-bead assignment (ADR-ABD-0003). Not reproducible needs test/file evidence, not a commit; partial reports unfinished tasks to the lead and leaves bead and task open. No sanity bead or per-bead QA. Until hxd-lyl, the legacy hook also refuses an unpushed commit, missing bead-id/trailer or paths outside `paths`; shared target versus legacy status is in `../hexide-swarm/references/scripts-needed.md`.
 5. **Requests** for a lower module go to the lead, who takes them to the architect. Nobody edits a lower module.
 6. **End of dev.** The lead commits whatever no module owns: workspace root files, `Cargo.lock`, boundaries, CI. The worktree is then clean and passes CI's commands. The lead opens the PR and links the layer into the stack (`sc-gh-stack`).
 7. **Then, in parallel:** run one wave-level QA after all wave work, covering each bead against its finding, lint, tests, and whether each task was done. Also a hexide review of the modules the wave touched, with `hexide-reviewer` as the prompt. Findings are beads. Both results go to the architect, who plans the next wave.

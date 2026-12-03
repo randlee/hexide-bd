@@ -33,9 +33,7 @@ artifacts:
     - skills/hexide-swarm/references/requests.md
     - skills/hexide-swarm/references/qa-and-review.md
     - skills/hexide-swarm/references/decisions.md
-    - skills/hexide-swarm/references/run-1.md
     - skills/hexide-swarm/references/scripts-needed.md
-    - skills/hexide-lite/references/installation-and-troubleshooting.md
     - skills/hexide-lite/SKILL.md
     - skills/hexide-lite/profile.toml
     - skills/hexide-lite/scripts/hexide_task_close_hook.py
