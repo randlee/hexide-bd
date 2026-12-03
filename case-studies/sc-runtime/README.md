@@ -8,7 +8,7 @@ Hexide, run on existing code, should shrink sc-runtime to a baseline that can't 
 
 ## Baseline
 
-- **Baseline** is sc-runtime `develop` at the start of the case study (plan: at or after 8cbfd22). It is written once to `waves/baseline.json` (same schema, `lines` only) when run-lead starts wave 0, and is never rewritten.
+- **Baseline** is sc-runtime `develop` at the start of the case study (plan: at or after 8cbfd22). It is written once to `waves/baseline.json` (same schema: `head` sha and `lines` only) when run-lead starts wave 0, and is never rewritten.
 - **Wave 0** is the first work wave (plan §4: records tightening). Like every wave, it is written to `waves/wave-0.json` at its end.
 - **History** from 07f57ba (before hexide) to the baseline is reported separately. It is not part of the per-wave table.
 
@@ -51,7 +51,7 @@ Hexide, run on existing code, should shrink sc-runtime to a baseline that can't 
 
 ### Field sources
 
-Every field has exactly one source. The collector reads nothing else.
+Every field has exactly one source. The collector reads nothing else. With two sc-lint runs and the bead queries it will likely exceed the plan's ~50 lines; it stays a throwaway script.
 
 | Field | Source |
 |---|---|
@@ -62,7 +62,7 @@ Every field has exactly one source. The collector reads nothing else.
 | `findings.blocking` | finding beads labelled `blocking` (set by the reviewer) |
 | `findings.churn_reached_dev` | dev beads labelled `wave:<n>` with a `related` link to a finding labelled `class:churn`, from any wave (target 0) |
 | `findings.claimed_lines` | sum of `metadata.claimed_lines` on the wave's `class:simplification` findings |
-| `findings.fixed` | closed findings with a `related` link to a closed dev bead |
+| `findings.fixed` | closed findings with a `related` link to a closed dev bead, or, in the FINAL wave, a closed fix child |
 | `findings.rejected` | closed findings labelled `declined` |
 | `prod_drop.deleted`, `prod_drop.moved_to_test`, `new_test_lines` | sc-lint `data.files[]` at `base` and at `head`, per file: `moved_to_test` sums `min(prod fall, test rise)`; `deleted` is the rest of the prod fall; `new_test_lines` is the rest of the test rise. This is arithmetic on sc-lint output, not a second counter. It is an approximation: a move between files counts as delete plus new test. |
 | `prs` | `gh pr view <n> --json number,mergeCommit,additions,deletions` for each PR in run-lead's message |
