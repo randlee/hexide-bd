@@ -17,6 +17,7 @@
 **MUST statements:**
 
 - The collector MUST write the wave file of wave n to `case-studies/sc-runtime/waves/wave-<n>.json`.
+- The collector MUST write `case-studies/sc-runtime/waves/baseline.json` when that file does not exist.
 - The collector MUST set each wave file field from the source that the Field sources table in `case-studies/sc-runtime/README.md` names for that field.
 - The collector MUST regenerate the wave table from every file in `case-studies/sc-runtime/waves/`.
 
@@ -33,6 +34,7 @@ The approved case-study plan (§2) makes finding quality the primary metric and 
 **Acceptance Criteria:**
 
 - [ ] A golden-fixture test gives the collector fixture command outputs and bead JSON and observes that the wave file and wave table it writes equal the expected fixtures, with no network access and no clock read.
+- [ ] A test runs the collector when `baseline.json` does not exist and observes `baseline.json` written with the `head` and `lines` the Field sources table names.
 - [ ] A test runs the collector when `baseline.json` exists and observes the file unchanged.
 - [ ] The golden-fixture test observes that the collector runs no benchmark or test command.
 

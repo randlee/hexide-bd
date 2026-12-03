@@ -14,6 +14,6 @@ d:wave-file a jj:Definition ; jj:term "wave file" ; jj:text "A wave file is a JS
     jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-file-0006 .
 a:wave-file-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
 
-d:wave-table a jj:Definition ; jj:term "wave table" ; jj:text "The wave table is the table under the heading Wave table in `case-studies/sc-runtime/README.md`, with one row per file in `case-studies/sc-runtime/waves/` whose Δ prod columns give each wave's prod total as a percentage change from the previous wave's prod total and from the baseline prod total in `case-studies/sc-runtime/waves/baseline.json`." ;
+d:wave-table a jj:Definition ; jj:term "wave table" ; jj:text "The wave table is the table between the wave-table markers in `case-studies/sc-runtime/README.md`, with one row per file in `case-studies/sc-runtime/waves/`, the baseline first, whose Δ prod columns give each wave's prod total as a percentage change from the previous wave's prod total and from the baseline prod total in `case-studies/sc-runtime/waves/baseline.json`." ;
     jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-table-0006 .
 a:wave-table-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
