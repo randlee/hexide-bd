@@ -8,7 +8,7 @@ The wave's architect reviews each request against the Hexide rules and rules on 
 |---|---|---|
 | 1 | Dev agent in module B | Files a request bead in module A's feature: the item it needs as a signature, why, and which of its tasks is blocked; and a follow-up bead in module B, same assignee, with an edge to the request |
 | 2 | Architect | Refuses a request aimed at a module that is not in a lower layer of the layer record |
-| 3 | Dev agent in module B | Finishes and commits what does not depend on the request; closes its bead as partial |
+| 3 | Dev agent in module B | Finishes and commits independent work; reports partial to the lead, leaving bead and ATM task open (ADR-ABD-0003) |
 | 4 | Architect | Approves (the request becomes a dev bead in module A and runs when A is free), answers ("use the existing X"; the request closes and the follow-up becomes ready), or refuses with the reason |
 | 5 | `bd ready` | Orders the rest: A's bead, then B's follow-up |
 
