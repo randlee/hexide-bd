@@ -4,12 +4,13 @@ Status: design for review. No code until this and its record (REQ-HXB-0006, docs
 
 ## Goal
 
-Hexide, run on existing code, should shrink sc-runtime to a baseline that can't easily be optimised further, without losing specified behaviour or performance. The target is 10% fewer sc-lint prod lines, with 20% as a stretch, measured from wave 0 (Rand Q19).
+Hexide, run on existing code, should shrink sc-runtime to a baseline that can't easily be optimised further, without losing specified behaviour or performance. The target is 10% fewer sc-lint prod lines, with 20% as a stretch, measured from the baseline (Rand Q19).
 
 ## Baseline
 
-- **Wave 0** is sc-runtime `develop` at the start of the case study (plan: at or after 8cbfd22). Its sha is fixed in `waves/wave-0.json` when run-lead starts wave 0, and is never changed afterwards.
-- **History** from 07f57ba (before hexide) to wave 0 is reported separately. It is not part of the per-wave table.
+- **Baseline** is sc-runtime `develop` at the start of the case study (plan: at or after 8cbfd22). It is written once to `waves/baseline.json` (same schema, `lines` only) when run-lead starts wave 0, and is never rewritten.
+- **Wave 0** is the first work wave (plan §4: records tightening). Like every wave, it is written to `waves/wave-0.json` at its end.
+- **History** from 07f57ba (before hexide) to the baseline is reported separately. It is not part of the per-wave table.
 
 ## Files
 
@@ -44,24 +45,37 @@ Hexide, run on existing code, should shrink sc-runtime to a baseline that can't 
   "prod_drop": {"deleted": 0, "moved_to_test": 0},
   "new_test_lines": 0,
   "prs": [{"number": 0, "merged_sha": "<sha>", "additions": 0, "deletions": 0}],
-  "countermetrics": {"bench": null, "integration": null, "records": null, "api_removals": []}
+  "countermetrics": {"bench": null, "integration": null, "records": null, "api_removals": null}
 }
 ```
 
-- **`lines`:** from `python -m sc_lint.lint_line_counts --json` at `head`, using `data.crate_totals[].prod` and `.test`. No other counter is used.
-- **`findings`:** each finding has exactly one class, set by hexide-arch at triage as a bead label `class:real-bug|spec-gap|simplification|churn`. The collector counts the labels on the wave's finding beads.
-  - The review JSON (`agents/hexide-reviewer.md`) gives only `finding_beads` and severity counts, with no class, so it is used for the bead ids.
-  - `churn_reached_dev` counts dev beads whose `related` link points to a finding labelled `class:churn` (target 0).
-- **`prod_drop`:** this splits the prod change into lines deleted and lines moved into test scope, per file, between `base` and `head`. It is reported because prod fell 25% between 07f57ba and 8cbfd22 while test rose (plan §2).
-- **`prs`:** from `gh pr view <n> --json number,mergeCommit,additions,deletions`, for every sc-runtime PR merged in the wave.
-- **`countermetrics`:** copied from run-lead's wave report. The collector does not run benchmarks or tests; `null` means not reported.
+### Field sources
+
+Every field has exactly one source. The collector reads nothing else.
+
+| Field | Source |
+|---|---|
+| `wave`, `base`, `head`, `final` | run-lead's wave-end message |
+| `lines.prod`, `lines.test` | `python -m sc_lint.lint_line_counts --json` at `head`: each `data.crate_totals[]` entry's `prod` and `test`, keyed by its `crate`, plus their sum as `total` |
+| `findings.hexide`, `findings.quality-mgr` | finding beads labelled `wave:<n>`, counted by their `reviewer:hexide\|quality-mgr` label and their `class:real-bug\|spec-gap\|simplification\|churn` label |
+| `findings.repeated` | finding beads labelled `repeated` (set at triage when the finding repeats an earlier one) |
+| `findings.blocking` | finding beads labelled `blocking` (set by the reviewer) |
+| `findings.churn_reached_dev` | dev beads labelled `wave:<n>` with a `related` link to a finding labelled `class:churn`, from any wave (target 0) |
+| `findings.claimed_lines` | sum of `metadata.claimed_lines` on the wave's `class:simplification` findings |
+| `findings.fixed` | closed findings with a `related` link to a closed dev bead |
+| `findings.rejected` | closed findings labelled `declined` |
+| `prod_drop.deleted`, `prod_drop.moved_to_test`, `new_test_lines` | sc-lint `data.files[]` at `base` and at `head`, per file: `moved_to_test` sums `min(prod fall, test rise)`; `deleted` is the rest of the prod fall; `new_test_lines` is the rest of the test rise. This is arithmetic on sc-lint output, not a second counter. It is an approximation: a move between files counts as delete plus new test. |
+| `prs` | `gh pr view <n> --json number,mergeCommit,additions,deletions` for each PR in run-lead's message |
+| `countermetrics` | copied from run-lead's message; `null` when not given. The collector runs no benchmarks or tests. |
+
+`prod_drop` is reported because prod fell 25% between 07f57ba and 8cbfd22 while test rose (plan §2). The table's "removed" column is `prod_drop.deleted`.
 
 ## Wave table (generated)
 
-| Wave | Head | Prod | Δ prod vs wave 0 | Test | Real bugs | Spec gaps | Simplif. | Churn | Churn reached dev | Lines claimed / removed |
-|---|---|---|---|---|---|---|---|---|---|---|
+| Wave | Head | Prod | Δ prod vs previous wave | Δ prod vs baseline | Test | Real bugs | Spec gaps | Simplif. | Churn | Churn reached dev | Lines claimed / removed |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
-The table has one row per `waves/*.json`. It shows a percentage against wave 0, and the lead's FINAL call reads it (plan §4: no real bugs in the last wave, churn reaching dev at 0, and under 2% net prod reduction).
+The table has one row per `waves/*.json`, the baseline first. It shows percentages against the previous wave and the baseline, and the lead's FINAL call reads it (plan §4: no real bugs in the last wave, churn reaching dev at 0, and under 2% net prod reduction).
 
 ## Caveats (said up front, plan §2)
 
@@ -70,7 +84,7 @@ The table has one row per `waves/*.json`. It shows a percentage against wave 0, 
 
 ## Needs from run-lead (sc-runtime)
 
-1. Finding beads carry a `wave:<n>` label and, after triage, one `class:` label.
+1. Finding beads carry `wave:<n>` and `reviewer:hexide|quality-mgr` labels, `blocking` when the reviewer marks it, and `metadata.claimed_lines` on simplifications. After triage each carries one `class:` label, `repeated` when it repeats an earlier finding, and `declined` when rejected.
 2. Fix beads link to their finding with `bd dep add <fix> <finding> -t related` (ADR-HXB-0001).
 3. A wave-end message with `base`, `head`, the merged PR numbers and the countermetrics.
 
