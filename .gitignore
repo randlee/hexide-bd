@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated Raptor database (plugins/hexide-bd/skills/hexide-planning/references/records.md)
+.sc/raptor/
+.sc/judge-jev/author/
+node_modules/
