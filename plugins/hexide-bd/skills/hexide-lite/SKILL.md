@@ -1,7 +1,7 @@
 ---
 name: hexide-lite
 version: 0.1.0
-description: Lead-run hexide waves on the existing ATM team, with no cron and no spawned roster agents. One or more ordered beads per module, one shared worktree per wave, devs commit their module and close through a hook. Use for a small fix wave or "/hexide-lite".
+description: Lead-run hexide waves on the existing ATM team, with no cron and no spawned roster agents. Multiple beads per module and a main worktree per wave, devs commit their module and close through a hook. Use for a small fix wave or "/hexide-lite".
 ---
 
 # hexide-lite
@@ -18,7 +18,7 @@ At phase end, run `atm-bd stop --phase <x>`. It reads the same phase config, dis
 
 ## Wave
 
-1. **Worktree.** One per wave: a new branch cut from the pushed top of the stack. Record the base commit.
+1. **Worktree.** Create the wave’s main worktree on a new branch cut from the pushed top of the stack. Record the base commit. For parallel worktrees, see rule 9 in `docs/hexide-lite/wave-flow/wave-flow.md`.
 2. **Beads.**
    - **One feature per crate**, created once per phase under the phase root and kept for the whole phase. Its metadata says what the crate owns:
      ```bash
@@ -27,16 +27,16 @@ At phase end, run `atm-bd stop --phase <x>`. It reads the same phase config, dis
      bd update <root>.<short> --parent <root>
      ```
      `short` is the crate's short name: 2 to 7 lowercase letters (about 5 is typical), unique in the phase, matching `^[a-z]{2,7}$`. It names the feature bead and, in hexide-swarm, the dev agent (`<level>-<short>-<prefix>`, e.g. `f-types-agt`).
-   - **Each wave can hold one or more task beads per crate**, children of that crate's feature, labelled `hexide-lite` and `wave:<n>`. Several dependent beads for a crate stay in the same wave and are done in order by one dev; the wave is a review cycle, not a dependency step (Rand 15:03, 3 Dec 2026, via arch-ai 01M8Z2CGBGBV8E5FDS9R9SSJ7C). The description is the brief (`hexide-swarm references/dev-bead.md`): the instruction quoted with its time, records, the finding's sentence and file:line, numbered tasks, signatures for new public items only, sources to copy, and the report. Metadata: `{"worktree": "<abs path>", "base_commit": "<sha>"}`. The hook reads it together with the feature's.
+   - **Each wave can hold one or more task beads per crate**, children of that crate's feature, labelled `hexide-lite` and `wave:<n>`. Apply rule 9 in `docs/hexide-lite/wave-flow/wave-flow.md`. The description is the brief (`hexide-swarm references/dev-bead.md`): the instruction quoted with its time, records, the finding's sentence and file:line, numbered tasks, signatures for new public items only, sources to copy, and the report. Metadata: `{"worktree": "<abs path>", "base_commit": "<sha>"}`. The hook reads it together with the feature's.
    - **Ordering:**
-     - Within a crate, use `bd dep add <later> <earlier>` to add blocks edges between dependent beads inside the wave. Only one bead per crate is worked at a time; other beads can exist and wait on their blockers.
+     - Within a crate, order dependent beads as in wave-flow rule 9.
      - Across crates, `bd dep add <later> <earlier>` where one needs the other's code.
      - A finding that names two crates becomes one bead under each crate's feature, joined by an edge.
-3. **Dispatch** beads `bd ready` lists, with at most one bead being worked per module at a time:
+3. **Dispatch** beads `bd ready` lists, following wave-flow rule 9:
    ```bash
    atm task assign <dev> --task-id <bead> --template .claude/skills/hexide-lite/templates/dev-assignment.xml.j2 --vars <vars.json>
    ```
-   The vars are the metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart") and `hook` (absolute path of `scripts/hexide-close.py`). A dev works a crate’s dependent beads in order; independent work across crates may proceed in parallel. A background agent never writes beads or ATM: the dev claims, starts and closes each bead.
+   The vars are the metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart") and `hook` (absolute path of `scripts/hexide-close.py`). A dev may run several independent beads in parallel through background agents, coordinating them and merging their work as wave-flow rule 9 specifies. A background agent never writes beads or ATM: the dev claims, starts and closes each bead.
 4. **Close.** The dev runs `scripts/hexide-close.py`. It refuses unless the bead is the caller's and in progress, the commit is pushed, the message has the bead id and trailer, and every changed path is inside `paths`. `not_reproducible` needs no commit. `partial` closes the task and leaves the bead open for the lead. No sanity bead and no per-bead QA.
 5. **Requests** for a lower module go to the lead, who takes them to the architect. Nobody edits a lower module.
 6. **End of dev.** The lead commits whatever no module owns: workspace root files, `Cargo.lock`, boundaries, CI. The worktree is then clean and passes CI's commands. The lead opens the PR and links the layer into the stack (`sc-gh-stack`).

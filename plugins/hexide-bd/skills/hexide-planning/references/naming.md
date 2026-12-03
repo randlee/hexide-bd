@@ -21,7 +21,7 @@ Status column: **existing** = already the convention in the first project that r
 | Finding bead | Child of the wave that found it (ADR-HXB-0001) | proposal |
 | Phase post-mortem | Child of the phase, blocked by every finding (ADR-HXB-0001) | proposal |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, the first layer of the stack on the integration branch | as run |
-| A wave's branch / worktree | `scratch/phase-<x>-<wave>`, one worktree per wave; a matching worktree in each other repository the wave touches | owner (one per wave); as run (the name) |
+| A wave's branch / worktree | `scratch/phase-<x>-<wave>`, one main worktree per wave; a matching main worktree in each other repository the wave touches; additional parallel worktrees follow wave-flow rule 9 | owner (one main per wave); as run (the name) |
 | Wave architect | teammate name `hex-arch-<wave>` | owner |
 | Dev agent, and a dev bead's assignee set at pour | `<level>-<short>-<prefix>`, for example `f-types-agt` (fast, module `sc-agent-types`, prefix `agt`); level letter `f`, `n` or `h`; no wave in the name | owner |
 | Module short name | `module:<short>` label, one per module (`sc-agent-types` is `types`) | proposal, for Rand (names are his) |
