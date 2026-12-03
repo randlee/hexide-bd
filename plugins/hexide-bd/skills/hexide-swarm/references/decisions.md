@@ -1,6 +1,6 @@
 # Decision beads
 
-A decision is a bead, filed under the phase's decision feature. The wave's architect answers it or escalates it to the oversight agent, who speaks with the owner. (Owner, 29 Nov 2026.)
+A decision bead is a child of the phase bead (Q35; `../../hexide-planning/references/naming.md`). The wave's architect answers it or escalates it to the oversight agent, who speaks with the owner. (Owner, 29 Nov 2026.)
 
 An open decision blocks only the beads that have an edge to it. Everything else continues.
 
