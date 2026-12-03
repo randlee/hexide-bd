@@ -64,7 +64,7 @@ What the planners write, across the rounds:
 - **b. Modules and responsibilities**: the record of named layers and each module's boundary file.
 - **c. Beads**: a phase with wave children; each wave holds its dev, review and finding beads. The phase also holds the post-mortem. Attribute each deliverable to its module through its label or assignee, not its parent. Size waves by review cadence. For parallel work, follow rule 9 and the strategy table in `references/parallel-work.md`. Each planning bead states the types, traits and method signatures it delivers, as code, the record ids it serves and the anchors it must pass. An edge runs from a bead that needs another module's item to the bead that writes it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
 
-Stop when the checks print nothing and no review finding is open. A line that needs a decision becomes a decision bead, proposed as a child of the phase bead (for Rand); it does not stop the other modules.
+Stop when the checks print nothing and no review finding is open. A line that needs a decision becomes a decision bead, a child of the phase bead; it does not stop the other modules.
 
 ## Step 5 — Transition
 
