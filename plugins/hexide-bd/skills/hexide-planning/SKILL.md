@@ -80,7 +80,7 @@ Invoke agents with the Agent Runner (Task tool), as defined in `agents/registry.
 | Review the plan against the Hexide rules | `hexide-reviewer` with `scope.kind: plan` | JSON: report bead, finding beads, counts |
 | Review requirements, architecture and boundaries | the project's own requirement, architecture and boundary reviewers | findings as beads |
 
-Planners run in parallel, one per module, at most four at a time. Reviewers run after the planners of a round have returned, never beside them.
+Planners run in parallel, one per module, at most four at a time. Reviewers run in step 2, after the previous round's planners have returned, never beside them.
 
 ## Rules
 
