@@ -66,7 +66,7 @@ The phase declares **mvp-done** when all QA fixes are verified. After it: Hexide
 
 ## Convergence
 
-Each wave has a Hexide review and a quality-mgr review. The architect triages their findings into next-wave dev tasks, linked to the fix with `bd dep add <fix> <finding> -t related`, and declines churn. The lead and the architect pick the FINAL wave; the loop converges when real-bug findings fall and the code shrinks to a baseline. Decision and sources: ADR-HXB-0001.
+Each wave has a Hexide review and a quality-mgr review. The architect triages their findings into next-wave dev tasks, each finding linked to its fix with `bd dep add <fix> <finding> -t related`, and declines churn. The lead and the architect pick the FINAL wave; the loop converges when real-bug findings fall and the code shrinks to a baseline. Decision and sources: ADR-HXB-0001.
 
 ## Sub-Agent Orchestration
 
