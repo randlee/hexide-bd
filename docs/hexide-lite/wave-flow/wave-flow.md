@@ -12,7 +12,7 @@ Hexide is an optimisation loop run by a swarm, not scheduled sprints (Rand: "con
 ## 2. Rand's rules
 
 1. Beads are poured continuously while work runs (16:58).
-2. Lite and swarm use one orchestration pattern with two staffing modes: lite uses the team’s current devs; swarm uses a fresh dedicated dev agent per crate, with level and model set at pour (Rand 15:11, 3 Dec 2026; arch-ai 01M8Z2V81KATBP57BZZAWQ3QF5).
+2. Lite and swarm use one orchestration pattern with two staffing modes: lite picks among the team’s current devs by level (set at pour; 16:58, 2 Dec); swarm uses a fresh dedicated dev agent per crate, with level and model set at pour (Rand 15:11, 3 Dec 2026; arch-ai 01M8Z2V81KATBP57BZZAWQ3QF5).
 3. QA/review runs once after all work in the wave, never per bead: every wave gets a Hexide review and a quality-mgr review. Reviewers pour their findings as beads in wave n (Rand 15:11, 3 Dec 2026; 16:58, 2 Dec).
 4. **Normal wave:** the architect turns wave n's findings into dev tasks in the NEXT wave, with proper dependencies. Work already in that wave may have landed (17:43 b).
 5. **FINAL wave:** a wave can be labelled FINAL. Every finding in it is fixed, then QA'd by the QA subagent that reported it (standard QA) (17:43 a).
