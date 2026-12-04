@@ -1,6 +1,9 @@
 # What is still to be written
 
-Single implementation-status list. Lite ships its profile, assignment template and legacy close scripts. All skill hook-behavior statements describe the ADR-ABD-0003 target: closed bead + inbox, no parent walk or next assignment. The shipped legacy hook differs; hxd-lyl tracks its rebuild. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
+Single implementation-status list. Lite ships its profile, assignment template and legacy close scripts. All skill hook-behavior statements describe the ADR-ABD-0003 target: closed bead + inbox, no parent walk or next assignment. The shipped legacy hook differs; hxd-lyl tracks its rebuild.
+- hxd-lyl: legacy dispatch requires crate-feature parent and `hexide-lite` label; it also rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
+
+- Legacy lite profile has no cron yet; the lead dispatches by hand until it does (Q34 target: cron in both modes).
 
 The shared phase-file template (atm-bd abd-kof), swarm profile/cron, launch/stop, pool, pour and helpers below remain unwritten. Plan graph checks exist in atm-beads validate-plan; content checks have not run: read the checklist manually and report every failing line. Registry validation has not run. Wave 0 ran once manually; wave 1 onward has not run.
 
@@ -16,7 +19,7 @@ Each row names its consumer; build no piece without one. Observe caps in `atm-bd
 | N4 | Launch and stop | Through installed hmux script: start agent by name with pool harness/model, add to roster if absent, check state, stop agent and session | N2, lead |
 | N5 | Harness ratio | Set Claude/Codex ratio location; reuse atm-bd's existing difficulty-to-model table (`plan_contract.py`, `DIFFICULTY_MODELS`) | N4 |
 | N6 | Templates | Assignment message and loader-required close messages | N2, N3 |
-| N7 | Pour | Dev beads under each module's feature with assignee and edges, plus wave QA and report beads | planner (wave 1), `hexide-architect` (later waves) |
+| N7 | Pour | Dev beads under each wave with module label or assignee and edges, plus wave QA and report beads | planner (wave 1), `hexide-bd-architect` (later waves) |
 
 Read `atm-bd-profile.md` for N1–N6 design.
 
@@ -24,16 +27,16 @@ Read `atm-bd-profile.md` for N1–N6 design.
 
 | # | Piece | Does | Consumer |
 |---|---|---|---|
-| L1 | Plan checks | Implement `hexide-planning/references/plan-checks.md` checks | `hexide-planning`, step 4 |
-| L2 | Request helper | Create lower-module request bead, follow-up bead and edge; refuse non-lower target | `hexide-dev`, step 5 |
-| L3 | Final-commit check | Split dirty paths by owner; check build and clean after architect's calls | `hexide-architect`, step 6 |
-| L4 | Build queue | Enforce one build or test at a time per worktree | `hexide-dev` |
+| L1 | Plan checks | Implement `hexide-bd-planning/references/plan-checks.md` checks | `hexide-bd-planning`, step 4 |
+| L2 | Request helper | Create lower-module request bead, follow-up bead and edge; refuse non-lower target | `hexide-bd-dev`, step 5 |
+| L3 | Final-commit check | Split dirty paths by owner; check build and clean after architect's calls | `hexide-bd-architect`, step 6 |
+| L4 | Build queue | Enforce one build or test at a time per worktree | `hexide-bd-dev` |
 | L5 | Architect start | Launch `hex-arch-<wave>`; on restart point it at in-progress wave | planner, lead |
 
 ## Dropped since the first draft
 
 - No separate proof-of-completion script: dev close steps plus hook cover it.
-- No module map file: module is bead's feature; paths and commands live in bead.
+- No module map file: identify module by label or assignee; paths and commands live in bead.
 - Accepted guideline deviations: existing public names stay (A11); architect uses Basic envelope (A12); Step 1 uses PATH checks with fallback details in installation-and-troubleshooting.md (A9). Lite shares swarm's installation reference.
 - Hook rebuild hxd-lyl must explicitly exclude stage:subtask; current child pour without assignee or hexide-lite label is only an interim dispatch safeguard.
 - Loader-required assignment/close templates and per-team registration remain open integration checks; no generic launch/stop entry points are established.

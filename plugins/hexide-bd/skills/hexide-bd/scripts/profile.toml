@@ -3,10 +3,10 @@ name = "hexide-lite"
 stages = ["dev"]
 
 [hooks]
-"task.close" = "scripts/hexide_task_close_hook.py"
+"task.close" = "hexide_task_close_hook.py"
 
 [templates]
-assignment = "templates/dev-assignment.xml.j2"
+assignment = "../../../references/dev-assignment.xml.j2"
 
 [params]
 retry_limit = "10 tries, 1 minute apart"

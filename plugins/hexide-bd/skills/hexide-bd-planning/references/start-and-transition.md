@@ -11,8 +11,8 @@ Write the wave-0 scratch build alongside planning on the integration branch, as 
 1. Plan checks exit 0; no plan-review finding remains open.
 2. Complete the plan PR into trunk.
 3. Merge trunk into integration, already holding wave-0 work.
-4. Signal `/hexide-swarm start`.
-5. The planner pours wave 1's dev beads and Hexide and quality-mgr review beads, blocked by those dev beads. Follow `parallel-work.md` rule 9 for wave sizing and parallel work. Pour subsequent waves during the current wave: new work goes in the new wave; wave n-1 finding fixes go in wave n, with a non-blocking `related` link to each finding (ADR-HXB-0001). Reviews start only after the wave's dev beads finish.
+4. Signal `/hexide-bd --lite` or `/hexide-bd --swarm`.
+5. The planner pours wave 1's dev beads and Hexide and quality-mgr review beads, blocked by those dev beads. Follow `../../../references/parallel-work.md` rule 9 for wave sizing and parallel work. Pour subsequent waves during the current wave: new work goes in the new wave; wave n-1 finding fixes go in wave n, with a non-blocking `related` link to each finding (ADR-HXB-0001). Reviews start only after the wave's dev beads finish.
 6. Run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for team, plugin, hooks and cron, runs start checks, then calls plugin start only if all pass. After plugin start returns, register each declared hook and start each declared cron schedule for the phase-file team, setting `--cwd` to repository root. Key hooks by `(team, phase, hook)` and cron schedules by `(team, phase, name)`; no global hook. Profiles without declared cron start no schedules.
 7. The planner launches the first architect, `hex-arch-1`, with the start script.
 
@@ -30,8 +30,8 @@ Swarm record changes merge to trunk first, then cherry-pick to stack top. Never 
 
 The phase file (`.atm-bd/phase-<x>.toml`, naming the hexide plugin class in `[plugin] profile`), intent, anchors, records, and integration branch. The plan lives in beads. Nothing else from planning lands on trunk.
 
-Implementation status and manual fallbacks: `../../hexide-swarm/references/scripts-needed.md`.
+Implementation status and manual fallbacks: `../../../references/scripts-needed.md`.
 
 ## Related documents
 
-Look up ADR-ABD-0001, ADR-ABD-0003, ADR-ABD-0004, REQ-ABL-0027, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. Graph and wave loop: `parallel-work.md`.
+Look up ADR-ABD-0001, ADR-ABD-0003, ADR-ABD-0004, REQ-ABL-0027, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. Graph and wave loop: `../../../references/parallel-work.md`.

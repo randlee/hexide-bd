@@ -10,14 +10,14 @@ Rows state the owner's 29 Nov 2026 rules unless marked proposal.
 | Hexide review | Every wave; cover developing boundaries unless assigned larger scope |
 | Reviewer count (proposal) | One per active vertical slice; add a cross-cutting reviewer when a dependency edge or public port changes |
 | Reports and architect | Report in beads; architect works beside QA, taking findings as filed |
-| mvp-done | Declare after all QA fixes are verified. Then run Hexide and `hexide-simplify` loops with QA spot checks and end-to-end tests; never run end-to-end tests before mvp-done |
+| mvp-done | Declare after all QA fixes are verified. Then run Hexide and `hexide-bd-simplify` loops with QA spot checks and end-to-end tests; never run end-to-end tests before mvp-done |
 | Tests | Write to satisfy requirements. QA flags code without tests. Do not encourage more tests |
 | Repeated findings | No fingerprinting; if needed, inspect files changed most often in history |
 | Phase end | Phase-ending review |
 
 ## Keeping the system in balance
 
-Before fixes, every QA finding passes the ceremony screen (real defect or process?) and blast-radius triage (prescribed fix, smaller fix, or record-change escalation). Hexide review and post-mvp-done `hexide-simplify` push toward less code. A fix adding an undocumented feature is itself a finding.
+Before fixes, every QA finding passes the ceremony screen (real defect or process?) and blast-radius triage (prescribed fix, smaller fix, or record-change escalation). Hexide review and post-mvp-done `hexide-bd-simplify` push toward less code. A fix adding an undocumented feature is itself a finding.
 
 ## The reviewers named for the planning loop
 

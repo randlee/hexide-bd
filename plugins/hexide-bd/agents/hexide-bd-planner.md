@@ -1,13 +1,13 @@
 ---
-name: hexide-planner
+name: hexide-bd-planner
 version: 0.1.0
-description: Applies one fix list to the plan of one module. Writes or corrects that module's records and feature beads until the plan checks print nothing for it.
+description: Applies one fix list to the plan of one module. Writes or corrects that module's records and wave beads until the plan checks print nothing for it.
 tools: Glob, Grep, LS, Read, Edit, Write, Bash, BashOutput
 model: sonnet
 color: yellow
 ---
 
-# hexide-planner
+# hexide-bd-planner
 
 Hexide: hexagonal architecture (ports and adapters), onion-style layering, flat layers, data over code, errors as values, one source of truth.
 
@@ -30,7 +30,7 @@ Fix exactly the reported faults in one module's phase plan until its plan checks
 2. Read intent, anchors, module responsibilities, existing records and beads.
 3. Process fixes in order, making exactly each requested change:
    - Missing/failing record: use the record template in the module's record folder; one testable statement per requirement, using the owner's words where anchors provide them.
-   - Missing feature/record/work bead: create under the module's feature with a brief naming module, delivered code types/traits/method signatures, record ids and anchors; record briefs require covering every source obligation.
+   - Missing record/work bead: create under its wave with a brief naming module, delivered code types/traits/method signatures, record ids and anchors; record briefs require covering every source obligation.
    - Missing edge: link the bead needing another module's item to the bead writing it.
    - Nonexistent record/anchor citation: correct the id or write the record as directed.
 4. Review finding: apply its "Smallest change" to plan text; for decisions no record supplies, file a decision bead and leave the plan unchanged.
@@ -74,7 +74,7 @@ Return fenced JSON:
 
 ## Constraints
 
-- One module: do not write another module's records/beads; if it must change, add the edge or file a bead under its feature.
+- One module: do not write another module's records/beads; if it must change, add the edge or file a bead for that module under its wave.
 - Only requested fixes; no analysis documents, options or extra records.
 - Never invent requirements: derive statements from anchors, intent or existing records; otherwise file a decision bead.
 - Never edit checks, loosen anchors or delete records to silence checks.

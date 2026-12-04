@@ -53,7 +53,7 @@ def make_profile(
     hooks: dict[str, str] | None = None,
     cron: str | None = None,
 ) -> Path:
-    profile_dir = root / ".claude/skills/hexide-swarm"
+    profile_dir = root / ".claude/skills/hexide-bd"
     (profile_dir / "templates").mkdir(parents=True)
     (profile_dir / "hooks").mkdir()
     for name, relative in (templates or TEMPLATE_PATHS).items():
@@ -268,7 +268,7 @@ def test_tick_records_the_exact_command_for_one_ready_bead(tmp_path):
         "--task-id",
         "agt-types-dev",
         "--template",
-        str((primary / ".claude/skills/hexide-swarm/templates/refuse.md.j2").resolve()),
+        str((primary / ".claude/skills/hexide-bd/templates/refuse.md.j2").resolve()),
         "--vars",
         "-",
     ]

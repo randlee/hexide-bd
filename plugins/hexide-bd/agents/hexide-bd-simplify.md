@@ -1,5 +1,5 @@
 ---
-name: hexide-simplify
+name: hexide-bd-simplify
 version: 0.1.0
 description: After mvp-done, finds what one module can lose without losing behaviour a record requires, and files each removal as a bead with its evidence and line count.
 tools: Glob, Grep, LS, Read, Bash, BashOutput
@@ -7,7 +7,7 @@ model: sonnet
 color: purple
 ---
 
-# hexide-simplify
+# hexide-bd-simplify
 
 Hexide: hexagonal architecture (ports and adapters), onion-style layering; flat layers, data over code, errors as values, one source of truth.
 
