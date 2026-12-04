@@ -15,7 +15,6 @@ The shared phase file contains `phase`, `team` (one team), `[[hooks]]`, `[[cron]
 | Question | Answer from |
 |---|---|
 | What is ready | `bd ready` |
-| Is a module busy | an in-progress bead identified with that module |
 | Who does a bead | assignee, set at pour |
 | What order | edges |
 | Is the phase over | root bead closed |
@@ -30,7 +29,7 @@ Name devs `<level>-<short>-<prefix>`: difficulty, module short name, project bea
 - Names omit wave, bounding them to three per module; each agent is an ATM roster member with inbox.
 - Launch maps names to windows/panes for lookup; over four agents per window is awkward.
 
-At most one agent works in a module at a time. Architect name: `hex-arch-<wave>` (owner-decided); reviewer name undecided.
+Architect name: `hex-arch-<wave>` (owner-decided); reviewer name undecided.
 
 ## Agent pool
 
@@ -58,11 +57,11 @@ Cron and hook functions return lists of ATM commands without executing effects; 
 
 ## Cron
 
-Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; REQ-ABD-0030). Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target). The builder skips a crate if another of its beads is `in_progress` or has an open ATM task, and assigns at most one bead per crate per pass (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip; `stage:land` → `Assign` to lead with `references/land-assignment.xml.j2` and vars `task_id, phase, repo, pr_number, branch, commit` only if ready and GitHub CI passes on the top layer’s current head (REQ-ABL-0031), else skip. The lead lands the stack. After `assign_pass`, the profile launches any swarm assignee with no running agent.
+Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (REQ-ABD-0030). Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target). Dispatch follows REQ-HXB-0001; dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip; `stage:land` → `Assign` to lead with `references/land-assignment.xml.j2` and vars `task_id, phase, repo, pr_number, branch, commit` only if ready and GitHub CI passes on the top layer’s current head (REQ-ABL-0031), else skip. The lead lands the stack. After `assign_pass`, the profile launches any swarm assignee with no running agent.
 
 ## Task-close hook
 
-Shared dev/fix hook (ADR-ABD-0003): check closed status and unread/pending-ack inbox counts; determine applicability from registered cwd and bead stage/metadata phase. No parent-chain walk, next-bead assignment or agent launch/stop: lead/cron own dispatch and lifetime. Hexide supplies `verify_dev_evidence`; QA close is a separate design.
+Shared dev/fix hook (ADR-ABD-0003): check closed status and unread/pending-ack inbox counts; determine applicability from registered cwd and bead stage/metadata phase. Accept triggers the cron; no parent-chain walk, next-bead assignment or agent launch/stop. Lead/cron own dispatch and lifetime. Hexide supplies `verify_dev_evidence`; QA close passes through.
 
 Before closing its last task, an agent files every known issue as a bead for the architect. No separate clean-up task.
 

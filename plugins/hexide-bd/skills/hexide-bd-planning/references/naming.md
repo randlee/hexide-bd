@@ -17,7 +17,7 @@ Status: **existing** = sc-agent convention (first project using this process); *
 | Wave bead | Phase child containing its wave's dev, review and finding beads (ADR-HXB-0001) | proposal |
 | Dev bead | Wave child; module identified by label or assignee (ADR-HXB-0001) | proposal |
 | Parallel work | Coordinating parent and subtask children per `../../../references/parallel-work.md` rule 9 | owner |
-| Fix and QA in FINAL wave | Finding children; fix blocks QA (ADR-HXB-0001) | proposal |
+| Fix and finder QA | Next-wave children, including fix-only waves; fix blocks QA (ADR-HXB-0001) | proposal |
 | Hexide and quality-mgr review beads | Wave children blocked by that wave's dev beads (ADR-HXB-0001) | proposal |
 | Finding bead | Child of discovering wave (ADR-HXB-0001) | proposal |
 | Phase post-mortem | Phase child blocked by every finding (ADR-HXB-0001) | proposal |
@@ -34,4 +34,4 @@ Status: **existing** = sc-agent convention (first project using this process); *
 
 Phase-file fields, mode selection and the shared close-hook target: `../../../references/atm-bd-profile.md`. Look up ADR-ABD-0001 and ADR-ABD-0003 through `records.md`.
 
-Wave graph and fix-to-finding `related` links: ADR-HXB-0001 and `../../../references/parallel-work.md`. Resolve record ids using `records.md`.
+Wave freeze, fix-only convergence and fix-to-finding `related` links: ADR-HXB-0001 and `../../../references/parallel-work.md`. Resolve record ids using `records.md`.
