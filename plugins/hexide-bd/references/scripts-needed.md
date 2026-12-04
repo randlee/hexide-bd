@@ -1,6 +1,6 @@
 # What is still to be written
 
-Single implementation-status list. Lite ships its profile, assignment template and legacy close scripts. All skill hook-behavior statements describe the ADR-ABD-0003 target: closed bead + inbox, no parent walk or next assignment. The shipped legacy hook differs; hxd-lyl tracks its rebuild.
+Lite ships its profile, assignment template and legacy close scripts. Skill hook behavior describes ADR-ABD-0003: closed bead + inbox, no parent walk or next assignment. hxd-lyl tracks the legacy hook rebuild.
 - hxd-lyl: legacy dispatch requires crate-feature parent and `hexide-lite` label; it also rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
 
 - Until atm_bd’s Q32 pass is released, the lead dispatches, checks CI and lands by hand.
@@ -9,7 +9,7 @@ Single implementation-status list. Lite ships its profile, assignment template a
 
 The phase-file template (atm-bd abd-kof), swarm profile, launch/stop, pool, pour and helpers below remain unwritten. Plan graph checks exist in atm-beads validate-plan; content checks have not run: read the checklist manually and report every failing line. Registry validation has not run. Wave 0 ran once manually; wave 1 onward has not run.
 
-Each row names its consumer; build no piece without one. Observe caps in `atm-bd-profile.md`.
+Build for named consumers; observe `atm-bd-profile.md` caps.
 
 ## To reach a first test
 
@@ -20,8 +20,8 @@ Each row names its consumer; build no piece without one. Observe caps in `atm-bd
 | N3 | Task-close hook | Shared dev/fix design: verify closed bead, clear inbox; no parent walk, next assignment or agent lifecycle | `atm task close` |
 | N4 | Launch and stop | Through installed hmux script: start agent by name with pool harness/model, add to roster if absent, check state, stop agent and session | N2, lead |
 | N5 | Harness ratio | Set Claude/Codex ratio location; reuse atm-bd's existing difficulty-to-model table (`plan_contract.py`, `DIFFICULTY_MODELS`) | N4 |
-| N6 | Templates | Assignment message and loader-required close messages | N2, N3 |
-| N7 | Pour | Dev beads under each wave with module label or assignee and edges, plus wave QA and report beads | planner (wave 1), `hexide-bd-architect` (later waves) |
+| N6 | Templates | Assignment and loader-required close messages; LAND template `references/land-assignment.xml.j2` unwritten; lead lands manually until released | N2, N3 |
+| N7 | Pour | Dev beads under each wave with module label or assignee and edges, plus wave QA, report and phase LAND/review beads with their edge | planner (wave 1), `hexide-bd-architect` (later waves) |
 
 Read `atm-bd-profile.md` for N1–N6 design.
 
