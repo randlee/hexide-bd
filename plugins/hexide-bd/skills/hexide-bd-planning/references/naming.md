@@ -22,7 +22,7 @@ Status: **existing** = sc-agent convention (first project using this process); *
 | Finding bead | Child of discovering wave (ADR-HXB-0001) | proposal |
 | Phase post-mortem | Phase child blocked by every finding (ADR-HXB-0001) | proposal |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, first stack layer on integration branch | as run |
-| Wave branch / worktree | `scratch/phase-<x>-<wave>`; one main worktree per wave, matching main worktree in each other repository it touches; additional parallel worktrees per `../../../references/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
+| Wave branch / worktree / formula | `.beads/formulas/<wave-formula>.formula.toml` (not yet written); `bd mol pour`; `scratch/phase-<x>-<wave>`; one main worktree per wave, matching main worktree in each other repository it touches; additional parallel worktrees per `../../../references/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
 | Wave architect | teammate `hex-arch-<wave>` | owner |
 | Dev agent / dev bead assignee (set at pour) | `<level>-<short>-<prefix>`; e.g. `f-types-agt` = fast, module `sc-agent-types`, project bead prefix `agt`; level `f`, `n` or `h`; no wave | owner |
 | Module short name | One `module:<short>` label per module (`sc-agent-types` = `types`) | owner (Rand Q35, 15:45) |
