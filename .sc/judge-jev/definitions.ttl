@@ -18,6 +18,22 @@ d:wave-table a jj:Definition ; jj:term "wave table" ; jj:text "The wave table is
     jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-table-0006 .
 a:wave-table-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
 
+d:profile a jj:Definition ; jj:term "profile" ; jj:text "A profile is one of the two hexide-bd orchestration profiles, hexide-lite and hexide-swarm." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:profile-0001 .
+a:profile-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:assignee a jj:Definition ; jj:term "assignee recorded on that bead" ; jj:text "The assignee recorded on a bead is the agent name in the bead's bd `assignee` field, which the hexide-planning skill sets when it pours the bead from the plan." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:assignee-0001 .
+a:assignee-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:assign a jj:Definition ; jj:term "assign" ; jj:text "To assign a bead is to run `atm task assign <agent> <bead-id>`, which hands the bead to that agent." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:assign-0001 .
+a:assign-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:open-atm-task a jj:Definition ; jj:term "open ATM task" ; jj:text "An open ATM task is a task that `atm task list` shows as assigned or in progress." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:open-atm-task-0001 .
+a:open-atm-task-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
 d:plan-bead a jj:Definition ; jj:term "plan bead" ; jj:text "A plan bead is a hexide-bd bead, poured from a plan, that delivers one piece of work." ;
     jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:plan-bead-0007 .
 a:plan-bead-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
