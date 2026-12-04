@@ -49,7 +49,7 @@ No single agent leads across waves. The big-picture architect restarts each wave
 
 ## Wave Lifecycle
 
-Use `../../references/wave-lifecycle.md` for the shared bead brief, dispatch and legacy close details, and `../hexide-bd-planning/references/start-and-transition.md` for phase start/end. Scripts and profile live under `scripts/`; `scripts/profile.toml` is the legacy lite profile. The swarm profile/cron remains unwritten: see `../../references/scripts-needed.md`.
+Use `../../references/wave-lifecycle.md` for the shared bead brief, dispatch and legacy close details, and `../hexide-bd-planning/references/start-and-transition.md` for phase start/end. Scripts and profile live under `scripts/`; `scripts/profile.toml` is the legacy lite profile. The shared Q32 assignment pass is pending release: see `../../references/scripts-needed.md`.
 
 1. **Pour.** Before work, create single-module dev beads with briefs (`../../references/dev-bead.md`), possibly several ordered per module; within/between-module edges; Hexide report bead; QA beads with edges from dev beads.
 2. **Worktree.** Create one main worktree per wave as a new stack layer, plus matching main worktrees in each touched repository. Private parallel worktrees follow `../../references/parallel-work.md` rule 9.

@@ -4,7 +4,7 @@ Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd que
 
 - Keep it understandable to the lead, architect and a person (owner, 30 Nov 2026).
 - State lives only in beads; no file tracks state. Add no config files to manage; discover what software can.
-- Cron script: at most 100 lines; legacy lite hook exempt until hxd-lyl.
+- Use atm_bd’s shared Q32 assignment cron; legacy lite hook is exempt until hxd-lyl.
 
 ## Phase file
 
@@ -58,12 +58,7 @@ Cron and hook functions return lists of ATM commands without executing effects; 
 
 ## Cron
 
-Each tick, close parents bottom-up when all children are closed, then for each released ready bead:
-1. Skip if its module is busy.
-2. In swarm, if its assignee has no running agent, pick harness/model from the pool and launch it; lite uses current team devs.
-3. Assign: `atm task assign <assignee> --task-id <bead id>`.
-
-No CI, stack or extra ordering logic.
+Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; REQ-ABD-0030). The builder skips a crate if another of its beads is `in_progress` or has an open ATM task, and assigns at most one bead per crate per pass (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip. After `assign_pass`, the profile launches any swarm assignee with no running agent.
 
 ## Task-close hook
 
@@ -75,8 +70,8 @@ Before closing its last task, an agent files every known issue as a bead for the
 
 | File | Purpose |
 |---|---|
-| `profile.toml` | names cron script and close hook for atm-bd cron host |
-| cron script | three steps above |
+| `profile.toml` | names the shared cron and close hook for atm-bd cron host |
+| shared Q32 cron | atm-bd assignment pass |
 | close hook | shared validation above |
 | `policy.toml` | loader-required; near-empty |
 | templates | brief-pointer assignment message and loader-required close messages |
