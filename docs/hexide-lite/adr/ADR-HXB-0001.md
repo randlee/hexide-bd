@@ -1,9 +1,9 @@
 # Decision: hexide wave loop and its convergence criterion
 
 **Status:** Proposed  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Created:** 2026-12-02  
-**Last Updated:** 2026-12-02  
+**Last Updated:** 2026-12-03  
 **Owner:** Rand Lee  
 **Decision Date:** 2026-12-02  
 
@@ -39,16 +39,17 @@ Each wave gets a Hexide review and a quality-mgr review, and hexide-arch triages
 
 **Key Principles:**
 
-- In a wave that is not FINAL, each accepted finding becomes a dev task, with dependencies, in the next wave. The wave's reviews start when its dev beads are done. The next wave is poured while the current one runs: new beads drop into the new wave, and fixes for wave n-1's findings are poured as tasks in wave n, each with a back link to its finding.
+- At the end of every wave, a quality-mgr review and a Hexide review run, and every finding is poured as a bead. hexide-arch triages the findings and pours the fixes: a blocking finding's fix goes in the current wave; a non-blocking finding's fix goes in the next wave, or in the current wave if it is FINAL.
+- Each fix pour is a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead.
+- The next wave is poured while the current one runs, and new work drops into it.
 - A wave can be labelled the FINAL wave. The lead decides, with hexide-arch, which wave is FINAL; there is no fixed round count.
-- In the FINAL wave, every finding is fixed and QA'd by the QA subagent that reported it (standard QA).
 - Each fix references its finding and each finding its fix, through a bd `related` dependency between the fix bead and the finding bead (`bd dep add <fix> <finding> -t related`). It does not block: only `blocks` edges gate `bd ready`.
 - At phase end, the quality-mgr post-mortem accounts for every finding and confirms it done (standard quality-mgr).
 - Convergence criterion: real-bug findings per wave fall wave over wave; churn findings are declined at triage; code size falls toward a baseline that cannot easily be optimised further. No numeric threshold is set.
 
 ### Rationale
 
-Rand Lee states that what matters is finding quality: real bugs should drop over time, and churn that QA turns up must be squashed by Hexide review and hexide-arch triage. With Hexide review, quality-mgr and hexide-arch triage, findings should drop quickly, so the lead can judge when a wave should be FINAL from the trend rather than from a count fixed in advance.
+Rand Lee states that what matters is finding quality: real bugs should drop over time, and churn that QA turns up must be squashed by Hexide review and hexide-arch triage. With Hexide review, quality-mgr and hexide-arch triage, findings should drop quickly, so the lead can judge when a wave should be FINAL from the trend rather than from a count fixed in advance. Rand Lee (18:31-18:42, 3 Dec) set the end-of-wave reviews, the blocking/non-blocking fix placement and the fix-plus-QA pour without a sanity bead, superseding the 22:33 rule that all wave n-1 fixes go in wave n.
 
 ### Consequences
 
@@ -64,7 +65,7 @@ Rand Lee states that what matters is finding quality: real bugs should drop over
 - The end of the loop depends on the lead's judgement with hexide-arch; no rule ends it automatically.
 - Without numeric thresholds, convergence is a trend that arch-ai must verify by a data pull from sc-agent and sc-runtime, not a pass/fail check.
 - Each wave carries the cost of two reviews and a triage step.
-- Deferring non-FINAL findings to the next wave leaves known findings open for a wave.
+- Deferring non-blocking findings to the next wave leaves known findings open for a wave.
 
 ### Alternatives Considered
 

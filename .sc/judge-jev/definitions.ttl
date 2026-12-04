@@ -17,3 +17,19 @@ a:wave-file-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-
 d:wave-table a jj:Definition ; jj:term "wave table" ; jj:text "The wave table is the table between the wave-table markers in `case-studies/sc-runtime/README.md`, with one row per file in `case-studies/sc-runtime/waves/`, the baseline first, whose Δ prod columns give each wave's prod total as a percentage change from the previous wave's prod total and from the baseline prod total in `case-studies/sc-runtime/waves/baseline.json`." ;
     jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-table-0006 .
 a:wave-table-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
+
+d:profile a jj:Definition ; jj:term "profile" ; jj:text "A profile is one of the two hexide-bd orchestration profiles, hexide-lite and hexide-swarm." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:profile-0001 .
+a:profile-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:assignee a jj:Definition ; jj:term "assignee recorded on that bead" ; jj:text "The assignee recorded on a bead is the agent name in the bead's bd `assignee` field, which the hexide-planning skill sets when it pours the bead from the plan." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:assignee-0001 .
+a:assignee-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:assign a jj:Definition ; jj:term "assign" ; jj:text "To assign a bead is to run `atm task assign <agent> <bead-id>`, which hands the bead to that agent." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:assign-0001 .
+a:assign-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:open-atm-task a jj:Definition ; jj:term "open ATM task" ; jj:text "An open ATM task is a task that `atm task list` shows as assigned or in progress." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:open-atm-task-0001 .
+a:open-atm-task-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
