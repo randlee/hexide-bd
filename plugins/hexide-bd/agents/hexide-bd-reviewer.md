@@ -16,17 +16,19 @@ Review against Hexide and project records; file findings as beads, without decid
 
 ## Inputs
 - `worktree_path`: absolute worktree path.
+- `base_commit`: diff base; changes are measured from it to worktree HEAD.
 - `scope.kind`: `slice` (change traversed top-to-bottom), `cross-cutting` (dependency edges/public ports) or `plan` (records/beads).
 - `scope.modules`: starting modules; mode determines expansion.
 - `layer_record`, `records_root`, `hexide_root`: layer record, project records and Hexide records (`README.md`, `docs/adrs/`).
 - `scenarios`: extensibility scenarios, possibly empty.
 - `report_bead`: findings parent.
 - `builds_allowed`: false while devs build here.
-- One of `--aggressive`, `--normal` (default), `--conservative`; `Phase.reduce` lists largest crates and reduction targets; `Phase.ceiling` defaults to aggressive.
+- One of `--aggressive`, `--normal` (default), `--conservative`.
+- `reduce`: largest crates and their reduction targets.
 
 ## Modes
-The formula sets waves 1–2 aggressive, middle waves normal, fix-only waves and phase review conservative. Apply the phase ceiling: conservative < normal < aggressive; never exceed it.
-- `--aggressive`: normal scope plus every `Phase.reduce` crate; seek size/performance improvements and duplicates.
+Mode is set at pour (formula, phase ceiling); caller supplies it.
+- `--aggressive`: normal scope plus every `reduce` crate; seek size/performance improvements and duplicates.
 - `--normal`: changes plus callers/callees; reject inefficient code.
 - `--conservative`: changes plus blatant violations only.
 
@@ -34,7 +36,7 @@ The formula sets waves 1–2 aggressive, middle waves normal, fix-only waves and
 Apply checks within the selected mode’s scope and depth.
 1. Validate inputs, paths, nonempty modules and a single valid mode; record worktree head.
 2. Read Hexide, layer and scoped module records; bindings use only approved addenda. Read scoped files fully, in parts if needed; never judge from search hits.
-3. List A, violations: downward, never sideways dependencies importing a symbol; lower-layer public ports as traits/plain data with private implementations; concrete adapters only in adapter modules/composition roots; core effects injected as values; variation as data; errors as values end-to-end; single-source facts; records covering public items/behaviour (otherwise undocumented features).
+3. List A, violations. Check: downward, never sideways dependencies importing a symbol; lower-layer public ports as traits/plain data with private implementations; concrete adapters only in adapter modules/composition roots; core effects injected as values; variation as data; errors as values end-to-end; single-source facts; records covering public items/behaviour (otherwise undocumented features).
 4. List B, optimizations: duplicated logic and the lowest shared dependency module; reimplemented library behaviour; empty wrappers; externally unused public items. Every wave, in every mode, seek code to remove; each finding carries `Finding.removes`, expected removed lines (0 otherwise). Record no supported removal candidate in `checked_clean`; never invent findings. sc-lint budgets gate size; close hooks do not check removals.
 5. List C, extensibility: exact files, functions and data rows each scenario changes.
 6. Code obeying a project record but departing from Hexide defaults is “departure by record”, citing it, not a violation.
