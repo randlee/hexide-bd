@@ -26,9 +26,9 @@ Name devs `<level>-<short>-<prefix>`: difficulty, module short name, project bea
 
 - Every module has one `module:<short>` label (`sc-agent-types`: `types`; Q35).
 - Use atm-bd difficulties `fast`, `normal`, `hard`, abbreviated `f`, `n`, `h` in names.
-- Assignee is set at pour: a bead goes only to its poured level; the same agent takes another bead only with the same assignee.
-- Names carry no wave so the name set stays bounded to three per module; each agent is an ATM roster member with an inbox.
-- Agents must be findable by name: launch maps names to windows/panes. More than four agents per window is awkward.
+- Pour sets assignee and level; the same agent takes another bead only with the same assignee.
+- Names omit wave, bounding them to three per module; each agent is an ATM roster member with inbox.
+- Launch maps names to windows/panes for lookup; over four agents per window is awkward.
 
 At most one agent works in a module at a time. Architect name: `hex-arch-<wave>` (owner-decided); reviewer name undecided.
 
@@ -42,10 +42,10 @@ Sole difficulty/model source: `DIFFICULTY_MODELS` in `randlee/atm-bd-orchestrati
 | `normal` | terra, opus, sonnet |
 | `fast` | luna, haiku |
 
-`model_matches` in that file matches roster `model` strings containing the class name. `difficulty_tiers` allows the difficulty and one tier above.
+In that file, `model_matches` matches roster `model` strings containing the class name; `difficulty_tiers` permits that difficulty and one above.
 
 Proposals:
-- Choose harness at launch to balance available harnesses. Owner default: 50/50 Claude/Codex; change when an account is low/out of tokens. Ratio location undecided; count currently running agents, never a file.
+- Balance harnesses at launch: owner default 50/50 Claude/Codex; change for low/out-of-token accounts. Ratio location undecided; count running agents, never a file.
 - Reviewer uses the opposite harness from the dev checked.
 
 ## Agent lifetime
@@ -58,7 +58,7 @@ Cron and hook functions return lists of ATM commands without executing effects; 
 
 ## Cron
 
-Cron checks GitHub top-of-stack CI; when green, assign LAND to the lead, who lands. Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; REQ-ABD-0030). Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target). The builder skips a crate if another of its beads is `in_progress` or has an open ATM task, and assigns at most one bead per crate per pass (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip. After `assign_pass`, the profile launches any swarm assignee with no running agent.
+Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; REQ-ABD-0030). Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target). The builder skips a crate if another of its beads is `in_progress` or has an open ATM task, and assigns at most one bead per crate per pass (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip; `stage:land` → `Assign` to lead only if ready and GitHub CI passes on the top layer’s current head (REQ-ABL-0031), else skip. The lead lands. After `assign_pass`, the profile launches any swarm assignee with no running agent.
 
 ## Task-close hook
 
