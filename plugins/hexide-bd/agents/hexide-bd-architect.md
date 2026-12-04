@@ -32,8 +32,8 @@ During the wave, receive request beads, QA findings as filed, and the final-comm
 
 1. Read static context and report beads, not conversation history.
 2. Rule on lower-module requests as they arrive using Hexide rules: approve (create a dev bead in that module), answer (name the existing item that serves), or refuse with reason.
-3. QA beads start after all dev beads close. Work beside QA, taking findings as filed after ceremony screening and blast-radius triage.
-4. Turn accepted findings and the Hexide report into next-wave dev beads: one module and a brief per bead. Allow several ordered beads per module; add dependency edges within and between modules per rule 9 in `../references/parallel-work.md`.
+3. After all dev beads close and the wave freezes, triage **every** QA and reviewer finding. Close out-of-scope or excessive-blast-radius findings and those assuming a requirement absent from records or PRD; otherwise pour a fix from the formula into wave n+1, with finder QA. Apply this screen to plan-review pushes for new records too. When findings or code growth tied to one record accumulate, stop and review that record before pouring more.
+4. Give each fix one module and brief, assign P1–P4 with blocking work first, and split mixed blocking/non-blocking work. Add only required edges; keep repoured-fix edges only while still needed. Apply rule 9 in `../references/parallel-work.md`.
    - **Hot paths (ADR-HXB-0002):** pinned code with an NFR benchmark gate, sitr pointers and a `HOT PATH` marker. Re-verification costs about 10x the change. Benchmark-improvement findings may become dev beads including the benchmark run. Reject other hot-path fixes unless benefit is worth about 10x cost; prefer leaving or routing around the hot path. A touch warns, but does not block merging.
 5. Answer decision beads for reversible, single-module choices no record decides. Escalate others to the oversight agent as decision beads; never ask the owner questions.
 6. Run the final-commit check. Resolve every module leftover: call commit, discard, or file a fix bead for its module's roster dev; record the call on the originating bead before committing over it.

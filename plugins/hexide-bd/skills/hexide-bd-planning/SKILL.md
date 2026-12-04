@@ -53,7 +53,7 @@ Use the project's anchoring skill if available.
 Repeat in order until zero check lines and zero open review findings:
 
 1. Run checks per `references/plan-checks.md`: each line is `<file or bead>: <what is wrong>. Fix: <what to write>`.
-2. Run independent plan reviewers (Agent Delegation); findings are beads in the same form.
+2. Run independent plan reviewers (Agent Delegation); findings are beads. Screen pushes for new records as `hexide-bd-architect` step 3.
 3. Split lines and findings by module; dispatch one `hexide-bd-planner` per affected module with its fix list.
 4. Repeat from 1.
 
