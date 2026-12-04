@@ -12,15 +12,15 @@
 
 1. Pour beads continuously while work runs (16:58).
 2. Lite and swarm share one orchestration pattern, two staffing modes: lite selects current team devs by level set at pour (16:58, 2 Dec); swarm uses a fresh dedicated dev agent per crate, level and model set at pour (Rand 15:11, 3 Dec 2026; arch-ai 01M8Z2V81KATBP57BZZAWQ3QF5).
-3. Run QA/review once after all wave work, never per bead. Every wave gets Hexide and quality-mgr reviews; reviewers pour findings as wave n beads (Rand 15:11, 3 Dec 2026; 16:58, 2 Dec).
-4. **Normal wave:** the architect converts wave n findings into NEXT-wave dev tasks with proper dependencies; that wave may already have landed work (17:43 b).
-5. **FINAL wave:** a wave may be labelled FINAL. Fix every finding, then have its reporting QA subagent perform standard QA (17:43 a).
+3. Every wave freezes before Hexide and quality-mgr review; finding and triage flow follows ADR-HXB-0001.
+4. **Findings:** next-wave dev-fix/finder-QA pairs follow ADR-HXB-0001.
+5. **FINAL wave:** use ADR-HXB-0001’s freeze and conservative fix-only-wave loop; never patch the frozen wave.
 6. Each fix and finding reference each other (17:43 c).
 7. **Phase end:** standard quality-mgr post-mortem review accounts for every finding and confirms completion (17:43 d).
 8. Final-wave findings must be small, focused and verifiable per bead, or the phase never converges (16:58).
 9. **Work inside a wave** (Rand 15:03, 15:06 and 15:07, 3 Dec 2026; review-cadence sizing relayed by arch-ai, message 01M8Z2HZ5TARY8ADBWED0CP05V):
    - A wave is a review cycle, not a dependency step. Size by review cadence; put parallelism in worktrees/subagents, not extra waves. Waves may hold many beads, including same-crate dependent chains ordered with `bd dep add <later> <earlier>`, worked sequentially by one dev.
-   - Profiles must not assign a crate's bead while another is in progress there (REQ-HXB-0001). Parallel agents use separate worktrees on different crates, coordinate, and merge into the wave's main worktree without PRs.
+   - Dispatch follows REQ-HXB-0001. Parallel agents use separate worktrees on different crates, coordinate, and merge into the wave's main worktree without PRs.
    - For intra-crate parallelism, use one frontier-class coordinating dev parent and `stage:subtask` children `<parent>.sub-<n>`, one per background subagent. Children belong to the coordinator's crate, have no assignee or `hexide-lite` label, and are never dispatched by lead, hook or cron. The coordinator runs children, coordinates, merges and applies their results, and closes every child before its own bead. The parent brief's `## Coordination` names these responsibilities.
    - Add a final “merge + validate into the wave worktree” child, owned by the coordinator in the parent brief, with `stage:subtask`, no assignee or `hexide-lite` label, and blocked by every other child. The coordinator merges, validates and pushes the wave branch before closing it, preventing bottom-up cron from closing the parent before push.
    - The coordinator prompts each subagent with its child bead from `bd show <child> --json`. Subagents never write beads or ATM; the coordinator applies their results. Merge locally into the wave worktree without PRs, then the coordinator pushes the wave branch so the parent commit is on `origin/<wave-branch>` when the close script checks it.

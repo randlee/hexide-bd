@@ -23,10 +23,10 @@ Implementation status/manual fallback: `../../../references/scripts-needed.md`.
 | C11 | Each module record is cited by a bead in that module | `REQ-0503: cited by no bead. Fix: add it to the delivering bead or a new bead` |
 | C12 | Naming another module's item requires an edge to a bead in that module | `<bead>: uses <other module>::<Item>, no edge. Fix: add the blocks edge` |
 | C13 | Graph is acyclic; `bd ready` returns at least one bead | |
-| C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; every fix/finding pair has a non-blocking `related` link, including FINAL-wave fixes parented under their finding | |
+| C14 | Every wave has Hexide and quality-mgr review beads blocked by its dev beads; every fix/finding pair has a non-blocking `related` link; fix/QA placement follows ADR-HXB-0001 | |
 | C15 | Every dev/fix/QA bead has exactly one matching `stage:dev`/`stage:fix`/`stage:qa` label, `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml`; subtask children use only `stage:subtask` and are not dev beads | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
 | C16 | Mechanically check each parallel-work parent and its children against `../../../references/parallel-work.md` rule 9 | `<bead>: violates rule 9. Fix: correct parent brief and children` |
-| C17 | Plan beads whose deliverable has a working implementation name its repo and path/commit; REQ-HXB-0007 requires prior architecture review for atm-bd-orchestration queues/cron/console | `<bead>: atm-bd-orchestration copy without architecture review` |
+| C17 | Beads declaring source implementations name repo and path/commit; atm-bd-orchestration queues/cron/console sources have recorded prior architecture review (REQ-HXB-0007) | `<bead>: source missing. Fix: name repo and path/commit`; `<bead>: atm-bd-orchestration copy without architecture review. Fix: record prior review` |
 
 Never edit the script, plan or graph to make it pass. Exit 0 only with zero problem lines. Print results to stdout, errors to stderr; never silence stderr.
 
