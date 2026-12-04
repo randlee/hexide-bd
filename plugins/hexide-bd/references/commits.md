@@ -19,7 +19,7 @@ The dev agent performs these bead steps:
 3. Message first line: `<bead id>: <bead title>`; trailer: `Bead: <bead id>`.
 4. Close the bead with its commit id, then the ATM task. The close hook verifies bead closure (`atm-bd-profile.md`).
 
-Allow one agent per module at a time, preventing same-path commits. Never commit outside-module edits; leave them as leftovers.
+Dispatch follows REQ-HXB-0001. Never commit outside-module edits; leave them as leftovers.
 
 ## The architect's final commit (proposal)
 

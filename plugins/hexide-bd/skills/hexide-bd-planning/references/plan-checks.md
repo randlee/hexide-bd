@@ -26,7 +26,7 @@ Implementation status/manual fallback: `../../../references/scripts-needed.md`.
 | C14 | Every wave has Hexide and quality-mgr review beads blocked by its dev beads; every fix/finding pair has a non-blocking `related` link; fix/QA placement follows ADR-HXB-0001 | |
 | C15 | Every dev/fix/QA bead has exactly one matching `stage:dev`/`stage:fix`/`stage:qa` label, `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml`; subtask children use only `stage:subtask` and are not dev beads | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
 | C16 | Mechanically check each parallel-work parent and its children against `../../../references/parallel-work.md` rule 9 | `<bead>: violates rule 9. Fix: correct parent brief and children` |
-| C17 | Beads declaring source implementations name repo and path/commit; atm-bd-orchestration queues/cron/console sources have recorded architecture review (REQ-HXB-0007) | `<bead>: source missing`; `<bead>: atm-bd-orchestration copy without architecture review` |
+| C17 | Beads declaring source implementations name repo and path/commit; atm-bd-orchestration queues/cron/console sources have recorded prior architecture review (REQ-HXB-0007) | `<bead>: source missing. Fix: name repo and path/commit`; `<bead>: atm-bd-orchestration copy without architecture review. Fix: record prior review` |
 
 Never edit the script, plan or graph to make it pass. Exit 0 only with zero problem lines. Print results to stdout, errors to stderr; never silence stderr.
 
