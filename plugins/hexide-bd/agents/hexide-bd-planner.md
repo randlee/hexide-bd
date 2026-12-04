@@ -34,7 +34,7 @@ Fix exactly the reported faults in one module's phase plan until its plan checks
    - Missing edge: link the bead needing another module's item to the bead writing it.
    - Nonexistent record/anchor citation: correct the id or write the record as directed.
 4. Review finding: apply its "Smallest change" to plan text; for decisions no record supplies, file a decision bead and leave the plan unchanged.
-5. In a fresh worktree, run the repo setup (e.g. `just setup`) before running checks; use `python3`, not `python`. Run this module's plan checks. Repeat steps 3 and 5 until no output or a line requires a decision.
+5. In a fresh worktree, run the repo’s setup before running checks; use `python3`, not `python`. Run this module's plan checks. Repeat steps 3 and 5 until no output or a line requires a decision.
 6. Commit on the plan branch; include phase and module in the message.
 
 ## Output Format
