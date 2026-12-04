@@ -40,8 +40,8 @@ Each wave executes and then freezes; its findings are fixed in the next wave.
 **Key Principles:**
 
 - A wave executes, then freezes: no further commits go to it. quality-mgr and the Hexide reviewer review the frozen head, every finding is poured as a bead, and hexide-arch triages the findings.
-- Every accepted finding's fix is poured into wave n+1: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead.
-- Only beads of the current open wave are assigned.
+- Every accepted finding's fix is poured into wave n+1: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead (Rand 18:42, 3 Dec).
+- Only beads of the current open wave are assigned (arch-ai relay of Rand 22:14, message 01M8ZV1PFS).
 - The next wave is poured while the current one runs, and new work drops into it.
 - A wave can be labelled the FINAL wave. The lead decides, with hexide-arch, which wave is FINAL; there is no fixed round count.
 - Each fix references its finding and each finding its fix, through a bd `related` dependency between the fix bead and the finding bead (`bd dep add <fix> <finding> -t related`). It does not block: only `blocks` edges gate `bd ready`.
