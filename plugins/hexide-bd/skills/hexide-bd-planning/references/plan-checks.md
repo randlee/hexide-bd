@@ -1,10 +1,10 @@
 # Plan checks
 
-A sufficient plan makes the script exit 0. Otherwise print one line per problem:
+Print one line per problem:
 
 `<file or bead>: <what is wrong>. Fix: <what to write>`
 
-All checks are decidable from files and beads without model calls. Reviewers retain judgement; their findings are beads in the same form.
+Checks use files and beads without model calls. Reviewers retain judgement; their findings are beads in the same form.
 
 Implementation status/manual fallback: `../../../references/scripts-needed.md`.
 
@@ -17,7 +17,7 @@ Implementation status/manual fallback: `../../../references/scripts-needed.md`.
 | C5 | Records parse, have unique ids, and reside in layer-record modules or cross-module folders | |
 | C6 | Record-overlap report has zero duplicates and conflicts | `REQ-0601 / REQ-0803: conflict reported. Fix: resolve in one record and delete the competing statement` |
 | C7 | Wave beads use `bd mol pour` with `.beads/formulas/`, `branch`, `worktree` and, once started, `base_commit`. Phase has waves, post-mortem blocked by findings, and planner-poured `stage:land` child assigned lead, blocked by phase review at pour and FINAL once labelled | `<wave>: missing formula or branch/worktree; pour with both`. `<land>: missing review blocker; bd dep add <land> <review>` |
-| C8 | Dev/review/finding beads are wave children, except parallel-work children under their coordinator; each dev/fix bead's label or assignee identifies its module, which contains its paths; apply `../../../references/parallel-work.md` rule 9 to same-crate dependencies | `<bead>: missing wave parent. Fix: parent it under its wave` |
+| C8 | Dev/review/finding beads are wave children, except parallel-work children under their coordinator; each dev/fix bead's label or assignee identifies its module, which contains its paths | `<bead>: missing wave parent. Fix: parent it under its wave` |
 | C9 | Each initial-deliverable planning bead states delivered types, traits or signatures as code | `<bead>: no types, traits or signatures. Fix: add the declarations this bead delivers, as code` |
 | C10 | Cited record/anchor ids exist; every work bead cites at least one of each | `<bead>: cites REQ-0999, which does not exist` |
 | C11 | Each module record is cited by a bead in that module | `REQ-0503: cited by no bead. Fix: add it to the delivering bead or a new bead` |
@@ -25,7 +25,8 @@ Implementation status/manual fallback: `../../../references/scripts-needed.md`.
 | C13 | Graph is acyclic; `bd ready` returns at least one bead | |
 | C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; every fix/finding pair has a non-blocking `related` link, including FINAL-wave fixes parented under their finding | |
 | C15 | Every dev/fix/QA bead has exactly one matching `stage:dev`/`stage:fix`/`stage:qa` label, `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml`; subtask children use only `stage:subtask` and are not dev beads | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
-| C16 | Mechanically check `../../../references/parallel-work.md` rule 9 for each parallel-work parent: brief has `## Coordination`; each child has `stage:subtask`, no assignee and no `hexide-lite` label; merge/validate child is blocked by every work child and named in `## Coordination` | `<bead>: missing coordination heading or blocked merge child. Fix: add the parent brief and final child as in parallel-work.md rule 9` |
+| C16 | Mechanically check each parallel-work parent and its children against `../../../references/parallel-work.md` rule 9 | `<bead>: violates rule 9. Fix: correct parent brief and children` |
+| C17 | Plan beads whose deliverable has a working implementation name its repo and path/commit; [REQ-HXB-0007](../../../../../docs/hexide-bd/requirements/REQ-HXB-0007.md) requires prior architecture review for atm-bd-orchestration queues/cron/console | `<bead>: source missing. Fix: name working implementation` |
 
 Never edit the script, plan or graph to make it pass. Exit 0 only with zero problem lines. Print results to stdout, errors to stderr; never silence stderr.
 
