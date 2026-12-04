@@ -1,8 +1,8 @@
 # Records: looking up any REQ, NFR or ADR id
 
-hexide-bd keeps one Raptor database holding the records of both repositories: atm-bd's (REQ-ABT, REQ-ABL, ...) and hexide-bd's own (REQ-HXB, NFR-HXB, ...). Every agent that cites or reads a record id, from either repository, looks it up here. No agent reads another repository's record Markdown directly.
+Every agent reading or citing record ids uses hexide-bd's single Raptor database for both atm-bd (REQ-ABT, REQ-ABL, ...) and hexide-bd (REQ-HXB, NFR-HXB, ...). Never read another repository's record Markdown directly.
 
-The database is generated and not committed (`.sc/raptor/records.db` is ignored). Rebuild it whenever a record changes in either repository, and write the atm-bd revision you imported next to the judge evidence.
+`.sc/raptor/records.db` is generated, ignored and not committed. Rebuild whenever either repository's records change; write the imported atm-bd revision next to judge evidence.
 
 ```bash
 R=<raptor checkout, branch integration/judge-jev, with .venv>
@@ -17,6 +17,6 @@ $P $R/scripts/raptor_query.py list --db "$D"
 $P $R/scripts/raptor_query.py get REQ-ABT-0010 REQ-HXB-0001 --db "$D"
 ```
 
-Look up a record: `$P $R/scripts/raptor_query.py get <id> --db .sc/raptor/records.db`.
+Look up records: `$P $R/scripts/raptor_query.py get <id> --db .sc/raptor/records.db`.
 
-Import atm-bd from develop. If you cite a record or definition that is still on an open atm-bd PR, import from that PR's branch and name its revision.
+Import atm-bd from develop; for records or definitions cited from an open atm-bd PR, import its branch and name its revision.

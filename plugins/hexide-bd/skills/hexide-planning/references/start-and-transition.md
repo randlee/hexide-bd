@@ -1,37 +1,37 @@
 # The transition from planning to the swarm
 
-The owner's requirement: enough of the plan must reach the trunk that the tools know the work has started and the records are a consistent first draft; after the transition, monitoring and automatic dispatch run without a person.
+The owner requires enough plan on trunk for tools to know work started, with records a consistent first draft. After transition, monitoring and automatic dispatch run unattended.
 
 ## Before: wave 0
 
-The wave-0 (scratch) build is written beside planning, on the integration branch. It is the first layer of the phase's stack. It does not wait for the plan and the plan does not wait for it.
+Write the wave-0 scratch build alongside planning on the integration branch, as the phase stack's first layer. Neither waits for the other.
 
 ## The transition, in order
 
-1. The plan checks exit 0 and no review finding on the plan is open.
-2. The plan pull request is completed into the trunk.
-3. The trunk is merged into the integration branch, which already holds the wave-0 work.
-4. The start signal is given: `/hexide-swarm start`.
-5. The planner pours wave 1: its dev beads and the Hexide and quality-mgr review beads, blocked by those dev beads. Use rule 9 in `parallel-work.md` for wave sizing and parallel work. Pour subsequent waves while the current wave runs: put new work in the new wave and fixes for wave n-1 findings in wave n, with a non-blocking `related` link to each finding (ADR-HXB-0001). Reviews start once the wave’s dev beads are done.
-6. Run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for team, plugin, hooks and cron, runs its start checks, and calls the plugin's start only after all pass. After the plugin's start returns, it registers each declared hook and starts each declared cron schedule for the phase file's team, with `--cwd` set to the repository root. Hook registrations are keyed by `(team, phase, hook)` and cron schedules by `(team, phase, name)`; there is no global hook. Profiles that declare no cron have no schedule to start.
+1. Plan checks exit 0; no plan-review finding remains open.
+2. Complete the plan PR into trunk.
+3. Merge trunk into integration, already holding wave-0 work.
+4. Signal `/hexide-swarm start`.
+5. The planner pours wave 1's dev beads and Hexide and quality-mgr review beads, blocked by those dev beads. Follow `parallel-work.md` rule 9 for wave sizing and parallel work. Pour subsequent waves during the current wave: new work goes in the new wave; wave n-1 finding fixes go in wave n, with a non-blocking `related` link to each finding (ADR-HXB-0001). Reviews start only after the wave's dev beads finish.
+6. Run `atm-bd start --phase <x>`. It reads `./.atm-bd/phase-<x>.toml` for team, plugin, hooks and cron, runs start checks, then calls plugin start only if all pass. After plugin start returns, register each declared hook and start each declared cron schedule for the phase-file team, setting `--cwd` to repository root. Key hooks by `(team, phase, hook)` and cron schedules by `(team, phase, name)`; no global hook. Profiles without declared cron start no schedules.
 7. The planner launches the first architect, `hex-arch-1`, with the start script.
 
-A phase hook is not applicable unless the task id is a bead in the database of the registered cwd, the bead has a stage: label, and the phase named in the bead's metadata phase has a phase file in that cwd's .atm-bd/. Hooks do not walk the parent chain and never use the caller's current directory. After step 7, where the profile has a dispatch cron, each tick reads the bd cache and closes parent beads whose children are all closed (never a leaf), bottom-up in one pass (ADR-ABD-0004, REQ-ABL-0027); it then assigns released and ready beads, at most one agent per module. The tick completes within the 30-second cron budget.
+A phase hook applies only if the task id is a bead in the registered cwd's database, has a stage: label, and its metadata phase names a phase file in that cwd's .atm-bd/. Hooks never walk parents or use the caller's current directory. After step 7, declared dispatch-cron ticks read the bd cache, close parents whose children are all closed (never leaves), bottom-up in one pass (ADR-ABD-0004, REQ-ABL-0027), then assign released and ready beads, at most one agent per module. Each tick finishes within the 30-second cron budget.
 
 ## Phase end
 
-Run `atm-bd stop --phase <x>`. It reads the same phase config, disables the phase's hooks and ends its cron schedules for the phase file's team, then calls the plugin's stop. A phase config names one team; a second team needs its own phase file and its own start and stop (ADR-ABD-0001). Start and stop are safe to run twice; restart is start after stop, and there is no pause command.
+Run `atm-bd stop --phase <x>`: read the same config, disable phase hooks and end phase cron schedules for the phase-file team, then call plugin stop. Each phase config names one team; a second team needs its own phase file, start and stop (ADR-ABD-0001). Start and stop are safe twice; restart is start after stop. No pause command.
 
 ## Record updates after the transition
 
-A record change found during the swarm merges to the trunk first, then is cherry-picked to the top of the stack. Records are never edited on a wave branch.
+Swarm record changes merge to trunk first, then cherry-pick to stack top. Never edit records on wave branches.
 
 ## What the tools read on the trunk
 
-The phase file (`.atm-bd/phase-<x>.toml`, naming the hexide plugin class in `[plugin] profile`), the intent, the anchors, the records, and the integration branch. The plan itself is in beads. Nothing else from planning lands on the trunk.
+The phase file (`.atm-bd/phase-<x>.toml`, naming the hexide plugin class in `[plugin] profile`), intent, anchors, records, and integration branch. The plan lives in beads. Nothing else from planning lands on trunk.
 
 Implementation status and manual fallbacks: `../../hexide-swarm/references/scripts-needed.md`.
 
 ## Related documents
 
-Look up ADR-ABD-0001, ADR-ABD-0003, ADR-ABD-0004, REQ-ABL-0027, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. The graph and wave loop are also described in `parallel-work.md`.
+Look up ADR-ABD-0001, ADR-ABD-0003, ADR-ABD-0004, REQ-ABL-0027, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. Graph and wave loop: `parallel-work.md`.

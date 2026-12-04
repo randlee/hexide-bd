@@ -13,7 +13,7 @@ requires:
 
 # hexide-lite
 
-Hexide-lite and hexide-swarm use the same orchestration pattern in two staffing modes: lite uses the team's current devs; swarm uses a fresh dedicated dev per crate. The lead dispatches lite by hand for small waves. See `../hexide-planning/references/parallel-work.md` rule 2 for the shared pattern.
+Lite uses current team devs; swarm uses a fresh dedicated dev per crate. Both follow `../hexide-planning/references/parallel-work.md` rule 2. The lead manually dispatches small lite waves.
 
 ## Step 1 — Verify CLI Installation
 
@@ -22,27 +22,27 @@ for c in bd git atm atm-bd; do command -v "$c" >/dev/null && echo "ok $c" || ech
 bd version # stop if older than 1.3.0
 ```
 
-If a CLI is missing, read `../hexide-swarm/references/installation-and-troubleshooting.md`; stop until it is available.
+For missing CLIs, read `../hexide-swarm/references/installation-and-troubleshooting.md`; stop until available.
 
 ## Phase registration and end
 
-Follow phase start, applicability and end in `../hexide-planning/references/start-and-transition.md`. The current lite profile declares no cron.
+Follow phase start, applicability and end in `../hexide-planning/references/start-and-transition.md`. Lite declares no cron.
 
 ## Wave
 
-1. **Worktree.** Create the wave’s main worktree on a new branch cut from the pushed top of the stack. Record the base commit. For parallel worktrees, see rule 9 in `../hexide-planning/references/parallel-work.md`.
+1. **Worktree.** Create the main wave worktree on a new branch from the pushed stack top; record its base commit. Parallel worktrees follow `../hexide-planning/references/parallel-work.md` rule 9.
 2. **Beads.**
-   - **One feature per crate**, created once per phase under the phase root and kept for the whole phase. Its metadata says what the crate owns:
-     Create it with `bd create --id <root>.<short> --type feature -l hexide-lite --title "<crate>" --metadata '{"module":"<crate>","short":"<short>","paths":["crates/<crate>"],"commands":"<CI commands>"}'` and `bd update <root>.<short> --parent <root>`.
-     `short` is the crate's short name: 2 to 7 lowercase letters (about 5 is typical), unique in the phase, matching `^[a-z]{2,7}$`. It names the feature bead and, in hexide-swarm, the dev agent (`<level>-<short>-<prefix>`, e.g. `f-types-agt`).
-   - **Each wave can hold one or more task beads per crate**, children of that crate's feature, labelled `hexide-lite` and `wave:<n>`. Apply rule 9 in `../hexide-planning/references/parallel-work.md`. The description is the brief (`hexide-swarm references/dev-bead.md`): the instruction quoted with its time, records, the finding's sentence and file:line, numbered tasks, signatures for new public items only, sources to copy, and the report. Metadata: `{"worktree": "<abs path>", "base_commit": "<sha>"}`. The hook reads it together with the feature's.
-   - **Ordering:** follow `parallel-work.md` rule 9 and `../hexide-planning/references/parallel-work.md`; split findings that name two crates into one bead per crate, joined by an edge.
-3. **Dispatch** beads `bd ready` lists, at most one bead being worked per module (REQ-HXB-0001), following `parallel-work.md` rule 9:
+   - **One feature per crate:** create once under the phase root; retain throughout the phase. Ownership metadata:
+     `bd create --id <root>.<short> --type feature -l hexide-lite --title "<crate>" --metadata '{"module":"<crate>","short":"<short>","paths":["crates/<crate>"],"commands":"<CI commands>"}'` then `bd update <root>.<short> --parent <root>`.
+     Crate `short`: phase-unique 2–7 lowercase letters matching `^[a-z]{2,7}$`, typically about 5. It names the feature and swarm dev (`<level>-<short>-<prefix>`, e.g. `f-types-agt`).
+   - **One or more task beads per crate per wave:** children of its feature, labelled `hexide-lite` and `wave:<n>`; apply `../hexide-planning/references/parallel-work.md` rule 9. Description is the brief (`hexide-swarm references/dev-bead.md`): quoted instruction with time, records, finding sentence and file:line, numbered tasks, signatures only for new public items, sources to copy, report. Metadata: `{"worktree": "<abs path>", "base_commit": "<sha>"}`; the hook reads this and feature metadata.
+   - **Ordering:** follow `../hexide-planning/references/parallel-work.md` and its rule 9. Split two-crate findings into per-crate beads joined by an edge.
+3. **Dispatch** only `bd ready` beads, at most one active per module (REQ-HXB-0001), following `parallel-work.md` rule 9:
    ```bash
    atm task assign <dev> --task-id <bead> --template .claude/skills/hexide-lite/templates/dev-assignment.xml.j2 --vars <vars.json>
    ```
-   The vars are the metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart"). Independent beads in different modules may run in parallel through background agents; same-module parallelism is only through the coordinator’s rule 9 subtasks (REQ-HXB-0001). A background agent never writes beads or ATM: the dev claims and starts its own bead and closes its subtask children as in rule 9.
-4. **Close.** Follow the assignment template: commit and push only the module, close the bead, then close its ATM task with the installed `hexide-dev` agent's fenced-JSON report. The shared close design checks closed status and inbox; no parent walk or next-bead assignment (ADR-ABD-0003). Not reproducible needs test/file evidence, not a commit; partial reports unfinished tasks to the lead and leaves bead and task open. No sanity bead or per-bead QA. Until hxd-lyl, the legacy hook also refuses an unpushed commit, missing bead-id/trailer or paths outside `paths`; shared target versus legacy status is in `../hexide-swarm/references/scripts-needed.md`.
-5. **Requests** for a lower module go to the lead, who takes them to the architect. Nobody edits a lower module.
-6. **End of dev.** The lead commits whatever no module owns: workspace root files, `Cargo.lock`, boundaries, CI. The worktree is then clean and passes CI's commands. The lead opens the PR and links the layer into the stack (`sc-gh-stack`).
-7. **Then, in parallel:** run one wave-level QA after all wave work, covering each bead against its finding, lint, tests, and whether each task was done. Also a hexide review of the modules the wave touched, with `hexide-reviewer` as the prompt. Findings are beads. Both results go to the architect, who plans the next wave.
+   Vars: metadata plus `task_id`, `lead`, `retry_limit` (e.g. "10 tries, 1 minute apart"). Independent beads in different modules may use parallel background agents; same-module parallelism requires coordinator rule 9 subtasks (REQ-HXB-0001). Background agents never write beads or ATM. The dev claims and starts its bead and closes subtask children per rule 9.
+4. **Close.** Follow the assignment template: commit and push only the module, close the bead, then its ATM task using the installed `hexide-dev` agent's fenced-JSON report. Shared close checks closed status and inbox; no parent walk or next-bead assignment (ADR-ABD-0003). Not reproducible requires test/file evidence instead of a commit; partial reports unfinished tasks to the lead, leaving bead and task open. No sanity bead or per-bead QA. Until hxd-lyl, the legacy hook rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Shared target versus legacy status: `../hexide-swarm/references/scripts-needed.md`.
+5. **Requests** for lower modules go through the lead to the architect. Nobody edits a lower module.
+6. **End of dev.** The lead commits unowned workspace root files, `Cargo.lock`, boundaries and CI. The worktree must then be clean and pass CI commands. The lead opens the PR and links its layer into the stack (`sc-gh-stack`).
+7. **Then, in parallel:** after all wave work, run one wave-level QA covering each bead against its finding, lint, tests and every task's completion; run a hexide review of touched modules using the `hexide-reviewer` prompt. Findings become beads. Send both results to the architect to plan the next wave.

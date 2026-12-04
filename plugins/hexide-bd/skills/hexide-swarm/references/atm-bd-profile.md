@@ -1,47 +1,40 @@
 # Hexide as an atm-bd profile
 
-Hexide runs on atm-bd as a profile, beside the full orchestration and lite. The `atm-bd` subcommands `queues`, `cron` and `console` must all work for a Hexide phase.
+Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd queues`, `cron` and `console` must work for a Hexide phase.
 
-Rules for everything on this page (owner, 30 Nov 2026):
-
-- Simple enough that the lead, the architect and a person understand it.
-- State lives in beads. No file tracks state.
-- No new config files to manage. The software discovers what it can, including the DAG.
-- The cron script is at most 100 lines; legacy lite hook exempt until hxd-lyl.
+- Keep it understandable to the lead, architect and a person (owner, 30 Nov 2026).
+- State lives only in beads; no file tracks state. Add no config files to manage; discover what software can.
+- Cron script: at most 100 lines; legacy lite hook exempt until hxd-lyl.
 
 ## Phase file
 
-Use the shared phase-file layout in `../../hexide-planning/references/naming.md` (ADR-ABD-0001). The plugin selects lite or swarm; both install side by side. Discover waves, modules and the DAG from beads, never another config file.
+Use `../../hexide-planning/references/naming.md`'s shared phase-file layout (ADR-ABD-0001). The plugin selects lite or swarm; both install side by side. Discover waves, modules and the DAG from beads.
 
-## What is read from beads (decided)
+## What is read from beads
 
 | Question | Answer from |
 |---|---|
 | What is ready | `bd ready` |
-| Is a module busy | a bead in progress under the module's feature (`bd list --parent <feature> --status in_progress`) |
-| Who does a bead | its assignee, set at pour |
-| What order | the edges |
-| Is the phase over | the root bead is closed |
+| Is a module busy | in-progress bead under its feature: `bd list --parent <feature> --status in_progress` |
+| Who does a bead | assignee, set at pour |
+| What order | edges |
+| Is the phase over | root bead closed |
 
-## Agent names (decided)
+## Agent names
 
-A dev agent is named `<level>-<short>-<prefix>`: the level, the module's short name, and the project's bead prefix for uniqueness on the host. The owner's example: `f-types-agt` is the fast agent for module `sc-agent-types` in the project whose beads are `agt-`.
+Name devs `<level>-<short>-<prefix>`: difficulty, module short name, project bead prefix, unique on the host. Example: `f-types-agt` is fast for `sc-agent-types` in the `agt-` project.
 
-- Every module has a short name (`sc-agent-types` is `types`). Where the short name is recorded is not decided; proposal: on the module's feature bead, so it is read from beads like everything else.
-- Level is the bead's difficulty, the vocabulary atm-bd already uses: `fast`, `normal`, `hard`. In a name it is one letter: `f`, `n`, `h`.
-- The assignee is set at pour, so a bead can only go to the level it was poured for. To have the same agent do another bead, give that bead the same assignee.
-- Names carry no wave: waves are separated in time, and every agent is an ATM roster member with an inbox, so the set of names must stay bounded (three per module).
-- Names must be unique on the host, and an agent must be findable from its name: the mapping from name to window and pane is part of the launch step. More than four agents in a window is awkward.
+- Every module has a short name (`sc-agent-types`: `types`). Storage is undecided; proposed on its feature bead.
+- Use atm-bd difficulties `fast`, `normal`, `hard`, abbreviated `f`, `n`, `h` in names.
+- Pour sets assignee, restricting a bead to its poured level. Give beads the same assignee to use the same agent.
+- Exclude waves from names; every agent is an ATM roster member with an inbox; names stay bounded to three per module.
+- Agents must be findable by name: launch maps names to windows/panes. More than four agents per window is awkward.
 
-At most one agent works in a module at a time.
-
-Reviewer and architect names: `hex-arch-<wave>` is the owner's; a reviewer name is not decided.
+At most one agent works in a module at a time. Architect name: `hex-arch-<wave>` (owner-decided); reviewer name undecided.
 
 ## Agent pool
 
-The difficulty-to-model table already exists in atm-bd and is the source of truth; Hexide adds no table of its own:
-
-`plugins/atm-bd-orchestration/skills/atm-beads/scripts/plan_contract.py` in `randlee/atm-bd-orchestration`, `DIFFICULTY_MODELS` (read at `994b312`):
+Sole difficulty/model source: `DIFFICULTY_MODELS` in `randlee/atm-bd-orchestration`, `plugins/atm-bd-orchestration/skills/atm-beads/scripts/plan_contract.py` (read at `994b312`). Hexide adds no table.
 
 | Difficulty | Model classes |
 |---|---|
@@ -49,47 +42,43 @@ The difficulty-to-model table already exists in atm-bd and is the source of trut
 | `normal` | terra, opus, sonnet |
 | `fast` | luna, haiku |
 
-A roster member's `model` string matches a class when it contains the class name (`model_matches` in the same file). `difficulty_tiers` allows the difficulty and the one tier above it.
+`model_matches` in that file matches roster `model` strings containing the class name. `difficulty_tiers` allows the difficulty and one tier above.
 
-Still proposal:
+Proposals:
+- Choose harness at launch to balance available harnesses. Owner default: 50/50 Claude/Codex; change when an account is low/out of tokens. Ratio location undecided; count currently running agents, never a file.
+- Reviewer uses the opposite harness from the dev checked.
 
-- The harness is chosen at launch to keep the team balanced across the available harnesses. Default 50/50 Claude and Codex (owner); the ratio is changed when an account is low or out of tokens. Where the ratio is set is not decided. The count is of agents running now, not a file.
-- A reviewer takes the opposite harness from the dev whose work it checks.
+## Agent lifetime
 
-## Agent lifetime (decided)
+Launch agents with ready beads; shut down and stop sessions as soon as they have none. Launch architect per wave; shut down at its final commit.
 
-An agent is launched when it has a ready bead and shut down, with its session stopped, as soon as it has none. The architect is launched per wave and shut down at the wave's final commit.
+## Hooks and cron return commands
 
-## Hooks and cron return commands (decided)
+Cron and hook functions return lists of ATM commands without executing effects; ATM runs them.
 
-The cron function and the hook functions do not run effects themselves. Each returns a list of ATM commands, and ATM runs them.
-
-## Cron (decided: written for Hexide, at most 100 lines)
+## Cron
 
 Each tick, for each ready bead:
-
-1. Skip it if its module is busy.
-2. If its assignee has no running agent, pick harness and model from the pool and launch it.
+1. Skip if its module is busy.
+2. If its assignee has no running agent, pick harness/model from the pool and launch it.
 3. Assign: `atm task assign <assignee> --task-id <bead id>`.
 
-Nothing else. No CI, stack or ordering logic.
+No other logic, including CI, stack or ordering.
 
 ## Task-close hook
 
-The shared dev/fix hook (ADR-ABD-0003) checks closed status and unread/pending-ack inbox counts, using the registered cwd and bead stage/metadata phase for applicability. No parent-chain walk, next-bead assignment or agent launch/stop. Hexide supplies `verify_dev_evidence`; QA close is a separate design. Dispatch and agent lifetime belong to the lead/cron.
+Shared dev/fix hook (ADR-ABD-0003): check closed status and unread/pending-ack inbox counts; determine applicability from registered cwd and bead stage/metadata phase. No parent-chain walk, next-bead assignment or agent launch/stop: lead/cron own dispatch and lifetime. Hexide supplies `verify_dev_evidence`; QA close is a separate design.
 
-Before closing its last task, the agent files any issue it knows of as a bead for the architect. There is no separate clean-up task.
+Before closing its last task, an agent files every known issue as a bead for the architect. No separate clean-up task.
 
 ## Files in the profile
 
 | File | Purpose |
 |---|---|
-| `profile.toml` | names the cron script and the close hook so the atm-bd cron host finds them |
-| cron script | the three steps above |
+| `profile.toml` | names cron script and close hook for atm-bd cron host |
+| cron script | three steps above |
 | close hook | shared validation above |
-| `policy.toml` | the profile loader requires it; kept near-empty |
-| templates | the assignment message (the brief pointer) and the close messages the loader requires |
+| `policy.toml` | loader-required; near-empty |
+| templates | brief-pointer assignment message and loader-required close messages |
 
-None holds state.
-
-Implementation status and manual fallbacks: `scripts-needed.md`.
+Implementation status/manual fallbacks: `scripts-needed.md`.

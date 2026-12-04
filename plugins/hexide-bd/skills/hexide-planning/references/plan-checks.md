@@ -1,32 +1,32 @@
 # Plan checks
 
-"Enough of a plan" is a script that exits 0. Until it does, it prints one line per problem:
+A sufficient plan makes the script exit 0. Otherwise print one line per problem:
 
 `<file or bead>: <what is wrong>. Fix: <what to write>`
 
-Every check is decidable from files and beads, with no model call. Judgement stays with the reviewers, whose findings are beads in the same form.
+All checks are decidable from files and beads without model calls. Reviewers retain judgement; their findings are beads in the same form.
 
-Implementation status and manual fallback: `../../hexide-swarm/references/scripts-needed.md`.
+Implementation status/manual fallback: `../../hexide-swarm/references/scripts-needed.md`.
 
 | # | Check | Example line |
 |---|---|---|
-| C1 | The generated phase file parses through atm-bd’s `load_phase_config`, and its `[plugin]` profile imports | `.atm-bd/phase-o.toml: PHASE_CONFIG_INVALID. Fix: correct the profile template inputs and regenerate the phase file` |
-| C2 | The phase epic exists with the title pattern | |
-| C3 | The intent file exists and is not empty; the anchors file parses; every anchor has the user's verbatim words; every locked anchor has a passing screen on file | `anchors.json ANC-004: no provenance text. Fix: paste the user's words that state it` |
-| C4 | Every module in the layer record has a boundary file and a record folder with at least one record; the boundary lint passes | `docs/<module>/: no records. Fix: write the module's requirements with the record template` |
-| C5 | Every record parses; ids are unique; every record sits under a module the layer record names, or under the cross-module folders | |
-| C6 | The record-overlap report lists zero duplicates and zero conflicts | `REQ-0601 / REQ-0803: conflict reported. Fix: resolve in one record and delete the other statement` |
-| C7 | The phase contains its wave beads and a phase-end post-mortem; every finding blocks the post-mortem | `<phase>: missing post-mortem. Fix: create it as a phase child` |
-| C8 | Each dev, review and finding bead is a child of its wave, except parallel-work children under their coordinating parent; each dev/fix bead’s module is identifiable by label or assignee and its paths are inside that module; apply `parallel-work.md` rule 9 for same-crate dependencies | `<bead>: missing wave parent. Fix: parent it under its wave` |
-| C9 | Every planning bead for an initial deliverable states its types, traits or signatures as code | `<bead>: no types, traits or signatures. Fix: add the declarations this bead delivers, as code` |
-| C10 | Every record id and anchor id a bead cites exists; every work bead cites at least one of each | `<bead>: cites REQ-0999, which does not exist` |
-| C11 | Every record of a module is cited by at least one bead of that module | `REQ-0503: cited by no bead. Fix: add it to the bead that delivers it, or a new bead` |
-| C12 | A bead whose text names an item from another module has an edge to a bead of that module | `<bead>: uses <other module>::<Item>, no edge. Fix: add the blocks edge` |
-| C13 | The graph has no cycle and `bd ready` returns at least one bead | |
-| C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; each fix and finding have a non-blocking `related` link, including FINAL-wave fixes that are children of their finding | |
-| C15 | Every dev, fix and QA bead has exactly one `stage:dev`, `stage:fix` or `stage:qa` label matching its work (subtask children use `stage:subtask` only and are not dev beads), `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml` | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
-| C16 | For every parallel-work parent, check `parallel-work.md` rule 9 mechanically: the brief has `## Coordination`, every child is `stage:subtask` with no assignee or `hexide-lite` label, and the merge/validate child is blocked by every work child and named in `## Coordination` | `<bead>: missing coordination heading or blocked merge child. Fix: add the parent brief and final child as in `parallel-work.md` rule 9` |
+| C1 | Generated phase file parses through atm-bd’s `load_phase_config`; its `[plugin]` profile imports | `.atm-bd/phase-o.toml: PHASE_CONFIG_INVALID. Fix: correct profile template inputs and regenerate the phase file` |
+| C2 | Phase epic exists with the title pattern | |
+| C3 | Intent file exists and is nonempty; anchors file parses; each anchor contains the user's verbatim words; each locked anchor has a recorded passing screen | `anchors.json ANC-004: no provenance text. Fix: paste the user's words that state it` |
+| C4 | Each layer-record module has a boundary file and a record folder containing records; boundary lint passes | `docs/<module>/: no records. Fix: write the module's requirements with the record template` |
+| C5 | Records parse, have unique ids, and reside in layer-record modules or cross-module folders | |
+| C6 | Record-overlap report has zero duplicates and conflicts | `REQ-0601 / REQ-0803: conflict reported. Fix: resolve in one record and delete the competing statement` |
+| C7 | Phase contains wave beads and a phase-end post-mortem; every finding blocks it | `<phase>: missing post-mortem. Fix: create it as a phase child` |
+| C8 | Dev/review/finding beads are wave children, except parallel-work children under their coordinator; each dev/fix bead's label or assignee identifies its module, which contains its paths; apply `parallel-work.md` rule 9 to same-crate dependencies | `<bead>: missing wave parent. Fix: parent it under its wave` |
+| C9 | Each initial-deliverable planning bead states delivered types, traits or signatures as code | `<bead>: no types, traits or signatures. Fix: add the declarations this bead delivers, as code` |
+| C10 | Cited record/anchor ids exist; every work bead cites at least one of each | `<bead>: cites REQ-0999, which does not exist` |
+| C11 | Each module record is cited by a bead in that module | `REQ-0503: cited by no bead. Fix: add it to the delivering bead or a new bead` |
+| C12 | Naming another module's item requires an edge to a bead in that module | `<bead>: uses <other module>::<Item>, no edge. Fix: add the blocks edge` |
+| C13 | Graph is acyclic; `bd ready` returns at least one bead | |
+| C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; every fix/finding pair has a non-blocking `related` link, including FINAL-wave fixes parented under their finding | |
+| C15 | Every dev/fix/QA bead has exactly one matching `stage:dev`/`stage:fix`/`stage:qa` label, `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml`; subtask children use only `stage:subtask` and are not dev beads | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
+| C16 | Mechanically check `parallel-work.md` rule 9 for each parallel-work parent: brief has `## Coordination`; each child has `stage:subtask`, no assignee and no `hexide-lite` label; merge/validate child is blocked by every work child and named in `## Coordination` | `<bead>: missing coordination heading or blocked merge child. Fix: add the parent brief and final child as in parallel-work.md rule 9` |
 
-Rules for the script: never edit it, the plan or the graph to make it pass; exit 0 only on zero lines; print to stdout, errors to stderr, and never silence stderr.
+Never edit the script, plan or graph to make it pass. Exit 0 only with zero problem lines. Print results to stdout, errors to stderr; never silence stderr.
 
-A swarm dev bead is checked differently from a planning bead: it must hold the parts of the brief (`../../hexide-swarm/references/dev-bead.md`), not signatures of code that is already written.
+Check swarm dev beads for brief parts (`../../hexide-swarm/references/dev-bead.md`), rather than signatures of already-written code.
