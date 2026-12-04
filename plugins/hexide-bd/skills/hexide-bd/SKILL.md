@@ -40,7 +40,7 @@ Missing/off-PATH CLI: read `../../references/installation-and-troubleshooting.md
 |---|---|---|
 | Lead | team lead | phase; oversees dispatch, lands stack |
 | Architect | scripted `hexide-bd-architect`, named `hex-arch-<wave>` | one wave; restarts from wave in progress |
-| Dev | `hexide-bd-dev` as `<level>-<short>-<prefix>`; f fast, n normal, h hard; max one/module | first ready bead until none remain, then shutdown |
+| Dev | `hexide-bd-dev` as `<level>-<short>-<prefix>` (swarm; lite: current dev by `level:`); f fast, n normal, h hard; max one/module | first ready bead until none remain, then shutdown |
 | Hexide reviewer | `hexide-bd-reviewer` per active vertical slice | one review |
 | QA | project QA teammate and reviewers | wave QA beads |
 | Oversight | agent speaking with owner | phase; receives escalated decisions |
