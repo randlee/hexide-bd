@@ -15,11 +15,8 @@ requires:
 
 # Hexide Planning
 
-Hexide: hexagonal architecture (ports and adapters) with onion-style layering, plus four rules: flat layers, data over code, errors as values, one source of truth.
-
-This skill gets a plan written down. Agents do not decide when the plan is good enough: the plan checks do. They print what is wrong and what to write; the planner is run again with those lines; the loop ends at zero lines and zero open review findings.
-
-"Module" means one unit with one owner: a crate, a package, another repository, a dependency or a dependant, in any language.
+Hexide combines hexagonal architecture (ports and adapters), onion-style layering, and four rules: flat layers, data over code, errors as values, one source of truth. Write the plan down; checks, not agents, decide readiness.
+A module is one unit with one owner: a crate, package, another repository, dependency or dependant, in any language.
 
 ## Step 1 — Verify CLI Installation
 
@@ -28,51 +25,51 @@ for c in bd git gh sc-compose atm atm-bd; do command -v "$c" >/dev/null && echo 
 bd version   # stop if older than 1.3.0
 ```
 
-If a CLI is missing or not on PATH: **read `references/installation-and-troubleshooting.md` before proceeding.** Do not continue without it.
+For a missing CLI or PATH entry, read `references/installation-and-troubleshooting.md`; do not proceed without the required CLI.
 
 ## Step 2 — Create the phase
 
-Names are in `references/naming.md`. Record ids (REQ, NFR, ADR, from hexide-bd or atm-bd) are looked up as `references/records.md` says.
+Use `references/naming.md` for names and shared phase fields; look up REQ, NFR and ADR ids from hexide-bd or atm-bd per `references/records.md`.
 
 1. Create the phase epic in beads.
-2. Create the plan branch and its worktree off the trunk.
-3. Create the integration branch and its worktree off the trunk, or off the branch the user names.
-4. Render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template with sc-compose; do not hand-edit the generated phase file. See `references/naming.md` for the shared fields.
+2. Create the plan branch and worktree off the trunk.
+3. Create the integration branch and worktree off the trunk or the branch the user names.
+4. Use sc-compose to render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template; never hand-edit the generated file.
 
 The wave-0 (scratch) build may start now, beside planning, on the integration branch: see the `hexide-swarm` skill.
 
 ## Step 3 — Intent and anchors
 
-1. Write the phase intent with the user.
-2. Run question-and-answer with the user to define the anchors: one testable statement each, the user's words kept verbatim.
-3. Screen each anchor for quality. Only the user locks an anchor.
+1. Write phase intent with the user.
+2. Define anchors through user question-and-answer: one testable statement each, preserving the user's words verbatim.
+3. Screen each anchor for quality; only the user locks it.
 
-Use the project's anchoring skill where it has one.
+Use the project's anchoring skill if available.
 
 ## Step 4 — Iterate until the checks print nothing
 
-Each round, in this order:
+Repeat in order until zero check lines and zero open review findings:
 
-1. Run the plan checks (`references/plan-checks.md`). Each line is `<file or bead>: <what is wrong>. Fix: <what to write>`.
-2. Run the independent reviewers on the plan (see Agent Delegation). Their findings are beads in the same form.
-3. Split the lines and findings by module and dispatch one `hexide-planner` per module that has any.
+1. Run checks per `references/plan-checks.md`: each line is `<file or bead>: <what is wrong>. Fix: <what to write>`.
+2. Run independent plan reviewers (Agent Delegation); findings are beads in the same form.
+3. Split lines and findings by module; dispatch one `hexide-planner` per affected module with its fix list.
 4. Repeat from 1.
 
-What the planners write, across the rounds:
+Across rounds, planners write:
 
-- **a. Records**: requirements and decisions, written with the project's record template, in each module's record folder.
-- **b. Modules and responsibilities**: the record of named layers and each module's boundary file.
-- **c. Beads**: a phase with wave children; each wave holds its dev, review and finding beads. The phase also holds the post-mortem. Attribute each deliverable to its module through its label or assignee, not its parent. Size waves by review cadence. For parallel work, follow rule 9 and the strategy table in `references/parallel-work.md`. Each planning bead states the types, traits and method signatures it delivers, as code, the record ids it serves and the anchors it must pass. An edge runs from a bead that needs another module's item to the bead that writes it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
+- **a. Records**: requirements and decisions using the project's record template, in each module's record folder.
+- **b. Modules and responsibilities**: the named-layer record and each module's boundary file.
+- **c. Beads**: phase → waves → dev, review and finding beads; the phase also holds the post-mortem. Attribute deliverables to modules by label or assignee, not parent. Size waves by review cadence; parallel work follows rule 9 and the strategy table in `references/parallel-work.md`. Each record/work bead has a brief; record briefs require covering every source obligation. Include delivered types/traits/method signatures as code, record ids and anchors. Edges run from beads needing another module's item to beads writing it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
 
-Stop when the checks print nothing and no review finding is open. A line that needs a decision becomes a decision bead, a child of the phase bead; it does not stop the other modules.
+Turn decision-needed lines into decision beads under the phase; other modules continue.
 
 ## Step 5 — Transition
 
-When the checks exit 0, do the transition in `references/start-and-transition.md`: the plan merges to the trunk, the trunk merges to the integration branch, and the swarm is started.
+When checks exit 0, follow `references/start-and-transition.md`: merge plan to trunk, trunk to integration branch, then start the swarm.
 
 ## Agent Delegation
 
-Invoke agents with the Agent Runner (Task tool), as defined in `agents/registry.yaml`.
+Invoke agents through the Agent Runner (Task tool) in `agents/registry.yaml`.
 
 | Operation | Agent | Returns |
 |-----------|-------|---------|
@@ -80,13 +77,13 @@ Invoke agents with the Agent Runner (Task tool), as defined in `agents/registry.
 | Review the plan against the Hexide rules | `hexide-reviewer` with `scope.kind: plan` | JSON: report bead, finding beads, counts |
 | Review requirements, architecture and boundaries | the project's own requirement, architecture and boundary reviewers | findings as beads |
 
-Planners run in parallel, one per module, at most four at a time. Reviewers run after the planners of a round have returned, never beside them.
+Run planners in parallel, at most four. Reviewers run in step 2 after the previous round's planners return, never beside them.
 
 ## Rules
 
-- Nothing lands on the trunk from this skill except records and plan files.
-- Never edit the checks, an anchor or a record to make a line disappear.
-- Do not analyse without writing. A round that changes no file and files no bead is a failed round: report it and stop.
-- Do not ask the user about anything a record or an anchor already decides.
+- Only records and plan files from this skill land on trunk.
+- Never edit checks, anchors or records to make a line disappear.
+- Do not analyse without writing: a round changing no file and filing no bead fails; report it and stop.
+- Do not ask the user what a record or anchor already decides.
 
 Implementation status and manual fallbacks: `../hexide-swarm/references/scripts-needed.md`.
