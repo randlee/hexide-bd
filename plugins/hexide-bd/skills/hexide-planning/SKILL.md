@@ -59,7 +59,7 @@ Across rounds, planners write:
 
 - **a. Records**: requirements and decisions using the project's record template, in each module's record folder.
 - **b. Modules and responsibilities**: the named-layer record and each module's boundary file.
-- **c. Beads**: phase → waves → dev, review and finding beads; the phase also holds the post-mortem. Attribute deliverables to modules by label or assignee, not parent. Size waves by review cadence; parallel work follows rule 9 and the strategy table in `references/parallel-work.md`. Each planning bead states delivered types, traits and method signatures as code, record ids served, and anchors to pass. Edges run from beads needing another module's item to beads writing it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
+- **c. Beads**: phase → waves → dev, review and finding beads; the phase also holds the post-mortem. Attribute deliverables to modules by label or assignee, not parent. Size waves by review cadence; parallel work follows rule 9 and the strategy table in `references/parallel-work.md`. Each record/work bead has a brief; record briefs require covering every source obligation. Include delivered types/traits/method signatures as code, record ids and anchors. Edges run from beads needing another module's item to beads writing it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
 
 Turn decision-needed lines into decision beads under the phase; other modules continue.
 

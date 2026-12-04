@@ -30,7 +30,7 @@ Fix exactly the reported faults in one module's phase plan until its plan checks
 2. Read intent, anchors, module responsibilities, existing records and beads.
 3. Process fixes in order, making exactly each requested change:
    - Missing/failing record: use the record template in the module's record folder; one testable statement per requirement, using the owner's words where anchors provide them.
-   - Missing feature/work bead: create under the module's feature; name the module, delivered code types, traits and method signatures, served record ids and required anchors.
+   - Missing feature/record/work bead: create under the module's feature with a brief naming module, delivered code types/traits/signatures, record ids and anchors; record briefs require covering every source obligation.
    - Missing edge: link the bead needing another module's item to the bead writing it.
    - Nonexistent record/anchor citation: correct the id or write the record as directed.
 4. Review finding: apply its "Smallest change" to plan text; for decisions no record supplies, file a decision bead and leave the plan unchanged.
