@@ -37,3 +37,7 @@ a:proof-of-improvement-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-
 d:source-location a jj:Definition ; jj:term "source location" ; jj:text "A source location is a repository plus a path or commit in that repository." ;
     jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:source-location-0007 .
 a:source-location-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
+
+d:architecture-review a jj:Definition ; jj:term "architecture review" ; jj:text "An architecture review is a recorded review of a working implementation's design against hexide patterns, done before that code is copied." ;
+    jj:source "docs/notes/2026-11-30-owner-statements.md" ; jj:attachedTo a:architecture-review-0007 .
+a:architecture-review-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
