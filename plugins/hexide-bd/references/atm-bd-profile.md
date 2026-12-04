@@ -58,7 +58,7 @@ Cron and hook functions return lists of ATM commands without executing effects; 
 
 ## Cron
 
-Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; see atm-bd’s Q32 record/design). Hexide’s builder uses cache rows to return nothing when the crate has an `in_progress` bead (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata>)`, QA → `Report`, subtask → skip. Swarm launch stays in the Hexide cron entry after `assign_pass` returns.
+Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; see atm-bd’s Q32 record/design). The builder skips a crate if any bead is `in_progress` or open with an assignee (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit>)`, QA → `Report`, subtask → skip. After `assign_pass`, the profile launches any swarm assignee with no running agent.
 
 ## Task-close hook
 
