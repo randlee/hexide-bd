@@ -1,18 +1,18 @@
 # Plan checks
 
-A sufficient plan makes the script exit 0. Otherwise print one line per problem:
+Print one line per problem:
 
 `<file or bead>: <what is wrong>. Fix: <what to write>`
 
-All checks are decidable from files and beads without model calls. Reviewers retain judgement; their findings are beads in the same form.
+Checks use files and beads without model calls. Reviewers retain judgement; their findings are beads in the same form.
 
 Implementation status/manual fallback: `../../../references/scripts-needed.md`.
 
 | # | Check | Example line |
 |---|---|---|
-| C1 | Generated phase file parses through atm-bd’s `load_phase_config`; its `[plugin]` profile imports | `.atm-bd/phase-o.toml: PHASE_CONFIG_INVALID. Fix: correct profile template inputs and regenerate the phase file` |
+| C1 | Generated phase file parses through atm-bd’s `load_phase_config`; its `[plugin]` profile imports | `phase-o.toml: PHASE_CONFIG_INVALID. Fix: regenerate with corrected inputs` |
 | C2 | Phase epic exists with the title pattern | |
-| C3 | Intent file exists and is nonempty; anchors file parses; each anchor contains the user's verbatim words; each locked anchor has a recorded passing screen | `anchors.json ANC-004: no provenance text. Fix: paste the user's words that state it` |
+| C3 | Intent file exists and is nonempty; anchors file parses; each anchor contains the user's verbatim words; each locked anchor has a recorded passing screen | `ANC-004: no provenance. Fix: quote the user` |
 | C4 | Each layer-record module has a boundary file and a record folder containing records; boundary lint passes | `docs/<module>/: no records. Fix: write the module's requirements with the record template` |
 | C5 | Records parse, have unique ids, and reside in layer-record modules or cross-module folders | |
 | C6 | Record-overlap report has zero duplicates and conflicts | `REQ-0601 / REQ-0803: conflict reported. Fix: resolve in one record and delete the competing statement` |
@@ -25,7 +25,8 @@ Implementation status/manual fallback: `../../../references/scripts-needed.md`.
 | C13 | Graph is acyclic; `bd ready` returns at least one bead | |
 | C14 | Wave 1 has Hexide and quality-mgr review beads blocked by its dev beads; every fix/finding pair has a non-blocking `related` link, including FINAL-wave fixes parented under their finding | |
 | C15 | Every dev/fix/QA bead has exactly one matching `stage:dev`/`stage:fix`/`stage:qa` label, `metadata.phase = <x>`, and an existing `.atm-bd/phase-<x>.toml`; subtask children use only `stage:subtask` and are not dev beads | `<bead>: missing stage:dev label or metadata.phase. Fix: set both at plan or pour` |
-| C16 | Mechanically check `../../../references/parallel-work.md` rule 9 for each parallel-work parent: brief has `## Coordination`; each child has `stage:subtask`, no assignee and no `hexide-lite` label; merge/validate child is blocked by every work child and named in `## Coordination` | `<bead>: missing coordination heading or blocked merge child. Fix: add the parent brief and final child as in parallel-work.md rule 9` |
+| C16 | Mechanically check each parallel-work parent and its children against `../../../references/parallel-work.md` rule 9 | `<bead>: violates rule 9. Fix: correct parent brief and children` |
+| C17 | Plan beads whose deliverable has a working implementation name its repo and path/commit; REQ-HXB-0007 requires prior architecture review for atm-bd-orchestration queues/cron/console | `<bead>: atm-bd-orchestration copy without architecture review` |
 
 Never edit the script, plan or graph to make it pass. Exit 0 only with zero problem lines. Print results to stdout, errors to stderr; never silence stderr.
 

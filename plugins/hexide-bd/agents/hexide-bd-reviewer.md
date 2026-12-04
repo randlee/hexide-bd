@@ -71,3 +71,4 @@ Return fenced JSON:
 - No worktree edits or git writes.
 - Build/test only when `builds_allowed`.
 - Redesign/modules/public APIs require a named rule making them necessary.
+- Per REQ-HXB-0007, first commit copies the named source; reject changes to copied code without proof of improvement; required minimal target adaptation counts as copying.
