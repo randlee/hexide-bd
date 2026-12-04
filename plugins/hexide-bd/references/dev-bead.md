@@ -12,6 +12,8 @@ Commit dev work with the bead id (`commits.md`); git writes are permitted. Notes
 
 The bead must state:
 
+Each dev bead carries metadata `{module, short, paths, commands}`, parent = its wave, and labels `wave:<n>`, `module:<short>` and `stage:dev`.
+
 | Part | Content |
 |---|---|
 | Worktree | Wave worktree path and commit it was cut from |
