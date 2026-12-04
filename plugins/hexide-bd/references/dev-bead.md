@@ -26,7 +26,7 @@ The bead must state:
 | Retry limit | How long and how often to wait when another module is mid-edit |
 | Report | Required closing-result contents |
 
-Each dev bead carries metadata `{module, short, paths, commands}`, parent = its wave, and labels `wave:<n>`, `module:<short>` and `stage:dev`.
+Each dev bead carries metadata `{module, short, paths, commands, branch, worktree}`, plus `base_commit` once the wave starts, parent = its wave, and labels `wave:<n>`, `module:<short>` and `stage:dev`.
 
 ## Edges
 

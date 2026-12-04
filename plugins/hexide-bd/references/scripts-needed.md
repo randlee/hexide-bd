@@ -4,8 +4,10 @@ Single implementation-status list. Lite ships its profile, assignment template a
 - hxd-lyl: legacy dispatch requires crate-feature parent and `hexide-lite` label; it also rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
 
 - Until atm_bd’s shared Q32 assignment pass is released, the lead dispatches by hand.
+- Wave formula `.beads/formulas/<wave>.formula.toml` unwritten: pour by hand with `branch` and `worktree`; set `base_commit` at wave start.
+- atm_bd shared git gate unreleased: lead checks branch on origin, worktree exists, clean merge before dispatch.
 
-The shared Q32 assignment pass is pending release. The phase-file template (atm-bd abd-kof), swarm profile, launch/stop, pool, pour and helpers below remain unwritten. Plan graph checks exist in atm-beads validate-plan; content checks have not run: read the checklist manually and report every failing line. Registry validation has not run. Wave 0 ran once manually; wave 1 onward has not run.
+The phase-file template (atm-bd abd-kof), swarm profile, launch/stop, pool, pour and helpers below remain unwritten. Plan graph checks exist in atm-beads validate-plan; content checks have not run: read the checklist manually and report every failing line. Registry validation has not run. Wave 0 ran once manually; wave 1 onward has not run.
 
 Each row names its consumer; build no piece without one. Observe caps in `atm-bd-profile.md`.
 

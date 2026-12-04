@@ -16,7 +16,7 @@ Implementation status/manual fallback: `../../../references/scripts-needed.md`.
 | C4 | Each layer-record module has a boundary file and a record folder containing records; boundary lint passes | `docs/<module>/: no records. Fix: write the module's requirements with the record template` |
 | C5 | Records parse, have unique ids, and reside in layer-record modules or cross-module folders | |
 | C6 | Record-overlap report has zero duplicates and conflicts | `REQ-0601 / REQ-0803: conflict reported. Fix: resolve in one record and delete the competing statement` |
-| C7 | Wave beads are poured by `bd mol pour` from `.beads/formulas/` and carry branch, worktree path and base commit; phase contains waves and a post-mortem blocked by every finding | `<phase>: missing post-mortem. Fix: create it as a phase child` |
+| C7 | Poured wave beads use `.beads/formulas/` via `bd mol pour`; require `branch` and `worktree`, plus `base_commit` once started. Phase contains waves and a post-mortem blocked by every finding | `<wave>: missing formula or branch/worktree. Fix: pour from the wave formula with both` |
 | C8 | Dev/review/finding beads are wave children, except parallel-work children under their coordinator; each dev/fix bead's label or assignee identifies its module, which contains its paths; apply `../../../references/parallel-work.md` rule 9 to same-crate dependencies | `<bead>: missing wave parent. Fix: parent it under its wave` |
 | C9 | Each initial-deliverable planning bead states delivered types, traits or signatures as code | `<bead>: no types, traits or signatures. Fix: add the declarations this bead delivers, as code` |
 | C10 | Cited record/anchor ids exist; every work bead cites at least one of each | `<bead>: cites REQ-0999, which does not exist` |
