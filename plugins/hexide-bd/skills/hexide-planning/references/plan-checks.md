@@ -29,4 +29,4 @@ Implementation status/manual fallback: `../../hexide-swarm/references/scripts-ne
 
 Never edit the script, plan or graph to make it pass. Exit 0 only with zero problem lines. Print results to stdout, errors to stderr; never silence stderr.
 
-Check swarm dev beads for brief parts (`../../hexide-swarm/references/dev-bead.md`), rather than signatures of already-written code.
+Check record/work beads for briefs; record briefs require covering every source obligation. Dev briefs follow `../../hexide-swarm/references/dev-bead.md`, not signatures of already-written code.
