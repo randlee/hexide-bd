@@ -1,7 +1,7 @@
 # Paths are relative to the plugin root. Registry validation is not yet run; see references/scripts-needed.md.
 agents:
   hexide-bd-architect:
-    version: 0.1.1
+    version: 0.1.2
     path: agents/hexide-bd-architect.md
   hexide-bd-reviewer:
     version: 0.2.0

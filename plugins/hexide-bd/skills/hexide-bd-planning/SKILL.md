@@ -1,7 +1,7 @@
 ---
 name: hexide-bd-planning
 version: 0.1.1
-description: Write a phase plan the Hexide way, as anchors, records, modules and a wave graph of beads, repeating a check-and-fix loop until mechanical plan checks print nothing. Use when starting a new phase, when the user says "plan phase", "hexide planning" or "write the plan", or when a plan must be good enough to start hexide-bd.
+description: Plan a Hexide phase as anchors, records, modules and wave beads; iterate until mechanical checks pass. Use for a new phase, "plan phase", "hexide planning", "write the plan", or planning to start hexide-bd.
 requires:
   cli:
     - name: bd
@@ -15,7 +15,7 @@ requires:
 
 # Hexide BD Planning
 
-Invoke `/hexide-bd-planning [--lite|--swarm]`; if omitted, read the mode from the phase file. Pass that mode to `/hexide-bd`.
+Invoke `/hexide-bd-planning [--lite|--swarm]`; default to the phase-file mode. Pass it to `/hexide-bd`.
 
 Hexide combines hexagonal architecture (ports and adapters), onion-style layering, and four rules: flat layers, data over code, errors as values, one source of truth. Write the plan down; checks, not agents, decide readiness.
 A module is one unit with one owner: a crate, package, another repository, dependency or dependant, in any language.
@@ -27,7 +27,7 @@ for c in bd git gh sc-compose atm atm-bd; do command -v "$c" >/dev/null && echo 
 bd version   # stop if older than 1.3.0
 ```
 
-For a missing CLI or PATH entry, read `../../references/installation-and-troubleshooting.md`; do not proceed without the required CLI.
+For a missing CLI or PATH entry, read `../../references/installation-and-troubleshooting.md`; require every CLI.
 
 ## Step 2 — Create the phase
 
@@ -38,7 +38,7 @@ Use `references/naming.md` for names and shared phase fields; look up REQ, NFR a
 3. Create the integration branch and worktree off the trunk or the branch the user names.
 4. Use sc-compose to render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template; never hand-edit the generated file.
 
-The wave-0 (scratch) build may start now, beside planning, on the integration branch: see the `hexide-bd` skill.
+Wave-0 scratch build may start beside planning on integration; see `hexide-bd`.
 
 ## Step 3 — Intent and anchors
 
@@ -53,7 +53,7 @@ Use the project's anchoring skill if available.
 Repeat in order until zero check lines and zero open review findings:
 
 1. Run checks per `references/plan-checks.md`: each line is `<file or bead>: <what is wrong>. Fix: <what to write>`.
-2. Run independent plan reviewers (Agent Delegation); findings are beads in the same form.
+2. Run independent plan reviewers (Agent Delegation); findings are beads. Screen pushes for new records as `hexide-bd-architect` step 3.
 3. Split lines and findings by module; dispatch one `hexide-bd-planner` per affected module with its fix list.
 4. Repeat from 1.
 
