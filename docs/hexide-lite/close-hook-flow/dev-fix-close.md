@@ -14,7 +14,7 @@ flowchart TD
   verify{"plugin verify_dev_evidence passes?"}
   closed{"bead closed?"}
   inbox{"caller's inbox clear?"}
-  accept["pass-through"]:::ok
+  accept["handled<br/>task.close + cron.trigger"]:::ok
   accept-give-back["pass-through"]:::ok
   denied-inbox["refused: INBOX_NOT_CLEAR"]:::refused
   not-applicable["not-applicable"]:::na

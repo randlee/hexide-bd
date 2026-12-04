@@ -89,4 +89,4 @@ outcomes:
   refused-plugin: {result: refused, error: "plugin refusal"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED}
   denied-inbox: {result: refused, error: INBOX_NOT_CLEAR}
-  accept: {result: pass-through}
+  accept: {result: handled, actions: ["task.close", "cron.trigger"]}  # Rand 4 Dec 14:27: cron assigns next

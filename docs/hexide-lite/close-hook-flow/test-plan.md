@@ -21,7 +21,7 @@ CI (`mermaid` job) parses the rendered diagram and fails the build on a parse er
    - **completed:** one `{"fixed": "<sha>"}` block, then plugin verify, then bead closed (`BEAD_NOT_CLOSED` otherwise, any other state), then inbox clear (`INBOX_NOT_CLEAR`), then accept.
    - **refused / cancelled:** if the caller still holds the claim (in_progress or hooked, assignee = caller), refuse with `BEAD_STILL_CLAIMED` (proposed) and the remedy `bd update <id> --status open`; otherwise accept. The assignee is kept; the lead may reassign.
 3. `{"not_reproducible": ...}` is valid dev/fix evidence (Rand 15:01): the bead closes, the QA bead opens, and quality-mgr decides.
-4. No ownership check at close, no next-bead assign. After atm-core 1.6.7, accept becomes `handled` with `[task.close, cron.trigger]`.
+4. No ownership check at close, no next-bead assign. Accept is `handled` with `[task.close, cron.trigger]` (needs atm-core 1.6.7+); cron assigns the next bead.
 5. Not on the locked page, kept here: `REQUEST_INVALID`, not-applicable (not this repo's bead, no phase file, or a QA bead), and read failures refused (REQ-ABL-0006). Confirmation asked of arch-ai.
 
 ## Tests: one case per edge
