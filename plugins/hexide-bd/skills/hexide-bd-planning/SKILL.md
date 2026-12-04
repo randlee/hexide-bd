@@ -17,8 +17,7 @@ requires:
 
 Invoke `/hexide-bd-planning [--lite|--swarm]`; default to the phase-file mode. Pass it to `/hexide-bd`.
 
-Hexide combines hexagonal architecture (ports and adapters), onion-style layering, and four rules: flat layers, data over code, errors as values, one source of truth. Write the plan down; checks, not agents, decide readiness.
-A module is one unit with one owner: a crate, package, another repository, dependency or dependant, in any language.
+A module is an owned crate, package, repository, dependency or dependant.
 
 ## Step 1 — Verify CLI Installation
 
@@ -31,9 +30,9 @@ For a missing CLI or PATH entry, read `../../references/installation-and-trouble
 
 ## Step 2 — Create the phase
 
-Use `references/naming.md` for names and shared phase fields; look up REQ, NFR and ADR ids from hexide-bd or atm-bd per `references/records.md`.
+Names and phase fields: `references/naming.md`; record lookup: `references/records.md`.
 
-1. Create the phase epic in beads.
+1. Create the phase epic in beads. Phase plan TOML names `lead` (task assigner), `architect`, `integration_branch`, `base` (default `develop`), `reduce` crates and targets, and review `ceiling` (default `aggressive`).
 2. Create the plan branch and worktree off the trunk.
 3. Create the integration branch and worktree off the trunk or the branch the user names.
 4. Use sc-compose to render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template; never hand-edit the generated file.
@@ -50,11 +49,11 @@ Use the project's anchoring skill if available.
 
 ## Step 4 — Iterate until the checks print nothing
 
-Repeat in order until zero check lines and zero open review findings:
+Repeat until zero check lines and open findings:
 
 1. Run checks per `references/plan-checks.md`: each line is `<file or bead>: <what is wrong>. Fix: <what to write>`.
 2. Run independent plan reviewers (Agent Delegation); findings are beads. Screen pushes for new records as `hexide-bd-architect` step 3.
-3. Split lines and findings by module; dispatch one `hexide-bd-planner` per affected module with its fix list.
+3. Split check lines and findings by module; dispatch one `hexide-bd-planner` per affected module with its fix list.
 4. Repeat from 1.
 
 Across rounds, planners write:
@@ -63,7 +62,7 @@ Across rounds, planners write:
 - **b. Modules and responsibilities**: the named-layer record and each module's boundary file.
 - **c. Beads**: phase → waves → dev, review and finding beads; the phase also holds the post-mortem. Attribute deliverables to modules by label or assignee, not parent. Size waves by review cadence; parallel work follows rule 9 and the strategy table in `../../references/parallel-work.md`. Each record/work bead has a brief; record briefs require covering every source obligation. Include delivered types/traits/method signatures as code, record ids and anchors. The architect labels each planned performance bead `hot-path:<NFR-id>` (ADR-HXB-0002; Rand 16:22). Edges run from beads needing another module's item to beads writing it. See `references/naming.md` for the graph and `references/start-and-transition.md` for pouring waves.
 
-Turn decision-needed lines into decision beads under the phase; other modules continue.
+File decision-needed lines as phase decision beads; other modules continue.
 
 ## Step 5 — Transition
 

@@ -21,7 +21,7 @@ Build for named consumers; observe `atm-bd-profile.md` caps.
 | N4 | Launch and stop | Through installed hmux script: start agent by name with pool harness/model, add to roster if absent, check state, stop agent and session | N2, lead |
 | N5 | Harness ratio | Set Claude/Codex ratio location; reuse atm-bd's existing difficulty-to-model table (`plan_contract.py`, `DIFFICULTY_MODELS`) | N4 |
 | N6 | Templates | Assignment and loader-required close messages; LAND template `references/land-assignment.xml.j2` unwritten; lead lands manually until released | N2, N3 |
-| N7 | Pour | Dev beads under each wave with module label or assignee and edges, plus wave QA, report and phase LAND/review beads with their edge | planner (wave 1), `hexide-bd-architect` (later waves) |
+| N7 | Pour | Dev beads under each wave with module label or assignee and edges, plus wave QA and report beads and ordered phase landing beads | planner (wave 1), `hexide-bd-architect` (later waves) |
 
 Read `atm-bd-profile.md` for N1–N6 design.
 

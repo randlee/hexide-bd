@@ -20,7 +20,7 @@ Status: **existing** = sc-agent convention (first project using this process); *
 | Fix and finder QA | Next-wave children, including fix-only waves; fix blocks QA (ADR-HXB-0001) | proposal |
 | Hexide and quality-mgr review beads | Wave children blocked by that wave's dev beads (ADR-HXB-0001) | proposal |
 | Finding bead | Child of discovering wave (ADR-HXB-0001) | proposal |
-| Phase post-mortem | Phase child blocked by every finding (ADR-HXB-0001) | proposal |
+| Phase landing | LandStack → conservative phase review → post-mortem and any integration fixes/re-review → LandPhase; `../../../references/wave-lifecycle.md` | owner |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, first stack layer on integration branch | as run |
 | Wave branch / worktree / formula | `.beads/formulas/<wave>.formula.toml`; `bd mol pour`; `scratch/phase-<x>-<wave>`; one main worktree per wave, matching main worktree in each other repository it touches; additional parallel worktrees per `../../../references/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
 | Wave architect | teammate `hex-arch-<wave>` | owner |
