@@ -3,7 +3,7 @@
 Single implementation-status list. Lite ships its profile, assignment template and legacy close scripts. All skill hook-behavior statements describe the ADR-ABD-0003 target: closed bead + inbox, no parent walk or next assignment. The shipped legacy hook differs; hxd-lyl tracks its rebuild.
 - hxd-lyl: legacy dispatch requires crate-feature parent and `hexide-lite` label; it also rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
 
-- Until atm_bd’s shared Q32 assignment pass is released, the lead dispatches by hand.
+- Until atm_bd’s Q32 pass is released, the lead dispatches, checks CI and lands by hand.
 - Wave formula `.beads/formulas/<wave>.formula.toml` unwritten: pour by hand with `branch` and `worktree`; set `base_commit` at wave start.
 - atm_bd shared git gate unreleased: lead checks branch on origin, worktree exists, clean merge before dispatch.
 
