@@ -18,7 +18,7 @@ The bead must state:
 | Module | Name and editable paths; all others read-only. Bead is a child of its wave |
 | Assignee | `<level>-<short>-<prefix>` (e.g. `f-types-agt`), set at pour; level picks model |
 | Instruction | Triggering owner's words, quoted with their time |
-| Records | Requirement and decision ids served; anchors to pass |
+| Records | Requirement and decision ids served; anchors to pass; records stack branch, when applicable |
 | Tasks | Numbered, each checkable |
 | Signatures | New public items only: types, traits and method signatures as code |
 | Sources to copy | Working-code files and line ranges to start from |
