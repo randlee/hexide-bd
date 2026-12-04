@@ -4,7 +4,7 @@ Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd que
 
 - Keep it understandable to the lead, architect and a person (owner, 30 Nov 2026).
 - State lives only in beads; no file tracks state. Add no config files to manage; discover what software can.
-- Cron script: at most 100 lines; legacy lite hook exempt until hxd-lyl.
+- Use atm_bd’s shared Q32 assignment cron; legacy lite hook is exempt until hxd-lyl.
 
 ## Phase file
 
@@ -75,8 +75,8 @@ Before closing its last task, an agent files every known issue as a bead for the
 
 | File | Purpose |
 |---|---|
-| `profile.toml` | names cron script and close hook for atm-bd cron host |
-| cron script | three steps above |
+| `profile.toml` | names the shared cron and close hook for atm-bd cron host |
+| shared Q32 cron | assignment pass above |
 | close hook | shared validation above |
 | `policy.toml` | loader-required; near-empty |
 | templates | brief-pointer assignment message and loader-required close messages |

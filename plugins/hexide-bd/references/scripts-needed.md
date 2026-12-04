@@ -3,9 +3,9 @@
 Single implementation-status list. Lite ships its profile, assignment template and legacy close scripts. All skill hook-behavior statements describe the ADR-ABD-0003 target: closed bead + inbox, no parent walk or next assignment. The shipped legacy hook differs; hxd-lyl tracks its rebuild.
 - hxd-lyl: legacy dispatch requires crate-feature parent and `hexide-lite` label; it also rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
 
-- Legacy lite profile has no cron yet; the lead dispatches by hand until it does (Q34 target: cron in both modes).
+- Until atm_bd’s shared Q32 assignment pass is released, the lead dispatches by hand.
 
-The shared phase-file template (atm-bd abd-kof), swarm profile/cron, launch/stop, pool, pour and helpers below remain unwritten. Plan graph checks exist in atm-beads validate-plan; content checks have not run: read the checklist manually and report every failing line. Registry validation has not run. Wave 0 ran once manually; wave 1 onward has not run.
+The shared Q32 assignment pass is pending release. The phase-file template (atm-bd abd-kof), swarm profile, launch/stop, pool, pour and helpers below remain unwritten. Plan graph checks exist in atm-beads validate-plan; content checks have not run: read the checklist manually and report every failing line. Registry validation has not run. Wave 0 ran once manually; wave 1 onward has not run.
 
 Each row names its consumer; build no piece without one. Observe caps in `atm-bd-profile.md`.
 
@@ -14,7 +14,7 @@ Each row names its consumer; build no piece without one. Observe caps in `atm-bd
 | # | Piece | Does | Consumer |
 |---|---|---|---|
 | N1 | `profile.toml`, `policy.toml` | Make Hexide loadable as an atm-bd profile | `atm-bd cron`, `console` |
-| N2 | Cron script | Ready bead: skip busy module, launch assignee if not running, assign | the atm-bd cron host |
+| N2 | Shared Q32 assignment pass | Register atm_bd’s shared pass for both modes; skip busy modules and assign ready beads | the atm-bd cron host |
 | N3 | Task-close hook | Shared dev/fix design: verify closed bead, clear inbox; no parent walk, next assignment or agent lifecycle | `atm task close` |
 | N4 | Launch and stop | Through installed hmux script: start agent by name with pool harness/model, add to roster if absent, check state, stop agent and session | N2, lead |
 | N5 | Harness ratio | Set Claude/Codex ratio location; reuse atm-bd's existing difficulty-to-model table (`plan_contract.py`, `DIFFICULTY_MODELS`) | N4 |

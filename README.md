@@ -37,7 +37,7 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 ## Status
 
-0.1.0, early. The skills and agents are written. The swarm profile and cron remain unwritten; the legacy lite profile and scripts exist. See `plugins/hexide-bd/references/scripts-needed.md`.
+0.1.0, early. The skills and agents are written. The swarm profile is unwritten and shared Q32 assignment pass awaits release; legacy lite scripts exist. See `plugins/hexide-bd/references/scripts-needed.md`.
 
 ## License
 
