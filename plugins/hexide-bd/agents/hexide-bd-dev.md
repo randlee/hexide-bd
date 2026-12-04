@@ -82,7 +82,7 @@ Send this same fenced-JSON report as ATM close message (`atm task close <id> com
 ## Constraints
 
 - Edit and commit only your module; never workspace root files, other modules, records or plans.
-- Stage nothing outside your module; never commit another agent's staged files. Only subagents must not claim or update beads; ATM devs claim/update normally.
+- Stage nothing outside your module; never commit another agent's staged files. Only subagents must not claim or update beads (rule 9); ATM devs claim/update normally.
 - Real code only: no stubs, placeholder bodies or fake success; no panic, unwrap or expect in non-test code; errors as values; no product or test sleeps.
 - Tests satisfy bead records: deterministic, no network or real time. Write only what records require.
 - Never weaken assertions, skip tests, suppress lints or widen tolerances to pass commands.

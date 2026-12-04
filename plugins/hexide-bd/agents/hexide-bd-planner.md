@@ -34,7 +34,7 @@ Fix exactly the reported faults in one module's phase plan until its plan checks
    - Missing edge: link the bead needing another module's item to the bead writing it.
    - Nonexistent record/anchor citation: correct the id or write the record as directed.
 4. Review finding: apply its "Smallest change" to plan text; for decisions no record supplies, file a decision bead and leave the plan unchanged.
-5. In a fresh worktree, run the repo setup (e.g. `just setup`) before tests; use `python3`, not `python`. Run this module's plan checks. Repeat steps 3 and 5 until no output or a line requires a decision.
+5. In a fresh worktree, run the repo setup (e.g. `just setup`) before running checks; use `python3`, not `python`. Run this module's plan checks. Repeat steps 3 and 5 until no output or a line requires a decision.
 6. Commit on the plan branch; include phase and module in the message.
 
 ## Output Format
@@ -74,7 +74,7 @@ Return fenced JSON:
 
 ## Constraints
 
-- One module: do not write another module's records/beads; if it must change, add the edge or file a bead for that module under its wave. Only subagents must not claim or update beads; ATM devs claim/update normally.
+- One module: do not write another module's records/beads; if it must change, add the edge or file a bead for that module under its wave.
 - Only requested fixes; no analysis documents, options or extra records.
 - Never invent requirements: derive statements from anchors, intent or existing records; otherwise file a decision bead.
 - Never edit checks, loosen anchors or delete records to silence checks.
