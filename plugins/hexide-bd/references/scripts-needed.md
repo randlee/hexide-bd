@@ -14,7 +14,7 @@ Each row names its consumer; build no piece without one. Observe caps in `atm-bd
 | # | Piece | Does | Consumer |
 |---|---|---|---|
 | N1 | `profile.toml`, `policy.toml` | Make Hexide loadable as an atm-bd profile | `atm-bd cron`, `console` |
-| N2 | Shared Q32 assignment pass | Register atm_bd’s shared pass for both modes; skip busy modules and assign ready beads | the atm-bd cron host |
+| N2 | Shared Q32 assignment pass | Register atm_bd’s shared pass for both modes; see the Q32 record/design | the atm-bd cron host |
 | N3 | Task-close hook | Shared dev/fix design: verify closed bead, clear inbox; no parent walk, next assignment or agent lifecycle | `atm task close` |
 | N4 | Launch and stop | Through installed hmux script: start agent by name with pool harness/model, add to roster if absent, check state, stop agent and session | N2, lead |
 | N5 | Harness ratio | Set Claude/Codex ratio location; reuse atm-bd's existing difficulty-to-model table (`plan_contract.py`, `DIFFICULTY_MODELS`) | N4 |

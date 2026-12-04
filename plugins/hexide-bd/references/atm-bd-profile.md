@@ -58,12 +58,7 @@ Cron and hook functions return lists of ATM commands without executing effects; 
 
 ## Cron
 
-Each tick, close parents bottom-up when all children are closed, then for each released ready bead:
-1. Skip if its module is busy.
-2. In swarm, if its assignee has no running agent, pick harness/model from the pool and launch it; lite uses current team devs.
-3. Assign: `atm task assign <assignee> --task-id <bead id>`.
-
-No CI, stack or extra ordering logic.
+Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; see atm-bd’s Q32 record/design). Hexide’s builder uses cache rows to return nothing when the crate has an `in_progress` bead (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata>)`, QA → `Report`, subtask → skip. Swarm launch stays in the Hexide cron entry after `assign_pass` returns.
 
 ## Task-close hook
 
@@ -76,7 +71,7 @@ Before closing its last task, an agent files every known issue as a bead for the
 | File | Purpose |
 |---|---|
 | `profile.toml` | names the shared cron and close hook for atm-bd cron host |
-| shared Q32 cron | assignment pass above |
+| shared Q32 cron | atm-bd assignment pass |
 | close hook | shared validation above |
 | `policy.toml` | loader-required; near-empty |
 | templates | brief-pointer assignment message and loader-required close messages |
