@@ -3,7 +3,7 @@
 **Status:** Proposed  
 **Version:** 0.2.0  
 **Created:** 2026-12-02  
-**Last Updated:** 2026-12-03  
+**Last Updated:** 2026-12-04  
 **Owner:** Rand Lee  
 **Decision Date:** 2026-12-02  
 
@@ -43,7 +43,7 @@ Each wave executes and then freezes; its findings are fixed in the next wave.
 - Every accepted finding's fix is poured into wave n+1: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead (Rand 18:42, 3 Dec).
 - Only beads of the current open wave are assigned (arch-ai relay of Rand 22:14, message 01M8ZV1PFS).
 - The next wave is poured while the current one runs, and new work drops into it.
-- A wave can be labelled the FINAL wave. The lead decides, with hexide-arch, which wave is FINAL; there is no fixed round count.
+- The lead, with hexide-arch, labels the last planned wave FINAL; there is no fixed round count. FINAL takes new work; its findings open a fix-only wave, reviewed conservatively and repeated until a review accepts no findings; then the stack lands.
 - Each fix references its finding and each finding its fix, through a bd `related` dependency between the fix bead and the finding bead (`bd dep add <fix> <finding> -t related`). It does not block: only `blocks` edges gate `bd ready`.
 - At phase end, the quality-mgr post-mortem accounts for every finding and confirms it done (standard quality-mgr).
 - Convergence criterion: real-bug findings per wave fall wave over wave; churn findings are declined at triage; code size falls toward a baseline that cannot easily be optimised further. No numeric threshold is set.
@@ -110,6 +110,7 @@ Rand Lee (19:31): what matters is finding quality; churn must be squashed at tri
 
 Source quotes (Rand Lee, relayed by arch-ai, 2 Dec 2026):
 
+- 13:44 (4 Dec, on arch-ab decision 7, "FINAL means (a): findings on the last wave open a fix-only wave"): "7. You are defining final wave as FIX ONLY? I think that is a good strategy."
 - 22:33 (Q25, arch-ai message 01M8X9QSTBT619VAH9GZRFQ8AA): "for a non-FINAL wave, your inference is right (reviews start when the wave's dev beads are done; next wave poured while the current runs). Add: new beads drop into the new wave, and fixes for wave n-1 findings are poured as tasks in wave n, each with a back link to its finding."
 - 17:43 (FINAL in-wave fixes superseded by 22:14, 3 Dec): "hexide: a wave can be labelled the FINAL wave. In it, all findings are fixed and QA'd by the QA subagent that reported them (standard QA). Otherwise findings become dev tasks, with dependencies, in the next wave. Each fix references its finding, both ways. At phase end, the review accounts for every finding and confirms it done in a post-mortem (standard quality-mgr). Hexide is an optimisation loop with swarm tasks: minimal dependency graph, same branch, parallel agents, controlled chaos with a control loop that removes bloat."
 - 19:02 (Q8, arch-ai message 01M8WXX667Y973D4YMCSBWS8T5): "when a wave is FINAL is decided with the lead. With hexide review + quality-mgr + hexide-arch triage, findings should drop quickly. On a tight codebase only adversarial findings remain, and hexide-arch is trained to counter those. Expectation: hexide on existing code (e.g. sc-runtime) shrinks the codebase until it reaches a baseline that can't easily be optimized further. This counters the growth agents manufacture by overspecifying and heavy implementations. arch-ai verifies with a data pull from sc-agent and sc-runtime."
