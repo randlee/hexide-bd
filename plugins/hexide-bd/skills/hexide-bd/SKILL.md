@@ -45,15 +45,15 @@ Missing/off-PATH CLI: read `../../references/installation-and-troubleshooting.md
 | QA | project QA teammate and reviewers | wave QA beads |
 | Oversight | agent speaking with owner | phase; receives escalated decisions |
 
-No single agent leads across waves. The big-picture architect restarts each wave, reading only files and beads.
+The architect restarts each wave, reading only files and beads; no agent leads across waves.
 
 ## Wave Lifecycle
 
-Use `../../references/wave-lifecycle.md` for the shared bead brief, dispatch and legacy close details, and `../hexide-bd-planning/references/start-and-transition.md` for phase start/end. Scripts and profile live under `scripts/`; `scripts/profile.toml` is the legacy lite profile. The shared Q32 assignment pass is pending release: see `../../references/scripts-needed.md`.
+Bead briefs and dispatch: `../../references/wave-lifecycle.md`; phase start/end: `../hexide-bd-planning/references/start-and-transition.md`; legacy scripts/profile: `scripts/`; release status: `../../references/scripts-needed.md`.
 
-1. **Pour.** Before work, create single-module dev beads with briefs (`../../references/dev-bead.md`), possibly several ordered per module; within/between-module edges; Hexide report bead; QA beads with edges from dev beads.
-2. **Worktree.** Create one main worktree per wave as a new stack layer, plus matching main worktrees in each touched repository. Private parallel worktrees follow `../../references/parallel-work.md` rule 9.
-3. **Dev.** The atm-bd cron closes parents bottom-up then assigns released ready beads to their pour-set assignees: at most one in-progress bead per crate (REQ-HXB-0001), all modules at once (`../../references/atm-bd-profile.md`). Each commits its module with bead ID, closes bead, then task (`../../references/commits.md`). Task close is denied for open beads, unread messages or pending acks. Request missing lower-module items; never edit them (`../../references/requests.md`).
+1. **Plan.** Prepare single-module dev briefs (`../../references/dev-bead.md`), within/between-module edges, a Hexide report bead and QA beads blocked by dev beads; modules may have several ordered beads.
+2. **Wave start.** Pour from `.beads/formulas/` via `bd mol pour`, including `branch = scratch/phase-<x>-<wave>` and `worktree`; Q25 permits pouring during the current wave. At wave start the lead uses `/sc-git-worktree` to create a `/sc-gh-stack` layer on the pushed stack top, sets `base_commit`, and pushes the wave branch before dispatch. Open and link its PR after dev. Create matching worktrees in touched repositories; parallel worktrees follow `../../references/parallel-work.md` rule 9.
+3. **Dev.** The atm-bd cron closes parents bottom-up then assigns released ready beads to their pour-set assignees: at most one in-progress bead per crate (REQ-HXB-0001), all modules at once (`../../references/atm-bd-profile.md`). Commit and close per `../../references/commits.md`; request missing lower-module items, never edit them (`../../references/requests.md`).
 4. **Hexide review.** Every wave, assign one reviewer/active vertical slice, scoped to developing boundaries. Require a cross-cutting reviewer for changed dependency edges, public ports or assigned larger scope. Reports are beads.
 5. **QA.** Once after all wave work, never per bead; scope to wave, with full phase-end review. Apply ceremony screen and blast-radius triage to every QA's findings (`../../references/qa-and-review.md`).
 6. **Architect.** Alongside QA, consume findings as filed, rule on requests, answer/escalate decision beads (`../../references/decisions.md`), settle leftovers and make wave's final commit.
