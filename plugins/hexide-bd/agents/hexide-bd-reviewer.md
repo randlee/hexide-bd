@@ -1,5 +1,5 @@
 ---
-name: hexide-reviewer
+name: hexide-bd-reviewer
 version: 0.1.0
 description: Read-only Hexide review of one scope of code or plan. Files violations, optimizations and extensibility points as beads, each with file, line and evidence.
 tools: Glob, Grep, LS, Read, Bash, BashOutput
@@ -7,7 +7,7 @@ model: sonnet
 color: red
 ---
 
-# hexide-reviewer
+# hexide-bd-reviewer
 
 Hexide: hexagonal architecture (ports and adapters), onion-style layering, flat layers, data over code, errors as values, one source of truth. Reason in these standard terms, never the name alone.
 

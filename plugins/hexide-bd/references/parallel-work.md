@@ -25,4 +25,4 @@
    - Add a final “merge + validate into the wave worktree” child, owned by the coordinator in the parent brief, with `stage:subtask`, no assignee or `hexide-lite` label, and blocked by every other child. The coordinator merges, validates and pushes the wave branch before closing it, preventing bottom-up cron from closing the parent before push.
    - The coordinator prompts each subagent with its child bead from `bd show <child> --json`. Subagents never write beads or ATM; the coordinator applies their results. Merge locally into the wave worktree without PRs, then the coordinator pushes the wave branch so the parent commit is on `origin/<wave-branch>` when the close script checks it.
 
-Implementation status: `../../hexide-swarm/references/scripts-needed.md`.
+Implementation status: `scripts-needed.md`.

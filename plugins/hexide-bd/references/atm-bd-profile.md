@@ -8,14 +8,14 @@ Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd que
 
 ## Phase file
 
-Use `../../hexide-planning/references/naming.md`'s shared phase-file layout (ADR-ABD-0001). The plugin selects lite or swarm; both install side by side. Discover waves, modules and the DAG from beads.
+The shared phase file contains `phase`, `team` (one team), `[[hooks]]`, `[[cron]]`, optional `external_repo`, and `[plugin]` with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile` (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
 
 ## What is read from beads
 
 | Question | Answer from |
 |---|---|
 | What is ready | `bd ready` |
-| Is a module busy | in-progress bead under its feature: `bd list --parent <feature> --status in_progress` |
+| Is a module busy | an in-progress bead identified with that module |
 | Who does a bead | assignee, set at pour |
 | What order | edges |
 | Is the phase over | root bead closed |
@@ -50,7 +50,7 @@ Proposals:
 
 ## Agent lifetime
 
-Launch agents with ready beads; shut down and stop sessions as soon as they have none. Launch architect per wave; shut down at its final commit.
+In swarm, launch dev agents with ready beads; shut down and stop sessions when none remain. Launch the architect per wave; shut down at its final commit. Lite uses current team devs.
 
 ## Hooks and cron return commands
 
@@ -58,12 +58,12 @@ Cron and hook functions return lists of ATM commands without executing effects; 
 
 ## Cron
 
-Each tick, for each ready bead:
+Each tick, close parents bottom-up when all children are closed, then for each released ready bead:
 1. Skip if its module is busy.
-2. If its assignee has no running agent, pick harness/model from the pool and launch it.
+2. In swarm, if its assignee has no running agent, pick harness/model from the pool and launch it; lite uses current team devs.
 3. Assign: `atm task assign <assignee> --task-id <bead id>`.
 
-No other logic, including CI, stack or ordering.
+No CI, stack or extra ordering logic.
 
 ## Task-close hook
 

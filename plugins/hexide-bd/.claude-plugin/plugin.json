@@ -1,6 +1,6 @@
 {
   "name": "hexide-bd",
-  "description": "Plan and build to the Hexide architecture from beads: hexide-planning (anchors, records, crates and feature-per-crate beads, with mechanical plan checks) and hexide-swarm (one agent per crate from bd ready, proof of completion, QA in waves, a Hexide review every wave and a fresh architect per wave), plus the agents they name.",
+  "description": "Plan and build Hexide bead-based waves with hexide-bd-planning and hexide-bd lite or swarm staffing.",
   "version": "0.1.0",
   "author": {
     "name": "randlee"

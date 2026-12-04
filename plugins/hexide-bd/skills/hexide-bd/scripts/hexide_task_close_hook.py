@@ -125,7 +125,9 @@ def phase_file(phase):
     return {
         "root": data["root"],
         "lead": data["lead"],
-        "assignment": profile_path.parent / profile["templates"]["assignment"],
+        "assignment": (
+            profile_path.parent / profile["templates"]["assignment"]
+        ).resolve(),
         "retry_limit": profile.get("params", {}).get(
             "retry_limit", "10 tries, 1 minute apart"
         ),

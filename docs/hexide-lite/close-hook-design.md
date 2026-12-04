@@ -1,7 +1,7 @@
 # hexide-lite task-close hook: signatures and test list
 
 Status: design only. No code until REQ-HXB-0002, 0004 and 0005 pass (H0; PR #10).
-Records: REQ-HXB-0001 to 0005 and NFR-HXB-0001 (hexide-bd), plus atm-bd's REQ-ABT-0006, 0010, 0011, 0017 and REQ-ABL-0001 to 0004 and 0006 to 0009, at atm-bd develop b71c53b. Look ids up as `plugins/hexide-bd/skills/hexide-planning/references/records.md` says.
+Records: REQ-HXB-0001 to 0005 and NFR-HXB-0001 (hexide-bd), plus atm-bd's REQ-ABT-0006, 0010, 0011, 0017 and REQ-ABL-0001 to 0004 and 0006 to 0009, at atm-bd develop b71c53b. Look ids up as `plugins/hexide-bd/skills/hexide-bd-planning/references/records.md` says.
 
 ## Shape
 

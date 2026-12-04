@@ -12,7 +12,7 @@ Hexide is an optimisation loop run by a swarm, not scheduled sprints (Rand: "con
 ## 2. Rand's rules
 
 The shipped rules (including rule 9) are in
-[parallel-work.md](../../../plugins/hexide-bd/skills/hexide-planning/references/parallel-work.md).
+[parallel-work.md](../../../plugins/hexide-bd/references/parallel-work.md).
 
 ## 3. Wave flow
 

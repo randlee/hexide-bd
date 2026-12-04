@@ -19,26 +19,12 @@ hexide-bd runs as a profile of [atm-bd](https://github.com/randlee/atm-bd). A ph
 | `atm-bd cron` | Runs one orchestration tick: reads the current state, lets the profile decide, executes the resulting commands (`--dry-run` prints them) |
 | `atm-bd console` | A live dashboard that combines `queues` and `cron` on an interval |
 
-A hexide-bd phase file, `.atm-bd/phase-<x>.toml`, keeps the standard atm-bd fields (`root`, `integration_branch`, `lead`). In place of the default orchestration's `plan` file and `[templates]` table, it has a `profile` line and a `profile_path` line that select the Hexide profile. The plan is read from beads, and the templates ship with the profile.
-
-```toml
-profile = "hexide-swarm"            # or "hexide-lite"
-profile_path = ".claude/skills/hexide-swarm/profile.toml"
-lead = "<lead identity>"
-root = "<prefix>-phase-<x>"
-integration_branch = "integrate/phase-<x>"
-repo = "<owner>/<repo>"
-```
+The phase file `.atm-bd/phase-<x>.toml` supplies the team, plugin, hooks and cron to atm-bd. See `plugins/hexide-bd/skills/hexide-bd-planning/references/naming.md` for the shared layout.
 
 ## Skills
 
-| Skill | Use it for |
-|---|---|
-| `hexide-planning` | Producing a phase plan as beads: one feature per module, explicit dependency edges, and mechanical plan checks. One plan serves both orchestration skills |
-| `hexide-lite` | Small tasks and phases, or when hands-on control is preferred. It runs on the existing team and spawns no agents. Its cron assigns each ready bead to the teammate it belongs to |
-| `hexide-swarm` | Large phases built in waves. One dev agent per module, launched and shut down on demand, a per-wave architect, a Hexide review every wave, and QA scheduled with the wave |
-
-`hexide-lite` and `hexide-swarm` can be installed side by side. Each phase picks one through its phase file. The swarm cron does everything the lite cron does, plus the swarm checks.
+- `hexide-bd-planning [--lite|--swarm]` writes a bead-based phase plan; without a flag it reads the phase mode from the phase file.
+- `hexide-bd --lite|--swarm` runs the common wave orchestration. Lite uses the current team; swarm uses a dedicated dev per crate and a per-wave architect.
 
 ## Repository layout
 
@@ -51,7 +37,7 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 ## Status
 
-0.1.0, early. The skills and agents are written. The `hexide-swarm` atm-bd profile (cron script and close hook) and `hexide-lite` are specified but not yet implemented. See `plugins/hexide-bd/skills/hexide-swarm/references/scripts-needed.md`.
+0.1.0, early. The skills and agents are written. The swarm profile and cron remain unwritten; the legacy lite profile and scripts exist. See `plugins/hexide-bd/references/scripts-needed.md`.
 
 ## License
 

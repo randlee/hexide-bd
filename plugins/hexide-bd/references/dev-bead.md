@@ -4,7 +4,7 @@ A dev bead holds exactly the brief sent to a dev agent, never already-written co
 
 ## The common half
 
-Every dev agent shares the Constraints and Execution Steps of `agents/hexide-dev.md`: edit only your module; implement stated signatures; write real, small code; copy working code where available; make tests satisfy records; request missing lower-module items instead of editing them; wait and retry when another module is mid-edit; close only on proof of completion.
+Every dev agent shares the Constraints and Execution Steps of `../agents/hexide-bd-dev.md`: edit only your module; implement stated signatures; write real, small code; copy working code where available; make tests satisfy records; request missing lower-module items instead of editing them; wait and retry when another module is mid-edit; close only on proof of completion.
 
 Commit dev work with the bead id (`commits.md`); git writes are permitted. Notes are the bead's closing result.
 
@@ -15,7 +15,7 @@ The bead must state:
 | Part | Content |
 |---|---|
 | Worktree | Wave worktree path and commit it was cut from |
-| Module | Name and editable paths; all others read-only. Bead is a child of the module's feature |
+| Module | Name and editable paths; all others read-only. Bead is a child of its wave |
 | Assignee | `<level>-<short>-<prefix>` (e.g. `f-types-agt`), set at pour; level picks model |
 | Instruction | Triggering owner's words, quoted with their time |
 | Records | Requirement and decision ids served; anchors to pass |
@@ -25,6 +25,8 @@ The bead must state:
 | Commands | Module commands that must pass, including project check, test and lint |
 | Retry limit | How long and how often to wait when another module is mid-edit |
 | Report | Required closing-result contents |
+
+Each dev bead carries metadata `{module, short, paths, commands}`, parent = its wave, and labels `wave:<n>`, `module:<short>` and `stage:dev`.
 
 ## Edges
 
