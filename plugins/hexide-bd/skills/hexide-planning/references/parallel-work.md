@@ -17,7 +17,7 @@
 5. **FINAL wave:** a wave may be labelled FINAL. Fix every finding, then have its reporting QA subagent perform standard QA (17:43 a).
 6. Each fix and finding reference each other (17:43 c).
 7. **Phase end:** standard quality-mgr post-mortem review accounts for every finding and confirms completion (17:43 d).
-8. Final-wave findings must be small, focused and verifiable per bead (16:58).
+8. Final-wave findings must be small, focused and verifiable per bead, or the phase never converges (16:58).
 9. **Work inside a wave** (Rand 15:03, 15:06 and 15:07, 3 Dec 2026; review-cadence sizing relayed by arch-ai, message 01M8Z2HZ5TARY8ADBWED0CP05V):
    - A wave is a review cycle, not a dependency step. Size by review cadence; put parallelism in worktrees/subagents, not extra waves. Waves may hold many beads, including same-crate dependent chains ordered with `bd dep add <later> <earlier>`, worked sequentially by one dev.
    - Profiles must not assign a crate's bead while another is in progress there (REQ-HXB-0001). Parallel agents use separate worktrees on different crates, coordinate, and merge into the wave's main worktree without PRs.

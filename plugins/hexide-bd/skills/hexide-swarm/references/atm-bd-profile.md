@@ -24,10 +24,10 @@ Use `../../hexide-planning/references/naming.md`'s shared phase-file layout (ADR
 
 Name devs `<level>-<short>-<prefix>`: difficulty, module short name, project bead prefix, unique on the host. Example: `f-types-agt` is fast for `sc-agent-types` in the `agt-` project.
 
-- Every module has a short name (`sc-agent-types`: `types`). Storage is undecided; proposed on its feature bead.
+- Every module has one `module:<short>` label (`sc-agent-types`: `types`; Q35).
 - Use atm-bd difficulties `fast`, `normal`, `hard`, abbreviated `f`, `n`, `h` in names.
-- Pour sets assignee, restricting a bead to its poured level. Give beads the same assignee to use the same agent.
-- Exclude waves from names; every agent is an ATM roster member with an inbox; names stay bounded to three per module.
+- Assignee is set at pour: a bead goes only to its poured level; the same agent takes another bead only with the same assignee.
+- Names carry no wave so the name set stays bounded to three per module; each agent is an ATM roster member with an inbox.
 - Agents must be findable by name: launch maps names to windows/panes. More than four agents per window is awkward.
 
 At most one agent works in a module at a time. Architect name: `hex-arch-<wave>` (owner-decided); reviewer name undecided.
