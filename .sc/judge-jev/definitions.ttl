@@ -26,7 +26,7 @@ d:working-implementation a jj:Definition ; jj:term "working implementation" ; jj
     jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:working-implementation-0007 .
 a:working-implementation-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
 
-d:copied-code a jj:Definition ; jj:term "copied code" ; jj:text "Copied code is the code a plan bead's first commit copied from a working implementation." ;
+d:copied-code a jj:Definition ; jj:term "copied code" ; jj:text "Copied code is the code a plan bead's first commit copied from a working implementation, with only the required adaptation to the target (names, crate paths, APIs), kept minimal; that adaptation is not a change to copied code." ;
     jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:copied-code-0007 .
 a:copied-code-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
 

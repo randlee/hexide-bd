@@ -26,13 +26,13 @@
 
 ### Rationale
 
-Rand Lee, 3 Dec 2026 23:02 PT: "I always say copy and only make changes that are proven to improve." Copying keeps working behaviour; re-deriving from records risks losing it. arch-ai's relay of this rule (3 Dec 2026, 23:02 PT) supplies the proof list (benchmark, fixed defect, fewer lines with the same behaviour) and the rule that plans that re-derive instead of copying are rejected at the plan gate. Owner anchor A6 (Rand Lee, 30 Nov 2026, 11:32 PT, `docs/notes/2026-11-30-owner-statements.md`): "Do not copy the mess from atm-bd without an architecture review first"; so a copy from atm-bd waits for that review.
+Rand Lee, 3 Dec 2026 23:02 PT: "I always say copy and only make changes that are proven to improve." Copying keeps working behaviour; re-deriving from records risks losing it. arch-ai's relay of this rule (3 Dec 2026, 23:02 PT) supplies the proof list (benchmark, fixed defect, fewer lines with the same behaviour) and the rule that plans that re-derive instead of copying are rejected at the plan gate. Owner anchor A6 (Rand Lee, 30 Nov 2026, 11:32 PT, `docs/notes/2026-11-30-owner-statements.md`): "Do not copy the mess from atm-bd without an architecture review first"; so a copy from atm-bd waits for that review. arch-ai (4 Dec 2026, 08:06 PT) approved required adaptation to the target (names, crate paths, APIs), kept minimal, as part of copying rather than a change needing proof.
 
 ### Success Criteria
 
 **Acceptance Criteria:**
 
 - [ ] The plan check finds, for each plan bead whose deliverable a working implementation provides, the repository and the path or commit of that implementation in the bead.
-- [ ] The bead's first commit contains the named source's code unchanged.
+- [ ] The bead's first commit contains the named source's code unchanged apart from required adaptation to the target.
 - [ ] For a source location in atm-bd, an architecture review of that code is recorded before the first commit.
 - [ ] Each change to copied code merged after that first commit cites a benchmark result, a fixed defect, or a line count with the same behaviour in its review.
