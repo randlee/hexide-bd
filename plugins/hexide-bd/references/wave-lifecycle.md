@@ -1,11 +1,15 @@
 # Wave lifecycle details
 
-Wave beads may be poured early; wave start creates and pushes the stack layer per `../skills/hexide-bd/SKILL.md` step 2. Parallel worktrees and dependency order follow `parallel-work.md` rule 9. Split a two-crate finding into per-crate beads joined by an edge.
+Pour waves early; start and push the layer per `../skills/hexide-bd/SKILL.md` step 2. Parallel work follows `parallel-work.md` rule 9. Split two-crate findings into per-crate beads with an edge.
 
-Use `dev-bead.md` for each brief, including the finding sentence and file:line. Crate `short` is unique in the phase, 2–7 lowercase letters matching `^[a-z]{2,7}$` (about 5 typical), and names the dev `<level>-<short>-<prefix>`.
+Use `dev-bead.md` for briefs, including finding and file:line. Phase-unique crate `short` matches `^[a-z]{2,7}$` (about 5 typical); dev names use `<level>-<short>-<prefix>`.
 
-The cron assigns only current-wave `bd ready` beads (ADR-HXB-0001; dispatch policy: REQ-HXB-0001), with `atm task assign <dev> --task-id <bead> --template <plugin-root>/references/dev-assignment.xml.j2 --vars <vars.json>`. Vars include metadata, `task_id`, `lead`, and `retry_limit` (e.g. "10 tries, 1 minute apart"). Parallel work follows rule 9. Background agents never write beads or ATM; the dev claims and starts its bead and closes subtask children per rule 9.
+The cron assigns only current-wave `bd ready` beads (ADR-HXB-0001; dispatch policy: REQ-HXB-0001), with `atm task assign <dev> --task-id <bead> --template <plugin-root>/references/dev-assignment.xml.j2 --vars <vars.json>`. Vars include metadata, `task_id`, `lead`, and `retry_limit` (e.g. "10 tries, 1 minute apart"). Background agents never write beads or ATM; the dev claims and starts its bead and closes subtask children per rule 9.
 
-Follow `dev-assignment.xml.j2` and `../agents/hexide-bd-dev.md` for commit, close and report. See `scripts-needed.md` for target versus shipped behavior.
+Commit, close and report per `dev-assignment.xml.j2` and `../agents/hexide-bd-dev.md`; status: `scripts-needed.md`.
 
 Requests for lower modules go to the lead and architect; never edit a lower module (`requests.md`). After dev, the lead commits unowned workspace root files, `Cargo.lock`, boundaries and CI; the worktree must be clean and pass CI before the lead opens and links the layer’s PR (`sc-gh-stack`). After all wave work, freeze per ADR-HXB-0001; QA covers each bead against its finding, lint, tests and task completion; `hexide-bd-reviewer` reviews touched modules in parallel. File findings as beads and send both results to the architect for the next wave.
+
+## Phase landing
+
+After a clean FINAL/fix-only wave, pour LandStack blocked by that wave, phase review blocked by LandStack, post-mortem blocked by review, and LandPhase blocked by review and post-mortem. Lead executes LandStack (`gh stack merge` to `integrate/phase-<x>`), then conservative phase review. Lead assigns quality-mgr the post-mortem. Fix findings on integration; block LandPhase on conservative re-review. After review and post-mortem close, lead executes LandPhase (integration to plan base, `develop` by default).

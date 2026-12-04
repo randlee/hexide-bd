@@ -16,7 +16,7 @@
 4. **Findings:** next-wave dev-fix/finder-QA pairs follow ADR-HXB-0001.
 5. **FINAL wave:** use ADR-HXB-0001’s freeze and conservative fix-only-wave loop; never patch the frozen wave.
 6. Each fix and finding reference each other (17:43 c).
-7. **Phase end:** standard quality-mgr post-mortem review accounts for every finding and confirms completion (17:43 d).
+7. **Phase end:** lead assigns quality-mgr the post-mortem; it accounts for every finding and confirms completion (17:43 d).
 8. Final-wave findings must be small, focused and verifiable per bead, or the phase never converges (16:58).
 9. **Work inside a wave** (Rand 15:03, 15:06 and 15:07, 3 Dec 2026; review-cadence sizing relayed by arch-ai, message 01M8Z2HZ5TARY8ADBWED0CP05V):
    - A wave is a review cycle, not a dependency step. Size by review cadence; put parallelism in worktrees/subagents, not extra waves. Waves may hold many beads, including same-crate dependent chains ordered with `bd dep add <later> <earlier>`, worked sequentially by one dev.
