@@ -38,7 +38,7 @@ Missing/off-PATH CLI: read `../../references/installation-and-troubleshooting.md
 
 | Role | Who | Lives |
 |---|---|---|
-| Lead | team lead | phase; oversees dispatch, lands stack |
+| Lead | team lead | phase; lands stack on cron-assigned LAND task |
 | Architect | scripted `hexide-bd-architect`, named `hex-arch-<wave>` | one wave; restarts from wave in progress |
 | Dev | `hexide-bd-dev` as `<level>-<short>-<prefix>` (swarm; lite: current dev by `level:`); f fast, n normal, h hard; max one/module | first ready bead until none remain, then shutdown |
 | Hexide reviewer | `hexide-bd-reviewer` per active vertical slice | one review |
@@ -59,7 +59,7 @@ Bead briefs and dispatch: `../../references/wave-lifecycle.md`; phase start/end:
 6. **Architect.** Alongside QA, consume findings as filed, rule on requests, answer/escalate decision beads (`../../references/decisions.md`), settle leftovers and make wave's final commit.
 7. **Next wave.** Architect pours from phase static context, Hexide report and QA results, reports, then ends. Next wave gets a fresh architect.
 
-Declare **mvp-done** when all QA fixes are verified. Then run Hexide and `hexide-bd-simplify` loops with QA spot checks and end-to-end tests. End phase with phase-ending review; lead lands stack.
+Declare **mvp-done** when all QA fixes are verified. Then run Hexide and `hexide-bd-simplify` loops with QA spot checks and end-to-end tests. End with phase-ending review.
 
 ## Convergence
 
@@ -80,7 +80,7 @@ Coordinate builds/tests one at a time per worktree. Own worktrees are allowed at
 
 ## Structured Status Contract
 
-At each wave end, the wave owner messages the lead the fenced JSON defined in `../../agents/hexide-bd-architect.md`: final commit, clean worktree, requests, leftovers, decisions, next wave, mvp-done.
+At wave end, the owner sends lead the fenced JSON in `../../agents/hexide-bd-architect.md`: final commit, clean worktree, requests, leftovers, decisions, next wave, mvp-done.
 
 ## Rules
 

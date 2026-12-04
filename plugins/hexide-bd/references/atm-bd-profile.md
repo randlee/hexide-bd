@@ -1,6 +1,6 @@
 # Hexide as an atm-bd profile
 
-Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd queues`, `cron` and `console` must work for a Hexide phase.
+Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd queues`, `cron` and `console` must work for Hexide phases.
 
 - Keep it understandable to the lead, architect and a person (owner, 30 Nov 2026).
 - State lives only in beads; no file tracks state. Add no config files to manage; discover what software can.
@@ -50,7 +50,7 @@ Proposals:
 
 ## Agent lifetime
 
-In swarm, launch dev agents with ready beads; shut down and stop sessions when none remain. Launch the architect per wave; shut down at its final commit. Lite uses current team devs.
+Swarm: launch devs with ready beads; stop agents and sessions when none remain. Launch the architect per wave; stop at its final commit.
 
 ## Hooks and cron return commands
 
@@ -58,7 +58,7 @@ Cron and hook functions return lists of ATM commands without executing effects; 
 
 ## Cron
 
-Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; REQ-ABD-0030). Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target). The builder skips a crate if another of its beads is `in_progress` or has an open ATM task, and assigns at most one bead per crate per pass (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip. After `assign_pass`, the profile launches any swarm assignee with no running agent.
+Cron checks GitHub top-of-stack CI; when green, assign LAND to the lead, who lands. Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (Q32: max two queued per agent; REQ-ABD-0030). Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target). The builder skips a crate if another of its beads is `in_progress` or has an open ATM task, and assigns at most one bead per crate per pass (REQ-HXB-0001); dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip. After `assign_pass`, the profile launches any swarm assignee with no running agent.
 
 ## Task-close hook
 
