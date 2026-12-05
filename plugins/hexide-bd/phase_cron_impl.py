@@ -41,7 +41,7 @@ from atm_bd_types import (
 
 CRON_TIMEOUT_MS = 30000
 TIMEOUT_MS = 2500
-STAGES = {"dev", "fix", "qa", "review", "land"}
+STAGES = {"dev", "fix", "qa", "review", "land", "stack"}
 
 
 class Snapshot:
@@ -118,11 +118,6 @@ def metadata(bead_id, rows):
 def _gate(bead, by_id, gates, roles, config, land):
     bid = bead.id
     if bead.stage == Stage.LAND:
-        # LAND is not built until arch-ab supplies the authoritative stack-top source.
-        if land is None:
-            return Report(
-                bid, "lead", bid, "LAND not built: awaiting stack-top source (arch-ab)"
-            )
         if (
             not land
             or land.get("state") != "passing"
@@ -290,7 +285,7 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
         replace(b, assignee=config["phase-lead"]) if b.stage == Stage.LAND else b
         for b in beads
     ]
-    eligible = {b.id for b in beads if b.stage.as_str() in STAGES}
+    eligible = {b.id for b in beads if b.stage.as_str() in STAGES - {"stack"}}
     open_tasks = [
         TaskFact(
             t["task_id"],
@@ -479,6 +474,95 @@ def prepare_assignments(assignments, rows, config, native):
     return ready, problems
 
 
+def land_facts(rows, config, runner=subprocess.run):
+    """Temporary adapter for atm-bd collect_stack/collect_checks until publicly exported."""
+    from atm_bd import bead, layer, stack
+    from atm_bd_types import Stage, Status
+
+    candidates = [
+        view["bead"]
+        for view in rows
+        if "stage:stack" in (view["bead"].get("labels") or [])
+    ]
+    if len(candidates) != 1 or not config.get("integration_branch"):
+        return {}
+    row = candidates[0]
+    try:
+        metadata = row.get("metadata") or {}
+        layers = metadata["layers"]
+        ledger = stack(
+            [
+                layer(x["branch"], x["head"], x["pr"], x.get("base") or None)
+                for x in layers
+            ]
+        )
+        source = bead(row["id"], Status.parse(row["status"]), Stage.STACK, stack=ledger)
+        if not source.stack or not source.stack.layers:
+            return {}
+        top = source.stack.layers[-1]
+        repo = Path(config.get("external_repo") or Path.cwd())
+        suffix = ["--repo", config["repo"]] if config.get("repo") else []
+        base = ["gh", "pr", "view", str(top.pr)]
+        head_cmd = [*base, "--json", "headRefOid", "--jq", ".headRefOid", *suffix]
+        checks_cmd = [
+            *base,
+            "--json",
+            "statusCheckRollup",
+            "--jq",
+            "[.statusCheckRollup[] | .conclusion // .state // .status]",
+            *suffix,
+        ]
+
+        def call(cmd):
+            result = runner(
+                cmd, cwd=repo, capture_output=True, text=True, check=False, timeout=8
+            )
+            if result.returncode:
+                raise ValueError(result.stderr or result.stdout)
+            return result.stdout.strip()
+
+        head = call(head_cmd)
+        if head.lower() != str(top.head).lower():
+            return {}
+        checks = json.loads(call(checks_cmd))
+        if (
+            call(head_cmd).lower() != head.lower()
+            or not isinstance(checks, list)
+            or any(not isinstance(x, str) for x in checks)
+        ):
+            return {}
+        values = {x.lower() for x in checks}
+        failing = {"failure", "error", "cancelled", "timed_out", "action_required"}
+        pending = {
+            "pending",
+            "queued",
+            "in_progress",
+            "expected",
+            "waiting",
+            "requested",
+            "",
+        }
+        passing = {"success", "neutral", "skipped"}
+        state = (
+            "failing"
+            if values & failing
+            else "pending"
+            if values & pending
+            else "passing"
+            if values and not values - passing
+            else "unavailable"
+        )
+        return {
+            "state": state,
+            "head": head,
+            "top_head": str(top.head),
+            "branch": top.branch,
+            "pr_number": top.pr,
+        }
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return {}
+
+
 def finish_tick(
     name,
     rows,
@@ -490,10 +574,11 @@ def finish_tick(
     reports,
     escalations,
     store,
+    land=None,
 ):
     templates = template_map()
     assignments, held = decide(
-        rows, tasks, roles, gather_gates(rows, config), config, templates
+        rows, tasks, roles, gather_gates(rows, config), config, templates, land=land
     )
     assignments, problems = prepare_assignments(
         assignments, rows, config, store.cache.native
@@ -617,6 +702,13 @@ def _run(
             reports,
             escalations,
             store,
+            land_facts(rows, config)
+            if any(
+                "stage:land" in (view["bead"].get("labels") or [])
+                and view["bead"].get("status") == "open"
+                for view in rows
+            )
+            else None,
         )
     except Exception as error:
         if envelope.get("hook") == "cron.stop":

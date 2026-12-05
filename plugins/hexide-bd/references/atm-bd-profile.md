@@ -59,7 +59,7 @@ The cron journals parent closes through the cache. Hook and cron return assignme
 
 ## Cron
 
-`hexide_bd.phase_cron` follows `../diagrams/phase-cron.yaml`: one existing cache snapshot, bottom-up parent closure, then priority-ordered dispatch. The copied git gate checks origin branch, worktree and clean merge. Dev/fix use `dev-assignment.xml.j2` with inherited metadata; all open tasks count toward two per assignee, except quality-mgr. No crate cap. QA/review use copied templates and the pour-named reviewer; LAND holds for Rand’s authoritative stack-top source. Lite uses the existing roster; swarm lifecycle remains unbuilt.
+`hexide_bd.phase_cron` follows `../diagrams/phase-cron.yaml`: one existing cache snapshot, bottom-up parent closure, then priority-ordered dispatch. The copied git gate checks origin branch, worktree and clean merge. Dev/fix use `dev-assignment.xml.j2` with inherited metadata; all open tasks count toward two per assignee, except quality-mgr. No crate cap. QA/review use copied templates and the pour-named reviewer; LAND checks CI on the recorded stack top. Lite uses the existing roster; swarm lifecycle remains unbuilt.
 
 ## Task-close hook
 

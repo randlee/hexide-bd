@@ -68,7 +68,6 @@ flowchart TD
   stage -->|"land"| ci
   stage -->|"qa or review"| gate
   stage -->|"dev or fix"| gate
-  ci -->|"live run has no stack-top source; LAND not built"| hold
   ci -->|"pending, failed, unavailable or other head"| hold
   ci -->|"passing"| gate
   duplicate -->|"yes"| skip

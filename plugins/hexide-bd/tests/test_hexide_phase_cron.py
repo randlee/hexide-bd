@@ -423,7 +423,7 @@ def test_missing_task_snapshot_and_closed_phase_do_not_dispatch():
 def test_land_holds_without_passing_current_top_head(land):
     actions, reports = decide([row("land", stage="land", agent="other")], land=land)
     assert actions == []
-    assert ("LAND not built" if land is None else "LAND held") in reports[0]
+    assert "LAND held" in reports[0]
 
 
 def test_next_wave_dev_assigns_with_red_ci_while_only_land_is_held():
@@ -1122,13 +1122,14 @@ def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
                 assert node.end_lineno - node.lineno + 1 <= 100, (name, node.name)
             if isinstance(node, ast.ImportFrom):
                 if node.module == "atm_bd":
-                    assert name == "hexide_assignment_store.py"
-                    assert {a.name for a in node.names} == {
-                        "bead",
-                        "layer",
-                        "stack",
-                        "encode_evidence",
-                    }
+                    allowed = (
+                        {"bead", "layer", "stack", "encode_evidence"}
+                        if name == "hexide_assignment_store.py"
+                        else {"bead", "layer", "stack"}
+                        if name == "phase_cron_impl.py"
+                        else set()
+                    )
+                    assert {a.name for a in node.names} == allowed
                     assert all(a.asname is None for a in node.names)
                 else:
                     assert not (node.module or "").startswith("atm_bd.")
@@ -1735,3 +1736,91 @@ def test_merge_gate_rejects_local_only_branch(tmp_path):
     assert [args[-1] for args in calls] == ["origin/local-only^{commit}"]
     facts = cron.git.DispatchGateFacts(True, True, (), result.base_branch_exists)
     assert facts.blocked_reason("integrate") == "base missing (branch or commit)"
+
+
+@pytest.mark.parametrize(
+    "check, expected",
+    [
+        ("SUCCESS", "passing"),
+        ("PENDING", "pending"),
+        ("FAILURE", "failing"),
+        ("", "pending"),
+    ],
+)
+def test_land_facts_read_last_ledger_layer_and_matching_checks(check, expected):
+    from types import SimpleNamespace
+
+    first, last = "a" * 40, "b" * 40
+    ledger = row(
+        "stack",
+        stage="stack",
+        trunk="integrate/p",
+        layers=[
+            {"branch": "wave/1", "head": first, "pr": 7, "base": "integrate/p"},
+            {"branch": "wave/2", "head": last, "pr": 8, "base": "wave/1"},
+        ],
+    )
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(args)
+        return SimpleNamespace(
+            returncode=0,
+            stderr="",
+            stdout=json.dumps([check]) if "statusCheckRollup" in args else last,
+        )
+
+    facts = cron.land_facts([ledger], CONFIG, runner)
+    assert facts["state"] == expected
+    assert facts["top_head"] == last
+    assert facts["pr_number"] == 8
+    assert all(args[:4] == ["gh", "pr", "view", "8"] for args in calls)
+    actions, _ = decide([row("land", stage="land", agent="other")], land=facts)
+    assert [a["to"] for a in actions] == (["lead"] if expected == "passing" else [])
+
+
+def test_land_facts_refuse_missing_duplicate_or_moving_ledger():
+    from types import SimpleNamespace
+
+    head = "a" * 40
+    ledger = row(
+        "stack",
+        stage="stack",
+        layers=[{"branch": "wave/1", "head": head, "pr": 1, "base": "main"}],
+    )
+    assert cron.land_facts([], CONFIG) == {}
+    assert cron.land_facts([ledger, ledger], CONFIG) == {}
+    assert cron.land_facts([ledger], {**CONFIG, "integration_branch": ""}) == {}
+    responses = iter([head, '["SUCCESS"]', "b" * 40])
+
+    def runner(*args, **kwargs):
+        return SimpleNamespace(returncode=0, stderr="", stdout=next(responses))
+
+    assert cron.land_facts([ledger], CONFIG, runner) == {}
+
+
+def test_stack_bead_is_not_assigned():
+    actions, reports = decide([row("ledger", stage="stack", agent="dev")])
+    assert actions == []
+    assert reports == []
+
+
+def test_tick_supplies_collected_land_facts_to_assignment(tmp_path, monkeypatch):
+    observed = []
+    facts = {"state": "passing", "head": "head", "top_head": "head", "pr_number": 8}
+
+    def collect(rows, config):
+        observed.append([view["bead"]["id"] for view in rows])
+        return facts
+
+    monkeypatch.setattr(cron, "land_facts", collect)
+    _, _, reply = run(
+        tmp_path,
+        monkeypatch,
+        [row("root", stage="phase"), row("land", stage="land", agent="other")],
+        members=[{"name": "lead", "agent_type": "lead"}],
+    )
+    assert observed == [["root", "land"]]
+    assert reply["result"] == "handled"
+    assert reply["atm-action"][0]["as"] == "lead"
+    assert reply["atm-action"][0]["request"]["to"]["agent"] == "lead"
