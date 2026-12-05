@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tomllib
 from functools import partial
+from types import SimpleNamespace
 from dataclasses import replace
 from pathlib import Path
 
@@ -14,11 +15,17 @@ if __package__:
     from . import hexide_git_gate as git
     from .hexide_identity import caller_identity
     from .hexide_cron_cache import Cache
+    from . import hexide_assignment_retry as retry
+    from .hexide_prepare_assignment import prepare_assignment
+    from .hexide_assignment_store import CacheStore
 else:
     import hexide_cron_support as cron
     import hexide_git_gate as git
     from hexide_identity import caller_identity
     from hexide_cron_cache import Cache
+    import hexide_assignment_retry as retry
+    from hexide_prepare_assignment import prepare_assignment
+    from hexide_assignment_store import CacheStore
 from atm_bd_types import (
     Refusal,
     Report,
@@ -281,6 +288,7 @@ def action(assignment, envelope, config):
         "task_id": assignment["id"],
         "requires_ack": False,
         "dry_run": False,
+        "nudge_mode": "deferred",
         "classification": {"category": None, "tags": [], "content_format": None},
         "summary_override": None,
         "message_source": {
@@ -353,6 +361,134 @@ def template_map(root=None):
     return result
 
 
+def select_attempts(assignments, name):
+    state = Path.cwd() / ".atm-bd" / "state" / f"phase-{name}"
+    attempts_path = state / "assignment-attempts.json"
+    retries_path = state / "assignment-retries.json"
+    cursor_path = state / "assignment-cursor.json"
+    previous_attempts = retry._read_keys(attempts_path)
+    previous_retries = retry._read_keys(retries_path)
+    cursor = min(retry._read_keys(cursor_path), default=None)
+    candidates = [
+        Assign(
+            a["id"],
+            a["to"],
+            a["id"],
+            a["template"],
+            AssignVars(a["id"], name, "hexide"),
+        )
+        for a in assignments
+    ]
+    selected_actions, retries, unconfirmed, selected = retry._assignment_retry_actions(
+        candidates, previous_attempts, previous_retries, cursor
+    )
+    selected_ids = {a.bead_id for a in selected_actions}
+    assignments = [a for a in assignments if a["id"] in selected_ids][:32]
+    attempted = {a["id"] for a in assignments}
+    return assignments, (
+        attempts_path,
+        retries_path,
+        cursor_path,
+        previous_attempts,
+        previous_retries,
+        retries,
+        unconfirmed,
+        selected,
+        attempted,
+    )
+
+
+def prepare_assignments(assignments, rows, config, native):
+    from atm_bd_types import Stage
+
+    stages = {view["bead"]["id"]: view["bead"].get("labels", []) for view in rows}
+    supported = frozenset({Stage.DEV, Stage.FIX, Stage.QA, Stage.LAND})
+    pending = [a for a in assignments if "stage:review" not in stages[a["id"]]]
+    if not pending:
+        return assignments, []
+    store = CacheStore(native, config["phase"])
+    phase = SimpleNamespace(
+        phase_lead=config["phase-lead"], key=lambda key: config.get(key)
+    )
+    owner = SimpleNamespace(phase=phase, repo_root=Path.cwd())
+    ready, problems = [], []
+    for item in assignments:
+        # Upstream Stage::Review is pending; keep review on Hexide's existing path.
+        if "stage:review" in stages[item["id"]]:
+            ready.append(item)
+            continue
+        result = prepare_assignment(
+            store, owner, item["id"], item["to"], config["phase-lead"], stages=supported
+        )
+        if result is True:
+            ready.append(item)
+        else:
+            problems.append(
+                result.message()
+                if isinstance(result, Refusal)
+                else "bead is not an assignable phase task"
+            )
+    return ready, problems
+
+
+def finish_tick(
+    name,
+    rows,
+    tasks,
+    roles,
+    config,
+    envelope,
+    gather_gates,
+    reports,
+    escalations,
+    store,
+):
+    templates = template_map()
+    assignments, held = decide(
+        rows, tasks, roles, gather_gates(rows, config), config, templates
+    )
+    assignments, problems = prepare_assignments(
+        assignments, rows, config, store.cache.native
+    )
+    held.extend(problems)
+    assignments, attempt_state = select_attempts(assignments, name)
+    (
+        attempts_path,
+        retries_path,
+        cursor_path,
+        previous_attempts,
+        previous_retries,
+        retries,
+        unconfirmed,
+        selected,
+        attempted,
+    ) = attempt_state
+    output = [_escalation_output(item) for item in escalations]
+    output.extend(
+        {
+            "kind": "error",
+            "body": f"Assignment for {bid} is not confirmed: no open ATM task was found. Check the assignee, template, and ATM action errors; retrying on a later tick.",
+        }
+        for bid in sorted(unconfirmed)
+    )
+    output.extend({"kind": "error", "body": r.text} for r in reports)
+    output.extend({"kind": "message", "body": text} for text in held)
+    reply = {"result": "handled" if assignments else "pass-through"}
+    if assignments:
+        reply["atm-action"] = [action(a, envelope, config) for a in assignments]
+    if output:
+        reply["cron-output"] = _pack_output(output)
+    for item in escalations:
+        store.cache.native.mark_announced(item["seq"])
+    if attempted or previous_attempts:
+        retry._write_json(attempts_path, sorted(attempted))
+    if retries or previous_retries:
+        retry._write_json(retries_path, sorted(retries))
+    if selected in attempted:
+        retry._write_json(cursor_path, [selected])
+    return reply
+
+
 def _run(
     envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates
 ):
@@ -422,21 +558,18 @@ def _run(
             for k in ("name", "alias")
             if m.get(k)
         }
-        templates = template_map()
-        assignments, held = decide(
-            rows, tasks, roles, gather_gates(rows, config), config, templates
+        return finish_tick(
+            name,
+            rows,
+            tasks,
+            roles,
+            config,
+            envelope,
+            gather_gates,
+            reports,
+            escalations,
+            store,
         )
-        output = [_escalation_output(item) for item in escalations]
-        output.extend({"kind": "error", "body": r.text} for r in reports)
-        output.extend({"kind": "message", "body": text} for text in held)
-        reply = {"result": "handled" if assignments else "pass-through"}
-        if assignments:
-            reply["atm-action"] = [action(a, envelope, config) for a in assignments]
-        if output:
-            reply["cron-output"] = _pack_output(output)
-        for item in escalations:
-            store.cache.native.mark_announced(item["seq"])
-        return reply
     except Exception as error:
         if envelope.get("hook") == "cron.stop":
             return {"stop": False}

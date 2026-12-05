@@ -45,6 +45,17 @@ decisions:
       - {id: stop.pending, when: "pending > 0", to: stop-false, adapter: true}
       - {id: stop.closed, when: "no pending and root closed", to: stop-true, adapter: true}
       - {id: stop.open, when: "no pending and root open, or read fails", to: stop-false, adapter: true}
+  - id: prepare
+    ask: "prepare selected assignment: check readiness and record phase; review uses existing path pending upstream Review stage"
+    edges:
+      - {id: prepare.ready, when: "prepared or review", to: retry}
+      - {id: prepare.refused, when: "preparation refuses; report and omit assignment", to: retry}
+  - id: retry
+    ask: "unconfirmed assignments?"
+    edges:
+      - {id: retry.fresh, when: "fresh assignments proceed", to: emit}
+      - {id: retry.report, when: "attempt not confirmed; report and hold for this tick", to: emit}
+      - {id: retry.rotate, when: "retry one held assignment in bead-id rotation", to: emit}
   - id: emit
     ask: "pack cron output within ATM limits; report escalations then mark announced"
     edges:
@@ -106,6 +117,6 @@ outcomes:
   stop-true: {result: "stop: true"}
   emitted: {result: pass-through, message: "packed cron-output and any assignments"}
   error: {result: pass-through, message: "cron-output error"}
-  skip: {result: skip, next: emit, next_when: "after the pass"}
-  hold: {result: hold, message: "report to lead", next: emit, next_when: "after the pass"}
-  assign: {result: assign, next: emit, next_when: "after the pass", actions: ["atm task assign <assignee> --task-id <bead>"]}
+  skip: {result: skip, next: prepare, next_when: "after the pass"}
+  hold: {result: hold, message: "report to lead", next: prepare, next_when: "after the pass"}
+  assign: {result: assign, next: prepare, next_when: "after the pass", actions: ["atm task assign <assignee> --task-id <bead>"]}

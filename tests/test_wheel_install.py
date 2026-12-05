@@ -84,6 +84,9 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             "task_start_hook_impl.py",
             "task_close_hook_impl.py",
             "phase_cron_impl.py",
+            "hexide_assignment_retry.py",
+            "hexide_assignment_store.py",
+            "hexide_prepare_assignment.py",
             "task_start_hook.py",
             "diagrams/task-start.yaml",
             "diagrams/task-start.md",
@@ -185,6 +188,15 @@ cli._validate_beads = lambda *_: None
 calls = []
 atm.register_phase = lambda *_: calls.append('register')
 atm.disable_phase = lambda *_: calls.append('disable')
+os.environ['ATM_IDENTITY'] = 'other'
+try:
+    cli.start('p', cwd=root)
+except cli.CommandFailure as error:
+    assert 'Run atm-bd start as lead' in str(error)
+else:
+    raise AssertionError('non-lead phase start must be refused')
+assert calls == []
+os.environ['ATM_IDENTITY'] = 'lead'
 cli.start('p', cwd=root)
 assert (root / '.atm-bd/python').read_text().strip() == sys.executable
 for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):

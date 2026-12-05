@@ -9,6 +9,8 @@ flowchart TD
   hook{"cron hook?"}
   journal{"drain journal, collect escalations, then sync phase cache"}
   stop-check{"sync and read phase root; any pending writes?"}
+  prepare{"prepare selected assignment: check readiness and record phase; review uses existing path pending upstream Review stage"}
+  retry{"unconfirmed assignments?"}
   emit{"pack cron output within ATM limits; report escalations then mark announced"}
   phase{"phase root open?"}
   close-pass{"bottom-up close of parents whose children are all closed and with no open blockers (never leaves)"}
@@ -36,6 +38,11 @@ flowchart TD
   stop-check -->|"pending #gt; 0"| stop-false
   stop-check -->|"no pending and root closed"| stop-true
   stop-check -->|"no pending and root open, or read fails"| stop-false
+  prepare -->|"prepared or review"| retry
+  prepare -->|"preparation refuses; report and omit assignment"| retry
+  retry -->|"fresh assignments proceed"| emit
+  retry -->|"attempt not confirmed; report and hold for this tick"| emit
+  retry -->|"retry one held assignment in bead-id rotation"| emit
   emit -->|"packed successfully; acknowledge escalations"| emitted
   emit -->|"packing exceeds limits; leave escalations unannounced"| error
   phase -->|"root missing, or cache/ATM read fails"| error
@@ -60,9 +67,9 @@ flowchart TD
   load -->|"2 or more open tasks"| skip
   load -->|"quality-mgr"| assign
   load -->|"fewer than 2"| assign
-  assign -->|"after the pass"| emit
-  hold -->|"after the pass"| emit
-  skip -->|"after the pass"| emit
+  assign -->|"after the pass"| prepare
+  hold -->|"after the pass"| prepare
+  skip -->|"after the pass"| prepare
   classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647
   classDef na fill:#eaecf0,stroke:#475467
