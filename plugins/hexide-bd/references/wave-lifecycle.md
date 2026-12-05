@@ -4,11 +4,11 @@ Pour waves early; start and push the layer per `../skills/hexide-bd/SKILL.md` st
 
 Use `dev-bead.md` for briefs, including finding and file:line. Phase-unique crate `short` matches `^[a-z]{2,7}$` (about 5 typical); dev names use `<level>-<short>-<prefix>`.
 
-The cron assigns only current-wave `bd ready` beads (ADR-HXB-0001; dispatch policy: REQ-HXB-0001), with `atm task assign <dev> --task-id <bead> --template <plugin-root>/references/dev-assignment.xml.j2 --vars <vars.json>`. Vars include metadata, `task_id`, `phase_lead`, and `retry_limit` (e.g. "10 tries, 1 minute apart"). Background agents never write beads or ATM; the dev claims and starts its bead and closes subtask children per rule 9.
+The cron assigns `bd ready` beads (ADR-HXB-0001; dispatch policy: REQ-HXB-0001), with `atm task assign <dev> --task-id <bead> --template <plugin-root>/references/dev-assignment.xml.j2 --vars <vars.json>`. Vars include metadata, `task_id`, `phase_lead`, and `retry_limit` (e.g. "10 tries, 1 minute apart"). Background agents never write beads or ATM; the dev claims and starts its bead and closes subtask children per rule 9.
 
 Commit, close and report per `dev-assignment.xml.j2` and `../agents/hexide-bd-dev.md`; status: `scripts-needed.md`.
 
-Requests for lower modules go to the lead and architect; never edit a lower module (`requests.md`). After dev, the lead commits unowned workspace root files, `Cargo.lock`, boundaries and CI; the worktree must be clean and pass CI before the lead opens and links the layer’s PR (`sc-gh-stack`). After all wave work, freeze per ADR-HXB-0001; QA covers each bead against its finding, lint, tests and task completion; `hexide-bd-reviewer` reviews touched modules in parallel. File findings as beads and send both results to the architect for the next wave.
+Requests for lower modules go to the lead and architect; never edit a lower module (`requests.md`). After dev, the lead commits unowned workspace root files, `Cargo.lock`, boundaries and CI; the lead opens and links the layer PR from a clean worktree (`sc-gh-stack`); freeze without waiting for CI; red CI becomes a wave N+1 bead. QA covers each bead against its finding, lint, tests and task completion; `hexide-bd-reviewer` reviews touched modules in parallel. File findings as beads and send both results to the architect for the next wave.
 
 ## Phase landing
 

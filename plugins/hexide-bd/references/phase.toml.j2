@@ -12,6 +12,7 @@ defaults:
   integration_branch: ""
   external_repo: ""
   retry_limit: "10 tries, 1 minute apart"
+  reduce: []
 ---
 # Copied from atm-bd docs/atm-bd/phase-template.toml at da9ee97.
 phase = {{ phase | tojson }}
@@ -43,4 +44,5 @@ stop = {{ ("atm cron end --phase " ~ phase) | tojson }}
 [plugin]
 profile = "hexide_bd:PhaseProfile"
 root = {{ root | tojson }}
+reduce = {{ reduce | tojson }}
 retry_limit = {{ retry_limit | tojson }}

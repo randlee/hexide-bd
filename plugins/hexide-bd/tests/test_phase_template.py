@@ -32,6 +32,7 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         "root": "project-phase-template-test",
         "phase_lead": "phase-lead",
     }
+    values["reduce"] = ["core:20", "api:10"]
     if integration_branch is not None:
         values["integration_branch"] = integration_branch
     if external_repo is not None:
@@ -102,6 +103,7 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     ]
     assert config.plugin.settings == {
         "root": values["root"],
+        "reduce": values.get("reduce", []),
         "retry_limit": values.get("retry_limit", "10 tries, 1 minute apart"),
     }
     assert ("external_repo" in data) == (external_repo is not None)

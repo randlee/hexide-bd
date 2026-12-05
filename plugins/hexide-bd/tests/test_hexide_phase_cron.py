@@ -978,7 +978,7 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge
         assert actions == []
 
 
-@pytest.mark.parametrize("stage", ["qa", "review", "land"])
+@pytest.mark.parametrize("stage", ["qa", "review", "land", "architect-triage"])
 def test_assignment_template_map_and_render(stage):
     import shutil
     import subprocess
@@ -1005,6 +1005,12 @@ def test_assignment_template_map_and_render(stage):
             "base_commit=abc123",
             "--var",
             "phase_lead=lead",
+            "--var",
+            "mode=aggressive",
+            "--var",
+            "reduce=crate:10",
+            "--var",
+            "frozen_commit=frozen123",
         ],
         capture_output=True,
         text=True,
@@ -1012,18 +1018,20 @@ def test_assignment_template_map_and_render(stage):
     )
     rendered = ET.fromstring(result.stdout)
     assert rendered.attrib["id"] == "scratch-1"
-    if stage in ("qa", "review"):
+    if stage == "qa":
         assert all(
             value in result.stdout
-            for value in (
-                "abc123",
-                "lead",
-                "scope",
-                "mode",
-                "report_bead",
-                "qa-and-review.md",
-                "hexide-bd-reviewer.md",
-            )
+            for value in ("quality-mgr", "ceremony", "blastr", "lead")
+        )
+    elif stage == "review":
+        assert all(
+            value in result.stdout
+            for value in ("aggressive", "crate:10", "hexide-bd-reviewer.md", "lead")
+        )
+    elif stage == "architect-triage":
+        assert all(
+            value in result.stdout
+            for value in ("hexide-bd-architect.md", "frozen123", "N+1", "lead")
         )
     else:
         assert "wave-lifecycle.md" in result.stdout
@@ -1049,6 +1057,46 @@ def test_ready_fix_bead_dispatches_through_the_dev_assignment_template():
         bytes(action["request"]["message_source"]["Template"]["raw_file_bytes"])
         == Path(templates["dev"]).read_bytes()
     )
+
+
+def test_review_inherits_reduce_from_phase_when_formula_value_is_empty():
+    candidate = row(
+        "review", stage="review", agent="reviewer", mode="aggressive", reduce=""
+    )
+    config = {**CONFIG, "reduce": ["core:20", "api:10"]}
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), candidate],
+        [],
+        {"reviewer": "qa"},
+        {"review": True},
+        config,
+        cron.template_map(),
+    )
+    assert reports == []
+    assert actions[0]["vars"]["reduce"] == ["core:20", "api:10"]
+    assert actions[0]["vars"]["mode"] == "aggressive"
+
+
+def test_wave_end_triage_uses_architect_template():
+    templates = cron.template_map()
+    candidate = row(
+        "triage",
+        stage="review",
+        agent="architect",
+        wave_end_role="triage",
+        frozen_commit="frozen",
+    )
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), candidate],
+        [],
+        {"architect": "architect"},
+        {"triage": True},
+        CONFIG,
+        templates,
+    )
+    assert reports == []
+    assert actions[0]["template"] == templates["architect-triage"]
+    assert actions[0]["vars"]["frozen_commit"] == "frozen"
 
 
 def test_dispatch_has_no_unsourced_per_tick_assignment_limit():
@@ -1091,13 +1139,17 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
     assert bytes(source["raw_file_bytes"]) == template.read_bytes()
     frontmatter = yaml.safe_load(template.read_text().split("---", 2)[1])
     values = source["var_file_values"]
-    assert all(values.get(name) for name in frontmatter["required_variables"])
-    assert {name: values[name] for name in frontmatter["required_variables"]} == {
+    expected = {
         "task_id": bead_id,
         "worktree_path": "/wave",
         "base_commit": "base",
         "phase_lead": "lead",
     }
+    if stage == "review":
+        expected.update(mode="normal", reduce=[])
+    assert {
+        name: values[name] for name in frontmatter["required_variables"]
+    } == expected
 
 
 @pytest.mark.parametrize(
