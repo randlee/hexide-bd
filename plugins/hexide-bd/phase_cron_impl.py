@@ -15,19 +15,17 @@ if __package__:
     from . import hexide_git_gate as git
     from .hexide_identity import caller_identity
     from .hexide_cron_cache import Cache
-    from . import hexide_assignment_retry as retry
     from . import hexide_qa_roster as qa_roster
-    from .hexide_prepare_assignment import prepare_assignment
-    from .hexide_assignment_store import CacheStore
 else:
     import hexide_cron_support as cron
     import hexide_git_gate as git
     from hexide_identity import caller_identity
     from hexide_cron_cache import Cache
-    import hexide_assignment_retry as retry
     import hexide_qa_roster as qa_roster
-    from hexide_prepare_assignment import prepare_assignment
-    from hexide_assignment_store import CacheStore
+from atm_bd import prepare_assignment
+from atm_bd.assignment import AssignmentAttempts
+from atm_bd.cron_execute import assignment_action
+from atm_bd.store.cache import CacheStore
 from atm_bd_types import (
     Refusal,
     Report,
@@ -324,35 +322,24 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
 
 def action(assignment, envelope, config):
     """Preserve Hexide metadata in ATM's existing template request (copied from old hook)."""
-    template = Path(assignment["template"]).resolve()
     values = copy.deepcopy(assignment["vars"])
     if isinstance(values.get("paths"), list):
         values["paths"] = ", ".join(values["paths"])
-    request = {
-        "home_dir": str(Path.home()),
-        "current_dir": str(Path.cwd()),
-        "caller_identity": config["phase-lead"],
-        "caller_team": envelope["team"],
-        "to": {"agent": assignment["to"], "team": envelope["team"]},
-        "task_id": assignment["id"],
-        "requires_ack": False,
-        "dry_run": False,
-        "nudge_mode": "deferred",
-        "classification": {"category": None, "tags": [], "content_format": None},
-        "summary_override": None,
-        "message_source": {
-            "Template": {
-                "canonical_template_path": str(template),
-                "canonical_template_root": str(template.parent),
-                "raw_file_bytes": list(template.read_bytes()),
-                "input_defaults": {},
-                "var_file_values": values,
-                "explicit_values": {},
-                "environment_values": {},
-            }
-        },
-    }
-    return {"command": "task.assign", "as": config["phase-lead"], "request": request}
+    candidate = Assign(
+        assignment["id"],
+        assignment["to"],
+        assignment["id"],
+        assignment["template"],
+        AssignVars(assignment["id"], config["phase"], "hexide"),
+    )
+    return assignment_action(
+        candidate,
+        Path.cwd(),
+        Path.cwd(),
+        config["phase-lead"],
+        envelope["team"],
+        variables=values,
+    )
 
 
 def command(*args):
@@ -412,12 +399,7 @@ def template_map(root=None):
 
 def select_attempts(assignments, name):
     state = Path.cwd() / ".atm-bd" / "state" / f"phase-{name}"
-    attempts_path = state / "assignment-attempts.json"
-    retries_path = state / "assignment-retries.json"
-    cursor_path = state / "assignment-cursor.json"
-    previous_attempts = retry._read_keys(attempts_path)
-    previous_retries = retry._read_keys(retries_path)
-    cursor = min(retry._read_keys(cursor_path), default=None)
+    attempts = AssignmentAttempts(state)
     candidates = [
         Assign(
             a["id"],
@@ -428,23 +410,10 @@ def select_attempts(assignments, name):
         )
         for a in assignments
     ]
-    selected_actions, retries, unconfirmed, selected = retry._assignment_retry_actions(
-        candidates, previous_attempts, previous_retries, cursor
-    )
+    selected_actions, unconfirmed = attempts.select(candidates)
     selected_ids = {a.bead_id for a in selected_actions}
     assignments = [a for a in assignments if a["id"] in selected_ids][:32]
-    attempted = {a["id"] for a in assignments}
-    return assignments, (
-        attempts_path,
-        retries_path,
-        cursor_path,
-        previous_attempts,
-        previous_retries,
-        retries,
-        unconfirmed,
-        selected,
-        attempted,
-    )
+    return assignments, (attempts, unconfirmed)
 
 
 def prepare_assignments(assignments, rows, config, native):
@@ -585,17 +554,7 @@ def finish_tick(
     )
     held.extend(problems)
     assignments, attempt_state = select_attempts(assignments, name)
-    (
-        attempts_path,
-        retries_path,
-        cursor_path,
-        previous_attempts,
-        previous_retries,
-        retries,
-        unconfirmed,
-        selected,
-        attempted,
-    ) = attempt_state
+    attempts, unconfirmed = attempt_state
     output = [_escalation_output(item) for item in escalations]
     output.extend(
         {
@@ -613,12 +572,7 @@ def finish_tick(
         reply["cron-output"] = _pack_output(output)
     for item in escalations:
         store.cache.native.mark_announced(item["seq"])
-    if attempted or previous_attempts:
-        retry._write_json(attempts_path, sorted(attempted))
-    if retries or previous_retries:
-        retry._write_json(retries_path, sorted(retries))
-    if selected in attempted:
-        retry._write_json(cursor_path, [selected])
+    attempts.acknowledge({a["id"] for a in assignments})
     return reply
 
 

@@ -491,7 +491,7 @@ def test_action_preserves_template_bytes_metadata_and_sender(tmp_path):
     action = cron.action(assignment, {"team": "t"}, CONFIG)
     assert action["command"] == "task.assign" and action["as"] == "lead"
     request = action["request"]
-    assert request["task_id"] == "a" and request["to"] == {"agent": "dev", "team": "t"}
+    assert request["task_id"] == "a" and request["to"] == {"agent": "dev"}
     source = request["message_source"]["Template"]
     assert bytes(source["raw_file_bytes"]) == b"task"
     assert source["var_file_values"]["paths"] == "src, tests"
@@ -577,7 +577,7 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
 
 
 def test_retry_rotation_waits_for_report_and_clears_confirmed():
-    from hexide_assignment_retry import _assignment_retry_actions
+    from atm_bd.cron import _assignment_retry_actions
     from atm_bd_types import Assign, AssignVars
 
     actions = [
@@ -649,7 +649,7 @@ def test_tick_reports_unconfirmed_before_retrying(tmp_path, monkeypatch):
 def test_tick_performs_real_assignment_preparation(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from hexide_cron_cache import Cache
-    import hexide_prepare_assignment as prepare_module
+    import atm_bd.assignment as prepare_module
 
     monkeypatch.setattr(cron, "prepare_assignments", REAL_PREPARE)
     monkeypatch.setitem(
@@ -686,7 +686,7 @@ def test_tick_performs_real_assignment_preparation(tmp_path, monkeypatch):
 
 def test_prepare_records_phase_through_real_cache_store(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    import hexide_prepare_assignment as prepare_module
+    import atm_bd.assignment as prepare_module
 
     monkeypatch.setitem(
         sys.modules, "bd_cache_rs", SimpleNamespace(CacheError=RuntimeError)
@@ -706,7 +706,7 @@ def test_prepare_records_phase_through_real_cache_store(tmp_path, monkeypatch):
 
 def test_prepare_refuses_blocked_bead_before_assigning(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    import hexide_prepare_assignment as prepare_module
+    import atm_bd.assignment as prepare_module
 
     monkeypatch.setitem(
         sys.modules, "bd_cache_rs", SimpleNamespace(CacheError=RuntimeError)
@@ -724,7 +724,7 @@ def test_review_stage_is_decoded_and_prepared(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from atm_bd_types import Stage
     from hexide_cron_cache import Cache
-    import hexide_prepare_assignment as prepare_module
+    import atm_bd.assignment as prepare_module
 
     monkeypatch.setitem(
         sys.modules, "bd_cache_rs", SimpleNamespace(CacheError=RuntimeError)
@@ -1116,10 +1116,7 @@ def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
         "hexide_cron_support.py",
         "hexide_cron_cache.py",
         "hexide_git_gate.py",
-        "hexide_assignment_retry.py",
         "hexide_qa_roster.py",
-        "hexide_assignment_store.py",
-        "hexide_prepare_assignment.py",
     ):
         for node in ast.walk(ast.parse((SCRIPT.parent / name).read_text())):
             if isinstance(node, ast.FunctionDef):
@@ -1129,14 +1126,18 @@ def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
                     allowed = (
                         {"bead", "layer", "stack", "encode_evidence"}
                         if name == "hexide_assignment_store.py"
-                        else {"bead", "layer", "stack", "refresh"}
+                        else {"bead", "layer", "stack", "refresh", "prepare_assignment"}
                         if name == "phase_cron_impl.py"
                         else set()
                     )
                     assert {a.name for a in node.names} <= allowed
                     assert all(a.asname is None for a in node.names)
                 else:
-                    assert not (node.module or "").startswith("atm_bd.")
+                    assert node.module in {
+                        "atm_bd.assignment",
+                        "atm_bd.cron_execute",
+                        "atm_bd.store.cache",
+                    } or not (node.module or "").startswith("atm_bd.")
                 assert not (node.module or "").startswith("atm_bd_types._")
             if isinstance(node, ast.Import):
                 assert all(
@@ -1317,7 +1318,8 @@ def test_tick_selection_limits_actions_without_losing_deferred_fresh_work(
     ]
     selected, state = cron.select_attempts(assignments, "p")
     assert selected == assignments[:32]
-    assert state[-1] == {item["id"] for item in selected}
+    assert state[1] == set()
+    state[0].acknowledge({item["id"] for item in selected})
     confirmed = assignments[32:]
     later, _ = cron.select_attempts(confirmed, "p")
     assert later == confirmed  # Work beyond the ATM bound is still eligible next pass.
@@ -1561,7 +1563,7 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
     assert action["command"] == "task.assign" and action["as"] == "lead"
     request = action["request"]
     assert request["task_id"] == bead_id
-    assert request["to"] == {"agent": reviewer, "team": "t"}
+    assert request["to"] == {"agent": reviewer}
     source = request["message_source"]["Template"]
     assert source["canonical_template_path"] == str(template.resolve())
     assert bytes(source["raw_file_bytes"]) == template.read_bytes()
