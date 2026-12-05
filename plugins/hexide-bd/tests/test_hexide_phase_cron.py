@@ -776,55 +776,11 @@ def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatc
     assert "failure" in reply["cron-output"][0]["body"]
 
 
-@pytest.mark.parametrize(
-    ("status", "fails", "edge_id", "expected"),
-    [
-        ("closed", False, "stop.closed", True),
-        ("open", False, "stop.open", False),
-        ("open", True, "stop.open", False),
-    ],
-)
-def test_stop_edges_follow_root_and_read_failure(
-    tmp_path, monkeypatch, status, fails, edge_id, expected
+def test_stop_never_stops_when_root_is_closed_and_no_work_pending(
+    tmp_path, monkeypatch
 ):
-    native = NativeCache([row("root", status=status)])
-    if fails:
-
-        def fail(_):
-            raise RuntimeError("controlled read failure")
-
-        native.get = fail
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / ".atm-bd").mkdir()
-    (tmp_path / ".atm-bd/phase-p.toml").write_text(
-        'root = "root"\nphase-lead = "lead"\n'
-    )
-    from hexide_cron_cache import Cache
-
-    result = cron.run(
-        {
-            "phase": "p",
-            "team": "t",
-            "hook": "cron.stop",
-            "caller": {"identity": "lead"},
-        },
-        lambda _: Cache("p", native),
-    )
-    assert edge_by_id("hook.stop")["to"] == "stop-check"
-    assert edge_by_id(edge_id)["to"] == ("stop-true" if expected else "stop-false")
-    assert result == {"stop": expected}
-
-
-def test_stop_refuses_pending_closed_root(tmp_path, monkeypatch):
     native = NativeCache([row("root", status="closed")])
-    native.get = lambda bid: {"row": native.rows[0], "pending": 1}
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / ".atm-bd").mkdir()
-    (tmp_path / ".atm-bd/phase-p.toml").write_text(
-        'root = "root"\nphase-lead = "lead"\n'
-    )
-    from hexide_cron_cache import Cache
-
+    native.get = lambda _: pytest.fail("cron.stop must not read the root")
     result = cron.run(
         {
             "phase": "p",
@@ -832,10 +788,17 @@ def test_stop_refuses_pending_closed_root(tmp_path, monkeypatch):
             "hook": "cron.stop",
             "caller": {"identity": "lead"},
         },
-        lambda _: Cache("p", native),
+        lambda _: pytest.fail("cron.stop must not open the cache"),
     )
-    assert edge_by_id("stop.pending")["to"] == "stop-false"
+    assert native.rows[0]["bead"]["status"] == "closed"
+    assert edge_by_id("hook.stop")["to"] == "stop-false"
     assert result == {"stop": False}
+
+
+def test_phase_landing_ends_with_explicit_stop():
+    lifecycle = SCRIPT.parent / "references" / "wave-lifecycle.md"
+    landing = lifecycle.read_text().split("## Phase landing", 1)[1].strip()
+    assert landing.endswith("`atm-bd stop --phase <phase>` from the repository root.")
 
 
 def test_tick_refreshes_closed_bead_before_deciding(tmp_path, monkeypatch):
@@ -915,8 +878,9 @@ def test_stop_and_closed_phase_never_read_atm_or_dispatch(tmp_path, monkeypatch,
         [row("root", status="closed"), row("ready-fix", stage="fix", parent="root")],
         hook=hook,
     )
-    expected = {"stop": True} if hook == "cron.stop" else {"result": "pass-through"}
-    assert reply == expected and reads == [] and native.released
+    expected = {"stop": False} if hook == "cron.stop" else {"result": "pass-through"}
+    assert reply == expected and reads == []
+    assert native.released is (hook == "cron.tick")
     assert reply.get("atm-action", []) == []
 
 
@@ -1442,8 +1406,8 @@ def test_stack_bead_is_not_assigned():
     assert reports == []
 
 
-@pytest.mark.parametrize("hook", ["cron.tick", "cron.stop"])
-def test_deferred_sync_never_decides_or_acknowledges(tmp_path, monkeypatch, hook):
+def test_deferred_sync_never_decides_or_acknowledges(tmp_path, monkeypatch):
+    hook = "cron.tick"
     from hexide_cron_cache import Cache
 
     monkeypatch.chdir(tmp_path)

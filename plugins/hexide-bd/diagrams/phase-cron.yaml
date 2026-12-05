@@ -39,19 +39,13 @@ decisions:
     ask: "cron hook?"
     edges:
       - {id: hook.tick, when: "cron.tick", baseline: true, to: journal}
-      - {id: hook.stop, when: "cron.stop", to: stop-check}
+      - {id: hook.stop, when: "cron.stop", to: stop-false, adapter: true}
   - id: journal
     ask: "drain journal, collect escalations, then sync phase cache"
     edges:
       - {id: journal.failed, when: "drain or sync fails", to: error, adapter: true}
       - {id: journal.deferred, when: "sync deferred; retry next tick", to: deferred, adapter: true}
       - {id: journal.ready, when: "drained and synced", baseline: true, to: phase}
-  - id: stop-check
-    ask: "sync and read phase root; any pending writes?"
-    edges:
-      - {id: stop.pending, when: "pending > 0", to: stop-false, adapter: true}
-      - {id: stop.closed, when: "no pending and root closed", to: stop-true, adapter: true}
-      - {id: stop.open, when: "no pending and root open, or read fails", to: stop-false, adapter: true}
   - id: wave-freeze
     ask: "wave frozen; lead pours hexide-wave-end (not done by cron)"
     edges:
@@ -149,7 +143,6 @@ decisions:
 outcomes:
   refused-identity: {result: pass-through, message: "REQUEST_INVALID: caller.identity is required (stderr)"}
   stop-false: {result: "stop: false"}
-  stop-true: {result: "stop: true"}
   emitted: {result: "handled if assignments, otherwise pass-through", message: "packed cron-output and up to 32 assignments"}
   deferred: {result: pass-through, message: "cache sync deferred; next tick retries"}
   error: {result: pass-through, message: "cron-output error"}

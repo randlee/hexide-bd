@@ -10,7 +10,6 @@ flowchart TD
   identity["authenticated caller identity present?"]
   hook["cron hook?"]
   journal["drain journal, collect escalations, then sync phase cache"]
-  stop_check["sync and read phase root; any pending writes?"]
   wave_freeze["wave frozen; lead pours hexide-wave-end (not done by cron)"]
   wave_pour["formula creates hexide-wave-review and quality-wave-review in parallel; triage needs both"]
   prepare["prepare selected assignment: check stage, readiness and assignee transition; record phase_bead when absent (including review)"]
@@ -36,18 +35,14 @@ flowchart TD
   refused_identity["pass-through: REQUEST_INVALID: caller.identity is required (stderr)"]
   skip["skip"]
   stop_false["stop: false"]
-  stop_true["stop: true"]
   identity -->|"no on cron.tick"| refused_identity
   identity -->|"no on cron.stop"| stop_false
   identity -->|"yes"| hook
   hook -->|"cron.tick"| journal
-  hook -->|"cron.stop"| stop_check
+  hook -->|"cron.stop"| stop_false
   journal -->|"drain or sync fails"| error
   journal -->|"sync deferred; retry next tick"| deferred
   journal -->|"drained and synced"| phase
-  stop_check -->|"pending #gt; 0"| stop_false
-  stop_check -->|"no pending and root closed"| stop_true
-  stop_check -->|"no pending and root open, or read fails"| stop_false
   wave_freeze -->|"pour wave, mode, reduce, base_commit, frozen_commit, report_bead, reviewer, qa-role quality and architect"| wave_pour
   wave_pour -->|"next cron reads the poured beads; triage stays blocked until both review and QA close"| identity
   prepare -->|"prepared"| emit
@@ -100,6 +95,5 @@ flowchart TD
   style refused_identity fill:#dcfae6,stroke:#067647
   style skip fill:#dcfae6,stroke:#067647
   style stop_false fill:#dcfae6,stroke:#067647
-  style stop_true fill:#dcfae6,stroke:#067647
 </pre>
 </body></html>
