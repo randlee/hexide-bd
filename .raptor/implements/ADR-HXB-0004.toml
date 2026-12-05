@@ -1,0 +1,31 @@
+# Named-function pointers; format copied from atm-bd 4c7594f.
+
+[[pointers]]
+record = "ADR-HXB-0004"
+path_glob = "plugins/hexide-bd/task_close_hook_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"verify_dev_evidence\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "f77c363ba4e7cfd35c331efa532ac50d4dded328adbac490749556b23ba04cfa"
+
+[[pointers]]
+record = "ADR-HXB-0004"
+path_glob = "plugins/hexide-bd/task_close_hook_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"handle\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "f77c363ba4e7cfd35c331efa532ac50d4dded328adbac490749556b23ba04cfa"
+
+[[pointers]]
+record = "ADR-HXB-0004"
+path_glob = "plugins/hexide-bd/task_close_hook_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"run\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "f77c363ba4e7cfd35c331efa532ac50d4dded328adbac490749556b23ba04cfa"
