@@ -22,6 +22,7 @@ artifacts:
     - skills/hexide-bd-planning/references/records.md
     - skills/hexide-bd-planning/references/start-and-transition.md
     - references/atm-bd-profile.md
+    - references/phase.toml.j2
     - references/commits.md
     - references/decisions.md
     - references/dev-assignment.xml.j2

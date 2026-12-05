@@ -1,0 +1,94 @@
+"""Render the copied phase template and load its runtime contract."""
+
+import importlib.util
+import json
+import subprocess
+import tomllib
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from atm_bd_types import Refusal, load_phase_config
+
+ROOT = Path(__file__).parents[1]
+TEMPLATE = ROOT / "references/phase.toml.j2"
+spec = importlib.util.spec_from_file_location(
+    "hexide_phase_profile", ROOT / "__init__.py"
+)
+profile = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(profile)
+
+
+@pytest.mark.parametrize("external_repo", [None, '../code "quoted"\\directory'])
+def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
+    tmp_path, external_repo
+):
+    values = {
+        "phase": "template-test",
+        "team": "template-team",
+        "root": "project-phase-template-test",
+        "lead": "phase-lead",
+        "integration_branch": "integrate/phase-template-test",
+    }
+    if external_repo is not None:
+        values.update(external_repo=external_repo, retry_limit='3 tries, "slow"')
+    template = tmp_path / "phase.toml.j2"
+    template.write_bytes(TEMPLATE.read_bytes())
+    variables = tmp_path / "phase-vars.json"
+    variables.write_text(json.dumps(values))
+    path = tmp_path / ".atm-bd/phase-template-test.toml"
+    path.parent.mkdir()
+    subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(template),
+            "--var-file",
+            str(variables),
+            "--output",
+            str(path),
+        ],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    data = tomllib.loads(path.read_text())
+    config = load_phase_config(str(path))
+    assert not isinstance(config, Refusal), config
+    assert config.phase == values["phase"] and config.team == values["team"]
+    assert config.external_repo == external_repo
+    context = SimpleNamespace(
+        config=config,
+        plugin=config.plugin.settings,
+        team=config.team,
+        beads_repo=tmp_path,
+        main_repo=tmp_path,
+    )
+    assert profile.PhaseProfile().validate(context) == []
+    assert config.plugin.profile.package == "hexide_bd"
+    assert config.plugin.profile.class_name == "PhaseProfile"
+    assert data["hooks"] == [
+        {
+            "name": "task.close",
+            "module": "hexide_bd.task_close_hook",
+            "timeout_ms": 2500,
+        }
+    ]
+    assert data["cron"] == [
+        {
+            "name": "hexide-dispatch",
+            "expression": "*/30 * * * * *",
+            "module": "hexide_bd.phase_cron",
+            "stop": "atm cron end --phase template-test",
+        }
+    ]
+    assert config.plugin.settings == {
+        "root": values["root"],
+        "lead": values["lead"],
+        "integration_branch": values["integration_branch"],
+        "retry_limit": values.get("retry_limit", "10 tries, 1 minute apart"),
+    }
+    assert ("external_repo" in data) == (external_repo is not None)
