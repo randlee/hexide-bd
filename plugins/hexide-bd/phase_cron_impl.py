@@ -6,7 +6,6 @@ import subprocess
 import sys
 import tomllib
 from functools import partial
-from importlib import import_module
 from types import SimpleNamespace
 from dataclasses import replace
 from pathlib import Path
@@ -18,6 +17,7 @@ if __package__:
     from .hexide_cron_cache import Cache
     from . import hexide_assignment_retry as retry
     from .hexide_prepare_assignment import prepare_assignment
+    from .hexide_assignment_store import CacheStore
 else:
     import hexide_cron_support as cron
     import hexide_git_gate as git
@@ -25,6 +25,7 @@ else:
     from hexide_cron_cache import Cache
     import hexide_assignment_retry as retry
     from hexide_prepare_assignment import prepare_assignment
+    from hexide_assignment_store import CacheStore
 from atm_bd_types import (
     Refusal,
     Report,
@@ -405,7 +406,7 @@ def prepare_assignments(assignments, rows, config, native):
     pending = [a for a in assignments if "stage:review" not in stages[a["id"]]]
     if not pending:
         return assignments, []
-    store = import_module("atm_bd.store.cache").CacheStore(native, config["phase"])
+    store = CacheStore(native, config["phase"])
     phase = SimpleNamespace(
         phase_lead=config["phase-lead"], key=lambda key: config.get(key)
     )

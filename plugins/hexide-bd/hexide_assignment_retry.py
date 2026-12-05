@@ -4,8 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from atm_bd_types import Assign, ErrorId, Refusal
-from atm_bd.cron_errors import CronFailure
+from atm_bd_types import Assign
 
 
 def _assignment_retry_actions(actions, previous_attempts, previous_retries, cursor):
@@ -51,9 +50,8 @@ def _read_keys(path: Path) -> set[str]:
     except FileNotFoundError:
         return set()
     except (OSError, UnicodeError, ValueError, TypeError) as error:
-        raise CronFailure(
-            Refusal(ErrorId.PHASE_UNREADABLE, path=str(path), reason=str(error)),
-            f"repair or delete {path}, then retry.",
+        raise ValueError(
+            f"Cannot read {path}: {error}; repair or delete it, then retry."
         ) from error
 
 

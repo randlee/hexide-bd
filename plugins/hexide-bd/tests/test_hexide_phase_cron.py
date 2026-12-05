@@ -390,6 +390,44 @@ def test_tick_reports_unconfirmed_before_retrying(tmp_path, monkeypatch):
     assert third["atm-action"][0]["request"]["task_id"] == "work"
 
 
+def test_tick_performs_real_assignment_preparation(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from hexide_cron_cache import Cache
+    import hexide_prepare_assignment as prepare_module
+
+    monkeypatch.setattr(cron, "prepare_assignments", REAL_PREPARE)
+    monkeypatch.setitem(
+        sys.modules, "bd_cache_rs", SimpleNamespace(CacheError=RuntimeError)
+    )
+    recorded = []
+    monkeypatch.setattr(
+        prepare_module, "record_phase", lambda *args: recorded.append(args)
+    )
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    native = NativeCache([row("root", stage="phase"), row("dev")])
+    reply = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+        lambda *args: (
+            []
+            if args[1] == "task"
+            else {"members": [{"name": "dev", "agent_type": "dev"}]}
+        ),
+        lambda rows, config: {"dev": True},
+    )
+    assert reply["atm-action"][0]["request"]["task_id"] == "dev"
+    assert recorded == [(tmp_path, "dev", "root")]
+
+
 def test_prepare_records_phase_through_real_cache_store(tmp_path, monkeypatch):
     from types import SimpleNamespace
     import hexide_prepare_assignment as prepare_module
@@ -431,11 +469,7 @@ def test_prepare_routes_supported_and_review_without_relabel(monkeypatch):
 
     native = object()
     calls = []
-    monkeypatch.setattr(
-        cron,
-        "import_module",
-        lambda name: SimpleNamespace(CacheStore=lambda cache, phase: (cache, phase)),
-    )
+    monkeypatch.setattr(cron, "CacheStore", lambda cache, phase: (cache, phase))
 
     def prepare(store, owner, bid, agent, caller, *, stages):
         calls.append((store, bid, agent, caller, stages))
@@ -793,6 +827,9 @@ def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
         "hexide_cron_support.py",
         "hexide_cron_cache.py",
         "hexide_git_gate.py",
+        "hexide_assignment_retry.py",
+        "hexide_assignment_store.py",
+        "hexide_prepare_assignment.py",
     ):
         for node in ast.walk(ast.parse((SCRIPT.parent / name).read_text())):
             if isinstance(node, ast.FunctionDef):
@@ -806,6 +843,20 @@ def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
                     a.name != "atm_bd" and not a.name.startswith("atm_bd.")
                     for a in node.names
                 )
+            if isinstance(node, ast.Call) and (
+                isinstance(node.func, ast.Name)
+                and node.func.id in ("__import__", "import_module")
+                or isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("__import__", "import_module")
+            ):
+                if (
+                    node.args
+                    and isinstance(node.args[0], ast.Constant)
+                    and isinstance(node.args[0].value, str)
+                ):
+                    assert node.args[0].value != "atm_bd" and not node.args[
+                        0
+                    ].value.startswith("atm_bd.")
 
 
 import yaml
