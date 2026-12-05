@@ -4,6 +4,8 @@ import importlib.util
 from pathlib import Path
 from unittest.mock import patch
 
+import yaml
+
 SCRIPT = (
     Path(__file__).parents[1] / "skills/hexide-bd/scripts/hexide_task_close_hook.py"
 )
@@ -13,6 +15,10 @@ spec.loader.exec_module(close)
 
 
 def test_accepted_close_triggers_cron_without_selecting_or_assigning_work():
+    diagram = yaml.safe_load(
+        (SCRIPT.parent / "diagrams/dev-fix-close.yaml").read_text()
+    )
+    expected = diagram["outcomes"]["accept"]
     request = {"task_id": "hxd-dev", "task_op": {"outcome": "completed"}}
     envelope = {
         "hook": "task.close",
@@ -33,7 +39,12 @@ def test_accepted_close_triggers_cron_without_selecting_or_assigning_work():
             side_effect=AssertionError("close must not query ready beads or ATM tasks"),
         ),
     ):
-        assert close.hook(envelope) == {
+        reply = close.hook(envelope)
+        assert reply["result"] == expected["result"]
+        assert [action["command"] for action in reply["atm-action"]] == expected[
+            "actions"
+        ]
+        assert reply == {
             "result": "handled",
             "atm-action": [
                 {"command": "task.close", "request": request},
