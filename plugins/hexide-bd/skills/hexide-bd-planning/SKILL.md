@@ -35,7 +35,7 @@ Names and phase fields: `references/naming.md`; record lookup: `references/recor
 1. Create the phase epic in beads. Phase plan `docs/plans/phase-<x>/plan.toml` names `lead` (task assigner), `architect`, `integration_branch`, `base` (default `develop`), `reduce` crates and targets, and review `ceiling` (default `aggressive`).
 2. Create the plan branch and worktree off the trunk.
 3. Create the integration branch and worktree off the trunk or the branch the user names.
-4. Use sc-compose to render `.atm-bd/phase-<x>.toml` from the profile’s `phase-<x>.toml.j2` template; never hand-edit the generated file.
+4. Use sc-compose to render `.atm-bd/phase-<x>.toml` from `../../references/phase.toml.j2`; never hand-edit the generated file.
 
 Wave-0 scratch build may start beside planning on integration; see `hexide-bd`.
 

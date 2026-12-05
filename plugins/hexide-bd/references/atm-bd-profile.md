@@ -10,30 +10,7 @@ The `hexide_bd:PhaseProfile` plugin registers Hexide’s own hook and cron throu
 
 The phase file contains `phase`, `team` (one team), `[[hooks]]`, `[[cron]]`, optional `external_repo`, and `[plugin]` with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile` (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
 
-```toml
-phase = "example"
-team = "example-team"
-
-[[hooks]]
-name = "task.close"
-module = "hexide_bd.task_close_hook"
-timeout_ms = 2500
-
-[[cron]]
-name = "hexide-dispatch"
-expression = "*/30 * * * * *"
-module = "hexide_bd.phase_cron"
-stop = "atm cron end --phase example"
-
-[plugin]
-profile = "hexide_bd:PhaseProfile"
-root = "example-phase-bead"
-lead = "example-lead"
-integration_branch = "integration/example"
-retry_limit = "10 tries, 1 minute apart"
-```
-
-Replace the example values with the phase’s values.
+Render `phase.toml.j2` with sc-compose into `.atm-bd/phase-<x>.toml`.
 
 ## What is read from beads
 

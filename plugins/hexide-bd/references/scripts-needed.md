@@ -4,7 +4,6 @@ The wheel ships `hexide_bd:PhaseProfile`, its own close hook and dev/fix + QA/re
 
 - The own cron implements dev/fix and QA/review dispatch and bottom-up parent closure; the lead checks CI and lands by hand.
 - LAND dispatch is held: awaiting authoritative stack-top and CI facts (arch-ab). Its runtime path holds and reports to the lead.
-- Phase-file template: pending atm-bd abd-kof. Write the phase TOML from `atm-bd-profile.md` meanwhile.
 - Cache refresh ownership: Q47 remains open; the cron reads an existing snapshot without refreshing.
 - Wave formula `.beads/formulas/<wave>.formula.toml`: pending. Pour by hand with branch, worktree, base_commit and mandatory review (`hexide-sprint-plan-guidelines.md`).
 - Swarm lifecycle, harness ratio, pool and architect launch/stop remain unbuilt; the lead manages agents manually using the model source in `atm-bd-profile.md`.
