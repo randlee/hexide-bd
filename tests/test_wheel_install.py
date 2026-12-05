@@ -78,6 +78,15 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
     with zipfile.ZipFile(wheel) as archive:
         for relative, content in asset_inventory.items():
             assert archive.read(f"hexide_bd/{relative.as_posix()}") == content
+        for relative in (
+            "task_start_hook.py",
+            "diagrams/task-start.yaml",
+            "diagrams/task-start.md",
+        ):
+            assert (
+                archive.read(f"hexide_bd/{relative}")
+                == (ASSETS / relative).read_bytes()
+            )
         assert not any(".sc-compose" in name for name in archive.namelist())
 
 
@@ -120,8 +129,9 @@ else:
 from atm_bd import atm, cli
 import hexide_bd.phase_cron
 import hexide_bd.task_close_hook
+import hexide_bd.task_start_hook
 
-for name in ('hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
+for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
     assert atm._module_path(name).is_file()
 from hexide_bd import PhaseProfile
 profile = PhaseProfile()
