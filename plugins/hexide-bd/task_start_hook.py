@@ -7,12 +7,12 @@ from pathlib import Path
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
-# atm-bd validates this literal against the registered phase hook timeout.
 if __package__:
     from .hexide_identity import caller_identity
 else:
     from hexide_identity import caller_identity
 
+# atm-bd validates this literal against the registered phase hook timeout.
 TIMEOUT_MS = 2500
 
 
