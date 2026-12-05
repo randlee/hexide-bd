@@ -131,7 +131,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
 def load_launcher():
     import importlib.util
 
-    path = Path(__file__).parents[1] / "skills/hexide-bd/scripts/review.py"
+    path = Path(__file__).parents[1] / "review_impl.py"
     spec = importlib.util.spec_from_file_location("review_launcher", path)
     launcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(launcher)
@@ -151,6 +151,7 @@ def rendered_assignment(tmp_path, **updates):
         "mode": "aggressive",
         "repository_name": "sc-runtime",
         "consumer_name": "sc-agent",
+        "reduce": ["crates/core"],
     }
     inputs.update(updates)
     task = ET.Element("atm-task")
@@ -180,6 +181,12 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     assert args[args.index("--model") + 1] == "sonnet"
     agent = json.loads(args[args.index("--agents") + 1])["hexide-review"]
     assert agent["model"] == "sonnet"
+    user_prompt = json.JSONDecoder().raw_decode(args[-1].split("verbatim: ", 1)[1])[0]
+    if mode != "aggressive":
+        assert json.loads(user_prompt)["scope"] == {
+            "kind": "slice",
+            "modules": ["crates/core"],
+        }
     filename = (
         "hexide-bd-reviewer-aggressive.md"
         if mode == "aggressive"
@@ -193,7 +200,7 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
         )
 
 
-@pytest.mark.parametrize("key", ["scope", "hexide_root", "consumers"])
+@pytest.mark.parametrize("key", ["scope", "hexide_root"])
 def test_empty_review_inputs_refused_before_launch(tmp_path, key):
     from atm_bd_types import ErrorId
 
@@ -220,3 +227,63 @@ def test_timeout_is_a_typed_refusal_without_waiting(tmp_path):
         launcher.launch(rendered_assignment(tmp_path), runner=timeout)
     assert failure.value.refusal.id == ErrorId.ATM_UNAVAILABLE
     assert "Claude review exceeded 1800s" in str(failure.value)
+
+
+def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_path):
+    import json
+    import os
+    import shutil
+    import subprocess
+    import sys
+
+    root = Path(__file__).parents[1]
+    phase = tmp_path / ".atm-bd"
+    phase.mkdir()
+    (phase / "python").write_text(sys.executable)
+    binary = tmp_path / "bin"
+    binary.mkdir()
+    capture = tmp_path / "called.json"
+    fake = binary / "claude"
+    fake.write_text(
+        "#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\nPath(os.environ['REVIEW_CAPTURE']).write_text(json.dumps(sys.argv[1:]))\nprint('{}')\n"
+    )
+    fake.chmod(0o755)
+    args = [
+        shutil.which("python3"),
+        str(root / "skills/hexide-bd/scripts/review.py"),
+        str(rendered_assignment(tmp_path, worktree_path=str(tmp_path))),
+    ]
+    env = {
+        **os.environ,
+        "PATH": str(binary) + os.pathsep + os.environ["PATH"],
+        "PYTHONNOUSERSITE": "1",
+        "REVIEW_CAPTURE": str(capture),
+    }
+    env.pop("PYTHONPATH", None)
+    result = subprocess.run(args, cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    command = json.loads(capture.read_text())
+    assert command[command.index("--model") + 1] == "sonnet"
+
+
+def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
+    import json
+    import subprocess
+
+    launcher = load_launcher()
+    seen = []
+
+    def runner(args, **kwargs):
+        seen.append(args[-1])
+        return subprocess.CompletedProcess(args, 0, "{}", "")
+
+    launcher.launch(
+        rendered_assignment(
+            tmp_path, consumers=[], consumer_name="", reduce=["extra:20"]
+        ),
+        runner=runner,
+    )
+    request = seen[0]
+    assert "consumers=[none]" in request
+    assert "scope=crates/core, crates/extra" in request
+    assert "used by none" in request
