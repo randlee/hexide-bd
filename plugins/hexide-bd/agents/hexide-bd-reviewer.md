@@ -9,6 +9,7 @@ color: red
 
 # hexide-bd-reviewer
 
+On start, print `hexide-bd-reviewer v<version>` as the first output line, using this agent's frontmatter version.
 Hexide means hexagonal architecture (ports/adapters), onion layering, flat layers, data over code, errors as values and one source of truth. Use these terms.
 
 ## Purpose
