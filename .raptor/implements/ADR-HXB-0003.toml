@@ -8,7 +8,7 @@ query = "((function_definition name: (identifier) @_name) (#eq? @_name \"handle\
 capture = "impl"
 expect = "exactly_one"
 kind = "implementation"
-verified_record_hash = "5560cafcdb842036e7578562ae28ccee7b382007b9e98ebc89df502fc43eaabd"
+verified_record_hash = "e5dcd790c2cf0527ba54a279f2624daa4b0221154bc30cae10582e2e98d50632"
 
 [[pointers]]
 record = "ADR-HXB-0003"
@@ -18,4 +18,4 @@ query = "((function_definition name: (identifier) @_name) (#eq? @_name \"run\"))
 capture = "impl"
 expect = "exactly_one"
 kind = "implementation"
-verified_record_hash = "5560cafcdb842036e7578562ae28ccee7b382007b9e98ebc89df502fc43eaabd"
+verified_record_hash = "e5dcd790c2cf0527ba54a279f2624daa4b0221154bc30cae10582e2e98d50632"
