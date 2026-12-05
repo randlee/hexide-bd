@@ -16,49 +16,49 @@ flowchart TD
   inbox{"caller's inbox clear?"}
   accept["handled<br/>task.close + cron.trigger"]:::ok
   accept-give-back["pass-through"]:::ok
-  denied-inbox["refused: INBOX_NOT_CLEAR"]:::refused
   not-applicable["not-applicable"]:::na
-  refused-claimed["refused: BEAD_STILL_CLAIMED"]:::refused
-  refused-evidence["refused: FIX_EVIDENCE"]:::refused
-  refused-not-closed["refused: BEAD_NOT_CLOSED"]:::refused
-  refused-read["refused: CACHE_UNAVAILABLE"]:::refused
-  refused-request["refused: REQUEST_INVALID"]:::refused
-  refused-sha["refused: FIX_EVIDENCE"]:::refused
-  request -->|"no"| refused-request
+  warn-claimed["pass-through: BEAD_STILL_CLAIMED"]:::ok
+  warn-evidence["pass-through: FIX_EVIDENCE"]:::ok
+  warn-inbox["pass-through: INBOX_NOT_CLEAR"]:::ok
+  warn-not-closed["pass-through: BEAD_NOT_CLOSED"]:::ok
+  warn-read["pass-through: CACHE_UNAVAILABLE"]:::ok
+  warn-request["pass-through: REQUEST_INVALID"]:::ok
+  warn-sha["pass-through: FIX_EVIDENCE"]:::ok
+  request -->|"no"| warn-request
   request -->|"yes"| bead
   bead -->|"not a bead in this repo's DB"| not-applicable
-  bead -->|"read fails"| refused-read
+  bead -->|"read fails"| warn-read
   bead -->|"bead"| route
   route -->|"metadata.phase missing, unsafe, or not the request phase"| not-applicable
   route -->|"no stage: label"| not-applicable
   route -->|"no phase file"| not-applicable
   route -->|"any stage except dev/fix/qa (including review, land and subtask)"| not-applicable
-  route -->|"phase TOML invalid or unreadable"| refused-read
+  route -->|"phase TOML invalid or unreadable"| warn-read
   route -->|"stage:qa"| not-applicable
   route -->|"stage:dev or stage:fix"| outcome
   outcome -->|"refused"| claim
   outcome -->|"cancelled"| claim
   outcome -->|"completed"| evidence
-  claim -->|"yes"| refused-claimed
-  claim -->|"yes, hooked"| refused-claimed
+  claim -->|"yes"| warn-claimed
+  claim -->|"yes, hooked"| warn-claimed
   claim -->|"no"| accept-give-back
-  evidence -->|"no block"| refused-evidence
-  evidence -->|"block doesn't decode"| refused-evidence
+  evidence -->|"no block"| warn-evidence
+  evidence -->|"block doesn't decode"| warn-evidence
   evidence -->|"not_reproducible (valid; skips local sha verification)"| verify
   evidence -->|"fixed sha"| verify
-  verify -->|"sha not found"| refused-sha
-  verify -->|"git read fails"| refused-read
+  verify -->|"sha not found"| warn-sha
+  verify -->|"git read fails"| warn-read
   verify -->|"sha exists, or not_reproducible skips git"| closed
-  closed -->|"open"| refused-not-closed
-  closed -->|"in_progress"| refused-not-closed
-  closed -->|"hooked"| refused-not-closed
-  closed -->|"blocked"| refused-not-closed
-  closed -->|"deferred"| refused-not-closed
-  closed -->|"pinned"| refused-not-closed
+  closed -->|"open"| warn-not-closed
+  closed -->|"in_progress"| warn-not-closed
+  closed -->|"hooked"| warn-not-closed
+  closed -->|"blocked"| warn-not-closed
+  closed -->|"deferred"| warn-not-closed
+  closed -->|"pinned"| warn-not-closed
   closed -->|"closed"| inbox
-  inbox -->|"read fails"| refused-read
-  inbox -->|"unread"| denied-inbox
-  inbox -->|"pending ack"| denied-inbox
+  inbox -->|"read fails"| warn-read
+  inbox -->|"unread"| warn-inbox
+  inbox -->|"pending ack"| warn-inbox
   inbox -->|"clear"| accept
   classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647

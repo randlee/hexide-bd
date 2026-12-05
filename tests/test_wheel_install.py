@@ -245,7 +245,8 @@ assert (root / '.atm-bd/python').read_text().strip() == sys.executable
 for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
     result = subprocess.run([sys.executable, str(atm._module_path(name))], cwd=root,
                             env={'PATH': os.defpath}, input='{}', text=True, capture_output=True, check=True)
-    assert json.loads(result.stdout)['result'] == 'refused', (name, result.stdout, result.stderr)
+    assert json.loads(result.stdout)['result'] == 'pass-through', (name, result.stdout, result.stderr)
+    assert 'REQUEST_INVALID:' in result.stderr, (name, result.stdout, result.stderr)
 cli.stop('p', cwd=root)
 assert calls == ['register', 'disable']
 """,

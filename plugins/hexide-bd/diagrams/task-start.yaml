@@ -11,13 +11,13 @@ decisions:
   - id: request
     ask: "typed task start request?"
     edges:
-      - {id: request.invalid, when: "no", given: {request: malformed}, to: refused-request}
+      - {id: request.invalid, when: "no", given: {request: malformed}, to: warn-request}
       - {id: request.ok, when: "yes", baseline: true, to: bead}
   - id: bead
     ask: "bead exists and can be read?"
     edges:
       - {id: bead.missing, when: "not found", given: {bead: missing}, to: not-applicable}
-      - {id: bead.failed, when: "read fails", given: {bead: read-fails}, to: refused-read}
+      - {id: bead.failed, when: "read fails", given: {bead: read-fails}, to: warn-read}
       - {id: bead.present, when: "yes", baseline: true, to: route}
   - id: route
     ask: "belongs to this phase and has a stage?"
@@ -29,12 +29,12 @@ decisions:
   - id: assignee
     ask: "bead assignee equals the authenticated caller?"
     edges:
-      - {id: assignee.other, when: "different", given: {assignee: other}, to: refused-owner}
-      - {id: assignee.none, when: "unassigned", given: {assignee: none}, to: refused-owner}
+      - {id: assignee.other, when: "different", given: {assignee: other}, to: warn-owner}
+      - {id: assignee.none, when: "unassigned", given: {assignee: none}, to: warn-owner}
       - {id: assignee.caller, when: "yes", given: {assignee: caller}, to: accept}
 outcomes:
-  refused-request: {result: refused, error: REQUEST_INVALID}
+  warn-request: {result: pass-through, error: REQUEST_INVALID}
   not-applicable: {result: not-applicable}
-  refused-read: {result: refused, error: CACHE_UNAVAILABLE}
-  refused-owner: {result: refused, error: TASK_NOT_ASSIGNEE, remedy: "Start only your own task."}
+  warn-read: {result: pass-through, error: CACHE_UNAVAILABLE}
+  warn-owner: {result: pass-through, error: TASK_NOT_ASSIGNEE, remedy: "Start only your own task."}
   accept: {result: pass-through}

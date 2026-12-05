@@ -82,16 +82,14 @@ def row(
     }
 
 
-def decide(rows, tasks=(), roles=None, gates=None, **kwargs):
+def decide(rows, tasks=(), roles=None):
     rows = [row("root", stage="phase"), *rows]
     return cron.decide(
         rows,
         tasks,
         roles or {"dev": "dev", "lead": "lead", "quality-mgr": "qa"},
-        {r["bead"]["id"]: True for r in rows} if gates is None else gates,
         CONFIG,
         TEMPLATES,
-        **kwargs,
     )
 
 
@@ -172,7 +170,6 @@ def test_qa_dispatch_renders_wave_reviewers(
         [row("root", stage="phase"), qa, fix, finding],
         [],
         {"quality-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
@@ -217,11 +214,10 @@ def test_unresolved_fix_finding_reports_instead_of_dispatch(tmp_path, monkeypatc
         [row("root", stage="phase"), qa, fix],
         [],
         {"qa-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
-    assert actions == []
+    assert actions[0]["id"] == "qa"
     assert (
         len(reports) == 1 and "fix fix has no resolvable related finding" in reports[0]
     )
@@ -251,15 +247,13 @@ def test_missing_quality_install_reports_to_lead(tmp_path, monkeypatch, missing)
         [row("root", stage="phase"), qa],
         [],
         {"qa-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
-    assert actions == []
-    assert (
-        len(reports) == 1
-        and "atm-bd-orchestration quality-mgr not installed" in reports[0]
+    assert any(
+        "atm-bd-orchestration quality-mgr not installed" in report for report in reports
     )
+    assert actions[0]["id"] == "qa"
 
 
 def test_finding_missing_reviewer_reports_instead_of_dispatch(tmp_path, monkeypatch):
@@ -281,11 +275,10 @@ def test_finding_missing_reviewer_reports_instead_of_dispatch(tmp_path, monkeypa
         [row("root", stage="phase"), qa, fix, finding],
         [],
         {"qa-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
-    assert actions == []
+    assert actions[0]["id"] == "qa"
     assert len(reports) == 1 and "has no reviewer" in reports[0]
 
 
@@ -303,15 +296,13 @@ def test_full_roster_missing_reports_instead_of_dispatch(tmp_path, monkeypatch):
         [row("root", stage="phase"), qa],
         [],
         {"qa-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
-    assert actions == []
-    assert (
-        len(reports) == 1
-        and "atm-bd-orchestration quality-mgr not installed" in reports[0]
+    assert any(
+        "atm-bd-orchestration quality-mgr not installed" in report for report in reports
     )
+    assert actions[0]["id"] == "qa"
 
 
 def test_uncapped_capacity_follows_qa_role_not_agent_name():
@@ -336,7 +327,6 @@ def test_plain_qa_dispatches_without_wave_end_fields():
         [row("root", stage="phase"), qa],
         [],
         {"qa-agent": "qa"},
-        {"plain-qa": True},
         CONFIG,
         cron.template_map(),
     )
@@ -349,17 +339,23 @@ def test_wave_quality_assignee_must_be_a_qa_role_member(tmp_path, monkeypatch):
     install_quality_fixture(tmp_path)
     monkeypatch.chdir(tmp_path)
     qa = row("qa", stage="qa", agent="dev", wave_end_role="quality-wave-review")
-    actions, reports = decide([qa], roles={"dev": "dev", "qa-agent": "qa"})
-    assert actions == []
-    assert len(reports) == 1 and "must have the qa role" in reports[0]
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), qa],
+        [],
+        {"dev": "dev", "qa-agent": "qa"},
+        CONFIG,
+        cron.template_map(),
+    )
+    assert actions[0]["id"] == "qa"
+    assert any("must have the qa role" in report for report in reports)
 
 
 def test_missing_qa_role_reports_to_lead():
     actions, reports = decide(
         [row("qa", stage="qa", agent="someone")], roles={"someone": "dev"}
     )
-    assert actions == []
-    assert len(reports) == 1 and "no roster member has the qa role" in reports[0]
+    assert actions[0]["id"] == "qa"
+    assert any("no roster member has the qa role" in report for report in reports)
 
 
 def test_qa_uses_the_pour_named_reviewer_and_the_normal_task_cap():
@@ -372,17 +368,16 @@ def test_qa_uses_the_pour_named_reviewer_and_the_normal_task_cap():
 
 def test_missing_assignee_is_reported_without_choosing_a_replacement():
     actions, reports = decide([row("a", agent="absent")])
-    assert actions == []
+    assert actions[0]["to"] == "absent"
     assert "absent" in reports[0]
 
 
 def test_held_wave_does_not_stop_unrelated_work_or_consume_a_slot():
     actions, reports = decide(
         [row("a"), row("b"), row("c")],
-        gates={"a": "merge conflict", "b": True, "c": True},
     )
-    assert [a["id"] for a in actions] == ["b", "c"]
-    assert "merge conflict" in reports[0]
+    assert [a["id"] for a in actions] == ["a", "b"]
+    assert not reports
 
 
 def test_blocked_closed_and_subtask_beads_do_not_dispatch():
@@ -403,54 +398,11 @@ def test_missing_task_snapshot_and_closed_phase_do_not_dispatch():
             [row("root", status="closed"), row("a")],
             [],
             {"dev": "dev"},
-            {"a": True},
             CONFIG,
             TEMPLATES,
         )[0]
         == []
     )
-
-
-@pytest.mark.parametrize(
-    "land",
-    [
-        None,
-        {"state": "pending"},
-        {"state": "failing"},
-        {"state": "passing", "head": "old", "top_head": "current"},
-    ],
-)
-def test_land_holds_without_passing_current_top_head(land):
-    actions, reports = decide([row("land", stage="land", agent="other")], land=land)
-    assert actions == []
-    assert "LAND held" in reports[0]
-
-
-def test_next_wave_dev_assigns_with_red_ci_while_only_land_is_held():
-    red_ci = {"state": "failing", "head": "frozen-wave-n", "top_head": "frozen-wave-n"}
-    actions, reports = decide(
-        [row("wave-n-plus-1-dev", wave="n+1"), row("land", stage="land")],
-        land=red_ci,
-    )
-    assert [action["id"] for action in actions] == ["wave-n-plus-1-dev"]
-    assert actions[0]["to"] == "dev"
-    assert len(reports) == 1 and "LAND held" in reports[0]
-
-
-def test_land_passing_current_top_head_assigns_to_lead_and_counts_lead_tasks():
-    land = {
-        "state": "passing",
-        "head": "current",
-        "top_head": "current",
-        "pr_number": 42,
-    }
-    actions, _ = decide([row("land", stage="land", agent="other")], land=land)
-    assert actions[0]["to"] == "lead"
-    assert actions[0]["vars"]["pr_number"] == 42
-    tasks = [
-        {"task_id": str(n), "assignee": "lead", "state": "active"} for n in range(2)
-    ]
-    assert decide([row("land", stage="land")], tasks, land=land)[0] == []
 
 
 def test_inherited_metadata_is_preserved_with_child_overrides_and_worktree_alias():
@@ -571,7 +523,6 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
         },
         lambda _: cache,
         read,
-        lambda rows, config: {v["bead"]["id"]: True for v in rows},
     )
     return native, reads, reply
 
@@ -632,7 +583,6 @@ def test_tick_reports_unconfirmed_before_retrying(tmp_path, monkeypatch):
                 if args[1] == "task"
                 else {"members": [{"name": "dev", "agent_type": "dev"}]}
             ),
-            lambda rows, config: {"work": True},
         )
 
     first = tick()
@@ -678,7 +628,6 @@ def test_tick_performs_real_assignment_preparation(tmp_path, monkeypatch):
             if args[1] == "task"
             else {"members": [{"name": "dev", "agent_type": "dev"}]}
         ),
-        lambda rows, config: {"dev": True},
     )
     assert reply["atm-action"][0]["request"]["task_id"] == "dev"
     assert recorded == [(tmp_path, "dev", "root")]
@@ -716,7 +665,7 @@ def test_prepare_refuses_blocked_bead_before_assigning(tmp_path, monkeypatch):
     ready, errors = REAL_PREPARE(
         [{"id": "dev", "to": "dev"}], native.rows, CONFIG, native
     )
-    assert ready == [] and len(errors) == 1
+    assert [item["id"] for item in ready] == ["dev"] and len(errors) == 1
     assert "blocker" in errors[0] and native.closed == []
 
 
@@ -759,7 +708,7 @@ def test_prepare_routes_review_through_shared_preparation(monkeypatch):
     assignments = [{"id": bid, "to": "dev"} for bid in ("dev", "review", "blocked")]
     rows = [row("dev"), row("review", stage="review"), row("blocked")]
     ready, problems = REAL_PREPARE(assignments, rows, CONFIG, native)
-    assert [a["id"] for a in ready] == ["dev", "review"]
+    assert [a["id"] for a in ready] == ["dev", "review", "blocked"]
     assert [c[1] for c in calls] == ["dev", "review", "blocked"] and len(problems) == 1
     from atm_bd_types import Stage
 
@@ -800,7 +749,6 @@ def test_output_too_large_fails_before_escalations_acknowledged(tmp_path, monkey
         },
         lambda _: Cache("p", native),
         lambda *args: [] if args[1] == "task" else {"members": []},
-        lambda rows, config: {},
     )
     assert edge_by_id("emit.overflow")["to"] == "error"
     assert not acknowledged
@@ -859,7 +807,6 @@ def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatc
         },
         lambda _: Cache("p", native),
         lambda *args: [] if args[1] == "task" else {"members": []},
-        lambda rows, config: {},
     )
     assert edge_by_id("hook.tick")["to"] == "journal"
     assert edge_by_id("journal.ready")["to"] == "phase"
@@ -966,7 +913,6 @@ def test_tick_refreshes_closed_bead_before_deciding(tmp_path, monkeypatch):
         },
         lambda _: Cache("p", native),
         lambda *args: [] if args[1] == "task" else {"members": []},
-        lambda rows, config: {},
     )
     assert calls == [("p", 4)]
     assert native.closed == ["root"]
@@ -1068,54 +1014,11 @@ def test_command_uses_bounded_controlled_io(monkeypatch, returncode, stdout):
     ]
 
 
-def test_wave_gates_fetch_once_and_pass_inherited_branch_base_and_target(monkeypatch):
-    from hexide_git_gate import DispatchGateFacts
-
-    calls = []
-    monkeypatch.setattr(
-        cron.git, "dispatch_gate_fetch", lambda *args, **kwargs: calls.append("fetch")
-    )
-    monkeypatch.setattr(
-        cron.git, "dispatch_gate_worktrees", lambda *args, **kwargs: ("worktree",)
-    )
-
-    def facts(repo, branch, target, base, rows, **kwargs):
-        calls.append((branch, target, base, rows))
-        return DispatchGateFacts(True, True, (), True)
-
-    monkeypatch.setattr(cron.git, "dispatch_gate_facts", facts)
-    rows = [
-        row("feature", stage="feature", branch="wave", base_commit="base"),
-        row("dev", parent="feature", base_commit="base"),
-    ]
-    gates = cron.wave_gates(rows, CONFIG)
-    assert calls.count("fetch") == 1
-    assert calls[1:] == [("wave", "integrate/p", "base", ("worktree",))] * 2
-    assert gates == {"feature": True, "dev": True}
-
-
-def test_wave_gate_fetch_failure_holds_without_running_more_git(monkeypatch):
-    from atm_bd_types import ErrorId, Refusal
-
-    failure = Refusal(ErrorId.GIT_UNAVAILABLE, phase="p", reason="controlled failure")
-    monkeypatch.setattr(
-        cron.git, "dispatch_gate_fetch", lambda *args, **kwargs: failure
-    )
-
-    def unexpected(*args, **kwargs):
-        pytest.fail("no downstream read after fetch failure")
-
-    monkeypatch.setattr(cron.git, "dispatch_gate_worktrees", unexpected)
-    monkeypatch.setattr(cron.git, "dispatch_gate_facts", unexpected)
-    assert "controlled failure" in cron.wave_gates([row("dev")], CONFIG)["dev"]
-
-
 def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
     for name in (
         "phase_cron_impl.py",
         "hexide_cron_support.py",
         "hexide_cron_cache.py",
-        "hexide_git_gate.py",
         "hexide_assignment_retry.py",
         "hexide_qa_roster.py",
         "hexide_assignment_store.py",
@@ -1188,7 +1091,6 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge
     if scenario["caller"] == "missing":
         reply = cron.run({"phase": "p", "team": "t", "hook": "cron.tick"})
         assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
-        assert "caller.identity" in reply["message"]
         return
     if scenario["phase"] in ("closed", "unreadable"):
         rows = [row("root", status="closed")] if scenario["phase"] == "closed" else []
@@ -1213,17 +1115,13 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge
             {"task_id": f"existing-{n}", "assignee": agent, "state": "active"}
             for n in range(2)
         )
-    gates = {"work": True if scenario["gate"] == "pass" else "controlled hold"}
-    land = {"state": scenario["ci"], "head": "current", "top_head": "current"}
     rows = [row("root", stage="phase", status=scenario["phase"]), candidate]
     actions, reports = cron.decide(
         rows,
         tasks,
         {"dev": "dev", "quality-mgr": "qa", "lead": "lead"},
-        gates,
         CONFIG,
         TEMPLATES,
-        land,
     )
     actual = "assign" if actions else "hold" if reports else "skip"
     assert actual == DIAGRAM["outcomes"][edge["to"]]["result"]
@@ -1331,7 +1229,6 @@ def test_ready_fix_bead_dispatches_through_the_dev_assignment_template(
         [row("root", stage="phase"), row("fix", stage="fix")],
         [],
         {"dev": "dev"},
-        {"fix": True},
         CONFIG,
         templates,
     )
@@ -1367,7 +1264,6 @@ def test_review_inherits_reduce_from_phase_when_formula_value_is_empty():
         [row("root", stage="phase"), candidate],
         [],
         {"reviewer": "qa"},
-        {"review": True},
         config,
         cron.template_map(),
     )
@@ -1458,21 +1354,8 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
     ]
     rows = [root, wave, arm, *children]
     roles = {"reviewer": "qa", "quality-mgr": "qa", "architect": "architect"}
-    from types import SimpleNamespace
-
-    seen_branches = []
-    monkeypatch.setattr(cron.git, "dispatch_gate_fetch", lambda *args, **kwargs: None)
-    monkeypatch.setattr(cron.git, "dispatch_gate_worktrees", lambda *args, **kwargs: [])
-
-    def facts(repo, branch, target, base, worktrees, **kwargs):
-        seen_branches.append((branch, base))
-        return SimpleNamespace(blocked_reason=lambda target: None)
-
-    monkeypatch.setattr(cron.git, "dispatch_gate_facts", facts)
-    gates = cron.wave_gates(rows, CONFIG)
-    assert seen_branches.count(("wave", "base")) >= 3
     templates = cron.template_map()
-    actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
+    actions, reports = cron.decide(rows, [], roles, CONFIG, templates)
     assert reports == []
     assert {item["id"] for item in actions} == {
         "hexide_wave_review",
@@ -1494,7 +1377,7 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
         for item in children[:2]
         if item["bead"]["status"] != "closed"
     ]
-    actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
+    actions, reports = cron.decide(rows, [], roles, CONFIG, templates)
     assert reports == []
     if completed == "both":
         assert [(item["id"], item["template"]) for item in actions] == [
@@ -1518,7 +1401,6 @@ def test_wave_end_triage_uses_architect_template():
         [row("root", stage="phase"), candidate],
         [],
         {"architect": "architect"},
-        {"triage": True},
         CONFIG,
         templates,
     )
@@ -1590,46 +1472,6 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
     } == expected
 
 
-@pytest.mark.parametrize(
-    ("base", "found", "expected"),
-    [
-        (
-            "a" * 40,
-            {"a" * 40 + "^{commit}"},
-            ["origin/" + "a" * 40 + "^{commit}", "a" * 40 + "^{commit}"],
-        ),
-        (
-            "wave-base",
-            {"origin/wave-base^{commit}"},
-            ["origin/wave-base^{commit}"],
-        ),
-        ("b" * 40, set(), ["origin/" + "b" * 40 + "^{commit}", "b" * 40 + "^{commit}"]),
-    ],
-)
-def test_merge_gate_resolves_commit_and_remote_branch_base(
-    tmp_path, base, found, expected
-):
-    import subprocess
-
-    calls = []
-
-    def git(args, **kwargs):
-        calls.append(args)
-        if args[1] == "rev-parse":
-            return subprocess.CompletedProcess(
-                args, 0 if args[-1] in found else 1, "", ""
-            )
-        assert args[1] == "merge-tree"
-        return subprocess.CompletedProcess(args, 0, "", "")
-
-    result = cron.git.dispatch_gate_merge_tree(
-        tmp_path, "wave", "integrate", base, phase="p", run=git
-    )
-    assert [args[-1] for args in calls if args[1] == "rev-parse"] == expected
-    assert result.base_branch_exists == bool(found)
-    assert any(args[1] == "merge-tree" for args in calls) == bool(found)
-
-
 def test_cron_binds_authenticated_caller_and_restores_previous_identity(
     tmp_path, monkeypatch
 ):
@@ -1641,193 +1483,10 @@ def test_cron_binds_authenticated_caller_and_restores_previous_identity(
     assert os.environ["ATM_IDENTITY"] == "previous"
 
 
-@pytest.mark.parametrize("top_level", [None, "integration/real"])
-def test_tick_uses_only_top_level_integration_branch(tmp_path, monkeypatch, top_level):
-    monkeypatch.chdir(tmp_path)
-    phase = tmp_path / ".atm-bd/phase-p.toml"
-    phase.parent.mkdir()
-    top = f'integration_branch = "{top_level}"\n' if top_level else ""
-    phase.write_text(
-        'phase-lead = "lead"\n'
-        + top
-        + '[plugin]\nroot = "root"\nintegration_branch = "wrong/plugin"\n'
-    )
-    native = NativeCache([row("root", stage="phase"), row("dev")])
-    from hexide_cron_cache import Cache
-
-    seen = []
-
-    def read(*argv):
-        if argv[1] == "task":
-            return []
-        return {"members": [{"name": "dev", "agent_type": "dev"}]}
-
-    def gates(rows, config):
-        seen.append(config["integration_branch"])
-        return {"dev": True}
-
-    result = cron.run(
-        {
-            "phase": "p",
-            "team": "t",
-            "hook": "cron.tick",
-            "caller": {"identity": "lead"},
-        },
-        lambda _: Cache("p", native),
-        read,
-        gates,
-    )
-    assert result["result"] == "handled"
-    assert seen == [top_level or ""]
-
-
-@pytest.mark.parametrize("target", ["", "   "])
-def test_dispatch_gate_holds_without_integration_branch(tmp_path, target):
-    import subprocess
-    from atm_bd_types import Refusal
-
-    calls = []
-
-    def git(args, **kwargs):
-        calls.append(args)
-        assert args[1] == "rev-parse"
-        return subprocess.CompletedProcess(args, 0, "", "")
-
-    rows = [
-        cron.git.DispatchGateWorktree(path=str(tmp_path), branch="wave", head="abc")
-    ]
-    result = cron.git.dispatch_gate_facts(
-        tmp_path, "wave", target, "a" * 40, rows, phase="p", run=git
-    )
-    assert isinstance(result, Refusal)
-    assert "integration_branch target is missing" in result.message()
-    assert "Set the top-level integration_branch" in result.message()
-    assert all(args[1] != "merge-tree" for args in calls)
-
-
-@pytest.mark.parametrize("stdout", ["", "deadbeef\x00\x00"])
-def test_merge_tree_exit_one_without_files_is_an_error(tmp_path, stdout):
-    import subprocess
-    from atm_bd_types import Refusal
-
-    def git(args, **kwargs):
-        if args[1] == "rev-parse":
-            return subprocess.CompletedProcess(args, 0, "", "")
-        return subprocess.CompletedProcess(
-            args, 1, stdout, "merge-tree: origin/ - not something we can merge"
-        )
-
-    result = cron.git.dispatch_gate_merge_tree(
-        tmp_path, "wave", "integration", "a" * 40, phase="p", run=git
-    )
-    assert isinstance(result, Refusal)
-    assert "without listing files" in result.message()
-
-
-def test_merge_gate_rejects_local_only_branch(tmp_path):
-    import subprocess
-
-    calls = []
-
-    def git(args, **kwargs):
-        calls.append(args)
-        return subprocess.CompletedProcess(args, 1, "", "")
-
-    result = cron.git.dispatch_gate_merge_tree(
-        tmp_path, "wave", "integrate", "local-only", phase="p", run=git
-    )
-    assert result.base_branch_exists is False
-    assert [args[-1] for args in calls] == ["origin/local-only^{commit}"]
-    facts = cron.git.DispatchGateFacts(True, True, (), result.base_branch_exists)
-    assert facts.blocked_reason("integrate") == "base missing (branch or commit)"
-
-
-@pytest.mark.parametrize(
-    "check, expected",
-    [
-        ("SUCCESS", "passing"),
-        ("PENDING", "pending"),
-        ("FAILURE", "failing"),
-        ("", "pending"),
-    ],
-)
-def test_land_facts_read_last_ledger_layer_and_matching_checks(check, expected):
-    from types import SimpleNamespace
-
-    first, last = "a" * 40, "b" * 40
-    ledger = row(
-        "stack",
-        stage="stack",
-        trunk="integrate/p",
-        layers=[
-            {"branch": "wave/1", "head": first, "pr": 7, "base": "integrate/p"},
-            {"branch": "wave/2", "head": last, "pr": 8, "base": "wave/1"},
-        ],
-    )
-    calls = []
-
-    def runner(args, **kwargs):
-        calls.append(args)
-        return SimpleNamespace(
-            returncode=0,
-            stderr="",
-            stdout=json.dumps([check]) if "statusCheckRollup" in args else last,
-        )
-
-    facts = cron.land_facts([ledger], CONFIG, runner)
-    assert facts["state"] == expected
-    assert facts["top_head"] == last
-    assert facts["pr_number"] == 8
-    assert all(args[:4] == ["gh", "pr", "view", "8"] for args in calls)
-    actions, _ = decide([row("land", stage="land", agent="other")], land=facts)
-    assert [a["to"] for a in actions] == (["lead"] if expected == "passing" else [])
-
-
-def test_land_facts_refuse_missing_duplicate_or_moving_ledger():
-    from types import SimpleNamespace
-
-    head = "a" * 40
-    ledger = row(
-        "stack",
-        stage="stack",
-        layers=[{"branch": "wave/1", "head": head, "pr": 1, "base": "main"}],
-    )
-    assert cron.land_facts([], CONFIG) == {}
-    assert cron.land_facts([ledger, ledger], CONFIG) == {}
-    assert cron.land_facts([ledger], {**CONFIG, "integration_branch": ""}) == {}
-    responses = iter([head, '["SUCCESS"]', "b" * 40])
-
-    def runner(*args, **kwargs):
-        return SimpleNamespace(returncode=0, stderr="", stdout=next(responses))
-
-    assert cron.land_facts([ledger], CONFIG, runner) == {}
-
-
 def test_stack_bead_is_not_assigned():
     actions, reports = decide([row("ledger", stage="stack", agent="dev")])
     assert actions == []
     assert reports == []
-
-
-def test_tick_supplies_collected_land_facts_to_assignment(tmp_path, monkeypatch):
-    observed = []
-    facts = {"state": "passing", "head": "head", "top_head": "head", "pr_number": 8}
-
-    def collect(rows, config):
-        observed.append([view["bead"]["id"] for view in rows])
-        return facts
-
-    monkeypatch.setattr(cron, "land_facts", collect)
-    _, _, reply = run(
-        tmp_path,
-        monkeypatch,
-        [row("root", stage="phase"), row("land", stage="land", agent="other")],
-        members=[{"name": "lead", "agent_type": "lead"}],
-    )
-    assert observed == [["root", "land"]]
-    assert reply["result"] == "handled"
-    assert reply["atm-action"][0]["as"] == "lead"
-    assert reply["atm-action"][0]["request"]["to"]["agent"] == "lead"
 
 
 @pytest.mark.parametrize("hook", ["cron.tick", "cron.stop"])
@@ -1847,9 +1506,6 @@ def test_deferred_sync_never_decides_or_acknowledges(tmp_path, monkeypatch, hook
     native.mark_announced = lambda seq: pytest.fail(
         "deferred tick acknowledged escalation"
     )
-    monkeypatch.setattr(
-        cron, "land_facts", lambda *args: pytest.fail("deferred tick read LAND facts")
-    )
 
     def unexpected(*args, **kwargs):
         pytest.fail("deferred tick made a decision or read ATM")
@@ -1857,7 +1513,6 @@ def test_deferred_sync_never_decides_or_acknowledges(tmp_path, monkeypatch, hook
     reply = cron.run(
         {"phase": "p", "team": "t", "hook": hook, "caller": {"identity": "lead"}},
         lambda _: Cache("p", native),
-        unexpected,
         unexpected,
     )
     assert native.calls == [] and native.closed == [] and native.released
@@ -1899,7 +1554,6 @@ def test_refresh_refuses_snapshot_with_missing_ready_base(tmp_path, monkeypatch)
         },
         lambda _: Cache("p", native),
         unexpected,
-        unexpected,
     )
     assert reply["result"] == "pass-through"
     assert "sync deferred" in reply["cron-output"][0]["body"]
@@ -1928,3 +1582,21 @@ def test_refresh_outage_reports_cache_unavailable(tmp_path, monkeypatch):
     assert reply["result"] == "pass-through"
     assert "CACHE_UNAVAILABLE" in reply["cron-output"][0]["body"]
     assert native.calls == [] and native.released
+
+
+def test_ready_land_dispatches_to_lead_without_stack_or_ci():
+    actions, reports = decide(
+        [
+            row(
+                "land",
+                stage="land",
+                agent="other",
+                module=None,
+                paths=None,
+                commands=None,
+                base_commit=None,
+            )
+        ]
+    )
+    assert not reports
+    assert [(item["id"], item["to"]) for item in actions] == [("land", "lead")]

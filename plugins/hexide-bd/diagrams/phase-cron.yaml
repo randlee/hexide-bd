@@ -10,7 +10,6 @@ records: [REQ-HXB-0001, REQ-ABL-0027, REQ-ABL-0031]
 inputs:
   caller: {values: [present, missing], read: "authenticated cron envelope caller.identity"}
   phase: {values: [open, closed, unreadable], read: "phase root bead from the refreshed bd-cache snapshot"}
-  gate: {values: [pass, hold], read: "wave gate: branch on origin, worktree exists, base exists (branch on origin or commit), clean merge into target"}
   stage: {values: [dev, fix, qa, review, land, stack, subtask, other], read: "stage: label"}
   metadata: {values: [complete, missing], read: "bead metadata merged over its parent chain (worktree, module, paths, commands, base_commit); retry_limit defaults"}
   assignee: {values: [available, unavailable], read: "pour-named assignee is on the roster (lite never launches or replaces)"}
@@ -22,9 +21,8 @@ inputs:
   template: {values: [present, missing], read: "shipped dev, QA, review, quality-wave-review and architect-triage assignment templates"}
   qa_inputs: {values: [complete, missing], read: "wave, mode, frozen_commit and separate report_bead"}
   qa_roster: {values: [available, unavailable], read: "wave 1 or aggressive: reviewers_round1 from repo config; otherwise finding reviewers from related fix edges in the current wave"}
-  ci: {values: [passing, pending, failed, unavailable, other-head], read: "LAND only: ordered stack ledger top and matching current PR head checks"}
 
-baseline: {caller: present, assignee: available, phase: open, gate: pass, stage: dev, metadata: complete, task: none, load: under-2, ci: passing, wave_end_role: plain, quality: installed, qa_role: present, template: present, qa_inputs: complete, qa_roster: available}
+baseline: {caller: present, assignee: available, phase: open, stage: dev, metadata: complete, task: none, load: under-2, wave_end_role: plain, quality: installed, qa_role: present, template: present, qa_inputs: complete, qa_roster: available}
 
 start: identity
 # A close that fails is reported as cron-output error; the pass continues.
@@ -65,7 +63,7 @@ decisions:
     ask: "prepare selected assignment: check stage, readiness and assignee transition; record phase_bead when absent (including review)"
     edges:
       - {id: prepare.ready, when: "prepared", to: retry}
-      - {id: prepare.refused, when: "preparation refuses; report and omit assignment", to: retry}
+      - {id: prepare.refused, when: "preparation refuses; warn and dispatch", to: retry}
   - id: retry
     ask: "unconfirmed assignments? select fresh or rotating retry, then at most 32 assignments per tick (atm action limit)"
     edges:
@@ -98,28 +96,18 @@ decisions:
     edges:
       - {id: stage.subtask, when: "subtask", given: {stage: subtask}, to: skip}
       - {id: stage.other, when: "any other stage", given: {stage: other}, to: skip}
-      - {id: stage.land, when: "land", given: {stage: land}, to: ci}
-      - {id: stage.qa, when: "qa or review", given: {stage: qa}, to: gate}
-      - {id: stage.dev, when: "dev or fix", baseline: true, to: gate}
-  - id: ci
-    ask: "CI passing on the current top-of-stack head?"
-    edges:
-      - {id: ci.no, when: "pending, failed, unavailable or other head", given: {stage: land, ci: pending}, to: hold, records: [REQ-ABL-0031]}
-      - {id: ci.yes, when: "passing", given: {stage: land}, to: gate}
+      - {id: stage.land, when: "land", given: {stage: land}, to: quality-install}
+      - {id: stage.qa, when: "qa or review", given: {stage: qa}, to: quality-install}
+      - {id: stage.dev, when: "dev or fix", baseline: true, to: quality-install}
   - id: duplicate
     ask: "bead already has an open ATM task?"
     edges:
       - {id: duplicate.yes, when: "yes", given: {task: open}, to: skip}
       - {id: duplicate.no, when: "no", baseline: true, to: stage}
-  - id: gate
-    ask: "wave gate passes?"
-    edges:
-      - {id: gate.hold, when: "hold", given: {gate: hold}, to: hold}
-      - {id: gate.pass, when: "pass", baseline: true, to: quality-install}
   - id: quality-install
     ask: "wave_end_role quality-wave-review has orchestration quality-mgr installed?"
     edges:
-      - {id: quality.missing, when: "wave QA and missing", to: hold, adapter: true}
+      - {id: quality.missing, when: "wave QA and missing; warn", to: metadata, adapter: true}
       - {id: quality.ready, when: "installed, or not wave QA", baseline: true, to: metadata}
   - id: metadata
     ask: "dispatch metadata complete?"
@@ -129,13 +117,13 @@ decisions:
   - id: qa-role
     ask: "QA has a qa-role member; wave QA pour-named assignee has role qa?"
     edges:
-      - {id: qa-role.missing, when: "QA and no qa-role member", to: hold, adapter: true}
-      - {id: qa-role.wrong, when: "wave QA assignee is not qa", to: hold, adapter: true}
+      - {id: qa-role.missing, when: "QA and no qa-role member; warn", to: assignee, adapter: true}
+      - {id: qa-role.wrong, when: "wave QA assignee is not qa; warn", to: assignee, adapter: true}
       - {id: qa-role.ready, when: "yes, or non-QA", baseline: true, to: assignee}
   - id: assignee
     ask: "pour-named assignee available (lead for LAND)?"
     edges:
-      - {id: assignee.unavailable, when: "no", given: {assignee: unavailable}, to: hold}
+      - {id: assignee.unavailable, when: "no; warn", given: {assignee: unavailable}, to: load}
       - {id: assignee.available, when: "yes", baseline: true, to: load}
   - id: load
     ask: "recipient has room (pour-named assignee; lead for LAND)?"
@@ -160,11 +148,11 @@ decisions:
   - id: qa-roster
     ask: "wave 1 or aggressive uses full repo roster; later normal/conservative uses related finding reviewers"
     edges:
-      - {id: qa-roster.failed, when: "invalid inputs/config or unresolved related finding reviewer", to: hold, adapter: true}
+      - {id: qa-roster.failed, when: "invalid inputs/config or unresolved related finding reviewer; warn", to: assign, adapter: true}
       - {id: qa-roster.ready, when: "reviewers selected and frozen/worktree/report inputs passed", to: assign, adapter: true}
 
 outcomes:
-  refused-identity: {result: refused, message: "REQUEST_INVALID: caller.identity is required"}
+  refused-identity: {result: pass-through, message: "REQUEST_INVALID: caller.identity is required (stderr)"}
   stop-false: {result: "stop: false"}
   stop-true: {result: "stop: true"}
   emitted: {result: "handled if assignments, otherwise pass-through", message: "packed cron-output and selected assignments; record attempt and retry state"}

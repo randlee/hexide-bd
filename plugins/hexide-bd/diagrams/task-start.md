@@ -11,20 +11,20 @@ flowchart TD
   assignee{"bead assignee equals the authenticated caller?"}
   accept["pass-through"]:::ok
   not-applicable["not-applicable"]:::na
-  refused-owner["refused: TASK_NOT_ASSIGNEE"]:::refused
-  refused-read["refused: CACHE_UNAVAILABLE"]:::refused
-  refused-request["refused: REQUEST_INVALID"]:::refused
-  request -->|"no"| refused-request
+  warn-owner["pass-through: TASK_NOT_ASSIGNEE"]:::ok
+  warn-read["pass-through: CACHE_UNAVAILABLE"]:::ok
+  warn-request["pass-through: REQUEST_INVALID"]:::ok
+  request -->|"no"| warn-request
   request -->|"yes"| bead
   bead -->|"not found"| not-applicable
-  bead -->|"read fails"| refused-read
+  bead -->|"read fails"| warn-read
   bead -->|"yes"| route
   route -->|"other phase"| not-applicable
   route -->|"no phase file"| not-applicable
   route -->|"no stage"| not-applicable
   route -->|"yes"| assignee
-  assignee -->|"different"| refused-owner
-  assignee -->|"unassigned"| refused-owner
+  assignee -->|"different"| warn-owner
+  assignee -->|"unassigned"| warn-owner
   assignee -->|"yes"| accept
   classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647
