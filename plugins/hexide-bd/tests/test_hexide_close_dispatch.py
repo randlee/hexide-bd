@@ -9,9 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-SCRIPT = (
-    Path(__file__).parents[1] / "skills/hexide-bd/scripts/hexide_task_close_hook.py"
-)
+SCRIPT = Path(__file__).parents[1] / "task_close_hook.py"
 spec = importlib.util.spec_from_file_location("hexide_owned_close", SCRIPT)
 close = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(close)

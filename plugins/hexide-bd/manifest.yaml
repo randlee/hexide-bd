@@ -34,8 +34,6 @@ artifacts:
     - references/scripts-needed.md
     - references/wave-lifecycle.md
     - skills/hexide-bd/scripts/hexide-close.py
-    - skills/hexide-bd/scripts/hexide_task_close_hook.py
-    - skills/hexide-bd/scripts/profile.toml
   agents:
     - agents/registry.yaml
     - agents/hexide-bd-architect.md

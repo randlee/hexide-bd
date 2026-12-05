@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).parents[1] / "skills/hexide-bd/scripts/hexide_phase_cron.py"
+SCRIPT = Path(__file__).parents[1] / "phase_cron.py"
 sys.path.insert(0, str(SCRIPT.parent))
 spec = importlib.util.spec_from_file_location("hexide_phase_cron", SCRIPT)
 cron = importlib.util.module_from_spec(spec)
@@ -412,7 +412,7 @@ def test_wave_gate_fetch_failure_holds_without_running_more_git(monkeypatch):
 
 def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
     for name in (
-        "hexide_phase_cron.py",
+        "phase_cron.py",
         "hexide_cron_support.py",
         "hexide_cron_cache.py",
         "hexide_git_gate.py",
@@ -421,7 +421,9 @@ def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
             if isinstance(node, ast.FunctionDef):
                 assert node.end_lineno - node.lineno + 1 <= 100, (name, node.name)
             if isinstance(node, ast.ImportFrom):
-                assert node.module != "atm_bd" and not node.module.startswith("atm_bd.")
+                assert node.module != "atm_bd" and not (node.module or "").startswith(
+                    "atm_bd."
+                )
             if isinstance(node, ast.Import):
                 assert all(
                     a.name != "atm_bd" and not a.name.startswith("atm_bd.")

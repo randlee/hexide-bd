@@ -10,6 +10,31 @@ Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd que
 
 The shared phase file contains `phase`, `team` (one team), `[[hooks]]`, `[[cron]]`, optional `external_repo`, and `[plugin]` with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile` (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
 
+```toml
+phase = "example"
+team = "example-team"
+
+[[hooks]]
+name = "task.close"
+module = "hexide_bd.task_close_hook"
+timeout_ms = 2500
+
+[[cron]]
+name = "hexide-dispatch"
+expression = "*/30 * * * * *"
+module = "hexide_bd.phase_cron"
+stop = "atm cron end --phase example"
+
+[plugin]
+profile = "hexide_bd:PhaseProfile"
+root = "example-phase-bead"
+lead = "example-lead"
+integration_branch = "integration/example"
+retry_limit = "10 tries, 1 minute apart"
+```
+
+Replace the example values with the phase’s values.
+
 ## What is read from beads
 
 | Question | Answer from |
@@ -61,7 +86,7 @@ Own cron (hxd-jx4): bottom-up close, then the assignment pass. Hold each ready b
 
 ## Task-close hook
 
-hexide-bd's own dev/fix hook; SSOT `skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml`. It checks closed status and unread/pending-ack inbox counts; determine applicability from registered cwd and bead stage/metadata phase. Accept triggers the cron; no parent-chain walk, next-bead assignment or agent launch/stop. Lead/cron own dispatch and lifetime. QA close passes through.
+hexide-bd's own dev/fix hook; SSOT `diagrams/dev-fix-close.yaml`. It checks closed status and unread/pending-ack inbox counts; determine applicability from registered cwd and bead stage/metadata phase. Accept triggers the cron; no parent-chain walk, next-bead assignment or agent launch/stop. Lead/cron own dispatch and lifetime. QA close passes through.
 
 Before closing its last task, an agent files every known issue as a bead for the architect. No separate clean-up task.
 
@@ -69,10 +94,9 @@ Before closing its last task, an agent files every known issue as a bead for the
 
 | File | Purpose |
 |---|---|
-| `profile.toml` | names the own cron and close hook for atm-bd cron host |
+| Phase TOML | names the Hexide profile, own cron and close hook for atm-bd |
 | own cron | assignment pass |
 | close hook | own dev/fix hook above |
-| `policy.toml` | loader-required; near-empty |
 | templates | brief-pointer assignment message and loader-required close messages |
 
 Implementation status/manual fallbacks: `scripts-needed.md`.

@@ -9,7 +9,10 @@ from typing import Protocol, cast
 
 from atm_bd_types import Action, Assign, Refusal, Report, Status, TaskFact, TaskState
 
-from hexide_cron_cache import CachedBead
+if __package__:
+    from .hexide_cron_cache import CachedBead
+else:
+    from hexide_cron_cache import CachedBead
 
 CRON_TIMEOUT_MS = 30000
 
