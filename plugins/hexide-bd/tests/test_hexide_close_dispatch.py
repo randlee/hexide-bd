@@ -485,3 +485,7 @@ def test_main_repo_defaults_to_registration_cwd_and_honors_external_repo(
     assert main_repo(CONFIG, tmp_path) == tmp_path
     external = SimpleNamespace(external_repo="../code", plugin=CONFIG.plugin)
     assert main_repo(external, tmp_path) == (tmp_path / "../code").resolve()
+
+
+def test_registered_hook_stays_within_the_physical_line_budget():
+    assert len(SCRIPT.read_text().splitlines()) <= 100
