@@ -22,7 +22,7 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | Finding bead | Child of discovering wave (ADR-HXB-0001) | proposal |
 | Phase landing | LandStack → conservative phase review → post-mortem and any integration fixes/re-review → LandPhase; `../../../references/wave-lifecycle.md` | owner |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, first stack layer on integration branch | as run |
-| Wave branch / worktree / formula | `.beads/formulas/<wave>.formula.toml`; `bd mol pour`; `scratch/phase-<x>-<wave>`; `base_commit` = full 40-hex SHA (`git rev-parse HEAD`); one main worktree per wave and touched repo; parallel worktrees per `../../../references/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
+| Wave branch / worktree / formula | `.beads/formulas/hexide-wave.formula.toml.j2`; sc-compose via `atm_bd.compose("pour", ...)`; `scratch/phase-<x>-<wave>`; `base_commit` = full 40-hex SHA (`git rev-parse HEAD`); one main worktree per wave and touched repo; parallel worktrees per `../../../references/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
 | Wave architect | teammate `hex-arch-<wave>` | owner |
 | Dev agent / dev bead assignee (set at pour) | `<level>-<short>-<prefix>`; e.g. `f-types-agt` = fast, module `sc-agent-types`, project bead prefix `agt`; level `f`, `n` or `h`; no wave | owner |
 | Module short name | One `module:<short>` label per module (`sc-agent-types` = `types`) | owner (Rand Q35, 15:45) |
