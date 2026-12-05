@@ -36,7 +36,7 @@ decisions:
       - {id: route.no-stage, when: "no stage: label", given: {route: no-stage}, to: not-applicable}
       - {id: route.no-phase-file, when: "no phase file", given: {route: no-phase-file}, to: not-applicable}
       - {id: route.stage-other, when: "any stage except dev/fix/qa (including review, land and subtask)", given: {route: other-stage}, to: not-applicable}
-      - {id: route.bad-config, when: "phase TOML invalid or unreadable (except FileNotFoundError)", given: {route: bad-config}, to: refused-read}
+      - {id: route.bad-config, when: "phase TOML invalid or unreadable", given: {route: bad-config}, to: refused-read}
       - {id: route.qa, when: "stage:qa", given: {route: qa}, to: not-applicable}
       - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
   - id: outcome

@@ -34,7 +34,7 @@ flowchart TD
   route -->|"no stage: label"| not-applicable
   route -->|"no phase file"| not-applicable
   route -->|"any stage except dev/fix/qa (including review, land and subtask)"| not-applicable
-  route -->|"phase TOML invalid or unreadable (except FileNotFoundError)"| refused-read
+  route -->|"phase TOML invalid or unreadable"| refused-read
   route -->|"stage:qa"| not-applicable
   route -->|"stage:dev or stage:fix"| outcome
   outcome -->|"refused"| claim
