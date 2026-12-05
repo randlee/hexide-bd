@@ -1,0 +1,13 @@
+---
+name: hexide-removal-accounting
+version: 0.1.0
+description: Phase-wide removal outcomes from finding beads
+required_variables:
+  - findings
+---
+| Crate | Estimated | Landed | Kept | Obsolete | Pending |
+| --- | ---: | ---: | ---: | ---: | ---: |
+{% for crate, beads in findings | groupby("metadata.crate") %}
+{% set rows = beads | list %}
+| {{ crate }} | {{ rows | map("attr", "metadata") | map("attr", "lines_saved") | sum }} | {{ rows | selectattr("metadata.removal_status", "equalto", "landed") | map("attr", "metadata") | map("attr", "landed_lines") | sum }} | {{ rows | selectattr("metadata.removal_status", "equalto", "kept") | map("attr", "metadata") | map("attr", "lines_saved") | sum }} | {{ rows | selectattr("metadata.removal_status", "equalto", "obsolete") | map("attr", "metadata") | map("attr", "lines_saved") | sum }} | {{ rows | selectattr("metadata.removal_status", "equalto", "pending") | map("attr", "metadata") | map("attr", "lines_saved") | sum }} |
+{% endfor %}
