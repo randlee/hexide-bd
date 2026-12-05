@@ -1,4 +1,4 @@
-"""Git dispatch facts copied from atm-bd 15aa919; no atm_bd runtime import."""
+"""Git dispatch facts copied from atm-bd b89b9ec; no atm_bd runtime import."""
 
 from __future__ import annotations
 
@@ -128,11 +128,12 @@ def dispatch_gate_merge_tree(
     run: GitRunner = subprocess.run,
 ) -> DispatchGateMerge | Refusal:
     """Check the bead base after origin/worktree checks, then run merge-tree."""
-    if not isinstance(target, str) or not target.strip():
+    if not target or not target.strip():
         return Refusal(
-            ErrorId.GIT_UNAVAILABLE,
+            ErrorId.PHASE_CONFIG_INVALID,
             phase=phase,
-            reason="integration_branch is required for the dispatch gate",
+            cause="integration_branch target is missing",
+            remedy="Set the top-level integration_branch in the phase file, then retry.",
         )
     if not base:
         return DispatchGateMerge(True, False, ())
@@ -181,13 +182,6 @@ def dispatch_gate_merge_tree(
         return result
     if result.returncode == 0:
         return DispatchGateMerge(True, True, ())
-    if not result.stdout.strip():
-        return Refusal(
-            ErrorId.GIT_UNAVAILABLE,
-            phase=phase,
-            reason=result.stderr.strip()
-            or "git merge-tree failed without conflict output",
-        )
     try:
         files, _messages = _conflict_output(result.stdout)
     except (IndexError, ValueError) as error:
@@ -195,6 +189,12 @@ def dispatch_gate_merge_tree(
             ErrorId.GIT_UNAVAILABLE,
             phase=phase,
             reason=f"git merge-tree returned malformed conflict output: {error}",
+        )
+    if not files:
+        return Refusal(
+            ErrorId.GIT_UNAVAILABLE,
+            phase=phase,
+            reason="git merge-tree reported a conflict without listing files; inspect the repository and retry.",
         )
     return DispatchGateMerge(True, True, tuple(sorted(set(files))))
 
