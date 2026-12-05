@@ -48,6 +48,8 @@ Architects restart each wave, reading only files and beads.
 
 ## Wave Lifecycle
 
+At step 6 of the planning transition, start the selected phase from the repository root with `atm-bd start --phase <x>`, using the phase name from `.atm-bd/phase-<x>.toml`. Continue only on exit 0; on failure report stderr and resolve the refusal before dispatch. At phase end, after landing, run `atm-bd stop --phase <x>` from the same root; report and resolve any nonzero exit.
+
 Bead briefs, dispatch and landing: `../../references/wave-lifecycle.md`; phase start/end: `../hexide-bd-planning/references/start-and-transition.md`; release status: `../../references/scripts-needed.md`.
 
 1. **Plan.** Prepare single-module dev briefs (`../../references/dev-bead.md`), within/between-module edges, a Hexide report bead and QA beads blocked by dev beads; modules may have several ordered beads.
