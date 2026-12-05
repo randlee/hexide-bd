@@ -27,7 +27,7 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         "phase": "template-test",
         "team": "template-team",
         "root": "project-phase-template-test",
-        "lead": "phase-lead",
+        "phase_lead": "phase-lead",
         "integration_branch": "integrate/phase-template-test",
     }
     if external_repo is not None:
@@ -60,6 +60,9 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     assert not isinstance(config, Refusal), config
     assert config.phase == values["phase"] and config.team == values["team"]
     assert config.external_repo == external_repo
+    assert config.phase_lead == values["phase_lead"]
+    assert data["phase-lead"] == values["phase_lead"]
+    assert "lead" not in data["plugin"] and "phase-lead" not in data["plugin"]
     context = SimpleNamespace(
         config=config,
         plugin=config.plugin.settings,
@@ -92,8 +95,21 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     ]
     assert config.plugin.settings == {
         "root": values["root"],
-        "lead": values["lead"],
         "integration_branch": values["integration_branch"],
         "retry_limit": values.get("retry_limit", "10 tries, 1 minute apart"),
     }
     assert ("external_repo" in data) == (external_repo is not None)
+
+
+def test_profile_uses_framework_phase_lead():
+    root = {"root": "project-phase"}
+    assert (
+        profile.PhaseProfile().validate(
+            SimpleNamespace(plugin=root, config=SimpleNamespace(phase_lead="lead"))
+        )
+        == []
+    )
+    findings = profile.PhaseProfile().validate(
+        SimpleNamespace(plugin=root, config=SimpleNamespace(phase_lead=" "))
+    )
+    assert [finding.id for finding in findings] == ["missing-phase-lead"]

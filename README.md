@@ -18,7 +18,7 @@ python -m pip install hexide-bd-lite
 atm-bd install hexide-bd-lite
 ```
 
-The wheel depends on `atm-bd>=0.22.0`.
+The wheel depends on `atm-bd>=0.23.0`.
 
 ## Compatibility with atm-bd
 

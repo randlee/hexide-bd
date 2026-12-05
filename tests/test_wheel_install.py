@@ -135,15 +135,17 @@ for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_b
     assert atm._module_path(name).is_file()
 from hexide_bd import PhaseProfile
 profile = PhaseProfile()
-assert [f.id for f in profile.validate(NS(plugin={}))] == ['missing-root', 'missing-lead']
-assert profile.validate(NS(plugin={'root': 'root', 'lead': 'lead'})) == []
+assert [f.id for f in profile.validate(NS(plugin={}, config=NS(phase_lead='lead')))] == ['missing-root']
+assert profile.validate(NS(plugin={'root': 'root'}, config=NS(phase_lead='lead'))) == []
 entry = NS(package='hexide_bd', class_name='PhaseProfile')
-config = NS(plugin=NS(profile=entry, settings={'root': 'root', 'lead': 'lead'}), team='team', phase='p',
+config = NS(plugin=NS(profile=entry, settings={'root': 'root'}), team='team', phase='p', phase_lead='lead',
             hooks=[NS(name=NS(as_str=lambda: 'task.start'), module='hexide_bd.task_start_hook', timeout_ms=2500),
                    NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
             cron=[NS(module='hexide_bd.phase_cron')])
-assert atm.validate_phase(config) is None
-cli.phase.load = lambda *_: config
+assert atm.validate_phase(config, Path.cwd()) is None
+atm.validate_phase_lead = lambda *_: None
+cli.phase.load = lambda *_, **_kwargs: config
+cli.phase.load_identity_for_stop = lambda *_: ("p", "team")
 cli.phase.main_repo = lambda _config, root: root
 cli._check_installed_version = lambda *_args, **_kwargs: None
 cli._validate_beads = lambda *_: None

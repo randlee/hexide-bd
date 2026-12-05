@@ -80,6 +80,7 @@ def test_controlled_install_start_tick_close_review_hold_and_stop(
     (repo / ".atm-bd/phase-scratch.toml").write_text("""
 phase = "scratch"
 team = "scratch-team"
+phase-lead = "lead"
 [[hooks]]
 name = "task.close"
 module = "hexide_bd.task_close_hook"
@@ -92,7 +93,6 @@ stop = "atm cron end --phase scratch"
 [plugin]
 profile = "hexide_bd:PhaseProfile"
 root = "root"
-lead = "lead"
 integration_branch = "integration/scratch"
 """)
     # This controlled plan has a dev bead and the mandatory wave review bead.

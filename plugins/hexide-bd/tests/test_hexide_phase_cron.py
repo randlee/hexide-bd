@@ -17,7 +17,7 @@ spec.loader.exec_module(cron)
 CONFIG = {
     "phase": "p",
     "root": "root",
-    "lead": "lead",
+    "phase-lead": "lead",
     "integration_branch": "integrate/p",
 }
 TEMPLATES = {stage: "dev.xml" for stage in cron.STAGES}
@@ -202,13 +202,14 @@ def test_inherited_metadata_is_preserved_with_child_overrides_and_worktree_alias
     actions, _ = decide(rows)
     values = actions[0]["vars"]
     assert {
-        k: values[k] for k in ("module", "paths", "commands", "worktree_path", "lead")
+        k: values[k]
+        for k in ("module", "paths", "commands", "worktree_path", "phase_lead")
     } == {
         "module": "override",
         "paths": ["src"],
         "commands": "cargo test",
         "worktree_path": "/wave",
-        "lead": "lead",
+        "phase_lead": "lead",
     }
 
 
@@ -257,7 +258,9 @@ class NativeCache:
 def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".atm-bd").mkdir()
-    (tmp_path / ".atm-bd/phase-p.toml").write_text('root = "root"\nlead = "lead"\n')
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
     native = NativeCache(rows, fail)
     from hexide_cron_cache import Cache
 
@@ -519,7 +522,7 @@ def test_assignment_template_map_and_render(stage):
             "--var",
             "base_commit=abc123",
             "--var",
-            "lead=lead",
+            "phase_lead=lead",
         ],
         capture_output=True,
         text=True,
@@ -611,5 +614,5 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
         "task_id": bead_id,
         "worktree_path": "/wave",
         "base_commit": "base",
-        "lead": "lead",
+        "phase_lead": "lead",
     }
