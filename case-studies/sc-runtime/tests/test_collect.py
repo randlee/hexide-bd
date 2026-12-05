@@ -257,6 +257,21 @@ class CollectorTests(unittest.TestCase):
         counts = self.collect()["findings"]
         self.assertEqual(counts["hexide"]["spec-gap"], 0)
 
+    def test_original_wave_and_reviewer_labels_control_attribution(self):
+        beads = [
+            {
+                "id": "run-0m42.8",
+                "labels": ["wave:0", "class:bug", "reviewer:run-qa"],
+                "created_by": "apyr",
+            },
+            {"id": "wave-one", "labels": ["wave:1"]},
+        ]
+        wave0 = collector.finding_counts(beads, 0, False)
+        wave1 = collector.finding_counts(beads, 1, False)
+        self.assertEqual(wave0["quality-mgr"]["real-bug"], 1)
+        self.assertEqual(wave0["hexide"]["real-bug"], 0)
+        self.assertEqual(wave1["quality-mgr"]["real-bug"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

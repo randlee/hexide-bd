@@ -32,7 +32,7 @@
   "findings": {
     "hexide": {
       "real-bug": 0,
-      "spec-gap": 3,
+      "spec-gap": 0,
       "simplification": 0,
       "churn": 0
     },
