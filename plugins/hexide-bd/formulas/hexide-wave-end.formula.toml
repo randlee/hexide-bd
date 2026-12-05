@@ -82,7 +82,7 @@ title = "hexide-wave-triage"
 description = """
 Assignee: {{architect}} (hexide-bd-architect).
 Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
-Consolidate and triage every finding. RBP, ruthless-boundary and service-hardening are adversarial, not record-driven; early findings usually good and hexide-aligned, repeated runs drift into nit-picks; hexide-bd-architect judges each on its merits; never a bead without triage. Reject non-adversarial findings that no record, PRD line or real defect requires, including additions. Never reopen a frozen wave; pour accepted fixes or sprint beads into wave N+1 only.
+Consolidate and triage every finding. RBP, ruthless-boundary and service-hardening are adversarial, not record-driven; early findings usually good and hexide-aligned, repeated runs drift into nit-picks; hexide-bd-architect judges each on its merits; never a bead without triage. Reject non-adversarial findings that no record, PRD line or real defect requires, including additions. Never reopen a frozen wave; pour accepted fixes or sprint beads into wave N+1 only. For each fix, run `bd dep add <fix> <finding> -t related`.
 """
 assignee = "{{architect}}"
 labels = ["stage:review"]
