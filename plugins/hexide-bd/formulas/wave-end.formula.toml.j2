@@ -1,0 +1,92 @@
+---
+name: wave-end
+version: 1.0.0
+description: Hexide wave end, poured at the freeze of wave N. quality-wave-review and hexide-wave-review run in parallel on the frozen head; hexide-wave-triage needs both and turns their findings into wave N+1 fix beads or sprint beads.
+format: toml
+required_variables:
+  - phase
+  - wave
+  - next_wave
+  - mode
+  - frozen_commit
+  - base_commit
+  - worktree
+  - reduce
+  - priority
+---
+{#
+Rand, 5 Dec 2026: one formula pours the DAG
+  quality-wave-review <- hexide-wave-triage -> hexide-wave-review
+qa + hexide findings become next-wave fix or sprint beads.
+
+mode: aggressive | normal | conservative (phase sets it per wave).
+quality-mgr runs its full roster on wave 1 and on every aggressive wave,
+its reduced (fix-verification) roster otherwise. It screens findings for
+ceremony before reporting (ceremony is dropped) and puts blastr results in
+its final report. rust-best-practices, ruthless-boundary-qa and
+rust-service-hardening findings are adversarial: triage reviews each one.
+A frozen wave is never reopened; every fix is a wave N+1 bead.
+#}
+{% set full_roster = (wave | int) == 1 or mode == "aggressive" %}
+formula = "wave-end"
+description = "Wave {{{ wave }}} end of phase {{{ phase }}} at {{{ frozen_commit }}} ({{{ mode }}})."
+version = 1
+type = "workflow"
+
+[[steps]]
+id = "quality-wave-review"
+title = "phase-{{{ phase }}} wave {{{ wave }}}: quality-wave-review at {{{ frozen_commit }}}"
+description = "quality-mgr reviews frozen wave {{{ wave }}} ({{{ base_commit }}}..{{{ frozen_commit }}}) in worktree {{{ worktree }}} with its {% if full_roster %}full{% else %}reduced (fix-verification){% endif %} roster. Screen every finding for ceremony before reporting and drop ceremony findings. The final report lists each agent run with its finding count and includes the blastr results. Do not pour fix beads; hexide-wave-triage does."
+type = "task"
+priority = {{{ priority }}}
+labels = ["phase-{{{ phase }}}", "wave:{{{ wave }}}", "stage:quality-wave-review"]
+
+[steps.metadata]
+role = "quality-wave-review"
+phase = "{{{ phase }}}"
+wave = {{{ wave }}}
+mode = "{{{ mode }}}"
+roster = "{% if full_roster %}full{% else %}reduced{% endif %}"
+ceremony_screen = true
+blastr = true
+frozen_commit = "{{{ frozen_commit }}}"
+base_commit = "{{{ base_commit }}}"
+worktree = "{{{ worktree }}}"
+
+[[steps]]
+id = "hexide-wave-review"
+title = "phase-{{{ phase }}} wave {{{ wave }}}: hexide-wave-review --{{{ mode }}} at {{{ frozen_commit }}}"
+description = "hexide-bd-reviewer --{{{ mode }}} on frozen wave {{{ wave }}} ({{{ base_commit }}}..{{{ frozen_commit }}}) in worktree {{{ worktree }}} at {{{ frozen_commit }}}; reduce = [{% for c in reduce %}{{{ c }}}{% if not loop.last %}, {% endif %}{% endfor %}]. Print the reviewer prompt version first. Report lines removable per crate. Do not pour fix beads; hexide-wave-triage does."
+type = "task"
+priority = {{{ priority }}}
+labels = ["phase-{{{ phase }}}", "wave:{{{ wave }}}", "stage:hexide-wave-review"]
+
+[steps.metadata]
+role = "hexide-wave-review"
+agent = "hexide-bd-reviewer"
+phase = "{{{ phase }}}"
+wave = {{{ wave }}}
+mode = "{{{ mode }}}"
+reduce = [{% for c in reduce %}"{{{ c }}}"{% if not loop.last %}, {% endif %}{% endfor %}]
+frozen_commit = "{{{ frozen_commit }}}"
+base_commit = "{{{ base_commit }}}"
+worktree = "{{{ worktree }}}"
+
+[[steps]]
+id = "hexide-wave-triage"
+title = "phase-{{{ phase }}} wave {{{ wave }}}: hexide-wave-triage into wave {{{ next_wave }}}"
+description = "hexide-bd-architect triages every finding from quality-wave-review and hexide-wave-review: consolidate duplicates; review each rust-best-practices, ruthless-boundary-qa and rust-service-hardening finding (adversarial); reject anything no record, PRD line or real defect requires, findings that add code included. Pour the accepted findings as wave {{{ next_wave }}} fix beads or sprint beads. Wave {{{ wave }}} is never reopened."
+type = "task"
+priority = {{{ priority }}}
+labels = ["phase-{{{ phase }}}", "wave:{{{ wave }}}", "stage:hexide-wave-triage"]
+needs = ["quality-wave-review", "hexide-wave-review"]
+
+[steps.metadata]
+role = "hexide-wave-triage"
+agent = "hexide-bd-architect"
+phase = "{{{ phase }}}"
+wave = {{{ wave }}}
+next_wave = {{{ next_wave }}}
+mode = "{{{ mode }}}"
+frozen_commit = "{{{ frozen_commit }}}"
+adversarial_reviewers = ["rust-best-practices-agent", "ruthless-boundary-qa", "rust-service-hardening-agent"]
