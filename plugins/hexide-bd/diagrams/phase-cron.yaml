@@ -2,7 +2,6 @@
 # One tick. Ready = open AND all blockers closed; beads visited in bead priority order.
 # Only successful parent closes release blockers for this tick. The diagram (flow.md.j2) and the tests read this file.
 # Rulings: arch-ab 5 Dec 21:52 (no crate cap; reviewer named at pour; ~100 lines per function).
-# LAND remains not-built in the live runner: authoritative stack-top/CI source is with Rand.
 # At most 32 assignments per tick (atm action limit), confirmed hex-lead 5 Dec 19:40.
 hook: phase cron tick (every 30 s), hexide-bd cron
 records: [REQ-HXB-0001, REQ-ABL-0027, REQ-ABL-0031]
@@ -12,7 +11,7 @@ inputs:
   caller: {values: [present, missing], read: "authenticated cron envelope caller.identity"}
   phase: {values: [open, closed, unreadable], read: "phase root bead from the refreshed bd-cache snapshot"}
   gate: {values: [pass, hold], read: "wave gate: branch on origin, worktree exists, base exists (branch on origin or commit), clean merge into target"}
-  stage: {values: [dev, fix, qa, review, land, subtask, other], read: "stage: label"}
+  stage: {values: [dev, fix, qa, review, land, stack, subtask, other], read: "stage: label"}
   metadata: {values: [complete, missing], read: "bead metadata merged over its parent chain (worktree, module, paths, commands, base_commit); retry_limit defaults"}
   assignee: {values: [available, unavailable], read: "pour-named assignee is on the roster (lite never launches or replaces)"}
   task: {values: [none, open], read: "open ATM task with id = bead id"}
@@ -23,7 +22,7 @@ inputs:
   template: {values: [present, missing], read: "shipped dev, QA, review, quality-wave-review and architect-triage assignment templates"}
   qa_inputs: {values: [complete, missing], read: "wave, mode, frozen_commit and separate report_bead"}
   qa_roster: {values: [available, unavailable], read: "wave 1 or aggressive: reviewers_round1 from repo config; otherwise finding reviewers from related fix edges in the current wave"}
-  ci: {values: [passing, pending, failed, unavailable, other-head], read: "LAND only: optional current top-head facts in decide(); live run supplies none, so LAND is held not-built"}
+  ci: {values: [passing, pending, failed, unavailable, other-head], read: "LAND only: ordered stack ledger top and matching current PR head checks"}
 
 baseline: {caller: present, assignee: available, phase: open, gate: pass, stage: dev, metadata: complete, task: none, load: under-2, ci: passing, wave_end_role: plain, quality: installed, qa_role: present, template: present, qa_inputs: complete, qa_roster: available}
 
@@ -104,7 +103,6 @@ decisions:
   - id: ci
     ask: "CI passing on the current top-of-stack head?"
     edges:
-      - {id: ci.not-built, when: "live run has no stack-top source; LAND not built", to: hold, adapter: true}
       - {id: ci.no, when: "pending, failed, unavailable or other head", given: {stage: land, ci: pending}, to: hold, records: [REQ-ABL-0031]}
       - {id: ci.yes, when: "passing", given: {stage: land}, to: gate}
   - id: duplicate
