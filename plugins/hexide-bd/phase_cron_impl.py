@@ -181,7 +181,7 @@ def _gate(bead, by_id, gates, roles, config, land):
     return None
 
 
-def _build(bead, context, by_id, config, templates, land, specs):
+def _build(bead, by_id, config, templates, land, specs):
     stage = bead.stage.as_str()
     values = metadata(bead.id, by_id)
     role = values.get("wave_end_role")
@@ -297,7 +297,6 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
     ]
     specs = {}
     actions = cron.assign_pass(
-        cache,
         open_tasks,
         partial(
             _build,
