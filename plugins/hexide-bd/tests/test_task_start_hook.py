@@ -89,3 +89,28 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
         if case["assignee"] == "none":
             assert "assigned to unassigned" in result["message"]
     assert all(args[:2] == ("bd", "show") for args in calls)
+
+
+def test_missing_bd_executable_is_cache_unavailable(tmp_path):
+    def runner(*args, **kwargs):
+        raise FileNotFoundError("bd executable missing")
+
+    reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+    assert "bd executable missing" in reply["message"]
+
+
+def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
+    bead = {"metadata": {"phase": "bo"}, "labels": ["stage:dev"]}
+
+    def runner(args, **kwargs):
+        return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
+
+    def missing_phase(_path):
+        raise FileNotFoundError("phase read failed")
+
+    monkeypatch.setattr(Path, "is_file", missing_phase)
+    reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")

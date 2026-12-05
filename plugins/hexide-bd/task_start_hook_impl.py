@@ -1,6 +1,5 @@
 """Owned start flow (diagrams/task-start.yaml); copied from atm-bd task-start hook."""
 
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -9,21 +8,14 @@ import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 if __package__:
+    from .hexide_hook_io import BeadNotFound, read
     from .hexide_identity import caller_identity
 else:
+    from hexide_hook_io import BeadNotFound, read
     from hexide_identity import caller_identity
 
 # atm-bd validates this literal against the registered phase hook timeout.
 TIMEOUT_MS = 2500
-
-
-def read(*args, cwd=None, runner=subprocess.run):
-    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=2)
-    if result.returncode:
-        if args[0] == "bd" and "no issue" in (result.stderr + result.stdout).lower():
-            raise FileNotFoundError(args[-2])
-        raise RuntimeError(result.stderr or result.stdout)
-    return json.loads(result.stdout)
 
 
 def handle(req, cwd, io=subprocess.run):
@@ -57,7 +49,7 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
     try:
         with caller_identity(req.caller):
             reply = handle(req, (cwd or Path.cwd()).resolve(), runner)
-    except FileNotFoundError:
+    except BeadNotFound:
         reply = Reply.not_applicable()
     except Exception as error:
         reply = Reply.refused(
