@@ -9,6 +9,17 @@ hexide-bd coordinates work through two tools:
 
 The plan is captured as beads, and agents are dispatched from the ready set. Every orchestration decision is read from beads and ATM, never from separate state files.
 
+## Installation
+
+Install the wheel and then its assets into the repository:
+
+```sh
+python -m pip install hexide-bd-lite
+atm-bd install hexide-bd-lite
+```
+
+The wheel depends on `atm-bd>=0.22.0`.
+
 ## Compatibility with atm-bd
 
 hexide-bd runs as a profile of [atm-bd](https://github.com/randlee/atm-bd). A phase selects it with the `profile` line of its phase file, and the standard atm-bd tools work on it unchanged:
