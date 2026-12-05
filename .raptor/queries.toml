@@ -1,9 +1,9 @@
-# Proposed record -> {repo, file, query-text} wrapper; sitr does not load this file.
+# Proposed record -> [{repo, file, query-text}] wrapper; sitr does not load this file.
 # Raw-query API: sc-agent@31ff423d4a1e00d93301cec6f64602f30ddd91c7:crates/sitr/python/sitr/_sitr.pyi
 # Named-query CLI: sc-agent@31ff423d4a1e00d93301cec6f64602f30ddd91c7:crates/sitr/src/cli.rs
 # No sitr config: sc-agent@31ff423d4a1e00d93301cec6f64602f30ddd91c7:docs/sc-agent-config/adr/ADR-SAG-0020.md
 
-[REQ-HXB-0001]
+[[REQ-HXB-0001]]
 repo = "github.com/randlee/hexide-bd"
 file = "plugins/hexide-bd/hexide_cron_support.py"
 query-text = '''
@@ -11,58 +11,34 @@ query-text = '''
  (#eq? @_name "assign_pass"))
 '''
 
-[REQ-HXB-0002]
+[[REQ-HXB-0002]]
 repo = "github.com/randlee/hexide-bd"
 file = "plugins/hexide-bd/task_close_hook.py"
 query-text = '''
-((if_statement) @implementation
- (#match? @implementation "BEAD_NOT_CLOSED"))
+((attribute attribute: (identifier) @_error) @implementation
+ (#eq? @_error "BEAD_NOT_CLOSED"))
 '''
 
-[REQ-HXB-0003]
+[[REQ-HXB-0003]]
 repo = "github.com/randlee/hexide-bd"
 file = "plugins/hexide-bd/task_close_hook.py"
 query-text = '''
-((if_statement) @implementation
- (#match? @implementation "INBOX_NOT_CLEAR"))
+((attribute attribute: (identifier) @_error) @implementation
+ (#eq? @_error "INBOX_NOT_CLEAR"))
 '''
 
-[REQ-HXB-0005]
+[[REQ-HXB-0005]]
+repo = "github.com/randlee/hexide-bd"
+file = "plugins/hexide-bd/task_close_hook.py"
+query-text = '''
+((function_definition name: (identifier) @_name) @implementation
+ (#eq? @_name "handle"))
+'''
+
+[[REQ-HXB-0005]]
 repo = "github.com/randlee/hexide-bd"
 file = "plugins/hexide-bd/phase_cron.py"
 query-text = '''
 ((function_definition name: (identifier) @_name) @implementation
  (#eq? @_name "action"))
-'''
-
-[NFR-HXB-0001]
-repo = "github.com/randlee/hexide-bd"
-file = "plugins/hexide-bd/task_close_hook.py"
-query-text = '''
-(module) @implementation
-'''
-
-[REQ-ABL-0004]
-repo = "github.com/randlee/hexide-bd"
-file = "plugins/hexide-bd/task_close_hook.py"
-query-text = '''
-((if_statement) @implementation
- (#match? @implementation "name != req[.]phase|not path[.]is_file"))
-'''
-
-[REQ-ABL-0006]
-repo = "github.com/randlee/hexide-bd"
-file = "plugins/hexide-bd/task_close_hook.py"
-query-text = '''
-((except_clause) @implementation
- (#match? @implementation "FileNotFoundError|CACHE_UNAVAILABLE"))
-'''
-
-[REQ-ABL-0027]
-repo = "github.com/randlee/hexide-bd"
-file = "plugins/hexide-bd/phase_cron.py"
-query-text = '''
-((call function: (attribute object: (identifier) @_module attribute: (identifier) @_function)) @implementation
- (#eq? @_module "cron")
- (#eq? @_function "close_pass"))
 '''
