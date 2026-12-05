@@ -18,4 +18,4 @@ packages = ["hexide_bd"]
 package-dir = {hexide_bd = "plugins/hexide-bd"}
 
 [tool.setuptools.package-data]
-hexide_bd = ["skills/*/*", "skills/*/references/*", "skills/*/scripts/*", "diagrams/*", "agents/*", "references/*", "formulas/*"]
+hexide_bd = ["skills/*/*", "skills/*/references/*", "skills/*/scripts/*", "diagrams/*", "agents/*", "references/*", "formulas/*", "session/*"]
