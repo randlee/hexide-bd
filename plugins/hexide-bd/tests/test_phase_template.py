@@ -20,16 +20,20 @@ spec.loader.exec_module(profile)
 
 
 @pytest.mark.parametrize("external_repo", [None, '../code "quoted"\\directory'])
+@pytest.mark.parametrize(
+    "integration_branch", [None, "", "integrate/phase-template-test"]
+)
 def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
-    tmp_path, external_repo
+    tmp_path, external_repo, integration_branch
 ):
     values = {
         "phase": "template-test",
         "team": "template-team",
         "root": "project-phase-template-test",
         "phase_lead": "phase-lead",
-        "integration_branch": "integrate/phase-template-test",
     }
+    if integration_branch is not None:
+        values["integration_branch"] = integration_branch
     if external_repo is not None:
         values.update(external_repo=external_repo, retry_limit='3 tries, "slow"')
     template = tmp_path / "phase.toml.j2"
@@ -60,6 +64,9 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     assert not isinstance(config, Refusal), config
     assert config.phase == values["phase"] and config.team == values["team"]
     assert config.external_repo == external_repo
+    assert config.integration_branch == (integration_branch or None)
+    assert data.get("integration_branch") == (integration_branch or None)
+    assert "integration_branch" not in data["plugin"]
     assert config.phase_lead == values["phase_lead"]
     assert data["phase-lead"] == values["phase_lead"]
     assert "lead" not in data["plugin"] and "phase-lead" not in data["plugin"]
@@ -95,7 +102,6 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     ]
     assert config.plugin.settings == {
         "root": values["root"],
-        "integration_branch": values["integration_branch"],
         "retry_limit": values.get("retry_limit", "10 tries, 1 minute apart"),
     }
     assert ("external_repo" in data) == (external_repo is not None)

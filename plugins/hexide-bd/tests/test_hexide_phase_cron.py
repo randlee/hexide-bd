@@ -675,3 +675,84 @@ def test_cron_binds_authenticated_caller_and_restores_previous_identity(
     )
     assert reply["result"] == "handled" and reads
     assert os.environ["ATM_IDENTITY"] == "previous"
+
+
+@pytest.mark.parametrize("top_level", [None, "integration/real"])
+def test_tick_uses_only_top_level_integration_branch(tmp_path, monkeypatch, top_level):
+    monkeypatch.chdir(tmp_path)
+    phase = tmp_path / ".atm-bd/phase-p.toml"
+    phase.parent.mkdir()
+    top = f'integration_branch = "{top_level}"\n' if top_level else ""
+    phase.write_text(
+        'phase-lead = "lead"\n'
+        + top
+        + '[plugin]\nroot = "root"\nintegration_branch = "wrong/plugin"\n'
+    )
+    native = NativeCache([row("root", stage="phase"), row("dev")])
+    from hexide_cron_cache import Cache
+
+    seen = []
+
+    def read(*argv):
+        if argv[1] == "task":
+            return []
+        return {"members": [{"name": "dev", "agent_type": "dev"}]}
+
+    def gates(rows, config):
+        seen.append(config["integration_branch"])
+        return {"dev": True}
+
+    result = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+        read,
+        gates,
+    )
+    assert result["result"] == "handled"
+    assert seen == [top_level or ""]
+
+
+@pytest.mark.parametrize("target", ["", "   "])
+def test_dispatch_gate_holds_without_integration_branch(tmp_path, target):
+    import subprocess
+    from atm_bd_types import Refusal
+
+    calls = []
+
+    def git(args, **kwargs):
+        calls.append(args)
+        assert args[1] == "rev-parse"
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    rows = [
+        cron.git.DispatchGateWorktree(path=str(tmp_path), branch="wave", head="abc")
+    ]
+    result = cron.git.dispatch_gate_facts(
+        tmp_path, "wave", target, "a" * 40, rows, phase="p", run=git
+    )
+    assert isinstance(result, Refusal)
+    assert "integration_branch is required for the dispatch gate" in result.message()
+    assert all(args[1] != "merge-tree" for args in calls)
+
+
+def test_merge_tree_exit_one_without_output_is_an_error(tmp_path):
+    import subprocess
+    from atm_bd_types import Refusal
+
+    def git(args, **kwargs):
+        if args[1] == "rev-parse":
+            return subprocess.CompletedProcess(args, 0, "", "")
+        return subprocess.CompletedProcess(
+            args, 1, "", "merge-tree: origin/ - not something we can merge"
+        )
+
+    result = cron.git.dispatch_gate_merge_tree(
+        tmp_path, "wave", "integration", "a" * 40, phase="p", run=git
+    )
+    assert isinstance(result, Refusal)
+    assert "not something we can merge" in result.message()
