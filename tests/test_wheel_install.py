@@ -81,6 +81,9 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
         for relative in (
             "hexide_identity.py",
             "atm_bd_bootstrap.py",
+            "task_start_hook_impl.py",
+            "task_close_hook_impl.py",
+            "phase_cron_impl.py",
             "task_start_hook.py",
             "diagrams/task-start.yaml",
             "diagrams/task-start.md",

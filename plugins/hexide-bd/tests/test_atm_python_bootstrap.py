@@ -1,4 +1,4 @@
-"""Controlled tests for ATM's cleared-environment Python entry points."""
+"""Controlled tests for ATM's cleared-environment Python launchers."""
 
 import importlib.util
 import json
@@ -21,26 +21,25 @@ def test_missing_interpreter_fails_open_for_hooks_and_reports_cron(
     tmp_path, monkeypatch, capsys
 ):
     monkeypatch.chdir(tmp_path)
-    assert bootstrap.ensure_atm_bd(hook=True) is False
+    bootstrap.launch("task_start_hook_impl.py", hook=True)
     out, err = capsys.readouterr()
     assert json.loads(out) == {"result": "not-applicable"}
     assert "atm-bd install" in err
     with pytest.raises(SystemExit) as exc:
-        bootstrap.ensure_atm_bd(hook=False)
+        bootstrap.launch("phase_cron_impl.py", hook=False)
     assert exc.value.code == 1
     out, err = capsys.readouterr()
     assert not out and "atm-bd install" in err
 
 
-def test_recorded_interpreter_is_used_for_same_entry_and_arguments(
+def test_recorded_interpreter_is_used_for_implementation_and_arguments(
     tmp_path, monkeypatch
 ):
-    record = tmp_path / ".atm-bd/installed.toml"
+    record = tmp_path / ".atm-bd/python"
     record.parent.mkdir()
     interpreter = str(Path(sys.executable).absolute())
-    record.write_text(f"[atm-bd]\npython = {json.dumps(interpreter)}\n")
+    record.write_text(interpreter + "\n")
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(bootstrap.sys, "executable", str(tmp_path / "other-python"))
     monkeypatch.setattr(
         bootstrap.sys, "argv", [str(ROOT / "task_start_hook.py"), "arg"]
     )
@@ -55,30 +54,21 @@ def test_recorded_interpreter_is_used_for_same_entry_and_arguments(
 
     monkeypatch.setattr(bootstrap.os, "execv", execv)
     with pytest.raises(ExecCalled):
-        bootstrap.ensure_atm_bd(hook=True)
+        bootstrap.launch("task_start_hook_impl.py", hook=True)
     assert calls == [
-        (
-            interpreter,
-            [
-                interpreter,
-                str(ROOT / "task_start_hook.py"),
-                "arg",
-            ],
-        )
+        (interpreter, [interpreter, str(ROOT / "task_start_hook_impl.py"), "arg"])
     ]
 
 
 @pytest.mark.parametrize(
     "entry", ["task_start_hook.py", "task_close_hook.py", "phase_cron.py"]
 )
-def test_entrypoint_reexecutes_with_recorded_python_from_cleared_env(tmp_path, entry):
-    record = tmp_path / ".atm-bd/installed.toml"
+def test_entrypoint_runs_with_recorded_python_from_cleared_env(tmp_path, entry):
+    record = tmp_path / ".atm-bd/python"
     record.parent.mkdir()
-    record.write_text(f"[atm-bd]\npython = {json.dumps(sys.executable)}\n")
-    shim = tmp_path / "python3"
-    shim.symlink_to(sys.executable)
+    record.write_text(str(Path(sys.executable).absolute()) + "\n")
     result = subprocess.run(
-        [str(shim), str(ROOT / entry)],
+        [sys.executable, str(ROOT / entry)],
         input="{}",
         text=True,
         capture_output=True,
@@ -87,12 +77,35 @@ def test_entrypoint_reexecutes_with_recorded_python_from_cleared_env(tmp_path, e
         check=True,
     )
     reply = json.loads(result.stdout)
-    if entry == "phase_cron.py":
-        assert (
-            reply["result"] == "pass-through"
-            and reply["cron-output"][0]["kind"] == "error"
-        )
-    else:
-        assert reply["result"] == "refused" and reply["message"].startswith(
-            "REQUEST_INVALID:"
-        )
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("REQUEST_INVALID:")
+
+
+@pytest.mark.parametrize(
+    "entry", ["task_start_hook.py", "task_close_hook.py", "phase_cron.py"]
+)
+def test_launcher_works_with_old_system_python(tmp_path, entry):
+    system_python = Path("/usr/bin/python3")
+    if not system_python.exists():
+        pytest.skip("system Python is unavailable")
+    version = subprocess.run(
+        [str(system_python), "-c", "import sys; print(sys.version_info[:2])"],
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
+    if version.strip() not in ("(3, 8)", "(3, 9)", "(3, 10)"):
+        pytest.skip("system Python is not 3.8-3.10")
+    record = tmp_path / ".atm-bd/python"
+    record.parent.mkdir()
+    record.write_text(str(Path(sys.executable).absolute()) + "\n")
+    result = subprocess.run(
+        [str(system_python), str(ROOT / entry)],
+        input="{}",
+        text=True,
+        capture_output=True,
+        cwd=tmp_path,
+        env={"PATH": os.defpath},
+        check=True,
+    )
+    assert json.loads(result.stdout)["result"] == "refused"
