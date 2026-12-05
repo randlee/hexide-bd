@@ -464,7 +464,31 @@ def test_prepare_refuses_blocked_bead_before_assigning(tmp_path, monkeypatch):
     assert "blocker" in errors[0] and native.closed == []
 
 
-def test_prepare_routes_supported_and_review_without_relabel(monkeypatch):
+def test_review_stage_is_decoded_and_prepared(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from atm_bd_types import Stage
+    from hexide_cron_cache import Cache
+    import hexide_prepare_assignment as prepare_module
+
+    monkeypatch.setitem(
+        sys.modules, "bd_cache_rs", SimpleNamespace(CacheError=RuntimeError)
+    )
+    recorded = []
+    monkeypatch.setattr(
+        prepare_module, "record_phase", lambda *args: recorded.append(args)
+    )
+    monkeypatch.chdir(tmp_path)
+    native = NativeCache([row("review", stage="review", agent="reviewer")])
+    assert Cache("p", native).list()[0].stage == Stage.REVIEW
+    ready, errors = REAL_PREPARE(
+        [{"id": "review", "to": "reviewer"}], native.rows, CONFIG, native
+    )
+    assert ready == [{"id": "review", "to": "reviewer"}] and errors == []
+    assert recorded == [(tmp_path, "review", "root")]
+    assert edge_by_id("prepare.ready")["to"] == "retry"
+
+
+def test_prepare_routes_review_through_shared_preparation(monkeypatch):
     from types import SimpleNamespace
 
     native = object()
@@ -480,7 +504,10 @@ def test_prepare_routes_supported_and_review_without_relabel(monkeypatch):
     rows = [row("dev"), row("review", stage="review"), row("blocked")]
     ready, problems = REAL_PREPARE(assignments, rows, CONFIG, native)
     assert [a["id"] for a in ready] == ["dev", "review"]
-    assert [c[1] for c in calls] == ["dev", "blocked"] and len(problems) == 1
+    assert [c[1] for c in calls] == ["dev", "review", "blocked"] and len(problems) == 1
+    from atm_bd_types import Stage
+
+    assert Stage.REVIEW in calls[1][4]
     assert edge_by_id("prepare.ready")["to"] == "retry"
     assert edge_by_id("prepare.refused")["to"] == "retry"
 

@@ -10,7 +10,7 @@ flowchart TD
   hook{"cron hook?"}
   journal{"drain journal, collect escalations, then sync phase cache"}
   stop-check{"sync and read phase root; any pending writes?"}
-  prepare{"prepare selected assignment: check readiness and record phase; review uses existing path pending upstream Review stage"}
+  prepare{"prepare selected assignment: check readiness and record phase, including review"}
   retry{"unconfirmed assignments?"}
   emit{"pack cron output within ATM limits; report escalations then mark announced"}
   phase{"phase root open?"}
@@ -39,7 +39,7 @@ flowchart TD
   stop-check -->|"pending #gt; 0"| stop-false
   stop-check -->|"no pending and root closed"| stop-true
   stop-check -->|"no pending and root open, or read fails"| stop-false
-  prepare -->|"prepared or review"| retry
+  prepare -->|"prepared"| retry
   prepare -->|"preparation refuses; report and omit assignment"| retry
   retry -->|"fresh assignments proceed"| emit
   retry -->|"attempt not confirmed; report and hold for this tick"| emit

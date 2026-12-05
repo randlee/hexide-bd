@@ -164,11 +164,7 @@ def _gate(bead, by_id, gates, roles, config, land):
 
 
 def _build(bead, context, by_id, config, templates, land, specs):
-    stage = (
-        "review"
-        if "stage:review" in by_id[bead.id].get("labels", [])
-        else bead.stage.as_str()
-    )
+    stage = bead.stage.as_str()
     template = templates.get(stage)
     if not template and stage in ("qa", "review"):
         # QA/review are not built until arch-ab supplies the assignment template source.
@@ -226,13 +222,7 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
         replace(b, assignee=config["phase-lead"]) if b.stage == Stage.LAND else b
         for b in beads
     ]
-    eligible = {
-        b.id
-        for b in beads
-        if b.stage.as_str() in STAGES
-        or ("stage:review" in by_id[b.id].get("labels", []))
-    }
-    # Stage.OTHER represents review in the published enum; preserve its label for the builder.
+    eligible = {b.id for b in beads if b.stage.as_str() in STAGES}
     open_tasks = [
         TaskFact(
             t["task_id"],
@@ -401,10 +391,8 @@ def select_attempts(assignments, name):
 def prepare_assignments(assignments, rows, config, native):
     from atm_bd_types import Stage
 
-    stages = {view["bead"]["id"]: view["bead"].get("labels", []) for view in rows}
-    supported = frozenset({Stage.DEV, Stage.FIX, Stage.QA, Stage.LAND})
-    pending = [a for a in assignments if "stage:review" not in stages[a["id"]]]
-    if not pending:
+    supported = frozenset({Stage.DEV, Stage.FIX, Stage.QA, Stage.LAND, Stage.REVIEW})
+    if not assignments:
         return assignments, []
     store = CacheStore(native, config["phase"])
     phase = SimpleNamespace(
@@ -413,10 +401,6 @@ def prepare_assignments(assignments, rows, config, native):
     owner = SimpleNamespace(phase=phase, repo_root=Path.cwd())
     ready, problems = [], []
     for item in assignments:
-        # Upstream Stage::Review is pending; keep review on Hexide's existing path.
-        if "stage:review" in stages[item["id"]]:
-            ready.append(item)
-            continue
         result = prepare_assignment(
             store, owner, item["id"], item["to"], config["phase-lead"], stages=supported
         )

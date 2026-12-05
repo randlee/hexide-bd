@@ -46,9 +46,9 @@ decisions:
       - {id: stop.closed, when: "no pending and root closed", to: stop-true, adapter: true}
       - {id: stop.open, when: "no pending and root open, or read fails", to: stop-false, adapter: true}
   - id: prepare
-    ask: "prepare selected assignment: check readiness and record phase; review uses existing path pending upstream Review stage"
+    ask: "prepare selected assignment: check readiness and record phase, including review"
     edges:
-      - {id: prepare.ready, when: "prepared or review", to: retry}
+      - {id: prepare.ready, when: "prepared", to: retry}
       - {id: prepare.refused, when: "preparation refuses; report and omit assignment", to: retry}
   - id: retry
     ask: "unconfirmed assignments?"
