@@ -1003,7 +1003,10 @@ def test_failed_parent_close_does_not_release_blocked_work(tmp_path, monkeypatch
 @pytest.mark.parametrize("hook", ["cron.stop", "cron.tick"])
 def test_stop_and_closed_phase_never_read_atm_or_dispatch(tmp_path, monkeypatch, hook):
     native, reads, reply = run(
-        tmp_path, monkeypatch, [row("root", status="closed")], hook=hook
+        tmp_path,
+        monkeypatch,
+        [row("root", status="closed"), row("ready-fix", stage="fix", parent="root")],
+        hook=hook,
     )
     expected = {"stop": True} if hook == "cron.stop" else {"result": "pass-through"}
     assert reply == expected and reads == [] and native.released
@@ -1300,7 +1303,24 @@ def test_assignment_template_map_and_render(stage, tmp_path):
         assert "wave-lifecycle.md" in result.stdout
 
 
-def test_ready_fix_bead_dispatches_through_the_dev_assignment_template():
+def test_tick_selection_limits_actions_without_losing_deferred_fresh_work(
+    tmp_path, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    assignments = [
+        {"id": f"work-{n:02}", "to": "dev", "template": "dev.xml"} for n in range(40)
+    ]
+    selected, state = cron.select_attempts(assignments, "p")
+    assert selected == assignments[:32]
+    assert state[-1] == {item["id"] for item in selected}
+    confirmed = assignments[32:]
+    later, _ = cron.select_attempts(confirmed, "p")
+    assert later == confirmed  # Work beyond the ATM bound is still eligible next pass.
+
+
+def test_ready_fix_bead_dispatches_through_the_dev_assignment_template(
+    tmp_path, monkeypatch
+):
     templates = cron.template_map()
     actions, reports = cron.decide(
         [row("root", stage="phase"), row("fix", stage="fix")],
@@ -1318,6 +1338,17 @@ def test_ready_fix_bead_dispatches_through_the_dev_assignment_template():
     assert action["command"] == "task.assign"
     assert (
         bytes(action["request"]["message_source"]["Template"]["raw_file_bytes"])
+        == Path(templates["dev"]).read_bytes()
+    )
+    _, _, reply = run(
+        tmp_path, monkeypatch, [row("root", stage="phase"), row("fix", stage="fix")]
+    )
+    assert reply["result"] == "handled"
+    assert len(reply["atm-action"]) == 1
+    request = reply["atm-action"][0]["request"]
+    assert request["task_id"] == "fix" and request["to"]["agent"] == "dev"
+    assert (
+        bytes(request["message_source"]["Template"]["raw_file_bytes"])
         == Path(templates["dev"]).read_bytes()
     )
 
@@ -1340,7 +1371,10 @@ def test_review_inherits_reduce_from_phase_when_formula_value_is_empty():
     assert actions[0]["vars"]["mode"] == "aggressive"
 
 
-def test_formula_children_inherit_wave_metadata_and_triage_waits(tmp_path, monkeypatch):
+@pytest.mark.parametrize("completed", ["review", "qa", "both"])
+def test_formula_children_inherit_wave_metadata_and_triage_waits(
+    tmp_path, monkeypatch, completed
+):
     import tomllib
 
     formula = tomllib.loads(
@@ -1445,14 +1479,23 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(tmp_path, monke
         review["vars"]["report_bead"] == "findings"
         and review["vars"]["worktree_path"] == "/wave"
     )
-    for item in children[:2]:
-        item["bead"]["status"] = "closed"
-    children[2]["blocked"] = []
+    for item, role in zip(children[:2], ("review", "qa")):
+        if completed in (role, "both"):
+            item["bead"]["status"] = "closed"
+    children[2]["blocked"] = [
+        item["bead"]["id"]
+        for item in children[:2]
+        if item["bead"]["status"] != "closed"
+    ]
     actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
     assert reports == []
-    assert [(item["id"], item["template"]) for item in actions] == [
-        ("hexide-wave-triage", templates["architect-triage"])
-    ]
+    if completed == "both":
+        assert [(item["id"], item["template"]) for item in actions] == [
+            ("hexide-wave-triage", templates["architect-triage"])
+        ]
+    else:
+        assert {item["id"] for item in actions} == set(children[2]["blocked"])
+        assert all(item["id"] != "hexide-wave-triage" for item in actions)
 
 
 def test_wave_end_triage_uses_architect_template():

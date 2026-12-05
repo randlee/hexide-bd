@@ -87,6 +87,10 @@ def execute(
         bead["labels"] = ["stage:review"]
     if scenario["route"] == "other-phase":
         bead["metadata"]["phase"] = "other"
+    if scenario["route"] == "no-stage":
+        bead["labels"] = []
+    if scenario["route"] == "no-phase-file":
+        phase_exists = False
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir(exist_ok=True)
     if phase_exists:
@@ -147,7 +151,7 @@ def test_terminal_edges_match_the_diagram(tmp_path, edge, monkeypatch):
         }
 
 
-@pytest.mark.parametrize("metadata_phase", [None, "other"])
+@pytest.mark.parametrize("metadata_phase", [None, "other", "../bo", "/bo"])
 def test_missing_or_other_metadata_phase_never_falls_back_to_request_phase(
     tmp_path, metadata_phase
 ):
@@ -192,13 +196,17 @@ def test_hook_line_budget_and_import_surface():
             )
 
 
-@pytest.mark.parametrize("claimed", [False, True])
-def test_cancelled_edge_releases_or_refuses_the_callers_claim(tmp_path, claimed):
+@pytest.mark.parametrize("status", ["open", "in_progress", "hooked", "closed"])
+@pytest.mark.parametrize("assignee", ["caller", "other", "none"])
+def test_cancelled_edge_releases_or_refuses_the_callers_claim(
+    tmp_path, status, assignee
+):
+    claimed = status in ("in_progress", "hooked") and assignee == "caller"
     edge = EDGE_BY_ID["outcome.cancelled"]
     overrides = {
         **edge["given"],
-        "bead": "hooked" if claimed else "open",
-        "claim": "caller" if claimed else "none",
+        "bead": status,
+        "claim": assignee,
     }
     reply, calls = execute(tmp_path, overrides)
     target = "refused-claimed" if claimed else "accept-give-back"
@@ -206,6 +214,7 @@ def test_cancelled_edge_releases_or_refuses_the_callers_claim(tmp_path, claimed)
     assert reply["result"] == expected["result"]
     if claimed:
         assert reply["message"].startswith(expected["error"].split()[0] + ":")
+    assert "atm-action" not in reply
     assert calls == [("bd", "show", "bo-3", "--json")]
 
 
