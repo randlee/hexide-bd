@@ -62,6 +62,30 @@ def _escalation_output(item):
     return {"kind": "error", "body": f"[cache] ({item['bead']}) {error}: {reason}"}
 
 
+def _pack_output(items):
+    """Preserve report text while meeting ATM's 32-item, 65536-byte limits."""
+    if len(items) <= 32 and all(
+        0 < len(item["body"].encode("utf-8")) <= 65536 for item in items
+    ):
+        return items
+    result = []
+    for kind in ("message", "error"):
+        remaining = "\n\n".join(
+            item["body"] for item in items if item["kind"] == kind
+        ).encode("utf-8")
+        while remaining:
+            body = remaining[:65536].decode("utf-8", errors="ignore")
+            if not body:
+                raise ValueError("Fix empty cron output and retry.")
+            result.append({"kind": kind, "body": body})
+            remaining = remaining[len(body.encode("utf-8")) :]
+    if len(result) > 32:
+        raise ValueError(
+            "Reduce cron output to at most 32 messages of 65536 bytes, then retry."
+        )
+    return result
+
+
 def metadata(bead_id, rows):
     chain, seen = [], set()
     while bead_id in rows and bead_id not in seen:
@@ -374,7 +398,7 @@ def _run(
             output = [_escalation_output(item) for item in escalations]
             reply = {"result": "pass-through"}
             if output:
-                reply["cron-output"] = output
+                reply["cron-output"] = _pack_output(output)
             for item in escalations:
                 store.cache.native.mark_announced(item["seq"])
             return reply
@@ -409,7 +433,7 @@ def _run(
         if assignments:
             reply["atm-action"] = [action(a, envelope, config) for a in assignments]
         if output:
-            reply["cron-output"] = output
+            reply["cron-output"] = _pack_output(output)
         for item in escalations:
             store.cache.native.mark_announced(item["seq"])
         return reply

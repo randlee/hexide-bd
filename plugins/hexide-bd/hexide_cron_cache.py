@@ -83,6 +83,7 @@ class Cache:
             )
         ):
             return False
+        cache_error = import_module("bd_cache_rs").CacheError
         try:
             self.cache.refresh([item["bead"]], 4)
             if self.cache.get(item["bead"])["row"]["bead"]["status"] != "closed":
@@ -91,7 +92,7 @@ class Cache:
                 item["seq"], "start superseded by closed bead", item["actor"]
             )
             return True
-        except Exception:  # Native cache errors also leave the escalation unresolved.
+        except (cache_error, KeyError, TypeError, ValueError, OSError, RuntimeError):
             return False
 
     def journal_tick(self):

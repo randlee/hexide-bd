@@ -310,6 +310,44 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
     return native, reads, reply
 
 
+def test_output_packing_preserves_unicode_and_bounds():
+    items = [{"kind": "error", "body": "é" * 10000} for _ in range(33)]
+    packed = cron._pack_output(items)
+    assert len(packed) <= 32
+    assert all(0 < len(item["body"].encode("utf-8")) <= 65536 for item in packed)
+    assert "".join(item["body"] for item in packed) == "\n\n".join(
+        item["body"] for item in items
+    )
+
+
+def test_output_too_large_fails_before_escalations_acknowledged(tmp_path, monkeypatch):
+    native = NativeCache([row("root", stage="phase")])
+    item = {"phase": "p", "bead": "x", "seq": 3, "last_error": "x" * (33 * 65536)}
+    native.unannounced_escalations = lambda: [item]
+    acknowledged = []
+    native.mark_announced = acknowledged.append
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    reply = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+        lambda *args: [] if args[1] == "task" else {"members": []},
+        lambda rows, config: {},
+    )
+    assert not acknowledged
+    assert "at most 32" in reply["cron-output"][0]["body"]
+
+
 def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatch):
     native = NativeCache([row("root", stage="phase")])
     calls = []
