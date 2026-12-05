@@ -4,9 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from atm_bd_types import Refusal, Stage
-
-LITE_STAGES = frozenset({Stage.DEV, Stage.FIX, Stage.QA, Stage.LAND})
+from atm_bd_types import Refusal
 
 
 def run_command(args, root):
@@ -29,9 +27,7 @@ def record_phase(root: Path, bead_id: str, phase_root: str) -> None:
         )
 
 
-def prepare_assignment(
-    beads, owner, task_id, agent, caller, *, stages: frozenset[Stage] = LITE_STAGES
-):
+def prepare_assignment(beads, owner, task_id, agent, caller, *, stages):
     """Apply the shared task.assign checks and guarded bead writes."""
     from atm_bd_types import AssignTransition as Transition
     from atm_bd_types import BeadPatch, ErrorId
@@ -45,8 +41,6 @@ def prepare_assignment(
         return False
     if agent is None:
         return Refusal(ErrorId.REQUEST_INVALID, field="assignee")
-    if caller != phase.phase_lead:
-        return Refusal(ErrorId.ASSIGN_NOT_LEAD, lead=phase.phase_lead)
     if bead.open_blockers:
         return Refusal(ErrorId.BEAD_NOT_READY, bead=bead.id, ids=bead.open_blockers)
 

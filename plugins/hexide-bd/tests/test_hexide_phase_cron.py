@@ -653,6 +653,32 @@ def test_prepare_records_phase_through_real_cache_store(tmp_path, monkeypatch):
     assert recorded == [(tmp_path, "dev", "root")]
 
 
+def test_assignment_preparation_preserves_guarded_write(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import hexide_prepare_assignment as prepare_module
+
+    monkeypatch.setitem(
+        sys.modules, "bd_cache_rs", SimpleNamespace(CacheError=RuntimeError)
+    )
+    monkeypatch.setattr(prepare_module, "record_phase", lambda *args: None)
+    native = NativeCache([row("dev", agent=None)])
+    writes = []
+    native.write = lambda *args: writes.append(args)
+    ready, errors = REAL_PREPARE(
+        [{"id": "dev", "to": "dev"}], native.rows, CONFIG, native
+    )
+    assert ready == [{"id": "dev", "to": "dev"}] and not errors
+    bead_id, operation, args, guard, token, actor = writes[0]
+    assert (bead_id, operation, args, guard, actor) == (
+        "dev",
+        "update",
+        {"assignee": "dev"},
+        {"status": "open", "assignee": ""},
+        "lead",
+    )
+    assert token
+
+
 def test_prepare_refuses_blocked_bead_before_assigning(tmp_path, monkeypatch):
     from types import SimpleNamespace
     import hexide_prepare_assignment as prepare_module
