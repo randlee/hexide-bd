@@ -873,7 +873,7 @@ def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
                     assert all(a.asname is None for a in node.names)
                 else:
                     assert not (node.module or "").startswith("atm_bd.")
-                assert node.module != "atm_bd_types._native"
+                assert not (node.module or "").startswith("atm_bd_types._")
             if isinstance(node, ast.Import):
                 assert all(
                     a.name != "atm_bd"
