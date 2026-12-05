@@ -8,7 +8,19 @@ The cron assigns only current-wave `bd ready` beads (ADR-HXB-0001; dispatch poli
 
 Commit, close and report per `dev-assignment.xml.j2` and `../agents/hexide-bd-dev.md`; status: `scripts-needed.md`.
 
-Requests for lower modules go to the lead and architect; never edit a lower module (`requests.md`). After dev, the lead commits unowned workspace root files, `Cargo.lock`, boundaries and CI; the worktree must be clean and pass CI before the lead opens and links the layer’s PR (`sc-gh-stack`). After all wave work, freeze per ADR-HXB-0001; QA covers each bead against its finding, lint, tests and task completion; `hexide-bd-reviewer` reviews touched modules in parallel. File findings as beads and send both results to the architect for the next wave.
+Requests for lower modules go to the lead and architect; never edit a lower module (`requests.md`). After dev, the lead commits unowned workspace root files, `Cargo.lock`, boundaries and CI; the worktree must be clean and pass CI before the lead opens and links the layer’s PR (`sc-gh-stack`). After all wave work, freeze per ADR-HXB-0001. At freeze, cut wave N+1 stacked on the frozen head and dispatch it at once: devs never wait on CI or reviews, and every available dev works whenever a ready bead exists.
+
+Wave end, in parallel on the frozen head:
+- `hexide-bd-reviewer`, in the mode the phase sets for the wave (`--aggressive` early waves, `--normal` middle, `--conservative` final), with `reduce` = the phase's largest crates; it reports lines removable per crate.
+- quality-mgr with its usual roster. It runs the ceremony screen on its findings before reporting and drops ceremony findings; its final report includes the blastr results.
+
+`hexide-bd-architect` triages all findings, consolidates duplicates, rejects anything no record, PRD line or real defect requires (findings that add code included), and pours fix beads into wave N+1. A frozen wave is never reopened: every fix, a red CI included, is a wave N+1 bead.
+
+## Planning and workspace rules
+
+- The phase plan includes every removal from existing hexide review results that applies to the phase's crates; review results become beads, never only report files.
+- Main checkouts stay on `develop`, up to date. All branch work happens in worktrees; a reviewer works in a worktree at the commit under review.
+- Agents and skills are installed into every harness folder (`.claude`, `.codex`, `.cursor`).
 
 ## Phase landing
 
