@@ -236,6 +236,17 @@ class CollectorTests(unittest.TestCase):
         self.fixtures["message"]["final"] = False
         self.assertEqual(self.collect()["findings"]["fixed"], 1)
 
+    def test_class_bug_and_named_reviewers_map_to_approved_buckets(self):
+        self.fixtures["beads"] = [
+            {"id": name, "labels": ["wave:0", "class:bug", f"reviewer:{name}"]}
+            for name in ("run-qa", "apyr", "pyr-trace", "runs-independent")
+        ]
+        # Alias and canonical labels on the same finding still count once.
+        self.fixtures["beads"][1]["labels"] += ["class:real-bug", "reviewer:hexide"]
+        counts = self.collect()["findings"]
+        self.assertEqual(counts["quality-mgr"]["real-bug"], 1)
+        self.assertEqual(counts["hexide"]["real-bug"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()
