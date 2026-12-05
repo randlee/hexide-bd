@@ -740,11 +740,13 @@ def test_dispatch_gate_holds_without_integration_branch(tmp_path, target):
         tmp_path, "wave", target, "a" * 40, rows, phase="p", run=git
     )
     assert isinstance(result, Refusal)
-    assert "integration_branch is required for the dispatch gate" in result.message()
+    assert "integration_branch target is missing" in result.message()
+    assert "Set the top-level integration_branch" in result.message()
     assert all(args[1] != "merge-tree" for args in calls)
 
 
-def test_merge_tree_exit_one_without_output_is_an_error(tmp_path):
+@pytest.mark.parametrize("stdout", ["", "deadbeef\x00\x00"])
+def test_merge_tree_exit_one_without_files_is_an_error(tmp_path, stdout):
     import subprocess
     from atm_bd_types import Refusal
 
@@ -752,14 +754,14 @@ def test_merge_tree_exit_one_without_output_is_an_error(tmp_path):
         if args[1] == "rev-parse":
             return subprocess.CompletedProcess(args, 0, "", "")
         return subprocess.CompletedProcess(
-            args, 1, "", "merge-tree: origin/ - not something we can merge"
+            args, 1, stdout, "merge-tree: origin/ - not something we can merge"
         )
 
     result = cron.git.dispatch_gate_merge_tree(
         tmp_path, "wave", "integration", "a" * 40, phase="p", run=git
     )
     assert isinstance(result, Refusal)
-    assert "not something we can merge" in result.message()
+    assert "without listing files" in result.message()
 
 
 def test_merge_gate_rejects_local_only_branch(tmp_path):
