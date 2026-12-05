@@ -165,7 +165,11 @@ def _gate(bead, by_id, gates, roles, config, land):
 
 def _build(bead, context, by_id, config, templates, land, specs):
     stage = bead.stage.as_str()
-    template = templates.get(stage)
+    values = metadata(bead.id, by_id)
+    template_key = (
+        "architect-triage" if values.get("wave_end_role") == "triage" else stage
+    )
+    template = templates.get(template_key)
     if not template and stage in ("qa", "review"):
         # QA/review are not built until arch-ab supplies the assignment template source.
         return Report(
@@ -182,12 +186,15 @@ def _build(bead, context, by_id, config, templates, land, specs):
             f"{bead.id}: {stage} assignment template unavailable",
         )
     values = {
-        **metadata(bead.id, by_id),
+        **values,
         "task_id": bead.id,
         "phase_lead": config["phase-lead"],
         "phase": config["phase"],
     }
     values["worktree_path"] = values["worktree"]
+    values.setdefault("mode", "normal")
+    if not values.get("reduce"):
+        values["reduce"] = config.get("reduce", [])
     values["retry_limit"] = config.get("retry_limit", "10 tries, 1 minute apart")
     if stage == "land":
         values.update(land)
@@ -339,7 +346,7 @@ def wave_gates(rows, config):
 def template_map(root=None):
     root = root or Path(__file__).parent / "references"
     result = {}
-    for stage in STAGES:
+    for stage in STAGES | {"architect-triage"}:
         filename = (
             "dev-assignment.xml.j2"
             if stage in ("dev", "fix")

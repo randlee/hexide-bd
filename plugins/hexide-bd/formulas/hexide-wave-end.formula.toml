@@ -1,0 +1,81 @@
+formula = "hexide-wave-end"
+description = "Review and triage a frozen wave before pouring fixes into the next wave."
+version = 2
+type = "workflow"
+
+[vars.mode]
+description = "Review mode"
+required = true
+enum = ["aggressive", "normal", "conservative"]
+
+[vars.reduce]
+description = "Largest crates and reduction targets from plugin.reduce in the phase file"
+default = ""
+
+[vars.base_commit]
+description = "Wave base commit"
+required = true
+
+[vars.frozen_commit]
+description = "Frozen wave commit"
+required = true
+
+[vars.report_bead]
+description = "Separate parent bead for wave review and QA findings"
+required = true
+
+[vars.reviewer]
+description = "Pour-named hexide-bd-reviewer"
+required = true
+
+[vars.architect]
+description = "Pour-named hexide-bd-architect"
+required = true
+
+[[steps]]
+id = "hexide-wave-review"
+title = "hexide-wave-review"
+description = """
+Assignee: {{reviewer}} (hexide-bd-reviewer).
+Review mode: {{mode}}. Reduce (largest crates and targets from phase): {{reduce}}.
+Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
+"""
+assignee = "{{reviewer}}"
+labels = ["stage:review"]
+[steps.metadata]
+mode = "{{mode}}"
+reduce = "{{reduce}}"
+base_commit = "{{base_commit}}"
+frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"
+
+[[steps]]
+id = "quality-wave-review"
+title = "quality-wave-review"
+description = """
+Assignee: quality-mgr. Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
+Screen every finding for ceremony and drop ceremony before reporting; include blastr results in the final report.
+"""
+assignee = "quality-mgr"
+labels = ["stage:qa"]
+[steps.metadata]
+base_commit = "{{base_commit}}"
+frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"
+
+[[steps]]
+id = "hexide-wave-triage"
+title = "hexide-wave-triage"
+description = """
+Assignee: {{architect}} (hexide-bd-architect).
+Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
+Consolidate reviewer and quality-mgr findings; pour accepted fixes or sprint beads into wave N+1.
+"""
+assignee = "{{architect}}"
+labels = ["stage:review"]
+needs = ["hexide-wave-review", "quality-wave-review"]
+[steps.metadata]
+wave_end_role = "triage"
+base_commit = "{{base_commit}}"
+frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"

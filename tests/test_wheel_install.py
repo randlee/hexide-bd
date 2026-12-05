@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "plugins" / "hexide-bd"
-ASSET_KINDS = ("skills", "agents", "references", "diagrams")
+ASSET_KINDS = ("skills", "agents", "references", "diagrams", "formulas")
 
 
 def expected_assets(root):

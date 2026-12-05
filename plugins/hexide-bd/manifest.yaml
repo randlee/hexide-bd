@@ -28,6 +28,7 @@ artifacts:
     - references/dev-assignment.xml.j2
     - references/qa-assignment.xml.j2
     - references/review-assignment.xml.j2
+    - references/architect-triage-assignment.xml.j2
     - references/land-assignment.xml.j2
     - references/dev-bead.md
     - references/hexide-sprint-plan-guidelines.md
