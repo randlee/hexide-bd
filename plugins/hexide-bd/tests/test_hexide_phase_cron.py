@@ -254,7 +254,7 @@ class NativeCache:
         self.released = True
 
 
-def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick"):
+def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".atm-bd").mkdir()
     (tmp_path / ".atm-bd/phase-p.toml").write_text('root = "root"\nlead = "lead"\n')
@@ -269,7 +269,11 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick"):
         return (
             []
             if argv[1] == "task"
-            else {"members": [{"name": "dev", "agent_type": "dev"}]}
+            else {
+                "members": members
+                if members is not None
+                else [{"name": "dev", "agent_type": "dev"}]
+            }
         )
 
     reply = cron.run(
@@ -567,3 +571,45 @@ def test_dispatch_has_no_unsourced_per_tick_assignment_limit():
     actions, reports = decide(rows, roles={f"dev-{n}": "dev" for n in range(40)})
     assert reports == []
     assert [a["id"] for a in actions] == [f"work-{n:02d}" for n in range(40)]
+
+
+@pytest.mark.parametrize("stage", ["qa", "review"])
+def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
+    tmp_path, monkeypatch, stage
+):
+    reviewer = "pour-named-reviewer"
+    bead_id = f"ready-{stage}"
+    native, reads, reply = run(
+        tmp_path,
+        monkeypatch,
+        [
+            row("root", stage="phase"),
+            row(bead_id, stage=stage, agent=reviewer, parent="root"),
+        ],
+        members=[{"name": reviewer, "agent_type": "qa"}],
+    )
+    assert reply["result"] == "handled" and "cron-output" not in reply
+    assert native.calls == ["p"] and native.closed == [] and native.released
+    assert reads == [
+        ("atm", "task", "list", "--all", "--team", "t", "--json"),
+        ("atm", "members", "--team", "t", "--json"),
+    ]
+    [action] = reply["atm-action"]
+    template = SCRIPT.parent / "references" / f"{stage}-assignment.xml.j2"
+    assert Path(cron.template_map()[stage]) == template
+    assert action["command"] == "task.assign" and action["as"] == "lead"
+    request = action["request"]
+    assert request["task_id"] == bead_id
+    assert request["to"] == {"agent": reviewer, "team": "t"}
+    source = request["message_source"]["Template"]
+    assert source["canonical_template_path"] == str(template.resolve())
+    assert bytes(source["raw_file_bytes"]) == template.read_bytes()
+    frontmatter = yaml.safe_load(template.read_text().split("---", 2)[1])
+    values = source["var_file_values"]
+    assert all(values.get(name) for name in frontmatter["required_variables"])
+    assert {name: values[name] for name in frontmatter["required_variables"]} == {
+        "task_id": bead_id,
+        "worktree_path": "/wave",
+        "base_commit": "base",
+        "lead": "lead",
+    }
