@@ -3,7 +3,7 @@
 Lite ships its profile, assignment template and legacy close scripts. Own close hook: `skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml`. hxd-lyl tracks the legacy hook rebuild.
 - hxd-lyl: legacy dispatch requires crate-feature parent and `hexide-lite` label; it also rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
 
-- Hexide has no loadable `PhaseProfile` yet: `atm-bd start` cannot start it. Until it exists, register the phase hooks and own cron (hxd-jx4) by hand for the phase-file team with repository-root `--cwd`; remove them by hand at phase end. Until the own cron (hxd-jx4) lands, the lead dispatches, checks CI and lands by hand.
+- Hexide has no loadable `PhaseProfile` yet: `atm-bd start` cannot start it. Until it exists, register the phase hooks and, once available, own cron (hxd-jx4) by hand for the phase-file team with repository-root `--cwd`; remove them by hand at phase end. Until the own cron (hxd-jx4) lands, the lead dispatches, checks CI and lands by hand.
 - Wave formula `.beads/formulas/<wave>.formula.toml` unwritten: pour by hand with `branch`, `worktree` and the mandatory review bead (`hexide-sprint-plan-guidelines.md`); set `base_commit` at wave start.
 - atm_bd shared git gate unreleased: lead checks branch on origin, worktree exists, clean merge before dispatch.
 
