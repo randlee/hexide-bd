@@ -2,14 +2,14 @@
 # One tick. Ready = open AND all blockers closed; beads visited in bead priority order.
 # Only successful parent closes release blockers for this tick. The diagram (flow.md.j2) and the tests read this file.
 # Rulings: arch-ab 5 Dec 21:52 (no crate cap; reviewer named at pour; ~100 lines per function).
-# Open with Rand: Q47 cache refresh ownership and the authoritative LAND stack-top/CI source.
+# Open with Rand: the authoritative LAND stack-top/CI source.
 hook: phase cron tick (every 30 s), hexide-bd cron
 records: [REQ-HXB-0001, REQ-ABL-0027, REQ-ABL-0031]
 
 # What the tick reads. Tests fake each one.
 inputs:
   caller: {values: [present, missing], read: "authenticated cron envelope caller.identity"}
-  phase: {values: [open, closed, unreadable], read: "phase root bead from the bd-cache snapshot (no refresh; Q47 open)"}
+  phase: {values: [open, closed, unreadable], read: "phase root bead from the refreshed bd-cache snapshot"}
   gate: {values: [pass, hold], read: "wave gate: branch on origin, worktree exists, base exists (branch on origin or commit), clean merge into target"}
   stage: {values: [dev, fix, qa, review, land, subtask, other], read: "stage: label"}
   metadata: {values: [complete, missing], read: "bead metadata merged over its parent chain (worktree, module, paths, commands, base_commit); retry_limit defaults"}
@@ -28,12 +28,33 @@ decisions:
     ask: "authenticated caller identity present?"
     edges:
       - {id: identity.missing, when: "no", given: {caller: missing}, to: refused-identity}
-      - {id: identity.present, when: "yes", baseline: true, to: phase}
+      - {id: identity.present, when: "yes", baseline: true, to: hook}
+  - id: hook
+    ask: "cron hook?"
+    edges:
+      - {id: hook.tick, when: "cron.tick", baseline: true, to: journal}
+      - {id: hook.stop, when: "cron.stop", to: stop-check}
+  - id: journal
+    ask: "drain journal, collect escalations, then sync phase cache"
+    edges:
+      - {id: journal.failed, when: "drain or sync fails", to: error, adapter: true}
+      - {id: journal.ready, when: "drained and synced", baseline: true, to: phase}
+  - id: stop-check
+    ask: "sync and read phase root; any pending writes?"
+    edges:
+      - {id: stop.pending, when: "pending > 0", to: stop-false, adapter: true}
+      - {id: stop.closed, when: "no pending and root closed", to: stop-true, adapter: true}
+      - {id: stop.open, when: "no pending and root open, or read fails", to: stop-false, adapter: true}
+  - id: emit
+    ask: "pack cron output within ATM limits; report escalations then mark announced"
+    edges:
+      - {id: emit.packed, when: "packed successfully; acknowledge escalations", to: emitted, adapter: true}
+      - {id: emit.overflow, when: "packing exceeds limits; leave escalations unannounced", to: error, adapter: true}
   - id: phase
     ask: "phase root open?"
     edges:
       - {id: phase.unreadable, when: "root missing, or cache/ATM read fails", given: {phase: unreadable}, to: error}
-      - {id: phase.closed, when: "closed", given: {phase: closed}, to: stop}
+      - {id: phase.closed, when: "closed", given: {phase: closed}, to: emit}
       - {id: phase.open, when: "open", baseline: true, to: close-pass}
   - id: close-pass
     ask: "bottom-up close of parents whose children are all closed and with no open blockers (never leaves)"
@@ -81,8 +102,10 @@ decisions:
 
 outcomes:
   refused-identity: {result: refused, message: "caller.identity is required"}
-  stop: {result: pass-through, message: "no dispatch; the cron.stop hook reports stop"}
+  stop-false: {result: "stop: false"}
+  stop-true: {result: "stop: true"}
+  emitted: {result: pass-through, message: "packed cron-output and any assignments"}
   error: {result: pass-through, message: "cron-output error"}
-  skip: {result: skip}
-  hold: {result: hold, message: "report to lead"}
-  assign: {result: assign, actions: ["atm task assign <assignee> --task-id <bead>"]}
+  skip: {result: skip, next: emit, next_when: "after the pass"}
+  hold: {result: hold, message: "report to lead", next: emit, next_when: "after the pass"}
+  assign: {result: assign, next: emit, next_when: "after the pass", actions: ["atm task assign <assignee> --task-id <bead>"]}
