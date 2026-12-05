@@ -2,13 +2,16 @@
 
 import importlib.util
 import json
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
 SCRIPT = Path(__file__).parents[1] / "task_start_hook.py"
+sys.path.insert(0, str(SCRIPT.parent))
 spec = importlib.util.spec_from_file_location("hexide_start", SCRIPT)
 hook = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hook)
@@ -48,7 +51,8 @@ def request():
 
 
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
-def test_terminal_edge(tmp_path, edge):
+def test_terminal_edge(tmp_path, edge, monkeypatch):
+    monkeypatch.setenv("ATM_IDENTITY", "previous")
     case = {**DIAGRAM["baseline"], **edge.get("given", {})}
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
@@ -65,6 +69,7 @@ def test_terminal_edge(tmp_path, edge):
     calls = []
 
     def run(args, **kwargs):
+        assert os.environ.get("ATM_IDENTITY") == "dev"
         calls.append(args)
         if case["bead"] == "missing":
             return subprocess.CompletedProcess(args, 1, "", "no issue found")
@@ -74,6 +79,7 @@ def test_terminal_edge(tmp_path, edge):
 
     payload = "{}" if case["request"] == "malformed" else json.dumps(request())
     result = json.loads(hook.run(payload, tmp_path, run))
+    assert os.environ["ATM_IDENTITY"] == "previous"
     expected = DIAGRAM["outcomes"][edge["to"]]
     assert result["result"] == expected["result"]
     if "error" in expected:

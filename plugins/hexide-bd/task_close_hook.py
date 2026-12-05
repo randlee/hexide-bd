@@ -8,6 +8,11 @@ from pathlib import Path
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
+if __package__:
+    from .hexide_identity import caller_identity
+else:
+    from hexide_identity import caller_identity
+
 TIMEOUT_MS = 2500
 
 
@@ -44,10 +49,8 @@ def handle(req, envelope, cwd, io=subprocess.run):
     config = tomllib.loads(path.read_text())
     outcome = envelope["request"]["task_op"]["outcome"]
     if outcome in ("refused", "cancelled"):
-        if (
-            bead.get("status") in ("in_progress", "hooked")
-            and bead.get("assignee") == req.caller
-        ):
+        claimed = bead.get("status") in ("in_progress", "hooked")
+        if claimed and bead.get("assignee") == req.caller:
             return Reply.refused(Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id))
         return Reply.pass_through()
     evidence = req.fix_evidence()
@@ -58,8 +61,9 @@ def handle(req, envelope, cwd, io=subprocess.run):
         return Reply.refused(refusal)
     if bead.get("status") != "closed":
         return Reply.refused(Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id))
+    caller = f"{req.caller}@{envelope['team']}"
     counts = [
-        read("atm", "list", req.caller, selector, "--json", cwd=cwd, runner=io)["count"]
+        read("atm", "list", caller, selector, "--json", cwd=cwd, runner=io)["count"]
         for selector in ("--unread", "--pending-ack")
     ]
     if counts != [0, 0]:
@@ -75,11 +79,14 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
         stdin = sys.stdin.read() if stdin is None else stdin
         req = types.HookRequest.parse(stdin)
         if isinstance(req, Refusal):
-            return req_reply(req)
+            return Reply.refused(req).to_json(types.Hook.TASK_CLOSE)
     except Exception as error:
-        return req_reply(Refusal(E.REQUEST_INVALID, field="request", cause=str(error)))
+        failure = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
+        return Reply.refused(failure).to_json(types.Hook.TASK_CLOSE)
     try:
-        reply = handle(req, json.loads(stdin), (cwd or Path.cwd()).resolve(), runner)
+        root = (cwd or Path.cwd()).resolve()
+        with caller_identity(req.caller):
+            reply = handle(req, json.loads(stdin), root, runner)
     except FileNotFoundError:
         reply = Reply.not_applicable()
     except Exception as error:
@@ -87,10 +94,6 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
             Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
         )
     return reply.to_json(types.Hook.TASK_CLOSE)
-
-
-def req_reply(refusal):
-    return Reply.refused(refusal).to_json(types.Hook.TASK_CLOSE)
 
 
 if __name__ == "__main__":

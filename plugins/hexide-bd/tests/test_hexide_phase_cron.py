@@ -3,6 +3,7 @@
 import ast
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -268,6 +269,7 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
     reads = []
 
     def read(*argv):
+        assert os.environ.get("ATM_IDENTITY") == "tick-caller"
         reads.append(argv)
         return (
             []
@@ -280,7 +282,12 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
         )
 
     reply = cron.run(
-        {"phase": "p", "team": "t", "hook": hook},
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": hook,
+            "caller": {"identity": "tick-caller"},
+        },
         lambda _: cache,
         read,
         lambda rows, config: {v["bead"]["id"]: True for v in rows},
@@ -455,6 +462,11 @@ TERMINAL_EDGES = [
 @pytest.mark.parametrize("edge", TERMINAL_EDGES, ids=lambda edge: edge["id"])
 def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge):
     scenario = {**DIAGRAM["baseline"], **edge.get("given", {})}
+    if scenario["caller"] == "missing":
+        reply = cron.run({"phase": "p", "team": "t", "hook": "cron.tick"})
+        assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
+        assert "caller.identity" in reply["message"]
+        return
     if scenario["phase"] in ("closed", "unreadable"):
         rows = [row("root", status="closed")] if scenario["phase"] == "closed" else []
         native, reads, reply = run(tmp_path, monkeypatch, rows)
@@ -652,3 +664,14 @@ def test_merge_gate_resolves_commit_and_remote_branch_base(
     assert [args[-1] for args in calls if args[1] == "rev-parse"] == expected
     assert result.base_branch_exists == bool(found)
     assert any(args[1] == "merge-tree" for args in calls) == bool(found)
+
+
+def test_cron_binds_authenticated_caller_and_restores_previous_identity(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("ATM_IDENTITY", "previous")
+    native, reads, reply = run(
+        tmp_path, monkeypatch, [row("root", stage="phase"), row("dev")]
+    )
+    assert reply["result"] == "handled" and reads
+    assert os.environ["ATM_IDENTITY"] == "previous"
