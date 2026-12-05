@@ -105,7 +105,6 @@ class Cache:
                 if item.get("phase") == self.phase
                 and not self._resolve_obsolete_start(item)
             ]
-            self.cache.sync(self.phase, 4)
             return escalations
         except Exception as error:
             return self._refusal(

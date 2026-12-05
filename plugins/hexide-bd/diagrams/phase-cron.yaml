@@ -45,6 +45,7 @@ decisions:
     ask: "drain journal, collect escalations, then sync phase cache"
     edges:
       - {id: journal.failed, when: "drain or sync fails", to: error, adapter: true}
+      - {id: journal.deferred, when: "sync deferred; retry next tick", to: deferred, adapter: true}
       - {id: journal.ready, when: "drained and synced", baseline: true, to: phase}
   - id: stop-check
     ask: "sync and read phase root; any pending writes?"
@@ -167,6 +168,7 @@ outcomes:
   stop-false: {result: "stop: false"}
   stop-true: {result: "stop: true"}
   emitted: {result: "handled if assignments, otherwise pass-through", message: "packed cron-output and selected assignments; record attempt and retry state"}
+  deferred: {result: pass-through, message: "cache sync deferred; next tick retries"}
   error: {result: pass-through, message: "cron-output error"}
   skip: {result: skip, next: prepare, next_when: "after the pass"}
   hold: {result: hold, message: "report to lead", next: prepare, next_when: "after the pass"}

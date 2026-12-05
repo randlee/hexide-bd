@@ -622,6 +622,27 @@ def finish_tick(
     return reply
 
 
+def refresh_phase(cache, name, hook):
+    from atm_bd import refresh
+
+    fresh = refresh(cache.cache, name, 4)
+    if isinstance(fresh, Refusal):
+        raise RuntimeError(fresh.message())
+    if fresh:
+        return None
+    if hook == "cron.stop":
+        return {"stop": False}
+    return {
+        "result": "pass-through",
+        "cron-output": [
+            {
+                "kind": "message",
+                "body": "cache sync deferred after 4s; no decisions this tick; next tick retries",
+            }
+        ],
+    }
+
+
 def _run(
     envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates
 ):
@@ -642,15 +663,15 @@ def _run(
         cache = cache_factory(name)
         if isinstance(cache, Refusal):
             raise RuntimeError(cache.message())
-        escalations = []
-        store = None
-        if envelope["hook"] == "cron.stop":
-            cache.cache.sync(name, 4)
-        else:
+        escalations, store = [], None
+        if envelope["hook"] != "cron.stop":
             store = cache
             escalations = cache.journal_tick()
             if isinstance(escalations, Refusal):
                 raise RuntimeError(escalations.message())
+        deferred = refresh_phase(cache, name, envelope["hook"])
+        if deferred is not None:
+            return deferred
         cache.cache = Snapshot(cache.cache, name)
         rows = copy.deepcopy(cache.cache.reply["rows"])
         root = next(
