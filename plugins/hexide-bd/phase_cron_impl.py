@@ -16,6 +16,7 @@ if __package__:
     from .hexide_identity import caller_identity
     from .hexide_cron_cache import Cache
     from . import hexide_assignment_retry as retry
+    from . import hexide_qa_roster as qa_roster
     from .hexide_prepare_assignment import prepare_assignment
     from .hexide_assignment_store import CacheStore
 else:
@@ -24,6 +25,7 @@ else:
     from hexide_identity import caller_identity
     from hexide_cron_cache import Cache
     import hexide_assignment_retry as retry
+    import hexide_qa_roster as qa_roster
     from hexide_prepare_assignment import prepare_assignment
     from hexide_assignment_store import CacheStore
 from atm_bd_types import (
@@ -141,6 +143,14 @@ def _gate(bead, by_id, gates, roles, config, land):
             f"{bid}: wave gate holds: {gates.get(bid, 'facts unavailable')}",
         )
     values = metadata(bid, by_id)
+    if values.get(
+        "wave_end_role"
+    ) == "quality-wave-review" and not qa_roster.quality_installed(
+        Path(config.get("external_repo") or Path.cwd())
+    ):
+        return Report(
+            bid, "lead", bid, "atm-bd-orchestration quality-mgr not installed"
+        )
     missing = [
         key
         for key in ("worktree", "module", "paths", "commands", "base_commit")
@@ -152,6 +162,20 @@ def _gate(bead, by_id, gates, roles, config, land):
             "lead",
             bid,
             f"{bid}: missing dispatch metadata {', '.join(missing)}; ask the lead",
+        )
+    if bead.stage == Stage.QA and "qa" not in roles.values():
+        return Report(
+            bid, "lead", bid, f"{bid}: no roster member has the qa role; ask the lead"
+        )
+    if (
+        values.get("wave_end_role") == "quality-wave-review"
+        and roles.get(bead.assignee) != "qa"
+    ):
+        return Report(
+            bid,
+            "lead",
+            bid,
+            f"{bid}: wave quality assignee must have the qa role; ask the lead",
         )
     if bead.assignee not in roles:
         return Report(
@@ -166,8 +190,13 @@ def _gate(bead, by_id, gates, roles, config, land):
 def _build(bead, context, by_id, config, templates, land, specs):
     stage = bead.stage.as_str()
     values = metadata(bead.id, by_id)
+    role = values.get("wave_end_role")
     template_key = (
-        "architect-triage" if values.get("wave_end_role") == "triage" else stage
+        "architect-triage"
+        if role == "triage"
+        else "quality-wave-review"
+        if role == "quality-wave-review"
+        else stage
     )
     template = templates.get(template_key)
     if not template and stage in ("qa", "review"):
@@ -191,6 +220,38 @@ def _build(bead, context, by_id, config, templates, land, specs):
         "phase_lead": config["phase-lead"],
         "phase": config["phase"],
     }
+    if stage == "qa" and role == "quality-wave-review":
+        missing_qa = [
+            key
+            for key in ("wave", "mode", "frozen_commit", "report_bead")
+            if not values.get(key)
+        ]
+        if missing_qa:
+            return Report(
+                bead.id,
+                "lead",
+                bead.id,
+                f"QA assignment missing {', '.join(missing_qa)}",
+            )
+        try:
+            wave, mode = values["wave"], values["mode"]
+            full = (
+                qa_roster.repo_reviewers(
+                    Path(config.get("external_repo") or Path.cwd())
+                )
+                if int(wave) == 1 or mode == "aggressive"
+                else []
+            )
+            filers = (
+                qa_roster.filing_reviewers(by_id, wave, metadata, bead.id)
+                if int(wave) != 1 and mode != "aggressive"
+                else []
+            )
+            values["reviewers"] = qa_roster.select_reviewers(wave, mode, full, filers)
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            return Report(
+                bead.id, "lead", bead.id, f"QA reviewer roster unavailable: {error}"
+            )
     values["worktree_path"] = values["worktree"]
     values.setdefault("mode", "normal")
     if not values.get("reduce"):
@@ -240,10 +301,6 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
         for t in tasks
         if t.get("state") != "complete"
     ]
-    roles = {
-        name: "quality-mgr" if name == "quality-mgr" else role
-        for name, role in roles.items()
-    }
     specs = {}
     actions = cron.assign_pass(
         cache,
@@ -257,7 +314,7 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
             specs=specs,
         ),
         beads=beads,
-        uncapped_roles={"quality-mgr"},
+        uncapped_roles={"qa"},
         agent_roles=roles,
         gate_assign=lambda b: (
             _gate(b, by_id, gates, roles, config, land)
@@ -346,7 +403,7 @@ def wave_gates(rows, config):
 def template_map(root=None):
     root = root or Path(__file__).parent / "references"
     result = {}
-    for stage in STAGES | {"architect-triage"}:
+    for stage in STAGES | {"architect-triage", "quality-wave-review"}:
         filename = (
             "dev-assignment.xml.j2"
             if stage in ("dev", "fix")

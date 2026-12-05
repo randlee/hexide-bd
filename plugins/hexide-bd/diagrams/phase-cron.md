@@ -65,7 +65,7 @@ flowchart TD
   assignee -->|"no"| hold
   assignee -->|"yes"| load
   load -->|"2 or more open tasks"| skip
-  load -->|"quality-mgr"| assign
+  load -->|"qa role"| assign
   load -->|"fewer than 2"| assign
   assign -->|"after the pass"| prepare
   hold -->|"after the pass"| prepare

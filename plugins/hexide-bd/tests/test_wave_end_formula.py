@@ -26,7 +26,7 @@ def test_formula_declares_review_qa_and_dependent_triage():
     ]
     assert steps["hexide-wave-review"]["metadata"]["reduce"] == "{{reduce}}"
     assert steps["hexide-wave-review"]["metadata"]["mode"] == "{{mode}}"
-    assert steps["quality-wave-review"]["assignee"] == "quality-mgr"
+    assert steps["quality-wave-review"]["assignee"] == "{{quality}}"
     assert steps["hexide-wave-triage"]["metadata"]["wave_end_role"] == "triage"
     assert all(
         "{{base_commit}}" in step["description"]
@@ -39,6 +39,8 @@ def test_controlled_vars_reach_assignment_fields():
     data = tomllib.loads(FORMULA.read_text())
     values = {
         "mode": "aggressive",
+        "wave": "1",
+        "quality": "quality-mgr",
         "reduce": "core:20,api:10",
         "base_commit": "abc",
         "frozen_commit": "def",

@@ -15,7 +15,7 @@ inputs:
   metadata: {values: [complete, missing], read: "bead metadata merged over its parent chain (worktree, module, paths, commands, base_commit); retry_limit defaults"}
   assignee: {values: [available, unavailable], read: "pour-named assignee is on the roster (lite never launches or replaces)"}
   task: {values: [none, open], read: "open ATM task with id = bead id"}
-  load: {values: [under-2, 2-or-more, uncapped], read: "open ATM tasks of the pour-named assignee, incl. this pass; quality-mgr uncapped"}
+  load: {values: [under-2, 2-or-more, uncapped], read: "open ATM tasks of the pour-named assignee, incl. this pass; qa role uncapped"}
   ci: {values: [passing, pending, failed, unavailable, other-head], read: "GitHub CI on the current top-of-stack head"}
 
 baseline: {caller: present, assignee: available, phase: open, gate: pass, stage: dev, metadata: complete, task: none, load: under-2, ci: passing}
@@ -108,7 +108,7 @@ decisions:
     ask: "recipient has room (pour-named assignee; lead for LAND)?"
     edges:
       - {id: load.full, when: "2 or more open tasks", given: {load: 2-or-more}, to: skip}
-      - {id: load.uncapped, when: "quality-mgr", given: {stage: qa, load: uncapped}, to: assign}
+      - {id: load.uncapped, when: "qa role", given: {stage: qa, load: uncapped}, to: assign}
       - {id: load.room, when: "fewer than 2", baseline: true, to: assign, records: [REQ-HXB-0001]}
 
 outcomes:
