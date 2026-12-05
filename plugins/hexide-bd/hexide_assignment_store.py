@@ -4,7 +4,7 @@ from importlib import import_module
 import uuid
 
 from atm_bd_types import ErrorId, PatchKind, Refusal, Stage, Status
-from atm_bd import bead, layer, stack, encode_evidence
+from atm_bd import bead, layer, stack
 
 if __package__:
     from .hexide_cron_cache import _stage
@@ -81,15 +81,9 @@ class CacheStore:
             stack=stack_value,
         )
 
-    def refresh(self, bead_ids: list[str | None]):
-        if any(bead_id is None for bead_id in bead_ids):
-            return Refusal(
-                ErrorId.REQUEST_INVALID, phase=self.phase, field="bead scope"
-            )
+    def refresh(self, bead_ids: list[str]):
         try:
-            self.cache.refresh(
-                [bead_id for bead_id in bead_ids if bead_id is not None], 20
-            )
+            self.cache.refresh(bead_ids, 20)
             return None
         except (
             self.cache_error,
@@ -124,21 +118,12 @@ class CacheStore:
 
     def update(self, patch, actor: str):
         try:
-            if patch.kind == PatchKind.ASSIGN:
-                args = {"assignee": patch.agent}
-            elif patch.kind == PatchKind.START:
-                args = {"status": Status.IN_PROGRESS.as_str()}
-            elif patch.kind == PatchKind.REOPEN:
-                args = {"status": Status.OPEN.as_str(), "assignee": ""}
-            elif patch.kind == PatchKind.CLOSE:
-                args = {"reason": encode_evidence(patch.evidence)}
-            else:
+            if patch.kind != PatchKind.ASSIGN:
                 raise ValueError(f"unsupported patch kind {patch.kind!r}")
-            operation = "close" if patch.kind == PatchKind.CLOSE else "update"
             self.cache.write(
                 patch.bead_id,
-                operation,
-                args,
+                "update",
+                {"assignee": patch.agent},
                 {
                     "status": patch.expected_status.as_str(),
                     "assignee": patch.expected_assignee or "",
