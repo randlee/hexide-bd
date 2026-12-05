@@ -8,7 +8,7 @@ from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from pathlib import Path
 
-from atm_bd_types import ErrorId, Refusal, Report
+from atm_bd_types import ErrorId, Refusal
 
 COMMAND_TIMEOUT_SECONDS = 2.5
 
@@ -261,66 +261,3 @@ def dispatch_gate_facts(
         conflicting_files=merge.conflicting_files,
         base_branch_exists=merge.base_branch_exists,
     )
-
-
-def dispatch_gate_report(
-    facts: DispatchGateFacts,
-    *,
-    bead_kind: str,
-    gated_kinds: Collection[str],
-    bead_id: str,
-    phase: str,
-    wave: str,
-    target: str,
-    phase_lead: str,
-    tick: int,
-    branch: str,
-    base: str,
-    assignee: str | None,
-    worktree_path: str = "<path>",
-) -> Report | None:
-    """Report a held gated bead on each tick; profiles supply the gated kinds."""
-    if bead_kind not in gated_kinds:
-        return None
-    reason = facts.blocked_reason(target)
-    if reason is None:
-        return None
-    if reason == "branch not on origin":
-        fix = f"Push branch {branch or '<branch>'} to origin."
-    elif reason == "worktree missing":
-        fix = f"Create the worktree at {worktree_path}."
-    elif reason == "base missing (branch or commit)":
-        fix = f"Push or create base {base or '<base>'}."
-    else:
-        files = reason.partition("(")[2].removesuffix(")")
-        fix = f"Rebase {branch or '<branch>'} onto {target} and resolve {files or '<files>'}."
-    dispatched = f"Agents and tasks: {assignee or '<unassigned>'} / {bead_id}."
-    return Report(
-        f"dispatch-gate:{bead_id}:{tick}",
-        phase_lead,
-        bead_id,
-        f"{phase}: Problem: wave-{wave} blocked due to {reason}\nFix: {fix}\n{dispatched}",
-    )
-
-
-def sha_exists(repo: Path, sha: str, phase: str) -> bool | Refusal:
-    try:
-        result = subprocess.run(
-            ["git", "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}"],
-            cwd=repo,
-            capture_output=True,
-            text=True,
-            timeout=COMMAND_TIMEOUT_SECONDS,
-            check=False,
-        )
-        if result.returncode == 0:
-            return True
-        if result.returncode == 1:
-            return False
-        return Refusal(
-            ErrorId.CACHE_UNAVAILABLE,
-            phase=phase,
-            reason=result.stderr.strip() or f"git rev-parse exited {result.returncode}",
-        )
-    except (OSError, subprocess.SubprocessError) as error:
-        return Refusal(ErrorId.CACHE_UNAVAILABLE, phase=phase, reason=str(error))

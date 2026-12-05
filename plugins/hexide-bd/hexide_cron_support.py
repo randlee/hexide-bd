@@ -14,8 +14,6 @@ if __package__:
 else:
     from hexide_cron_cache import CachedBead
 
-CRON_TIMEOUT_MS = 30000
-
 
 @dataclass(frozen=True)
 class Plan:
