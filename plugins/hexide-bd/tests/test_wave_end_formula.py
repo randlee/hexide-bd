@@ -7,16 +7,15 @@ from pathlib import Path
 
 import pytest
 
-atm_bd = pytest.importorskip("atm_bd")
-if not hasattr(atm_bd, "compose"):
-    pytest.skip("atm-bd compose API is not installed", allow_module_level=True)
-from atm_bd import compose, relations
 
 FORMULAS = Path(__file__).parents[1] / "formulas"
 
 
 @pytest.fixture
 def repo(tmp_path):
+    atm_bd = pytest.importorskip("atm_bd")
+    if not hasattr(atm_bd, "compose"):
+        pytest.skip("atm-bd compose API is not installed")
     if not shutil.which("sc-compose"):
         pytest.skip("sc-compose 1.9.0 is required")
     shutil.copytree(FORMULAS, tmp_path / "formulas")
@@ -40,6 +39,8 @@ else:
 
 
 def preview(repo, name, variables, *, parent=None):
+    from atm_bd import compose, relations
+
     root, fake = repo
     request = {
         "template": f"formulas/{name}.formula.toml.j2",
@@ -172,3 +173,43 @@ def test_reviewer_requires_reduce_for_aggressive_mode():
     text = (FORMULAS.parent / "agents/hexide-bd-reviewer.md").read_text()
     assert "`--aggressive` has an empty `reduce`" in text
     assert "refuse with `VALIDATION.INPUT`" in text
+
+
+@pytest.mark.parametrize(
+    ("name", "overrides", "message"),
+    [
+        ("hexide-wave", {"wave": "x"}, "invalid float literal"),
+        ("hexide-wave", {"wave": "0"}, "wave_must_be_a_positive_integer"),
+        ("hexide-wave-end", {"wave": "x"}, "invalid float literal"),
+        (
+            "hexide-wave-end",
+            {"mode": "bogus"},
+            "mode_must_be_aggressive_normal_or_conservative",
+        ),
+    ],
+)
+def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
+    from atm_bd import ComposeRefusal
+
+    variables = {
+        "phase": "p9",
+        "wave": "1",
+        "branch": "b",
+        "worktree": "/tmp/w",
+        "base_commit": "base",
+        "work": [],
+        "mode": "normal",
+        "quality": "qa",
+        "reduce": "",
+        "frozen_commit": "frozen",
+        "reviewer": "reviewer",
+        "architect": "architect",
+        "report_bead": "findings",
+        **overrides,
+    }
+    with pytest.raises(ComposeRefusal) as error:
+        preview(
+            repo, name, variables, parent="phase-1" if name.endswith("end") else None
+        )
+    assert error.value.code == "BEADS_RENDER_FAILED"
+    assert message in str(error.value)

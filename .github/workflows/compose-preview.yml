@@ -1,0 +1,24 @@
+name: compose-preview
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: randlee/atm-bd
+          ref: 38ea05f
+          path: .ci-atm-bd
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: astral-sh/setup-uv@v6
+      - run: cargo install sc-compose --version 1.9.0 --locked
+      - run: uv run --no-project --with pytest --with ./.ci-atm-bd/crates/atm-bd-types pytest plugins/hexide-bd/tests/test_wave_end_formula.py -q

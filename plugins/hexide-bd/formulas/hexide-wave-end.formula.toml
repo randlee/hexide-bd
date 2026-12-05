@@ -1,0 +1,91 @@
+formula = "hexide-wave-end"
+description = "Review and triage a frozen wave before pouring fixes into the next wave."
+version = 2
+type = "workflow"
+
+[vars.wave]
+description = "Wave number"
+required = true
+pattern = "^[1-9][0-9]*$"
+
+[vars.quality]
+description = "Roster agent with role qa"
+required = true
+
+[vars.mode]
+description = "Review mode"
+required = true
+enum = ["aggressive", "normal", "conservative"]
+
+[vars.reduce]
+description = "Largest crates and reduction targets from plugin.reduce in the phase file"
+default = ""
+
+[vars.base_commit]
+description = "Wave base commit"
+required = true
+
+[vars.frozen_commit]
+description = "Frozen wave commit"
+required = true
+
+[vars.report_bead]
+description = "Separate parent bead for wave review and QA findings"
+required = true
+
+[vars.reviewer]
+description = "Pour-named hexide-bd-reviewer"
+required = true
+
+[vars.architect]
+description = "Pour-named hexide-bd-architect"
+required = true
+
+[[steps]]
+id = "hexide-wave-review"
+title = "hexide-wave-review"
+description = """
+Assignee: {{reviewer}} (hexide-bd-reviewer). Mode: {{mode}}. Reduce: {{reduce}}.
+Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}. Report bead: {{report_bead}}.
+"""
+assignee = "{{reviewer}}"
+labels = ["stage:review"]
+[steps.metadata]
+mode = "{{mode}}"
+reduce = "{{reduce}}"
+base_commit = "{{base_commit}}"
+frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"
+
+[[steps]]
+id = "quality-wave-review"
+title = "quality-wave-review"
+description = """
+Assignee: {{quality}}. Wave: {{wave}}. Mode: {{mode}}.
+Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}. Report bead: {{report_bead}}.
+"""
+assignee = "{{quality}}"
+labels = ["stage:qa"]
+[steps.metadata]
+wave_end_role = "quality-wave-review"
+wave = "{{wave}}"
+mode = "{{mode}}"
+base_commit = "{{base_commit}}"
+frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"
+
+[[steps]]
+id = "hexide-wave-triage"
+title = "hexide-wave-triage"
+description = """
+Assignee: {{architect}} (hexide-bd-architect).
+Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}. Report bead: {{report_bead}}.
+"""
+assignee = "{{architect}}"
+labels = ["stage:review"]
+needs = ["hexide-wave-review", "quality-wave-review"]
+[steps.metadata]
+wave_end_role = "triage"
+base_commit = "{{base_commit}}"
+frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"

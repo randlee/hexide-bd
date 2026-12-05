@@ -1,3 +1,5 @@
+{% if wave | string != wave | int | string or wave | int < 1 %}{{ wave_must_be_a_positive_integer }}{% endif %}
+{% if mode not in ["aggressive", "normal", "conservative"] %}{{ mode_must_be_aggressive_normal_or_conservative }}{% endif %}
 formula = "hexide-wave-end"
 description = "Review and triage a frozen wave before pouring fixes into the next wave."
 version = 2

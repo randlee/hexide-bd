@@ -1,3 +1,4 @@
+{% if wave | string != wave | int | string or wave | int < 1 %}{{ wave_must_be_a_positive_integer }}{% endif %}
 formula = "hexide-wave"
 description = "Work for phase {{ phase }}, wave {{ wave }}."
 version = 1

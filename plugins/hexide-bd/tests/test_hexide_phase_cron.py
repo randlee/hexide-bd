@@ -1378,7 +1378,7 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
     import tomllib
 
     formula = tomllib.loads(
-        (SCRIPT.parent / "formulas/hexide-wave-end.formula.toml.j2").read_text()
+        (SCRIPT.parent / "formulas/hexide-wave-end.formula.toml").read_text()
     )
     variables = {
         "mode": "aggressive",
@@ -1395,7 +1395,7 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
     def render(value):
         if isinstance(value, str):
             for key, replacement in variables.items():
-                value = value.replace("{{ " + key + " }}", replacement)
+                value = value.replace("{{" + key + "}}", replacement)
             return value
         if isinstance(value, list):
             return [render(item) for item in value]
@@ -1468,10 +1468,10 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
     actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
     assert reports == []
     assert {item["id"] for item in actions} == {
-        "hexide_wave_review",
-        "quality_wave_review",
+        "hexide-wave-review",
+        "quality-wave-review",
     }
-    review = next(item for item in actions if item["id"] == "hexide_wave_review")
+    review = next(item for item in actions if item["id"] == "hexide-wave-review")
     assert (
         review["vars"]["mode"] == "aggressive" and review["vars"]["reduce"] == "core:20"
     )
@@ -1491,11 +1491,11 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
     assert reports == []
     if completed == "both":
         assert [(item["id"], item["template"]) for item in actions] == [
-            ("hexide_wave_triage", templates["architect-triage"])
+            ("hexide-wave-triage", templates["architect-triage"])
         ]
     else:
         assert {item["id"] for item in actions} == set(children[2]["blocked"])
-        assert all(item["id"] != "hexide_wave_triage" for item in actions)
+        assert all(item["id"] != "hexide-wave-triage" for item in actions)
 
 
 def test_wave_end_triage_uses_architect_template():
