@@ -31,9 +31,9 @@
   },
   "findings": {
     "hexide": {
-      "real-bug": 0,
+      "real-bug": 7,
       "spec-gap": 0,
-      "simplification": 0,
+      "simplification": 9,
       "churn": 0
     },
     "quality-mgr": {

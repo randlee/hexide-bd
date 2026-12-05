@@ -247,6 +247,16 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(counts["quality-mgr"]["real-bug"], 1)
         self.assertEqual(counts["hexide"]["real-bug"], 3)
 
+    def test_unattributed_findings_are_excluded_even_with_old_labels(self):
+        self.fixtures["beads"].append(
+            {
+                "id": "run-ql2j.2.1",
+                "labels": ["wave:0", "class:spec-gap", "reviewer:pyr-trace"],
+            }
+        )
+        counts = self.collect()["findings"]
+        self.assertEqual(counts["hexide"]["spec-gap"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

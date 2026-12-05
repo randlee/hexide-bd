@@ -33,15 +33,15 @@
   },
   "findings": {
     "hexide": {
-      "real-bug": 0,
-      "spec-gap": 0,
-      "simplification": 0,
-      "churn": 0
+      "real-bug": 25,
+      "spec-gap": 3,
+      "simplification": 11,
+      "churn": 1
     },
     "quality-mgr": {
-      "real-bug": 0,
+      "real-bug": 7,
       "spec-gap": 0,
-      "simplification": 0,
+      "simplification": 2,
       "churn": 0
     },
     "repeated": 0,
