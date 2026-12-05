@@ -434,3 +434,62 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         assert f"revision=frozen, scope={scope}, consumers=[none]" in prompt
         if scope.startswith("crates/store/"):
             assert "scope=crates/store," not in prompt
+
+
+@pytest.mark.parametrize("mode", ["aggressive", "normal", "conservative"])
+@pytest.mark.parametrize("reduce", ["", [], ["core", "core:20"]])
+def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
+    repo, mode, reduce
+):
+    import test_hexide_phase_cron as phase
+
+    variables = {
+        "mode": mode,
+        "wave": "1",
+        "quality": "quality-mgr",
+        "reduce": reduce,
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "reviewer": "reviewer",
+        "architect": "architect",
+        "report_bead": "findings",
+    }
+    _, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    reviews = [
+        step for key, step in steps.items() if key.startswith("hexide_wave_review_")
+    ]
+    assert len(reviews) == 1
+    metadata = reviews[0]["metadata"]
+    inherited = mode != "aggressive" or not reduce
+    if inherited:
+        assert "scope" not in metadata and "reduce" not in metadata
+    else:
+        assert metadata["scope"] == metadata["reduce"] == ["crates/core"]
+    assert steps["hexide_wave_triage"]["needs"] == [
+        "hexide_wave_review_1",
+        "quality_wave_review",
+    ]
+    config = {
+        **phase.CONFIG,
+        "scope": ["crates/vertical-slice"],
+        "reduce": ["phase:20"],
+        "hexide_root": "/hexide",
+        "consumers": [],
+    }
+    actions, reports = phase.cron.decide(
+        [
+            phase.row("root", stage="phase"),
+            phase.row("review", stage="review", agent="reviewer", **metadata),
+        ],
+        [],
+        {"reviewer": "qa"},
+        config,
+        phase.TEMPLATES,
+    )
+    assert reports == []
+    assert actions[0]["vars"]["scope"] == (
+        config["scope"] if inherited else ["crates/core"]
+    )
+    assert actions[0]["vars"]["reduce"] == (
+        config["reduce"] if inherited else ["crates/core"]
+    )

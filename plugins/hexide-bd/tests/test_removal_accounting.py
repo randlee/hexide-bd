@@ -59,3 +59,40 @@ def test_accounting_preserves_prior_waves_and_uses_measured_landed_lines(tmp_pat
     assert "| core | 160 | 60 | 20 | 10 | 30 |" in output
     assert "| store | 45 | 32 | 0 | 0 | 5 |" in output
     assert variables.read_text() == source
+
+
+def test_missing_disposition_is_pending_and_missing_crate_is_error(tmp_path):
+    variables = tmp_path / "missing.json"
+    variables.write_text(
+        json.dumps(
+            {
+                "findings": [
+                    {
+                        "id": "unclassified",
+                        "metadata": {"crate": "core", "lines_saved": 9},
+                    },
+                    {
+                        "id": "no-crate",
+                        "metadata": {"lines_saved": 7, "removal_status": "pending"},
+                    },
+                ]
+            }
+        )
+    )
+    result = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(REFERENCES / "removal-accounting.md.j2"),
+            "--var-file",
+            str(variables),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "| core | 9 | 0 | 0 | 0 | 9 |" in result.stdout
+    assert "| ERROR: no-crate missing crate |" in result.stdout
+    assert "|  |" not in result.stdout
