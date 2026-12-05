@@ -1,0 +1,10 @@
+# DRAFT: owner/installation policy awaits Rand. Not installed automatically.
+repos:
+  - repo: local
+    hooks:
+      - id: hexide-diagram-implements
+        name: Hexide diagram implementation check
+        entry: sh -c 'python3 scripts/diagram-check/check.py --raptor-root "$RAPTOR_ROOT"'
+        language: system
+        pass_filenames: false
+        always_run: true

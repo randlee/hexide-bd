@@ -1,0 +1,15 @@
+{
+  "success": false,
+  "data": {
+    "record": "ADR-HXB-0003",
+    "block": 1,
+    "line": 6,
+    "text": "start([\"task.start, hexide-bd hook\"]) --> request"
+  },
+  "error": {
+    "code": "INPUT.MALFORMED",
+    "message": "ADR-HXB-0003: Mermaid block 1, line 6: unsupported Mermaid form: 'start([\"task.start, hexide-bd hook\"]) --> request'",
+    "recoverable": false,
+    "suggested_action": "Rewrite the line in the supported flowchart subset (references/implements.md): flowchart TD|TB|BT|LR|RL, id[\"text\"], A --> B, A -->|label| B, style id ..., %% comments; nothing else is checked."
+  }
+}

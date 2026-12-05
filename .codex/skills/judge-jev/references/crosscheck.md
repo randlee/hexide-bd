@@ -1,6 +1,6 @@
 ---
 name: crosscheck
-version: 0.11.7
+version: 0.12.6
 description: Compare one record with whole records or individual statements.
 ---
 

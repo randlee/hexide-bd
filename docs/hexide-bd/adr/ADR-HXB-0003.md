@@ -24,31 +24,34 @@ Record the `task.start` hook in its own `raptor`-template ADR, `ADR-HXB-0003`. F
 <!-- BEGIN GENERATED MERMAID -->
 ```mermaid
 flowchart TD
-  start(["task.start, hexide-bd hook"]) --> request
-  request{"typed task start request?"}
-  bead{"bead exists and can be read?"}
-  route{"belongs to this phase and has a stage?"}
-  assignee{"bead assignee equals the authenticated caller?"}
-  accept["pass-through"]:::ok
-  not-applicable["not-applicable"]:::na
-  warn-owner["pass-through: TASK_NOT_ASSIGNEE"]:::ok
-  warn-read["pass-through: CACHE_UNAVAILABLE"]:::ok
-  warn-request["pass-through: REQUEST_INVALID"]:::ok
-  request -->|"no"| warn-request
+  start["task.start, hexide-bd hook"]
+  start --> request
+  request["typed task start request?"]
+  bead["bead exists and can be read?"]
+  route["belongs to this phase and has a stage?"]
+  assignee["bead assignee equals the authenticated caller?"]
+  accept["pass-through"]
+  not_applicable["not-applicable"]
+  warn_owner["pass-through: TASK_NOT_ASSIGNEE"]
+  warn_read["pass-through: CACHE_UNAVAILABLE"]
+  warn_request["pass-through: REQUEST_INVALID"]
+  request -->|"no"| warn_request
   request -->|"yes"| bead
-  bead -->|"not found"| not-applicable
-  bead -->|"read fails"| warn-read
+  bead -->|"not found"| not_applicable
+  bead -->|"read fails"| warn_read
   bead -->|"yes"| route
-  route -->|"other phase"| not-applicable
-  route -->|"no phase file"| not-applicable
-  route -->|"no stage"| not-applicable
+  route -->|"other phase"| not_applicable
+  route -->|"no phase file"| not_applicable
+  route -->|"no stage"| not_applicable
   route -->|"yes"| assignee
-  assignee -->|"different"| warn-owner
-  assignee -->|"unassigned"| warn-owner
+  assignee -->|"different"| warn_owner
+  assignee -->|"unassigned"| warn_owner
   assignee -->|"yes"| accept
-  classDef refused fill:#fde2e1,stroke:#b42318
-  classDef ok fill:#dcfae6,stroke:#067647
-  classDef na fill:#eaecf0,stroke:#475467
+  style accept fill:#dcfae6,stroke:#067647
+  style not_applicable fill:#eaecf0,stroke:#475467
+  style warn_owner fill:#dcfae6,stroke:#067647
+  style warn_read fill:#dcfae6,stroke:#067647
+  style warn_request fill:#dcfae6,stroke:#067647
 ```
 <!-- END GENERATED MERMAID -->
 

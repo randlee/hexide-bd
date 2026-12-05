@@ -2,12 +2,14 @@
 name: judge-jev
 description: Judge whether REQ, NFR and ADR records are well written with TypeSafe's Jev, reading them through Raptor, and fix failing records until they pass without changing what they require. Use when the user asks to check, judge, score, tune or fix requirements, NFRs or ADRs, asks whether a record is testable, vague or well written, or asks to add or test a definition for a record's term. Also use when asked whether a prompt, skill, agent, task template or code meets its REQ, NFR or ADR; that mode is not in this release, and the skill says so. Not for parsing records (Raptor does that) and not for general code review.
 metadata:
-  version: "0.11.7"
+  version: "0.12.6"
 ---
 
 # judge-jev
 
 judge-jev sends each REQ, NFR or ADR record to Jev with its kind's question tree. Jev answers every question with a choice and a confidence; judge-jev turns the answers into a verdict, `yes` or `no`. The answers are the reasons: each chosen option's criterion names the defect, and a failing one carries a `Fix:` line. Records come from Raptor's import index; judge-jev never parses Markdown.
+
+Records live today as Markdown in `docs/`; Raptor imports them into a SQLite DB, and the JSON index `--index` takes comes from that import. Later the records leave the repository: they live in Dolt and are checked out to a local SQLite DB with the same schema. judge-jev reads records only through Raptor's output, never `docs/` directly, so that move changes nothing for it. The index and DB are derived data: after records change, delete and regenerate them (today `scripts/extract.py`, then `scripts/load_sqlite.py`) before judging; never edit them or judge a stale one. Sitr code pointers are Raptor data keyed by record ID (`.raptor/` now, the DB later); judge-jev only consumes them.
 
 This file is the table of contents. Do Steps 1 and 2, then read only the reference for your mode.
 
@@ -66,7 +68,8 @@ Exit 0 with `"issues": 0` means every record imported. Otherwise fix each diagno
 | quality | Is a REQ, NFR or ADR well written? Judge it, and fix it if it fails. | `references/quality-workflow.md`; to fix, also `references/fix-strategy.md` |
 | write | Write a record's text from a list of what it requires, when editing will not fix it or the record is new. | `references/write-records.md`, after `references/fix-strategy.md` step 0 |
 | drift | Does a rewritten REQ, NFR or ADR still require exactly what the original did? | `jev_judge.py drift --old-index <a> --new-index <b> --changed`; `jev_judge.py drift --help`. It points a reviewer at likely drift; it never accepts or rejects a record. Read every record yourself; treat verdicts as leads, and as measurements only when `valid` is true. |
-| compliance | Does a prompt, skill, agent, task template or code meet its REQ, NFR or ADR? | Not in this release: judge-jev has no `check` command yet. Tell the user so and stop. Do not judge it another way. |
+| implements | Does code meet its REQ, NFR or ADR statements and implement its ADR diagram edges? | `references/implements.md` |
+| compliance | Does a prompt, skill, agent or task template meet its REQ, NFR or ADR? | Not in this release: judge-jev has no `check` command yet. Tell the user so and stop. Do not judge it another way. |
 
 ## Crosscheck a record against others
 
@@ -78,6 +81,15 @@ for selection, packing, fixtures, and the calibration guidance on thresholds.
 
 Render saved comparisons with the offline [HTML report](references/crosscheck-report.md).
 It preserves raw probabilities and rebuild sources in the configured reports folder.
+
+## Check code against its records
+
+Use `implements` at QA, phase-end and final PR review to ask whether the code a
+record points to meets each statement and implements each edge of the record's
+Mermaid flowchart. It gives one yes/no verdict per item and decides each with
+the three-run median gate. Start with `--dry-run`. Read
+[implements](references/implements.md) for pointers, the diagram subset and
+preflight errors.
 
 ## Agents
 
@@ -97,7 +109,7 @@ You apply and measure every candidate; a proposer never edits a file or calls Je
 - Never delete a record or a statement to make a record pass.
 - Never answer for Jev. A failed call is rerun once, then reported with its code and verbatim message; it is never a verdict.
 - Never report a judged failure without Jev's reasons: quote each failing or weak answer's per-run choice, confidence, criterion, runner-up, probability and criterion (including `Fix:`), and the `d_*` answers. Mark missing fields unavailable; never guess the word.
-- A record passes only when three identical runs give at least two `yes` verdicts and every gate-answer median is at least `T` (default 0.6; `scripts/jev_gate.py`).
+- A record passes only when three identical runs give at least two `yes` verdicts and every gate-answer median is at least `T` - 0.05 (default `T` 0.6; a median from `T` - 0.05 up to `T` + 0.05 passes flagged `borderline` for a human look; `scripts/jev_gate.py`).
 - An accepted record is frozen: do not judge it again unless its text changes.
 - Keep the run files and `.sc/judge-jev/accepted.jsonl`. The log is `~/.sc-agent/logs/judge-jev.log.jsonl` and contains whole requests and record text. Pruning follows the sc-observability retention policy.
 

@@ -1,6 +1,6 @@
 ---
 name: quality-workflow
-version: 0.11.7
+version: 0.12.6
 description: Judge whether REQ, NFR and ADR records are well written - the quality command, reading its verdict and answers, and the offline checks validate, doctor and --dry-run.
 ---
 
@@ -33,7 +33,7 @@ What fails an ADR: `context` is `background only` or `missing`; `alternatives` i
 
 `success: false` is a tool error, not a verdict: rerun once; if it fails again, report the code and message verbatim.
 
-A verdict of `yes` can still hold an unclear statement: an answer whose top choice is below the confidence gate (0.6 unless the repository states another value) means Jev found the wording unclear. `references/fix-strategy.md` lists those answers and asks Jev why, with `--questions <this skill's directory>/assets/questions/diag-<kind>.json`: the shipped tree with diagnostic `d_*` questions appended and the same verdict rules.
+A verdict of `yes` can still hold an unclear statement: an answer whose top choice is below the confidence gate (0.6 unless the repository states another value) means Jev found the wording unclear. Only `checkable`, and `joined_by` when asked, count toward the gate: `obligations` is routing-only (marked `routing` in the tree), so its choice selects the next group but a low confidence on it is reported as evidence, not as a failure. `references/fix-strategy.md` lists those answers and asks Jev why, with `--questions <this skill's directory>/assets/questions/diag-<kind>.json`: the shipped tree with diagnostic `d_*` questions appended and the same verdict rules.
 
 ## 3. Fix a failing record
 
