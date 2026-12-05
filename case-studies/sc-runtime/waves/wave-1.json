@@ -1,0 +1,71 @@
+{
+  "wave": 1,
+  "base": "c61d05ff4741cd83067cf81d4459b47d59d48847",
+  "head": "8608d430f69c78434fe6de13932be9c806a53a42",
+  "final": false,
+  "lines": {
+    "prod": {
+      "sc-command": 795,
+      "sc-config": 1615,
+      "sc-config-py": 160,
+      "sc-cron": 9451,
+      "sc-cron-commands": 734,
+      "sc-runtime": 1323,
+      "sc-runtime-db-sqlite": 1664,
+      "sc-storage": 357,
+      "sc-transport": 980,
+      "total": 17079
+    },
+    "test": {
+      "sc-command": 208,
+      "sc-config": 45,
+      "sc-config-py": 0,
+      "sc-cron": 5379,
+      "sc-cron-commands": 54,
+      "sc-runtime": 2099,
+      "sc-runtime-db-sqlite": 2548,
+      "sc-storage": 0,
+      "sc-transport": 415,
+      "total": 10748
+    }
+  },
+  "findings": {
+    "hexide": {
+      "real-bug": 0,
+      "spec-gap": 0,
+      "simplification": 0,
+      "churn": 0
+    },
+    "quality-mgr": {
+      "real-bug": 0,
+      "spec-gap": 0,
+      "simplification": 0,
+      "churn": 0
+    },
+    "repeated": 0,
+    "blocking": 0,
+    "rejected": 0,
+    "claimed_lines": 0,
+    "fixed": 0,
+    "churn_reached_dev": 0
+  },
+  "prod_drop": {
+    "deleted": 244,
+    "moved_to_test": 0
+  },
+  "new_test_lines": 2,
+  "prs": [
+    {
+      "number": 279,
+      "merged_sha": "8608d430f69c78434fe6de13932be9c806a53a42",
+      "additions": 18335,
+      "deletions": 5043
+    }
+  ],
+  "countermetrics": {
+    "bench": null,
+    "integration": null,
+    "records": null,
+    "api_removals": null
+  }
+}

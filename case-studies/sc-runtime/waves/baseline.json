@@ -1,0 +1,29 @@
+{
+  "head": "d56ecd78dba2f8e8a04f9fbda4800aa1d81066cf",
+  "lines": {
+    "prod": {
+      "sc-command": 795,
+      "sc-config": 1617,
+      "sc-config-py": 160,
+      "sc-cron": 9627,
+      "sc-cron-commands": 734,
+      "sc-runtime": 1387,
+      "sc-runtime-db-sqlite": 552,
+      "sc-storage": 351,
+      "sc-transport": 980,
+      "total": 16203
+    },
+    "test": {
+      "sc-command": 208,
+      "sc-config": 45,
+      "sc-config-py": 0,
+      "sc-cron": 5377,
+      "sc-cron-commands": 54,
+      "sc-runtime": 2102,
+      "sc-runtime-db-sqlite": 755,
+      "sc-storage": 0,
+      "sc-transport": 415,
+      "total": 8956
+    }
+  }
+}
