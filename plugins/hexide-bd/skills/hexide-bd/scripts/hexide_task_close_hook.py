@@ -1,191 +1,167 @@
-"""hexide-lite ATM task.close hook. Register: atm hook register --module <this> --phase <x> --cwd <repo> task.close
-Settings: .atm-bd/phase-<x>.toml (profile = "hexide-lite", profile_path, lead, root) and the profile.toml it names.
-Applies only when the phase runs hexide-lite and the bead's parent chain reaches the phase root; else not-applicable.
+"""Hexide-owned task.close flow, copied from atm_bd; diagram: diagrams/dev-fix-close.yaml."""
 
-A dev closes with `atm task close <bead> completed ...`; this decides. In order:
-  1. the bead is the caller's and is closed ("fixed at <sha>" / "not_reproducible: <evidence>"), or blocked with
-     "## Not done" in its notes (partial); for a sha: pushed, subject "<bead>: ", trailer "Bead: <bead>", paths inside
-     the crate feature's metadata.paths;
-  2. the caller has no unread messages and no pending acks;
-  3. close the original task and trigger this phase cron to select subsequent work.
-"""
+from __future__ import annotations
+
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import atm_bd_types as types
+from atm_bd_types import ErrorId as E
+from atm_bd_types import Hook, HookAction, HookReply, Refusal, Stage, Status
+
+from atm_bd import git, phase
+from atm_bd.beads import BdCli, BeadReader
+from atm_bd.profile import ClosePolicy
+
+
+def _close_dev_fix(
+    req: types.HookRequest,
+    bead: types.Bead,
+    config: types.PhaseConfig,
+    reader: BeadReader,
+    policy: ClosePolicy,
+    registration_cwd: Path,
+    phase_name: str,
+) -> HookReply:
+    transition = types.CloseTransition.select(req, bead)
+    if isinstance(transition, Refusal):
+        return HookReply.refused(transition)
+    if transition == types.CloseTransition.GIVE_BACK:
+        if (
+            bead.status in (Status.IN_PROGRESS, Status.HOOKED)
+            and bead.assignee == req.caller
+        ):
+            return HookReply.refused(Refusal(E.BEAD_STILL_CLAIMED, bead=bead.id))
+        return HookReply.pass_through()
+    if transition != types.CloseTransition.WORK_CLOSE:
+        return HookReply.not_applicable()
+
+    evidence = req.fix_evidence()
+    if isinstance(evidence, Refusal):
+        return HookReply.refused(evidence)
+    if evidence.sha:
+        exists = git.sha_exists(
+            phase.main_repo(config, registration_cwd), evidence.sha, req.phase
+        )
+        if isinstance(exists, Refusal):
+            return HookReply.refused(exists)
+        if not exists:
+            return HookReply.refused(
+                Refusal(
+                    E.FIX_EVIDENCE,
+                    cause="fixed sha is not present in the local repository",
+                )
+            )
+
+    refusal = policy.verify_dev_evidence(req, bead)
+    if refusal is not None:
+        return HookReply.refused(refusal)
+    if bead.status != Status.CLOSED:
+        return HookReply.refused(Refusal(E.BEAD_NOT_CLOSED, bead=bead.id))
+
+    inbox = reader.inbox_counts(req.caller)
+    if isinstance(inbox, Refusal):
+        return HookReply.refused(inbox)
+    if inbox != (0, 0):
+        return HookReply.refused(
+            Refusal(E.INBOX_NOT_CLEAR, unread=str(inbox[0]), pending_ack=str(inbox[1]))
+        )
+    return _accepted_close(req, phase_name)
+
+
+def _accepted_close(req: types.HookRequest, phase_name: str) -> HookReply:
+    """Run the original close action, then trigger cron for the same phase."""
+    return HookReply.handled(
+        [HookAction.close_original(req), HookAction.cron_trigger(phase_name)]
+    )
+
+
+def handle(
+    req: types.HookRequest,
+    policy: ClosePolicy,
+    registration_cwd: Path,
+    reader: BeadReader,
+    config_loader: Callable[[str], Any] = types.load_phase_config,
+) -> HookReply:
+    """Apply phase routing and the shared dev/fix close flow using injected readers."""
+    phase_paths = sorted((registration_cwd / ".atm-bd").glob("phase-*.toml"))
+    if not phase_paths:
+        return HookReply.not_applicable()
+
+    bead = reader.show(req.task_id)
+    if isinstance(bead, Refusal):
+        return (
+            HookReply.not_applicable()
+            if bead.id == E.BEAD_NOT_FOUND
+            else HookReply.refused(bead)
+        )
+
+    configs = {}
+    errors = {}
+    bad_roots = {}
+    for path in phase_paths:
+        name = path.stem.removeprefix("phase-")
+        config = config_loader(str(path))
+        if isinstance(config, Refusal):
+            errors[name] = config
+            root = phase.root_hint(path)
+            if root is not None:
+                bad_roots[root] = config
+        else:
+            configs[name] = config
+
+    phase_name = phase.task_phase(bead, req, configs)
+    if bead.phase is not None and bead.phase in bad_roots:
+        return HookReply.refused(bad_roots[bead.phase])
+    if not phase_name:
+        return HookReply.not_applicable()
+    config = configs.get(phase_name)
+    if config is None:
+        if phase_name in errors:
+            return HookReply.refused(errors[phase_name])
+        return HookReply.not_applicable()
+    if bead.stage not in (Stage.DEV, Stage.FIX):
+        return HookReply.not_applicable()
+    return _close_dev_fix(
+        req, bead, config, reader, policy, registration_cwd, phase_name
+    )
+
+
+def run(
+    policy: ClosePolicy,
+    stdin: str | None = None,
+    cwd: Path | None = None,
+    reader: BeadReader | None = None,
+) -> str:
+    """Parse one task.close request, run the shared flow, and serialize its reply."""
+    try:
+        req = types.HookRequest.parse(sys.stdin.read() if stdin is None else stdin)
+    except Exception as error:  # noqa: BLE001 - every hook exception becomes a refusal.
+        req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
+    if isinstance(req, Refusal):
+        return HookReply.refused(req).to_json(Hook.TASK_CLOSE)
+
+    registration_cwd = Path.cwd().resolve() if cwd is None else cwd.resolve()
+    try:
+        beads = reader or BdCli(registration_cwd, req.phase)
+        reply = handle(req, policy, registration_cwd, beads)
+    except Exception as error:  # noqa: BLE001 - every hook exception becomes a refusal.
+        reply = HookReply.refused(
+            Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
+        )
+    return reply.to_json(Hook.TASK_CLOSE)
+
 
 TIMEOUT_MS = 2500
 
-import json, re, subprocess, sys, tomllib
-from pathlib import Path
 
-
-class Refuse(Exception):
-    pass
-
-
-def run(*cmd, cwd=None):
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=2)
-    if p.returncode:
-        raise Refuse(
-            f"COMMAND.FAILED: {' '.join(cmd)}: {(p.stderr or p.stdout).strip()}"
-        )
-    return p.stdout.strip()
-
-
-def show(bead):
-    return json.loads(run("bd", "show", bead, "--json"))[0]
-
-
-def meta_of(bead):
-    feature = show(bead["parent"]) if bead.get("parent") else {}
-    return {**(feature.get("metadata") or {}), **(bead.get("metadata") or {})}
-
-
-def check_commit(bead_id, sha, meta):
-    wt, paths = meta.get("worktree"), meta.get("paths") or []
-    if not wt or not paths:
-        raise Refuse(
-            "BEAD.BRIEF: no worktree (wave bead) or paths (crate feature); ask the lead"
-        )
-    if subprocess.run(
-        ["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=wt, capture_output=True
-    ).returncode:
-        raise Refuse(
-            f"COMMIT.UNKNOWN: {sha} is not a commit in {wt}; put the full sha of your pushed commit in the close reason"
-        )
-    branch = run("git", "rev-parse", "--abbrev-ref", "HEAD", cwd=wt)
-    if subprocess.run(
-        ["git", "merge-base", "--is-ancestor", sha, f"origin/{branch}"], cwd=wt
-    ).returncode:
-        raise Refuse(
-            f"COMMIT.NOT_PUSHED: push {sha[:8]} to origin/{branch}, then close again"
-        )
-    msg = run("git", "log", "-1", "--format=%B", sha, cwd=wt)
-    if not msg.startswith(f"{bead_id}: ") or f"Bead: {bead_id}" not in msg:
-        raise Refuse(
-            f"COMMIT.MESSAGE: first line '{bead_id}: <title>' and trailer 'Bead: {bead_id}' are required"
-        )
-    outside = [
-        f
-        for f in run(
-            "git", "show", "--format=", "--name-only", sha, cwd=wt
-        ).splitlines()
-        if f
-        and not any(
-            f == p.rstrip("/") or f.startswith(p.rstrip("/") + "/") for p in paths
-        )
-    ]
-    if outside:
-        raise Refuse(f"COMMIT.OUTSIDE_MODULE: {outside}; commit only {paths}")
-
-
-def check_bead(bead, caller):
-    if bead.get("assignee") != caller:
-        raise Refuse(f"BEAD.NOT_YOURS: assignee is {bead.get('assignee')}")
-    reason, meta = bead.get("close_reason") or "", meta_of(bead)
-    if bead.get("status") == "blocked" and "## Not done" in (bead.get("notes") or ""):
-        return  # partial: the lead takes it from here
-    if bead.get("status") != "closed":
-        raise Refuse(
-            "BEAD.OPEN: bd close <bead> --reason 'fixed at <sha>' (or 'not_reproducible: <test>'), "
-            "or for partial: bd update <bead> --status blocked --append-notes '## Not done ...'; then close again"
-        )
-    if reason.startswith("not_reproducible:"):
-        return
-    m = re.fullmatch(r"fixed at ([0-9a-f]{7,40})", reason.strip())
-    if not m:
-        raise Refuse(
-            "BEAD.REASON: close reason must be 'fixed at <sha>' or 'not_reproducible: <evidence>'"
-        )
-    check_commit(bead["id"], m.group(1), meta)
-
-
-def check_inbox(caller):
-    counts = json.loads(run("atm", "list", "--pending-ack", "--as", caller, "--json"))[
-        "bucket_counts"
-    ]
-    if counts.get("unread") or counts.get("pending_ack"):
-        raise Refuse(
-            f"INBOX.NOT_CLEAR: {counts.get('unread')} unread, {counts.get('pending_ack')} pending ack; "
-            "read and ack them, then close again"
-        )
-
-
-def phase_file(phase):
-    """The phase's settings from its phase file and the profile.toml it names; None unless it runs hexide-lite."""
-    try:
-        data = tomllib.loads(
-            (Path.cwd() / ".atm-bd" / f"phase-{phase}.toml").read_text()
-        )
-        if data.get("profile") != "hexide-lite":
-            return None
-        profile_path = Path.cwd() / data["profile_path"]
-        profile = tomllib.loads(profile_path.read_text())
-    except (OSError, KeyError, tomllib.TOMLDecodeError):
+class HexidePolicy:
+    def verify_dev_evidence(self, req, bead):
+        # Typed fix evidence and SHA existence are checked by the owned flow.
         return None
-    if profile.get("name") != "hexide-lite":
-        return None
-    return {
-        "root": data["root"],
-        "lead": data["lead"],
-        "assignment": (
-            profile_path.parent / profile["templates"]["assignment"]
-        ).resolve(),
-        "retry_limit": profile.get("params", {}).get(
-            "retry_limit", "10 tries, 1 minute apart"
-        ),
-    }
-
-
-def under_root(bead, root):
-    """The bead belongs to the phase when its parent chain reaches the phase root."""
-    for _ in range(6):
-        parent = bead.get("parent")
-        if not parent:
-            return False
-        if parent == root:
-            return True
-        bead = show(parent)
-    return False
-
-
-def hook(envelope):
-    req, custom = envelope.get("request", {}), phase_file(envelope.get("phase"))
-    task = req.get("task_id") or req.get("task_complete")
-    if envelope.get("hook") != "task.close" or not custom or not isinstance(task, str):
-        return {"result": "not-applicable"}
-    caller = envelope["caller"]["identity"]
-    try:
-        bead = show(task)
-    except Refuse:
-        return {
-            "result": "not-applicable"
-        }  # no bead (e.g. an escalation task): not this hook's close
-    try:
-        mine = (
-            bead.get("issue_type") == "task"
-            and "hexide-lite" in (bead.get("labels") or [])
-            and under_root(bead, custom["root"])
-        )
-    except Refuse:
-        mine = False
-    if not mine:
-        return {
-            "result": "not-applicable"
-        }  # never pass-through: that ends the chain for other phases' hooks
-    try:
-        check_bead(bead, caller)
-        check_inbox(caller)
-    except (Refuse, subprocess.TimeoutExpired, ValueError, KeyError) as e:
-        return {"result": "refused", "message": str(e)}
-    return {
-        "result": "handled",
-        "atm-action": [
-            {"command": "task.close", "request": req},
-            {
-                "command": "cron.trigger",
-                "request": {"phase": envelope["phase"], "delay_secs": 0},
-            },
-        ],
-    }
 
 
 if __name__ == "__main__":
-    print(json.dumps(hook(json.load(sys.stdin))))
+    print(run(HexidePolicy()))
