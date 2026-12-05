@@ -11,10 +11,26 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "plugins" / "hexide-bd"
+ASSET_KINDS = ("skills", "agents", "references", "diagrams")
 
 
-@pytest.fixture
-def wheel(tmp_path):
+def expected_assets(root):
+    """Snapshot shipped files, excluding dot-directory logs and Python caches."""
+    return {
+        source.relative_to(root): source.read_bytes()
+        for kind in ASSET_KINDS
+        for source in (root / kind).rglob("*")
+        if source.is_file()
+        and source.suffix != ".pyc"
+        and not any(
+            part.startswith(".") or part == "__pycache__"
+            for part in source.relative_to(root).parts
+        )
+    }
+
+
+@pytest.fixture(params=[False, True], ids=["clean", "render-log"])
+def package_source(tmp_path, request):
     source = tmp_path / "source"
     source.mkdir()
     for name in ("pyproject.toml", "LICENSE"):
@@ -22,27 +38,50 @@ def wheel(tmp_path):
     shutil.copytree(
         ROOT / "plugins" / "hexide-bd",
         source / "plugins" / "hexide-bd",
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".sc-compose"),
     )
+    if request.param:
+        log = (
+            source / "plugins/hexide-bd/diagrams/.sc-compose/logs/sc-compose.log.jsonl"
+        )
+        log.parent.mkdir(parents=True)
+        log.write_text('{"message":"controlled render log"}\n')
+    return source
+
+
+@pytest.fixture
+def asset_inventory(package_source):
+    return expected_assets(package_source / "plugins/hexide-bd")
+
+
+@pytest.fixture
+def wheel(tmp_path, package_source):
     wheels = tmp_path / "wheels"
     subprocess.run(
-        ["uv", "build", "--offline", "--wheel", "--out-dir", str(wheels), str(source)],
+        [
+            "uv",
+            "build",
+            "--offline",
+            "--wheel",
+            "--out-dir",
+            str(wheels),
+            str(package_source),
+        ],
         check=True,
     )
     wheel = next(wheels.glob("hexide_bd_lite-*.whl"))
     return wheel
 
 
-def test_wheel_contains_all_assets(wheel):
+def test_wheel_contains_all_assets(wheel, asset_inventory):
+    assert asset_inventory
     with zipfile.ZipFile(wheel) as archive:
-        names = set(archive.namelist())
-        for kind in ("skills", "agents", "references", "diagrams"):
-            for source in (ASSETS / kind).rglob("*"):
-                if source.is_file() and "__pycache__" not in source.parts:
-                    assert f"hexide_bd/{source.relative_to(ASSETS).as_posix()}" in names
+        for relative, content in asset_inventory.items():
+            assert archive.read(f"hexide_bd/{relative.as_posix()}") == content
+        assert not any(".sc-compose" in name for name in archive.namelist())
 
 
-def test_wheel_installs_all_skills_and_agents(tmp_path, wheel):
+def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     atm_wheel = os.environ.get("ATM_BD_WHEEL")
     if not atm_wheel:
         pytest.skip("set ATM_BD_WHEEL to a local atm-bd wheel with plugin installation")
@@ -119,8 +158,25 @@ assert calls == ['register', 'disable']
         ],
         check=True,
     )
-    for kind in ("skills", "agents", "references"):
-        for source in (ASSETS / kind).rglob("*"):
-            if source.is_file() and "__pycache__" not in source.parts:
-                target = repo / ".claude" / source.relative_to(ASSETS)
-                assert target.read_bytes() == source.read_bytes(), str(target)
+    for relative, content in asset_inventory.items():
+        if relative.parts[0] in ("skills", "agents", "references"):
+            target = repo / ".claude" / relative
+            assert target.read_bytes() == content, str(target)
+
+
+def test_expected_asset_inventory_ignores_a_controlled_render_log(tmp_path):
+    expected = {
+        Path("skills/demo/SKILL.md"): b"skill",
+        Path("agents/dev.md"): b"agent",
+        Path("references/assignment.xml.j2"): b"template",
+        Path("diagrams/phase.yaml"): b"diagram",
+    }
+    for relative, content in expected.items():
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    assert expected_assets(tmp_path) == expected
+    log = tmp_path / "diagrams/.sc-compose/logs/sc-compose.log.jsonl"
+    log.parent.mkdir(parents=True)
+    log.write_text('{"message":"controlled render log"}\n')
+    assert expected_assets(tmp_path) == expected
