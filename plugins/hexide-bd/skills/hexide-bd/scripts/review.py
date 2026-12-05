@@ -1,107 +1,98 @@
-"""Launch the verbatim RUN reviewer on Claude Sonnet from a rendered assignment."""
+"""Run the selected review method as a fresh native Claude Agent on Sonnet."""
 
-import argparse
 import json
+import shlex
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from atm_bd_types import ErrorId, Refusal
+
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def assignment(path):
-    task = ET.parse(path).getroot()
-    inputs = json.loads(task.findtext("inputs"))
-    if task.find("launcher").get("model") != "sonnet":
-        raise ValueError(
-            "Review requires model=sonnet; render the shipped review assignment and retry."
-        )
-    return inputs, Path(task.findtext("output-path"))
+class ReviewFailure(ValueError):
+    def __init__(self, refusal):
+        self.refusal = refusal
+        super().__init__(refusal.message())
 
 
-def prompt(inputs, output):
-    text = (ROOT / "references/hexide-review-run-prompt.txt").read_text()
-    replacements = {
-        "<path>/hexide-review-agent-0.2.0.md": str(
-            ROOT / "agents/hexide-bd-reviewer.md"
-        ),
-        "<path to hexide checkout at db38b1c>": inputs["hexide_root"],
-        "<sc-runtime worktree>": inputs["worktree_path"],
-        "<wave-1 head sha>": inputs["revision"],
-        "<scope>": ", ".join(inputs["scope"]),
-        "<sc-agent checkout>, <atm-core checkout if present>": ", ".join(
-            inputs["consumers"]
-        ),
-        "<out-dir>/<scope-name>.json": str(output),
-    }
-    for key, value in replacements.items():
-        text = text.replace(key, value)
-    return text
+def invalid(reason):
+    raise ReviewFailure(Refusal(ErrorId.PHASE_CONFIG_INVALID, cause=reason))
 
 
 def launch(path, *, model="sonnet", runner=subprocess.run):
-    if model != "sonnet":
-        raise ValueError(
-            "Review requires model=sonnet; remove the model override and retry."
+    task = ET.parse(path).getroot()
+    inputs = json.loads(task.findtext("inputs"))
+    if model != "sonnet" or task.find("launcher").get("model") != "sonnet":
+        invalid("review requires model=sonnet; remove the override")
+    aggressive = inputs["mode"] == "aggressive"
+    keys = ["scope", "hexide_root", "consumers", "worktree_path", "revision"]
+    if aggressive:
+        keys += ["repository_name", "consumer_name"]
+    missing = [key for key in keys if not inputs.get(key)]
+    if missing:
+        invalid(f"review missing {', '.join(missing)}; supply review inputs")
+    output = task.findtext("output-path")
+    agent = (
+        ROOT
+        / "agents"
+        / (
+            "hexide-bd-reviewer-aggressive.md"
+            if aggressive
+            else "hexide-bd-reviewer.md"
         )
-    inputs, output = assignment(path)
+    )
+    prompt = json.dumps({**inputs, "output_path": output})
+    if aggressive:
+        prompt = (ROOT / "references/hexide-review-run-prompt.txt").read_text()
+        values = {
+            "<agent-path>": str(agent),
+            "<repository-root>": inputs["worktree_path"],
+            "<path to hexide checkout at db38b1c>": inputs["hexide_root"],
+            "<wave-1 head sha>": inputs["revision"],
+            "<scope>": ", ".join(inputs["scope"]),
+            "<consumer-checkouts>": ", ".join(inputs["consumers"]),
+            "<repository-name>": inputs["repository_name"],
+            "<consumer-name>": inputs["consumer_name"],
+            "<out-dir>/<scope-name>.json": output,
+        }
+        for key, value in values.items():
+            prompt = prompt.replace(key, value)
     reviewer = {
-        "description": "Read-only Hexide review of one pinned scope",
-        "prompt": (ROOT / "agents/hexide-bd-reviewer.md").read_text(),
+        "description": "Read-only pinned review",
+        "prompt": agent.read_text(),
         "model": "sonnet",
-        "tools": ["Read", "Glob", "Grep", "Bash", "Write"],
     }
     request = (
-        "Use the native Agent tool exactly once with subagent_type=hexide-review and model=sonnet. "
-        "Pass this user prompt verbatim (decoded JSON string): "
-        + json.dumps(prompt(inputs, output))
-        + " Do not review yourself or add instructions. Wait for the reviewer; return completion status only."
+        "Use Agent once, subagent_type=hexide-review, model=sonnet; pass this JSON-decoded prompt verbatim: "
+        + json.dumps(prompt)
     )
-    result = runner(
-        [
-            "claude",
-            "--print",
-            "--model",
-            "sonnet",
-            "--no-session-persistence",
-            "--agents",
-            json.dumps({"hexide-review": reviewer}),
-            "--tools",
-            "Agent,Read,Glob,Grep,Bash,Write",
-            "--allowedTools",
-            "Agent,Read,Glob,Grep,Bash,Write",
-            "--permission-mode",
-            "dontAsk",
-            "--output-format",
-            "stream-json",
-            "--verbose",
-            request,
-        ],
-        cwd=inputs["worktree_path"],
-        capture_output=True,
-        text=True,
-        check=True,
+    command = shlex.split(
+        "claude --print --model sonnet --no-session-persistence --tools Agent,Read,Glob,Grep,Bash,Write "
+        "--allowedTools Agent,Read,Glob,Grep,Bash,Write --permission-mode dontAsk --output-format stream-json --verbose"
     )
-    return result.stdout
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("assignment", type=Path)
-    parser.add_argument("--model", choices=["sonnet"], default="sonnet")
-    args = parser.parse_args()
     try:
-        sys.stdout.write(launch(args.assignment, model=args.model))
-    except (
-        ValueError,
-        KeyError,
-        OSError,
-        ET.ParseError,
-        subprocess.SubprocessError,
-    ) as error:
-        parser.exit(1, f"Review failed: {error}\n")
+        return runner(
+            command + ["--agents", json.dumps({"hexide-review": reviewer}), request],
+            cwd=inputs["worktree_path"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=1800,
+        ).stdout
+    except subprocess.TimeoutExpired as error:
+        raise ReviewFailure(
+            Refusal(
+                ErrorId.ATM_UNAVAILABLE,
+                reason="Claude review exceeded 1800s; check the reviewer and retry",
+            )
+        ) from error
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.stdout.write(launch(sys.argv[1]))
+    except (ReviewFailure, OSError, subprocess.SubprocessError) as error:
+        sys.exit(str(error))

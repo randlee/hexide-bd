@@ -2,27 +2,39 @@
 
 from pathlib import Path
 
-import yaml
 
-
-def test_aggressive_method_is_verbatim_run_source():
+def test_review_methods_preserve_their_sources():
     import hashlib
 
     root = Path(__file__).parents[1]
+    normal = (root / "agents/hexide-bd-reviewer.md").read_bytes()
     assert (
-        hashlib.sha256((root / "agents/hexide-bd-reviewer.md").read_bytes()).hexdigest()
+        hashlib.sha256(normal).hexdigest()
+        == "ae64c19683aad767027d331fd913307fc7e1c9d3486fe9610e0ad3da8aaffd87"
+    )
+    aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
+    original = aggressive.replace(
+        "name: hexide-bd-reviewer\n", "name: hexide-review\n", 1
+    )
+    assert (
+        hashlib.sha256(original.encode()).hexdigest()
         == "ca2588edaf5f9d6c0d0d12d045e110f228e7c20ba86c3cc3b0a51df66d5873ed"
     )
+    prompt = (root / "references/hexide-review-run-prompt.txt").read_text()
+    restored = (
+        prompt.replace("<agent-path>", "<path>/hexide-review-agent-0.2.0.md")
+        .replace("<repository-root>", "<sc-runtime worktree>")
+        .replace(
+            "<consumer-checkouts>",
+            "<sc-agent checkout>, <atm-core checkout if present>",
+        )
+        .replace("<repository-name>", "sc-runtime")
+        .replace("<consumer-name>", "sc-agent")
+    )
     assert (
-        hashlib.sha256(
-            (root / "references/hexide-review-run-prompt.txt").read_bytes()
-        ).hexdigest()
+        hashlib.sha256(restored.encode()).hexdigest()
         == "a0123d0135edd543996b9b9dd9f7131ce7d2ff9b4afb194890b981aeef72ed82"
     )
-    meta = yaml.safe_load(
-        (root / "agents/hexide-bd-reviewer.md").read_text().split("---", 2)[1]
-    )
-    assert meta["version"] == "0.2.0"
 
 
 def test_kept_reviewer_finding_creation_moves_to_triage_template():
@@ -98,58 +110,113 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
     assert task.findtext("output-path") == (
         output_path or "/wave/.atm-bd/reviews/review-1.json"
     )
-    assert task.find("steps") is None
+    lifecycle = (
+        task.findtext('steps/step[@id="a"]')
+        + task.findtext('steps/step[@id="b"]')
+        + task.findtext('steps/step[@id="c"]')
+    )
+    assert all(
+        item in lifecycle
+        for item in (
+            "--claim",
+            "atm task start",
+            "scripts/review.py",
+            "bd close",
+            "atm task close",
+            "fenced JSON",
+        )
+    )
 
 
-def test_launcher_enforces_sonnet_before_process_creation(tmp_path):
+def load_launcher():
     import importlib.util
-    import subprocess
 
     path = Path(__file__).parents[1] / "skills/hexide-bd/scripts/review.py"
     spec = importlib.util.spec_from_file_location("review_launcher", path)
     launcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(launcher)
-    with pytest.raises(ValueError, match="Review requires model=sonnet"):
-        launcher.launch(
-            tmp_path / "missing.xml",
-            model="opus",
-            runner=lambda *a, **k: pytest.fail("must refuse first"),
-        )
+    return launcher
+
+
+def rendered_assignment(tmp_path, **updates):
+    import json
+    import xml.etree.ElementTree as ET
+
     inputs = {
         "hexide_root": "/hexide",
         "worktree_path": "/source",
         "revision": "pinned",
         "scope": ["crates/core"],
         "consumers": ["/consumer"],
+        "mode": "aggressive",
+        "repository_name": "sc-runtime",
+        "consumer_name": "sc-agent",
     }
-    import json
-    import xml.etree.ElementTree as ET
-
+    inputs.update(updates)
     task = ET.Element("atm-task")
     ET.SubElement(task, "launcher", model="sonnet")
     ET.SubElement(task, "inputs").text = json.dumps(inputs)
     ET.SubElement(task, "output-path").text = "/reports/core.json"
     assignment = tmp_path / "assignment.xml"
     ET.ElementTree(task).write(assignment)
+    return assignment
+
+
+@pytest.mark.parametrize("mode", ["aggressive", "normal", "conservative"])
+def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
+    import json
+    import subprocess
+
+    launcher = load_launcher()
     calls = []
 
     def runner(args, **kwargs):
         calls.append((args, kwargs))
         return subprocess.CompletedProcess(args, 0, "{}", "")
 
-    assert launcher.launch(assignment, runner=runner) == "{}"
+    path = rendered_assignment(tmp_path, mode=mode)
+    assert launcher.launch(path, runner=runner) == "{}"
     args, kwargs = calls[0]
     assert args[args.index("--model") + 1] == "sonnet"
     agent = json.loads(args[args.index("--agents") + 1])["hexide-review"]
     assert agent["model"] == "sonnet"
-    assert (
-        agent["prompt"] == (launcher.ROOT / "agents/hexide-bd-reviewer.md").read_text()
+    filename = (
+        "hexide-bd-reviewer-aggressive.md"
+        if mode == "aggressive"
+        else "hexide-bd-reviewer.md"
     )
-    assert json.dumps(launcher.prompt(inputs, Path("/reports/core.json"))) in args[-1]
-    assert kwargs["cwd"] == "/source"
-    task.find("launcher").set("model", "opus")
-    ET.ElementTree(task).write(assignment)
-    with pytest.raises(ValueError, match="Review requires model=sonnet"):
+    assert agent["prompt"] == (launcher.ROOT / "agents" / filename).read_text()
+    assert kwargs["cwd"] == "/source" and kwargs["timeout"] == 1800
+    with pytest.raises(launcher.ReviewFailure, match="model=sonnet"):
         launcher.launch(
-            assignment, runner=lambda *a, **k: pytest.fail("must refuse first")
+            path, model="opus", runner=lambda *a, **k: pytest.fail("must refuse first")
         )
+
+
+@pytest.mark.parametrize("key", ["scope", "hexide_root", "consumers"])
+def test_empty_review_inputs_refused_before_launch(tmp_path, key):
+    from atm_bd_types import ErrorId
+
+    launcher = load_launcher()
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(
+            rendered_assignment(tmp_path, **{key: [] if key != "hexide_root" else ""}),
+            runner=lambda *a, **k: pytest.fail("empty inputs launched"),
+        )
+    assert failure.value.refusal.id == ErrorId.PHASE_CONFIG_INVALID
+    assert f"review missing {key}; supply review inputs" in str(failure.value)
+
+
+def test_timeout_is_a_typed_refusal_without_waiting(tmp_path):
+    import subprocess
+    from atm_bd_types import ErrorId
+
+    launcher = load_launcher()
+
+    def timeout(args, **kwargs):
+        raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(rendered_assignment(tmp_path), runner=timeout)
+    assert failure.value.refusal.id == ErrorId.ATM_UNAVAILABLE
+    assert "Claude review exceeded 1800s" in str(failure.value)

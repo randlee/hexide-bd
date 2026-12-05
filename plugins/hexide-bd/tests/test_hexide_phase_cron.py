@@ -1560,3 +1560,26 @@ def test_tick_limits_emitted_assignments_to_atm_limit(monkeypatch):
     reply = cron.finish_tick([], [], {}, {}, {}, [], [], store)
     assert reply["result"] == "handled"
     assert reply["atm-action"] == assignments[:32]
+
+
+def test_review_assignment_carries_phase_owned_context():
+    config = {
+        **CONFIG,
+        "scope": ["crates/core"],
+        "hexide_root": "/hexide",
+        "consumers": ["/consumer"],
+        "external_repo": "/source",
+    }
+    assignments, reports = cron.decide(
+        [row("review", stage="review")],
+        [],
+        {"dev": "qa"},
+        {"review": True},
+        config,
+        TEMPLATES,
+    )
+    assert reports == []
+    values = assignments[0]["vars"]
+    assert {key: values[key] for key in ("scope", "hexide_root", "consumers")} == {
+        key: config[key] for key in ("scope", "hexide_root", "consumers")
+    }

@@ -45,6 +45,7 @@ artifacts:
     - agents/registry.yaml
     - agents/hexide-bd-architect.md
     - agents/hexide-bd-reviewer.md
+    - agents/hexide-bd-reviewer-aggressive.md
     - agents/hexide-bd-planner.md
     - agents/hexide-bd-dev.md
     - agents/hexide-bd-simplify.md

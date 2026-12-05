@@ -188,7 +188,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
 
 
 def test_reviewer_uses_verbatim_aggressive_method():
-    text = (FORMULAS.parent / "agents/hexide-bd-reviewer.md").read_text()
+    text = (FORMULAS.parent / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     assert "Hunt for excess in every crate in scope" in text
     assert "`VALIDATION.INPUT`: a missing input" in text
 
