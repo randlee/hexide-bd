@@ -1,20 +1,18 @@
-# Requirement: Profile dispatch: one agent per crate, assignee from pour
+# Requirement: Profile dispatch: assignee from pour, no concurrent same-file tasks
 
 **Status:** Draft  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Created:** 2026-11-30  
-**Last Updated:** 2026-11-30  
+**Last Updated:** 2026-12-03  
 **Owner:** Rand Lee  
 
 ---
 
-## REQ-HXB-0001: Profile dispatch: one agent per crate, assignee from pour
+## REQ-HXB-0001: Profile dispatch: assignee from pour, no concurrent same-file tasks
 
 **Status:** Draft  
 
 ### Requirement Statement
-
-Definitions: The profiles this record governs are the two hexide-bd orchestration profiles, hexide-lite and hexide-swarm. A crate is one Rust crate of the repository being built. The crate of a work bead is the crate of its parent feature bead. A bead is in progress when its bd status is `in_progress`. The assignee of a bead is the agent name in the bead's bd `assignee` field. To pour a bead is to create it in bd from the plan; the hexide-planning skill sets the assignee at that moment. To assign a bead is to run `atm task assign <agent> <bead-id>`, which hands the bead to that agent; the task-close hook and the cron of each profile (hexide-lite and hexide-swarm) are the callers that assign beads.
 
 **MUST statements:**
 
@@ -22,15 +20,15 @@ Definitions: The profiles this record governs are the two hexide-bd orchestratio
 
 **MUST NOT statements:**
 
-- A profile MUST NOT assign a bead in a crate while another bead in that crate is in progress.
+- In hexide-lite, the lead MUST NOT assign a bead that changes a file which an open ATM task also changes.
 
 ### Rationale
 
-Owner anchors ANC-007 ("max 1-per-crate") and ANC-006 ("asignee should be assigned at pour."), approved by Rand on 30 Nov 2026 at 18:13 PT.
+Owner anchor ANC-006 ("asignee should be assigned at pour."), approved by Rand on 30 Nov 2026 at 18:13 PT. Rand on 3 Dec 2026 at 18:35 PT removed the busy-crate check, superseding ANC-007 ("max 1-per-crate") for the cron: the atm task queue runs one task at a time, and in hexide-lite the lead must not assign work on the same files at the same time.
 
 ### Success Criteria
 
 **Acceptance Criteria:**
 
-- [ ] With bead A `in_progress` in crate X and bead B ready in crate X, running the task-close hook or the cron issues no `atm task assign` for B.
 - [ ] For a ready bead whose `assignee` is agent N, every `atm task assign` the hook or the cron issues for it names N.
+- [ ] With an open ATM task changing file F, the hexide-lite lead issues no `atm task assign` for a bead that changes F.

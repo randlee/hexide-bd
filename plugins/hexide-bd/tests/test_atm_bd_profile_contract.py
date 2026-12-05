@@ -1,4 +1,4 @@
-"""Observed atm-bd profile contract needed by Hexide's small cron and close hook."""
+"""Observed atm-bd profile contract needed by the shared cron and close hook."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def make_profile(
     hooks: dict[str, str] | None = None,
     cron: str | None = None,
 ) -> Path:
-    profile_dir = root / ".claude/skills/hexide-swarm"
+    profile_dir = root / ".claude/skills/hexide-bd"
     (profile_dir / "templates").mkdir(parents=True)
     (profile_dir / "hooks").mkdir()
     for name, relative in (templates or TEMPLATE_PATHS).items():
@@ -197,7 +197,7 @@ def test_cron_sees_an_unlisted_stage_as_other(tmp_path):
 
 
 def test_cron_accepts_only_assign_report_notify_and_tick_refuses_other_values(tmp_path):
-    # Hexide needs to know the exact action surface and refusal before implementing its cron.
+    # Hexide needs to know the exact action surface and refusal before the shared cron is available.
     accepted_source = (
         "from atm_bd_types import Assign, AssignVars, Notify, Report\n"
         "def decide(facts, params):\n"
@@ -233,7 +233,7 @@ def test_cron_accepts_only_assign_report_notify_and_tick_refuses_other_values(tm
 
 
 def test_tick_records_the_exact_command_for_one_ready_bead(tmp_path):
-    # Hexide needs a deterministic command assertion before writing its cron assign action.
+    # Hexide needs a deterministic command assertion for the shared cron assign action.
     cron_source = (
         "from atm_bd_types import Assign, AssignVars\n"
         "def decide(facts, params):\n"
@@ -268,7 +268,7 @@ def test_tick_records_the_exact_command_for_one_ready_bead(tmp_path):
         "--task-id",
         "agt-types-dev",
         "--template",
-        str((primary / ".claude/skills/hexide-swarm/templates/refuse.md.j2").resolve()),
+        str((primary / ".claude/skills/hexide-bd/templates/refuse.md.j2").resolve()),
         "--vars",
         "-",
     ]

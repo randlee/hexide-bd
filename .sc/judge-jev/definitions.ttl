@@ -1,0 +1,59 @@
+@prefix jj: <urn:judge-jev:ontology#> .
+@prefix d:  <urn:judge-jev:definition:> .
+@prefix a:  <urn:judge-jev:attachment:> .
+
+d:collector a jj:Definition ; jj:term "collector" ; jj:text "The collector is the script `case-studies/sc-runtime/collect.py`, which records one wave's numbers for the sc-runtime case study." ;
+    jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:collector-0006 .
+a:collector-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
+
+d:wave a jj:Definition ; jj:term "wave" ; jj:text "A wave is one numbered round of work on sc-runtime, from a base sha at its start to a head sha at its end; wave 0 is the first work wave." ;
+    jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-0006 .
+a:wave-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
+
+d:wave-file a jj:Definition ; jj:term "wave file" ; jj:text "A wave file is a JSON file holding one wave's numbers in the format given under Wave JSON in `case-studies/sc-runtime/README.md`." ;
+    jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-file-0006 .
+a:wave-file-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
+
+d:wave-table a jj:Definition ; jj:term "wave table" ; jj:text "The wave table is the table between the wave-table markers in `case-studies/sc-runtime/README.md`, with one row per file in `case-studies/sc-runtime/waves/`, the baseline first, whose Δ prod columns give each wave's prod total as a percentage change from the previous wave's prod total and from the baseline prod total in `case-studies/sc-runtime/waves/baseline.json`." ;
+    jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-table-0006 .
+a:wave-table-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
+
+d:profile a jj:Definition ; jj:term "profile" ; jj:text "A profile is one of the two hexide-bd orchestration profiles, hexide-lite and hexide-swarm." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:profile-0001 .
+a:profile-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:assignee a jj:Definition ; jj:term "assignee recorded on that bead" ; jj:text "The assignee recorded on a bead is the agent name in the bead's bd `assignee` field, which the hexide-planning skill sets when it pours the bead from the plan." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:assignee-0001 .
+a:assignee-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:assign a jj:Definition ; jj:term "assign" ; jj:text "To assign a bead is to run `atm task assign <agent> <bead-id>`, which hands the bead to that agent." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:assign-0001 .
+a:assign-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:open-atm-task a jj:Definition ; jj:term "open ATM task" ; jj:text "An open ATM task is a task that `atm task list` shows as assigned or in progress." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:open-atm-task-0001 .
+a:open-atm-task-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
+
+d:plan-bead a jj:Definition ; jj:term "plan bead" ; jj:text "A plan bead is a hexide-bd bead, poured from a plan, that delivers one piece of work." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:plan-bead-0007 .
+a:plan-bead-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
+
+d:working-implementation a jj:Definition ; jj:term "working implementation" ; jj:text "A working implementation is existing code, in atm-core, another repository or an earlier phase, that already does what a plan bead delivers." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:working-implementation-0007 .
+a:working-implementation-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
+
+d:copied-code a jj:Definition ; jj:term "copied code" ; jj:text "Copied code is the code a plan bead's first commit copied from a working implementation, with only the required adaptation to the target (names, crate paths, APIs), kept minimal; that adaptation is not a change to copied code." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:copied-code-0007 .
+a:copied-code-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
+
+d:proof-of-improvement a jj:Definition ; jj:term "proof of improvement" ; jj:text "Proof of improvement is one of: a benchmark result showing the change is faster, a defect the change fixes, or a line count showing the change has fewer lines with the same behaviour." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:proof-of-improvement-0007 .
+a:proof-of-improvement-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
+
+d:source-location a jj:Definition ; jj:term "source location" ; jj:text "A source location is a repository plus a path or commit in that repository." ;
+    jj:source "docs/hexide-bd/requirements/REQ-HXB-0007.md" ; jj:attachedTo a:source-location-0007 .
+a:source-location-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .
+
+d:architecture-review a jj:Definition ; jj:term "architecture review" ; jj:text "An architecture review is a recorded review of a working implementation's design against hexide patterns, done before that code is copied." ;
+    jj:source "docs/notes/2026-11-30-owner-statements.md" ; jj:attachedTo a:architecture-review-0007 .
+a:architecture-review-0007 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0007> .

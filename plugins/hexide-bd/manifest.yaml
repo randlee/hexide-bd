@@ -1,11 +1,8 @@
 name: hexide-bd
 version: 0.1.0
 description: >
-  Plan and build a phase the Hexide way: hexide-planning writes the plan
-  (anchors, records, modules, one feature of beads per module) until
-  mechanical checks pass, and hexide-swarm builds it in waves with one dev
-  agent per module on a shared worktree, a per-wave architect, a Hexide
-  review every wave and QA scheduled with the wave.
+  Plan and build Hexide bead-based waves with hexide-bd-planning and the
+  hexide-bd lite or swarm roster.
 author: randlee
 license: MIT
 tags:
@@ -18,33 +15,33 @@ tags:
 
 artifacts:
   skills:
-    - skills/hexide-planning/SKILL.md
-    - skills/hexide-planning/references/installation-and-troubleshooting.md
-    - skills/hexide-planning/references/naming.md
-    - skills/hexide-planning/references/plan-checks.md
-    - skills/hexide-planning/references/start-and-transition.md
-    - skills/hexide-swarm/SKILL.md
-    - skills/hexide-swarm/references/installation-and-troubleshooting.md
-    - skills/hexide-swarm/references/atm-bd-profile.md
-    - skills/hexide-swarm/references/dev-bead.md
-    - skills/hexide-swarm/references/commits.md
-    - skills/hexide-swarm/references/requests.md
-    - skills/hexide-swarm/references/qa-and-review.md
-    - skills/hexide-swarm/references/decisions.md
-    - skills/hexide-swarm/references/run-1.md
-    - skills/hexide-swarm/references/scripts-needed.md
-    - skills/hexide-lite/SKILL.md
-    - skills/hexide-lite/profile.toml
-    - skills/hexide-lite/scripts/hexide_task_close_hook.py
-    - skills/hexide-lite/scripts/hexide-close.py
-    - skills/hexide-lite/templates/dev-assignment.xml.j2
+    - skills/hexide-bd/SKILL.md
+    - skills/hexide-bd-planning/SKILL.md
+    - skills/hexide-bd-planning/references/naming.md
+    - skills/hexide-bd-planning/references/plan-checks.md
+    - skills/hexide-bd-planning/references/records.md
+    - skills/hexide-bd-planning/references/start-and-transition.md
+    - references/atm-bd-profile.md
+    - references/commits.md
+    - references/decisions.md
+    - references/dev-assignment.xml.j2
+    - references/dev-bead.md
+    - references/installation-and-troubleshooting.md
+    - references/parallel-work.md
+    - references/qa-and-review.md
+    - references/requests.md
+    - references/scripts-needed.md
+    - references/wave-lifecycle.md
+    - skills/hexide-bd/scripts/hexide-close.py
+    - skills/hexide-bd/scripts/hexide_task_close_hook.py
+    - skills/hexide-bd/scripts/profile.toml
   agents:
     - agents/registry.yaml
-    - agents/hexide-architect.md
-    - agents/hexide-reviewer.md
-    - agents/hexide-planner.md
-    - agents/hexide-dev.md
-    - agents/hexide-simplify.md
+    - agents/hexide-bd-architect.md
+    - agents/hexide-bd-reviewer.md
+    - agents/hexide-bd-planner.md
+    - agents/hexide-bd-dev.md
+    - agents/hexide-bd-simplify.md
 
 # Runtime requirements. Each skill's Step 1 verifies the ones it uses.
 requires:
@@ -54,4 +51,5 @@ requires:
     - name: git
     - name: gh
     - name: atm
+    - name: atm-bd
     - name: sc-compose

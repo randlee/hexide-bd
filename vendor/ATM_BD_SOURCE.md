@@ -1,0 +1,1 @@
+Vendored from atm-bd commit `766380be0b3755eeba42f980f0a125334d2f19f7`: `crates/atm-bd-types/python/atm_bd/`. Files are verbatim; make changes upstream and refresh this copy. Requires the `atm_bd_types` native package from atm-bd **0.22.0 built at this commit or later**; earlier 0.22.0 builds may lack required types. hxd-mup tracks replacement with the published atm-bd wheel.
