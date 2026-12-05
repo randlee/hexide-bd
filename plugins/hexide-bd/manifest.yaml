@@ -26,6 +26,7 @@ artifacts:
     - references/decisions.md
     - references/dev-assignment.xml.j2
     - references/dev-bead.md
+    - references/hexide-sprint-plan-guidelines.md
     - references/installation-and-troubleshooting.md
     - references/parallel-work.md
     - references/qa-and-review.md
