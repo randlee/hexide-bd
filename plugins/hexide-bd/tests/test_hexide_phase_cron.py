@@ -15,6 +15,7 @@ spec = importlib.util.spec_from_file_location("hexide_phase_cron", SCRIPT)
 cron = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = cron
 spec.loader.exec_module(cron)
+REAL_PREPARE = cron.prepare_assignments
 CONFIG = {
     "phase": "p",
     "root": "root",
@@ -22,6 +23,15 @@ CONFIG = {
     "integration_branch": "integrate/p",
 }
 TEMPLATES = {stage: "dev.xml" for stage in cron.STAGES}
+
+
+@pytest.fixture(autouse=True)
+def controlled_assignment_preparation(monkeypatch):
+    monkeypatch.setattr(
+        cron,
+        "prepare_assignments",
+        lambda assignments, rows, config, native: (assignments, []),
+    )
 
 
 def row(
@@ -310,6 +320,137 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
     return native, reads, reply
 
 
+def test_retry_rotation_waits_for_report_and_clears_confirmed():
+    from hexide_assignment_retry import _assignment_retry_actions
+    from atm_bd_types import Assign, AssignVars
+
+    actions = [
+        Assign(bid, "dev", bid, "template", AssignVars(bid, "p", "hexide"))
+        for bid in ("a", "b")
+    ]
+    first, retries, held, selected = _assignment_retry_actions(
+        actions, set(), set(), None
+    )
+    assert [a.bead_id for a in first] == ["a", "b"]
+    assert edge_by_id("retry.fresh")["to"] == "emit"
+    report, retries, held, selected = _assignment_retry_actions(
+        actions, {"a", "b"}, set(), None
+    )
+    assert report == [] and held == {"a", "b"} and retries == held
+    assert edge_by_id("retry.report")["to"] == "emit"
+    one, retries, held, selected = _assignment_retry_actions(
+        actions, set(), retries, None
+    )
+    assert [a.bead_id for a in one] == ["a"] and selected == "a"
+    two, retries, held, selected = _assignment_retry_actions(
+        actions, set(), retries, "a"
+    )
+    assert [a.bead_id for a in two] == ["b"] and selected == "b"
+    assert edge_by_id("retry.rotate")["to"] == "emit"
+    _, retries, _, _ = _assignment_retry_actions([], {"a"}, retries, "b")
+    assert not retries
+
+
+def test_tick_reports_unconfirmed_before_retrying(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    rows = [row("root", stage="phase"), row("work")]
+    envelope = {
+        "phase": "p",
+        "team": "t",
+        "hook": "cron.tick",
+        "caller": {"identity": "lead"},
+    }
+
+    def tick():
+        return cron.run(
+            envelope,
+            lambda _: Cache("p", NativeCache(rows)),
+            lambda *args: (
+                []
+                if args[1] == "task"
+                else {"members": [{"name": "dev", "agent_type": "dev"}]}
+            ),
+            lambda rows, config: {"work": True},
+        )
+
+    first = tick()
+    assert first["atm-action"][0]["request"]["task_id"] == "work"
+    second = tick()
+    assert (
+        second["result"] == "pass-through"
+        and "not confirmed" in second["cron-output"][0]["body"]
+    )
+    third = tick()
+    assert third["atm-action"][0]["request"]["task_id"] == "work"
+
+
+def test_prepare_records_phase_through_real_cache_store(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import hexide_prepare_assignment as prepare_module
+
+    monkeypatch.setitem(
+        sys.modules, "bd_cache_rs", SimpleNamespace(CacheError=RuntimeError)
+    )
+    recorded = []
+    monkeypatch.setattr(
+        prepare_module, "record_phase", lambda *args: recorded.append(args)
+    )
+    monkeypatch.chdir(tmp_path)
+    native = NativeCache([row("dev")])
+    ready, errors = REAL_PREPARE(
+        [{"id": "dev", "to": "dev"}], native.rows, CONFIG, native
+    )
+    assert ready == [{"id": "dev", "to": "dev"}] and errors == []
+    assert recorded == [(tmp_path, "dev", "root")]
+
+
+def test_prepare_refuses_blocked_bead_before_assigning(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import hexide_prepare_assignment as prepare_module
+
+    monkeypatch.setitem(
+        sys.modules, "bd_cache_rs", SimpleNamespace(CacheError=RuntimeError)
+    )
+    monkeypatch.chdir(tmp_path)
+    native = NativeCache([row("dev", blockers=["blocker"])])
+    ready, errors = REAL_PREPARE(
+        [{"id": "dev", "to": "dev"}], native.rows, CONFIG, native
+    )
+    assert ready == [] and len(errors) == 1
+    assert "blocker" in errors[0] and native.closed == []
+
+
+def test_prepare_routes_supported_and_review_without_relabel(monkeypatch):
+    from types import SimpleNamespace
+
+    native = object()
+    calls = []
+    monkeypatch.setattr(
+        cron,
+        "import_module",
+        lambda name: SimpleNamespace(CacheStore=lambda cache, phase: (cache, phase)),
+    )
+
+    def prepare(store, owner, bid, agent, caller, *, stages):
+        calls.append((store, bid, agent, caller, stages))
+        return bid != "blocked"
+
+    monkeypatch.setattr(cron, "prepare_assignment", prepare)
+    assignments = [{"id": bid, "to": "dev"} for bid in ("dev", "review", "blocked")]
+    rows = [row("dev"), row("review", stage="review"), row("blocked")]
+    ready, problems = REAL_PREPARE(assignments, rows, CONFIG, native)
+    assert [a["id"] for a in ready] == ["dev", "review"]
+    assert [c[1] for c in calls] == ["dev", "blocked"] and len(problems) == 1
+    assert edge_by_id("prepare.ready")["to"] == "retry"
+    assert edge_by_id("prepare.refused")["to"] == "retry"
+
+
 def test_output_packing_preserves_unicode_and_bounds():
     items = [{"kind": "error", "body": "é" * 10000} for _ in range(33)]
     packed = cron._pack_output(items)
@@ -407,7 +548,7 @@ def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatc
     assert edge_by_id("journal.ready")["to"] == "phase"
     assert edge_by_id("emit.packed")["to"] == "emitted"
     assert all(
-        DIAGRAM["outcomes"][result]["next"] == "emit"
+        DIAGRAM["outcomes"][result]["next"] == "prepare"
         for result in ("skip", "hold", "assign")
     )
     assert calls == ["drain", "sync", ("ack", 3)]
