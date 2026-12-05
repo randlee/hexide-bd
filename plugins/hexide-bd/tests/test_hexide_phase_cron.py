@@ -516,6 +516,7 @@ class NativeCache:
 
     def sync(self, phase, timeout):
         assert (phase, timeout) == ("p", 4)
+        return {}
 
     def list(self, phase):
         self.calls.append(phase)
@@ -840,7 +841,7 @@ def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatc
     item = {"phase": "p", "bead": "x", "seq": 3, "last_error": "failure"}
     native.drain = lambda timeout, count: calls.append("drain")
     native.unannounced_escalations = lambda: [item]
-    native.sync = lambda phase, timeout: calls.append("sync")
+    native.sync = lambda phase, timeout: (calls.append("sync"), {})[1]
     native.mark_announced = lambda seq: calls.append(("ack", seq))
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".atm-bd").mkdir()
@@ -946,6 +947,7 @@ def test_tick_refreshes_closed_bead_before_deciding(tmp_path, monkeypatch):
     def sync(phase, timeout):
         calls.append((phase, timeout))
         native.rows = source
+        return {}
 
     native.sync = sync
     monkeypatch.chdir(tmp_path)
@@ -981,7 +983,9 @@ def test_adapter_reads_one_cache_snapshot_and_closes_parents_before_releasing_wo
         row("released", blockers=["parent"], parent="root"),
     ]
     native, reads, reply = run(tmp_path, monkeypatch, rows)
-    assert native.calls == ["p"] and native.closed == ["parent"] and native.released
+    assert (
+        native.calls == ["p", "p"] and native.closed == ["parent"] and native.released
+    )
     assert [a["request"]["task_id"] for a in reply["atm-action"]] == ["released"]
     assert reads[0] == ("atm", "task", "list", "--all", "--team", "t", "--json")
     assert rows[1]["bead"]["status"] == "open"  # Never mutate the snapshot in place.
@@ -1125,11 +1129,11 @@ def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
                     allowed = (
                         {"bead", "layer", "stack", "encode_evidence"}
                         if name == "hexide_assignment_store.py"
-                        else {"bead", "layer", "stack"}
+                        else {"bead", "layer", "stack", "refresh"}
                         if name == "phase_cron_impl.py"
                         else set()
                     )
-                    assert {a.name for a in node.names} == allowed
+                    assert {a.name for a in node.names} <= allowed
                     assert all(a.asname is None for a in node.names)
                 else:
                     assert not (node.module or "").startswith("atm_bd.")
@@ -1546,7 +1550,7 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
         members=[{"name": reviewer, "agent_type": "qa"}],
     )
     assert reply["result"] == "handled" and "cron-output" not in reply
-    assert native.calls == ["p"] and native.closed == [] and native.released
+    assert native.calls == ["p", "p"] and native.closed == [] and native.released
     assert reads == [
         ("atm", "task", "list", "--all", "--team", "t", "--json"),
         ("atm", "members", "--team", "t", "--json"),
@@ -1824,3 +1828,103 @@ def test_tick_supplies_collected_land_facts_to_assignment(tmp_path, monkeypatch)
     assert reply["result"] == "handled"
     assert reply["atm-action"][0]["as"] == "lead"
     assert reply["atm-action"][0]["request"]["to"]["agent"] == "lead"
+
+
+@pytest.mark.parametrize("hook", ["cron.tick", "cron.stop"])
+def test_deferred_sync_never_decides_or_acknowledges(tmp_path, monkeypatch, hook):
+    from hexide_cron_cache import Cache
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    native = NativeCache(
+        [row("root", stage="phase"), row("work"), row("land", stage="land")]
+    )
+    native.sync = lambda phase, timeout: {"deferred": True}
+    native.unannounced_escalations = lambda: [{"phase": "p", "bead": "x", "seq": 3}]
+    native.mark_announced = lambda seq: pytest.fail(
+        "deferred tick acknowledged escalation"
+    )
+    monkeypatch.setattr(
+        cron, "land_facts", lambda *args: pytest.fail("deferred tick read LAND facts")
+    )
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("deferred tick made a decision or read ATM")
+
+    reply = cron.run(
+        {"phase": "p", "team": "t", "hook": hook, "caller": {"identity": "lead"}},
+        lambda _: Cache("p", native),
+        unexpected,
+        unexpected,
+    )
+    assert native.calls == [] and native.closed == [] and native.released
+    if hook == "cron.stop":
+        assert reply == {"stop": False}
+    else:
+        assert reply == {
+            "result": "pass-through",
+            "cron-output": [
+                {
+                    "kind": "message",
+                    "body": "cache sync deferred after 4s; no decisions this tick; next tick retries",
+                }
+            ],
+        }
+
+
+def test_refresh_refuses_snapshot_with_missing_ready_base(tmp_path, monkeypatch):
+    from hexide_cron_cache import Cache
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    blocked = row("work")
+    blocked["blocked"] = None
+    native = NativeCache([row("root", stage="phase"), blocked])
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("incomplete ready base was used for a decision")
+
+    reply = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+        unexpected,
+        unexpected,
+    )
+    assert reply["result"] == "pass-through"
+    assert "sync deferred" in reply["cron-output"][0]["body"]
+    assert native.closed == [] and native.released
+
+
+def test_refresh_outage_reports_cache_unavailable(tmp_path, monkeypatch):
+    from hexide_cron_cache import Cache
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    native = NativeCache([row("root", stage="phase")])
+    native.sync = lambda phase, timeout: {"outage": {"last_error": "controlled outage"}}
+    reply = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+    )
+    assert reply["result"] == "pass-through"
+    assert "CACHE_UNAVAILABLE" in reply["cron-output"][0]["body"]
+    assert native.calls == [] and native.released

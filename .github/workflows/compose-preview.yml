@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: randlee/atm-bd
-          ref: 38ea05f3671c39dabb9426add7297a95b8571009
+          ref: 07cd8d9315b71222e56ce8b912f69b1f04b27ff7
           path: .ci-atm-bd
       - uses: actions/setup-python@v5
         with:

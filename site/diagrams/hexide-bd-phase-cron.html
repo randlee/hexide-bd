@@ -31,6 +31,7 @@ flowchart TD
   qa-inputs{"wave, mode, frozen_commit and report_bead present?"}
   qa-roster{"wave 1 or aggressive uses full repo roster; later normal/conservative uses related finding reviewers"}
   assign["assign<br/>atm task assign #lt;assignee#gt; --task-id #lt;bead#gt;"]:::ok
+  deferred["pass-through: cache sync deferred; next tick retries"]:::ok
   emitted["handled if assignments, otherwise pass-through: packed cron-output and selected assignments; record attempt and retry state"]:::ok
   error["pass-through: cron-output error"]:::ok
   hold["hold: report to lead"]:::ok
@@ -44,6 +45,7 @@ flowchart TD
   hook -->|"cron.tick"| journal
   hook -->|"cron.stop"| stop-check
   journal -->|"drain or sync fails"| error
+  journal -->|"sync deferred; retry next tick"| deferred
   journal -->|"drained and synced"| phase
   stop-check -->|"pending #gt; 0"| stop-false
   stop-check -->|"no pending and root closed"| stop-true
