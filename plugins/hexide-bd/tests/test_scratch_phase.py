@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -75,6 +76,9 @@ def test_controlled_install_start_tick_close_review_hold_and_stop(
     bd = bindir / "bd"
     bd.write_text(f"#!{sys.executable}\nimport json\nprint(json.dumps([]))\n")
     bd.chmod(0o755)
+    monkeypatch.setitem(
+        sys.modules, "bd_cache_rs", SimpleNamespace(__version__="0.2.0")
+    )
     assert cli.main(["install", "hexide-bd-lite", "--repo", str(repo)]) == 0
     assert (repo / ".claude/skills/hexide-bd/SKILL.md").is_file()
     assert (repo / ".claude/agents/hexide-bd-reviewer.md").is_file()
