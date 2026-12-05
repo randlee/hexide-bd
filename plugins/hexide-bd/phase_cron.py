@@ -334,6 +334,7 @@ def _run(
             **config.get("plugin", {}),
             "phase": name,
             "phase-lead": config["phase-lead"],
+            "integration_branch": config.get("integration_branch") or "",
         }
         cache = cache_factory(name)
         if isinstance(cache, Refusal):
