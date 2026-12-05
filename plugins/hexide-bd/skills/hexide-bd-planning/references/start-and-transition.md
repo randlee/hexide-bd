@@ -13,14 +13,14 @@ Write the wave-0 scratch build alongside planning on the integration branch, as 
 3. Merge trunk into integration, already holding wave-0 work.
 4. Signal `/hexide-bd --lite` or `/hexide-bd --swarm`.
 5. The planner pours wave 1’s dev and Hexide and quality-mgr review beads per `/hexide-bd` step 2; reviews depend on dev. Follow `../../../references/parallel-work.md` rule 9 for wave sizing and parallel work. Pour subsequent waves during the current wave: new work goes in the new wave; wave n-1 finding fixes go in wave n, with a non-blocking `related` link to each finding (ADR-HXB-0001).
-6. Once a Hexide PhaseProfile exists, have `/hexide-bd` run `atm-bd start --phase <x>` from the repository root. It reads `.atm-bd/phase-<x>.toml`, calls plugin start, then registers the profile’s hooks and cron for its team and phase. Continue only on exit 0; on nonzero exit, report stderr and resolve the refusal before dispatch. Until Hexide has a loadable PhaseProfile, register hooks and, once available, own cron (hxd-jx4) by hand for the phase-file team with repository-root `--cwd`; see `../../../references/scripts-needed.md`.
+6. Have `/hexide-bd` run `atm-bd start --phase <x>` from the repository root. It reads `.atm-bd/phase-<x>.toml`, calls plugin start, then registers the profile’s hooks and cron for its team and phase. Continue only on exit 0; on nonzero exit, report stderr and resolve the refusal before dispatch.
 7. The planner launches the first architect, `hex-arch-1`, with the start script.
 
 A phase hook applies only if the task id is a bead in the registered cwd's database, has a stage: label, and its metadata phase names a phase file in that cwd's .atm-bd/. Hooks never walk parents or use the caller's current directory. After step 7, declared dispatch-cron ticks read the bd cache, close parents whose children are all closed (never leaves), bottom-up in one pass (ADR-ABD-0004, REQ-ABL-0027), then run the assignment pass (`../../../references/atm-bd-profile.md`). Each tick finishes within the 30-second cron budget.
 
 ## Phase end
 
-Once the Hexide PhaseProfile exists, from the repository root run `atm-bd stop --phase <x>`: it reads the same config, disables phase hooks and cron schedules for the phase-file team, then calls plugin stop. On nonzero exit, report stderr and resolve the refusal. Until then, remove the manually registered hooks and cron at phase end. Each phase config names one team; a second team needs its own phase file, start and stop (ADR-ABD-0001). Start and stop are safe twice; restart is start after stop. No pause command.
+From the repository root run `atm-bd stop --phase <x>`: it reads the same config, disables phase hooks and cron schedules for the phase-file team, then calls plugin stop. On nonzero exit, report stderr and resolve the refusal. Each phase config names one team; a second team needs its own phase file, start and stop (ADR-ABD-0001). Start and stop are safe twice; restart is start after stop. No pause command.
 
 ## Record updates after the transition
 

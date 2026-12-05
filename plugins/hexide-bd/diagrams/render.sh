@@ -2,7 +2,7 @@
 # Re-render every diagram (md next to the code, html under site/diagrams/) from its yaml.
 set -e
 cd "$(dirname "$0")"
-site=../../../../../../site/diagrams
+site=../../../site/diagrams
 mkdir -p "$site"
 for y in *.yaml; do
   n=${y%.yaml}

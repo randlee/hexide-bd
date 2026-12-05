@@ -9,9 +9,14 @@ from functools import partial
 from dataclasses import replace
 from pathlib import Path
 
-import hexide_cron_support as cron
-import hexide_git_gate as git
-from hexide_cron_cache import Cache
+if __package__:
+    from . import hexide_cron_support as cron
+    from . import hexide_git_gate as git
+    from .hexide_cron_cache import Cache
+else:
+    import hexide_cron_support as cron
+    import hexide_git_gate as git
+    from hexide_cron_cache import Cache
 from atm_bd_types import (
     Refusal,
     Report,
@@ -298,7 +303,7 @@ def wave_gates(rows, config):
 
 
 def template_map(root=None):
-    root = root or Path(__file__).parents[3] / "references"
+    root = root or Path(__file__).parent / "references"
     result = {}
     for stage in STAGES:
         filename = (

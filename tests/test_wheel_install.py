@@ -36,13 +36,10 @@ def wheel(tmp_path):
 def test_wheel_contains_all_assets(wheel):
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
-        for kind in ("skills", "agents", "references"):
+        for kind in ("skills", "agents", "references", "diagrams"):
             for source in (ASSETS / kind).rglob("*"):
                 if source.is_file() and "__pycache__" not in source.parts:
-                    assert (
-                        f"hexide_bd_assets/{source.relative_to(ASSETS).as_posix()}"
-                        in names
-                    )
+                    assert f"hexide_bd/{source.relative_to(ASSETS).as_posix()}" in names
 
 
 def test_wheel_installs_all_skills_and_agents(tmp_path, wheel):
@@ -64,6 +61,38 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel):
             str(python),
             atm_wheel,
             str(wheel),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            str(python),
+            "-c",
+            """
+from pathlib import Path
+from types import SimpleNamespace as NS
+from atm_bd import atm, cli
+import hexide_bd.phase_cron
+import hexide_bd.task_close_hook
+
+for name in ('hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
+    assert atm._module_path(name).is_file()
+entry = NS(package='hexide_bd', class_name='PhaseProfile')
+config = NS(plugin=NS(profile=entry, settings={}), team='team', phase='p',
+            hooks=[NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
+            cron=[NS(module='hexide_bd.phase_cron')])
+assert atm.validate_phase(config) is None
+cli.phase.load = lambda *_: config
+cli.phase.main_repo = lambda _config, root: root
+cli._check_installed_version = lambda *_args, **_kwargs: None
+cli._validate_beads = lambda *_: None
+calls = []
+atm.register_phase = lambda *_: calls.append('register')
+atm.disable_phase = lambda *_: calls.append('disable')
+cli.start('p', cwd=Path.cwd())
+cli.stop('p', cwd=Path.cwd())
+assert calls == ['register', 'disable']
+""",
         ],
         check=True,
     )
