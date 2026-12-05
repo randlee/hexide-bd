@@ -1,58 +1,172 @@
-"""Close completion hands scheduling to cron (close-flow accept edge)."""
+"""Every terminal close-diagram edge is exercised using controlled CLI responses."""
 
+import ast
 import importlib.util
+import json
+import subprocess
 from pathlib import Path
-from unittest.mock import patch
 
+import pytest
 import yaml
 
 SCRIPT = (
     Path(__file__).parents[1] / "skills/hexide-bd/scripts/hexide_task_close_hook.py"
 )
-spec = importlib.util.spec_from_file_location("hexide_close", SCRIPT)
+spec = importlib.util.spec_from_file_location("hexide_owned_close", SCRIPT)
 close = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(close)
+DIAGRAM = yaml.safe_load((SCRIPT.parent / "diagrams/dev-fix-close.yaml").read_text())
+SHA = "0123456789abcdef0123456789abcdef01234567"
+EDGES = [
+    edge
+    for node in DIAGRAM["decisions"]
+    for edge in node["edges"]
+    if edge["to"] in DIAGRAM["outcomes"]
+]
 
 
-def test_accepted_close_triggers_cron_without_selecting_or_assigning_work():
-    diagram = yaml.safe_load(
-        (SCRIPT.parent / "diagrams/dev-fix-close.yaml").read_text()
-    )
-    expected = diagram["outcomes"]["accept"]
-    request = {"task_id": "hxd-dev", "task_op": {"outcome": "completed"}}
-    envelope = {
+def envelope(scenario):
+    kind = scenario["request"]
+    report = f'```json\n{{"fixed":"{SHA}"}}\n```'
+    if kind == "completed-not-reproducible":
+        report = '```json\n{"not_reproducible":"controlled test"}\n```'
+    if kind == "completed-no-evidence":
+        report = "no evidence"
+    if kind == "completed-bad-evidence":
+        report = '```json\n{"fixed": 7}\n```'
+    return {
+        "schema_version": "1.0.0",
         "hook": "task.close",
-        "phase": "test",
-        "caller": {"identity": "dev"},
-        "request": request,
+        "team": "t",
+        "phase": "bo",
+        "caller": {"identity": "dev", "team": "t", "host": None},
+        "custom": {},
+        "request": {
+            "home_dir": "/h",
+            "current_dir": "/r",
+            "caller_identity": "dev",
+            "caller_team": "t",
+            "to": None,
+            "message_source": {"Inline": report},
+            "requires_ack": False,
+            "task_id": "bo-3",
+            "task_op": {
+                "op": "close",
+                "outcome": kind if kind in ("refused", "cancelled") else "completed",
+            },
+            "dry_run": False,
+        },
     }
-    bead = {"id": "hxd-dev", "issue_type": "task", "labels": ["hexide-lite"]}
-    with (
-        patch.object(close, "phase_file", return_value={"root": "hxd-root"}),
-        patch.object(close, "show", return_value=bead),
-        patch.object(close, "under_root", return_value=True),
-        patch.object(close, "check_bead") as check_bead,
-        patch.object(close, "check_inbox") as check_inbox,
-        patch.object(
-            close,
-            "run",
-            side_effect=AssertionError("close must not query ready beads or ATM tasks"),
-        ),
-    ):
-        reply = close.hook(envelope)
-        assert reply["result"] == expected["result"]
+
+
+def execute(tmp_path, overrides=None, metadata_phase="bo", stage="dev", git_exit=0):
+    scenario = {**DIAGRAM["baseline"], **(overrides or {})}
+    bead = {
+        "id": "bo-3",
+        "status": scenario["bead"],
+        "labels": [f"stage:{stage}"],
+        "assignee": {"caller": "dev", "other": "other", "none": None}[
+            scenario["claim"]
+        ],
+        "metadata": {} if metadata_phase is None else {"phase": metadata_phase},
+    }
+    if scenario["route"] == "qa":
+        bead["labels"] = ["stage:qa"]
+    if scenario["route"] == "other-phase":
+        bead["metadata"]["phase"] = "other"
+    phase = tmp_path / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir(exist_ok=True)
+    phase.write_text('external_repo = "."\n')
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(tuple(args))
+        code, stdout, stderr = 0, "", ""
+        if args[0] == "bd":
+            stdout = json.dumps([bead])
+            if scenario["bead"] in ("not-a-bead", "read-fails"):
+                code, stderr = (
+                    1,
+                    "no issue found matching"
+                    if scenario["bead"] == "not-a-bead"
+                    else "database unavailable",
+                )
+        elif args[0] == "git":
+            code = 1 if scenario["plugin"] == "refuses" else git_exit
+        else:
+            count = int(
+                ("--unread" in args and scenario["inbox"] == "unread")
+                or ("--pending-ack" in args and scenario["inbox"] == "pending-ack")
+            )
+            stdout = json.dumps({"count": count})
+            if scenario["inbox"] == "read-fails":
+                code, stderr = 1, "mailbox unavailable"
+        return subprocess.CompletedProcess(args, code, stdout, stderr)
+
+    stdin = (
+        "{}" if scenario["request"] == "malformed" else json.dumps(envelope(scenario))
+    )
+    return json.loads(close.run(stdin, tmp_path, runner)), calls
+
+
+@pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
+def test_terminal_edges_match_the_diagram(tmp_path, edge):
+    reply, _ = execute(tmp_path, edge.get("given"))
+    expected = DIAGRAM["outcomes"][edge["to"]]
+    assert reply["result"] == expected["result"]
+    if "error" in expected:
+        error = expected["error"].split()[0]
+        if error == "plugin":
+            error = "FIX_EVIDENCE"
+        assert reply["message"].startswith(error + ":")
+    if "actions" in expected:
         assert [action["command"] for action in reply["atm-action"]] == expected[
             "actions"
         ]
-        assert reply == {
-            "result": "handled",
-            "atm-action": [
-                {"command": "task.close", "request": request},
-                {
-                    "command": "cron.trigger",
-                    "request": {"phase": "test", "delay_secs": 0},
-                },
-            ],
+        assert reply["atm-action"][1] == {
+            "command": "cron.trigger",
+            "request": {"phase": "bo", "delay_secs": 0},
         }
-        check_bead.assert_called_once_with(bead, "dev")
-        check_inbox.assert_called_once_with("dev")
+
+
+@pytest.mark.parametrize("metadata_phase", [None, "other"])
+def test_missing_or_other_metadata_phase_never_falls_back_to_request_phase(
+    tmp_path, metadata_phase
+):
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-other.toml").write_text('root = "other"')
+    reply, calls = execute(tmp_path, metadata_phase=metadata_phase)
+    assert reply["result"] == "not-applicable"
+    assert calls == [("bd", "show", "bo-3", "--json")]
+
+
+@pytest.mark.parametrize("stage", ["fix", "dev"])
+def test_completed_close_has_no_owner_gate_and_uses_only_the_typed_sha(tmp_path, stage):
+    reply, calls = execute(tmp_path, {"claim": "other"}, stage=stage)
+    assert reply["result"] == "handled"
+    assert ("git", "rev-parse", "--verify", "--quiet", f"{SHA}^{{commit}}") in calls
+    assert not any("ready" in call or "task.assign" in call for call in calls)
+
+
+def test_not_reproducible_never_reads_git(tmp_path):
+    reply, calls = execute(tmp_path, {"request": "completed-not-reproducible"})
+    assert reply["result"] == "handled"
+    assert all(call[0] != "git" for call in calls)
+
+
+def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_path):
+    reply, _ = execute(tmp_path, git_exit=128)
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+
+
+def test_hook_line_budget_and_import_surface():
+    source = SCRIPT.read_text()
+    assert len(source.splitlines()) <= 100
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom):
+            assert node.module != "atm_bd" and not node.module.startswith("atm_bd.")
+        if isinstance(node, ast.Import):
+            assert all(
+                alias.name != "atm_bd" and not alias.name.startswith("atm_bd.")
+                for alias in node.names
+            )

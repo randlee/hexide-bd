@@ -1,4 +1,4 @@
-# task.close (dev/fix), hexide-bd hook: close-hook flow
+# task.close (dev/fix), hexide-bd hook: flow
 
 Rendered by sc-compose from `dev-fix-close.yaml` with `flow.md.j2`. Do not edit; edit the data file and re-render.
 
