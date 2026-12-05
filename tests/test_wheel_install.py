@@ -144,6 +144,48 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
     (cache / "bd_cache_rs.py").write_text('__version__ = "0.2.0"\n')
     subprocess.run(install, env=env, check=True)
+    reviewer = repo / ".claude/agents/hexide-bd-reviewer.md"
+    assert (
+        reviewer.read_bytes() == (ASSETS / "agents/hexide-bd-reviewer.md").read_bytes()
+    )
+    if shutil.which("sc-compose"):
+        variables = repo / "reviewer-vars.json"
+        subprocess.run(
+            [
+                str(python),
+                "-c",
+                """
+import json, sys
+from pathlib import Path
+from hexide_bd.hexide_qa_roster import filing_reviewers
+beads = {
+    'fix': {'labels': ['stage:fix'], 'metadata': {'wave': 2}, 'dependencies': [{'type': 'related', 'depends_on_id': 'finding'}]},
+    'finding': {'labels': [], 'metadata': {'reviewer': 'hexide-bd-reviewer'}},
+}
+reviewers = filing_reviewers(beads, 2, lambda bid, data: data[bid]['metadata'])
+Path(sys.argv[1]).write_text(json.dumps({'task_id': 'qa', 'worktree_path': '/wave', 'base_commit': 'base', 'frozen_commit': 'frozen', 'report_bead': 'findings', 'phase_lead': 'lead', 'reviewers': reviewers}))
+""",
+                str(variables),
+            ],
+            check=True,
+        )
+        rendered = subprocess.run(
+            [
+                "sc-compose",
+                "render",
+                "--strict",
+                "--file",
+                str(repo / ".claude/references/quality-wave-review-assignment.xml.j2"),
+                "--var-file",
+                str(variables),
+            ],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        assert "<reviewer><![CDATA[hexide-bd-reviewer]]></reviewer>" in rendered
+        assert ".claude/agents/<reviewer>.md" in rendered
     subprocess.run(
         [
             str(python),
