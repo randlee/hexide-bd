@@ -60,18 +60,6 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel):
             "--python",
             str(python),
             atm_wheel,
-        ],
-        check=True,
-    )
-    subprocess.run(
-        [
-            "uv",
-            "pip",
-            "install",
-            "--offline",
-            "--no-deps",
-            "--python",
-            str(python),
             str(wheel),
         ],
         check=True,
@@ -83,6 +71,13 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel):
             """
 from pathlib import Path
 from types import SimpleNamespace as NS
+from importlib.metadata import PackageNotFoundError, distribution
+try:
+    distribution("atm-bd-types")
+except PackageNotFoundError:
+    pass
+else:
+    raise AssertionError("separate atm-bd-types distribution must not be installed")
 from atm_bd import atm, cli
 import hexide_bd.phase_cron
 import hexide_bd.task_close_hook
