@@ -1,0 +1,70 @@
+# hexide-bd's OWN phase cron (MVP #6); this file is its single source of truth (MVP #7).
+# One tick, per ready bead. The diagram (flow.md.j2) and the tests read this file.
+# Rulings: arch-ab 5 Dec 21:52 (no crate cap; reviewer named at pour; ~100 lines per function).
+# Open with Rand: Q47, who refreshes the bd cache. LAND stack-top source and QA/LAND templates: asked of arch-ab.
+hook: phase cron tick (every 30 s), hexide-bd cron
+records: [REQ-HXB-0001, REQ-ABL-0027, REQ-ABL-0031]
+
+# What the tick reads. Tests fake each one.
+inputs:
+  phase: {values: [open, closed], read: "phase root bead from the bd-cache snapshot (no refresh; Q47 open)"}
+  gate: {values: [pass, hold], read: "wave gate: branch on origin, worktree exists, clean merge into target"}
+  stage: {values: [dev, fix, qa, land, subtask], read: "stage: label"}
+  metadata: {values: [complete, missing], read: "bead metadata: worktree, module, paths, commands, base_commit"}
+  task: {values: [none, open], read: "open ATM task with id = bead id"}
+  load: {values: [under-2, 2-or-more, uncapped], read: "open ATM tasks of the pour-named assignee, incl. this pass; quality-mgr uncapped"}
+  ci: {values: [passing, pending, failed, unavailable, other-head], read: "GitHub CI on the current top-of-stack head"}
+
+baseline: {phase: open, gate: pass, stage: dev, metadata: complete, task: none, load: under-2, ci: passing}
+
+start: phase
+
+decisions:
+  - id: phase
+    ask: "phase root open?"
+    edges:
+      - {id: phase.closed, when: "closed", given: {phase: closed}, to: stop}
+      - {id: phase.open, when: "open", baseline: true, to: close-pass}
+  - id: close-pass
+    ask: "bottom-up close of parents whose children are all closed (never leaves)"
+    edges:
+      - {id: close-pass.done, when: "done", baseline: true, to: stage, records: [REQ-ABL-0027]}
+  - id: stage
+    ask: "ready bead stage?"
+    edges:
+      - {id: stage.subtask, when: "subtask", given: {stage: subtask}, to: skip}
+      - {id: stage.land, when: "land", given: {stage: land}, to: ci}
+      - {id: stage.qa, when: "qa", given: {stage: qa}, to: duplicate}
+      - {id: stage.dev, when: "dev or fix", baseline: true, to: duplicate}
+  - id: ci
+    ask: "CI passing on the current top-of-stack head?"
+    edges:
+      - {id: ci.no, when: "pending, failed, unavailable or other head", given: {stage: land, ci: pending}, to: hold, records: [REQ-ABL-0031]}
+      - {id: ci.yes, when: "passing", given: {stage: land}, to: duplicate}
+  - id: duplicate
+    ask: "bead already has an open ATM task?"
+    edges:
+      - {id: duplicate.yes, when: "yes", given: {task: open}, to: skip}
+      - {id: duplicate.no, when: "no", baseline: true, to: gate}
+  - id: gate
+    ask: "wave gate passes?"
+    edges:
+      - {id: gate.hold, when: "hold", given: {gate: hold}, to: hold}
+      - {id: gate.pass, when: "pass", baseline: true, to: metadata}
+  - id: metadata
+    ask: "dispatch metadata complete?"
+    edges:
+      - {id: metadata.missing, when: "missing", given: {metadata: missing}, to: hold}
+      - {id: metadata.complete, when: "complete", baseline: true, to: load}
+  - id: load
+    ask: "recipient has room (pour-named assignee; lead for LAND)?"
+    edges:
+      - {id: load.full, when: "2 or more open tasks", given: {load: 2-or-more}, to: skip}
+      - {id: load.uncapped, when: "quality-mgr", given: {stage: qa, load: uncapped}, to: assign}
+      - {id: load.room, when: "fewer than 2", baseline: true, to: assign, records: [REQ-HXB-0001]}
+
+outcomes:
+  stop: {result: stop}
+  skip: {result: skip}
+  hold: {result: hold, message: "report to lead"}
+  assign: {result: assign, actions: ["atm task assign <assignee> --task-id <bead>"]}
