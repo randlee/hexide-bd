@@ -142,8 +142,10 @@ config = NS(plugin=NS(profile=entry, settings={'root': 'root'}), team='team', ph
             hooks=[NS(name=NS(as_str=lambda: 'task.start'), module='hexide_bd.task_start_hook', timeout_ms=2500),
                    NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
             cron=[NS(module='hexide_bd.phase_cron')])
-assert atm.validate_phase(config) is None
-cli.phase.load = lambda *_: config
+assert atm.validate_phase(config, Path.cwd()) is None
+atm.validate_phase_lead = lambda *_: None
+cli.phase.load = lambda *_, **_kwargs: config
+cli.phase.load_identity_for_stop = lambda *_: ("p", "team")
 cli.phase.main_repo = lambda _config, root: root
 cli._check_installed_version = lambda *_args, **_kwargs: None
 cli._validate_beads = lambda *_: None
