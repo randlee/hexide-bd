@@ -10,6 +10,11 @@ import tomllib
 
 import pytest
 
+pytest.importorskip(
+    "atm_bd_core",
+    reason="install atm-bd-orchestration core to run profile contract tests",
+)
+
 from atm_bd_core.profile import LoadedProfile, load_cron, load_profile
 from atm_bd_core.store.phase import PhaseFilesCli
 from atm_bd_core.tick import tick
