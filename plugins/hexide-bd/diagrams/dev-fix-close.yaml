@@ -8,10 +8,10 @@ records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 inputs:
   request: {values: [completed-fixed, completed-not-reproducible, completed-no-evidence, completed-bad-evidence, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest; evidence via fix_evidence()"}
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
-  route: {values: [dev-fix, qa, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml under the registration cwd (abd-fht)"}
+  route: {values: [dev-fix, qa, other-stage, other-phase, bad-config], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml under the registration cwd (abd-fht)"}
   claim: {values: [caller, other, none], read: "bead assignee for in_progress/hooked, from bd show"}
-  plugin: {values: [ok, refuses], read: "PhaseProfile.verify_dev_evidence(req, bead)"}
-  inbox: {values: [clear, unread, pending-ack, read-fails], read: "atm list --as <caller> --json"}
+  plugin: {values: [ok, refuses, git-fails], read: "fixed sha: git rev-parse --verify in the repo (hexide's verify_dev_evidence, local)"}
+  inbox: {values: [clear, unread, pending-ack, read-fails], read: "atm list <caller> --json"}
 
 baseline: {request: completed-fixed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
 
@@ -32,7 +32,9 @@ decisions:
   - id: route
     ask: "this phase's dev/fix bead?"
     edges:
-      - {id: route.other, when: "no stage: label, or no phase file for metadata.phase", given: {route: other-phase}, to: not-applicable, records: [REQ-ABL-0004]}
+      - {id: route.other, when: "metadata.phase is not the request phase, no stage: label, or no phase file for it", given: {route: other-phase}, to: not-applicable, records: [REQ-ABL-0004]}
+      - {id: route.stage-other, when: "stage:review, stage:land or stage:subtask", given: {route: other-stage}, to: not-applicable}
+      - {id: route.bad-config, when: "phase file unreadable", given: {route: bad-config}, to: refused-read}
       - {id: route.qa, when: "stage:qa", given: {route: qa}, to: not-applicable}
       - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
   - id: outcome
@@ -55,9 +57,10 @@ decisions:
       - {id: evidence.not-reproducible, when: "not_reproducible (valid; QA bead opens, quality-mgr decides)", given: {request: completed-not-reproducible}, to: verify}
       - {id: evidence.fixed, when: "fixed sha", baseline: true, to: verify}
   - id: verify
-    ask: "plugin verify_dev_evidence passes?"
+    ask: "fixed sha exists in the repo (not_reproducible skips)?"
     edges:
-      - {id: verify.refuses, when: "refusal", given: {plugin: refuses}, to: refused-plugin}
+      - {id: verify.refuses, when: "sha not found", given: {plugin: refuses}, to: refused-plugin}
+      - {id: verify.fails, when: "git read fails", given: {plugin: git-fails}, to: refused-read}
       - {id: verify.ok, when: "none", baseline: true, to: closed}
   - id: closed
     ask: "bead closed?"
@@ -81,11 +84,11 @@ decisions:
 outcomes:
   refused-request: {result: refused, error: REQUEST_INVALID}
   not-applicable: {result: not-applicable}
-  refused-read: {result: refused, error: CACHE_UNAVAILABLE}
+  refused-read: {result: refused, error: CACHE_UNAVAILABLE}  # also any unexpected exception
   refused-claimed: {result: refused, error: "BEAD_STILL_CLAIMED (proposed)", remedy: "bd update <id> --status open"}
   accept-give-back: {result: pass-through}
   refused-evidence: {result: refused, error: FIX_EVIDENCE}
-  refused-plugin: {result: refused, error: "plugin refusal"}
+  refused-plugin: {result: refused, error: FIX_EVIDENCE}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED}
   denied-inbox: {result: refused, error: INBOX_NOT_CLEAR}
   accept: {result: handled, actions: ["task.close", "cron.trigger"]}  # Rand 4 Dec 14:27: cron assigns next

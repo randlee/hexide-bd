@@ -310,11 +310,14 @@ def test_failed_parent_close_does_not_release_blocked_work(tmp_path, monkeypatch
     assert reply["cron-output"][0]["kind"] == "error"
 
 
-def test_stop_and_closed_phase_never_read_atm_or_dispatch(tmp_path, monkeypatch):
+@pytest.mark.parametrize("hook", ["cron.stop", "cron.tick"])
+def test_stop_and_closed_phase_never_read_atm_or_dispatch(tmp_path, monkeypatch, hook):
     native, reads, reply = run(
-        tmp_path, monkeypatch, [row("root", status="closed")], hook="cron.stop"
+        tmp_path, monkeypatch, [row("root", status="closed")], hook=hook
     )
-    assert reply == {"stop": True} and reads == [] and native.released
+    expected = {"stop": True} if hook == "cron.stop" else {"result": "pass-through"}
+    assert reply == expected and reads == [] and native.released
+    assert reply.get("atm-action", []) == []
 
 
 def test_each_cron_function_is_within_the_agreed_line_budget():
@@ -443,8 +446,17 @@ TERMINAL_EDGES = [
 
 
 @pytest.mark.parametrize("edge", TERMINAL_EDGES, ids=lambda edge: edge["id"])
-def test_terminal_dispatch_edges_match_the_cron_ssot(edge):
+def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge):
     scenario = {**DIAGRAM["baseline"], **edge.get("given", {})}
+    if scenario["phase"] in ("closed", "unreadable"):
+        rows = [row("root", status="closed")] if scenario["phase"] == "closed" else []
+        native, reads, reply = run(tmp_path, monkeypatch, rows)
+        assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
+        assert reply.get("atm-action", []) == []
+        assert reads == [] and native.released
+        if scenario["phase"] == "unreadable":
+            assert reply["cron-output"][0]["kind"] == "error"
+        return
     agent = "quality-mgr" if scenario["load"] == "uncapped" else "dev"
     if scenario["assignee"] == "unavailable":
         agent = "absent"
@@ -471,15 +483,7 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(edge):
         TEMPLATES,
         land,
     )
-    actual = (
-        "stop"
-        if scenario["phase"] == "closed"
-        else "assign"
-        if actions
-        else "hold"
-        if reports
-        else "skip"
-    )
+    actual = "assign" if actions else "hold" if reports else "skip"
     assert actual == DIAGRAM["outcomes"][edge["to"]]["result"]
     if scenario["phase"] == "closed":
         assert actions == []
@@ -534,3 +538,32 @@ def test_assignment_template_map_and_render(stage):
         )
     else:
         assert "wave-lifecycle.md" in result.stdout
+
+
+def test_ready_fix_bead_dispatches_through_the_dev_assignment_template():
+    templates = cron.template_map()
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), row("fix", stage="fix")],
+        [],
+        {"dev": "dev"},
+        {"fix": True},
+        CONFIG,
+        templates,
+    )
+    assert reports == []
+    assert [(a["id"], a["to"], a["template"]) for a in actions] == [
+        ("fix", "dev", templates["dev"])
+    ]
+    action = cron.action(actions[0], {"team": "t"}, CONFIG)
+    assert action["command"] == "task.assign"
+    assert (
+        bytes(action["request"]["message_source"]["Template"]["raw_file_bytes"])
+        == Path(templates["dev"]).read_bytes()
+    )
+
+
+def test_dispatch_has_no_unsourced_per_tick_assignment_limit():
+    rows = [row(f"work-{n:02d}", agent=f"dev-{n}") for n in range(40)]
+    actions, reports = decide(rows, roles={f"dev-{n}": "dev" for n in range(40)})
+    assert reports == []
+    assert [a["id"] for a in actions] == [f"work-{n:02d}" for n in range(40)]
