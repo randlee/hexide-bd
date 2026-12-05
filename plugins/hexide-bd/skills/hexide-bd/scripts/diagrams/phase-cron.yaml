@@ -1,5 +1,6 @@
 # hexide-bd's OWN phase cron (MVP #6); this file is its single source of truth (MVP #7).
-# One tick, per ready bead. The diagram (flow.md.j2) and the tests read this file.
+# One tick. Ready = open AND all blockers closed; beads visited in bead priority order.
+# Only successful parent closes release blockers for this tick. The diagram (flow.md.j2) and the tests read this file.
 # Rulings: arch-ab 5 Dec 21:52 (no crate cap; reviewer named at pour; ~100 lines per function).
 # Open with Rand: Q47, who refreshes the bd cache. LAND stack-top source and QA/LAND templates: asked of arch-ab.
 hook: phase cron tick (every 30 s), hexide-bd cron
@@ -9,13 +10,14 @@ records: [REQ-HXB-0001, REQ-ABL-0027, REQ-ABL-0031]
 inputs:
   phase: {values: [open, closed], read: "phase root bead from the bd-cache snapshot (no refresh; Q47 open)"}
   gate: {values: [pass, hold], read: "wave gate: branch on origin, worktree exists, clean merge into target"}
-  stage: {values: [dev, fix, qa, land, subtask], read: "stage: label"}
+  stage: {values: [dev, fix, qa, review, land, subtask, other], read: "stage: label"}
   metadata: {values: [complete, missing], read: "bead metadata: worktree, module, paths, commands, base_commit"}
+  assignee: {values: [available, unavailable], read: "pour-named assignee is on the roster (lite never launches or replaces)"}
   task: {values: [none, open], read: "open ATM task with id = bead id"}
   load: {values: [under-2, 2-or-more, uncapped], read: "open ATM tasks of the pour-named assignee, incl. this pass; quality-mgr uncapped"}
   ci: {values: [passing, pending, failed, unavailable, other-head], read: "GitHub CI on the current top-of-stack head"}
 
-baseline: {phase: open, gate: pass, stage: dev, metadata: complete, task: none, load: under-2, ci: passing}
+baseline: {assignee: available, phase: open, gate: pass, stage: dev, metadata: complete, task: none, load: under-2, ci: passing}
 
 start: phase
 
@@ -33,8 +35,9 @@ decisions:
     ask: "ready bead stage?"
     edges:
       - {id: stage.subtask, when: "subtask", given: {stage: subtask}, to: skip}
+      - {id: stage.other, when: "any other stage", given: {stage: other}, to: skip}
       - {id: stage.land, when: "land", given: {stage: land}, to: ci}
-      - {id: stage.qa, when: "qa", given: {stage: qa}, to: duplicate}
+      - {id: stage.qa, when: "qa or review", given: {stage: qa}, to: duplicate}
       - {id: stage.dev, when: "dev or fix", baseline: true, to: duplicate}
   - id: ci
     ask: "CI passing on the current top-of-stack head?"
@@ -55,7 +58,12 @@ decisions:
     ask: "dispatch metadata complete?"
     edges:
       - {id: metadata.missing, when: "missing", given: {metadata: missing}, to: hold}
-      - {id: metadata.complete, when: "complete", baseline: true, to: load}
+      - {id: metadata.complete, when: "complete", baseline: true, to: assignee}
+  - id: assignee
+    ask: "pour-named assignee available (lead for LAND)?"
+    edges:
+      - {id: assignee.unavailable, when: "no", given: {assignee: unavailable}, to: hold}
+      - {id: assignee.available, when: "yes", baseline: true, to: load}
   - id: load
     ask: "recipient has room (pour-named assignee; lead for LAND)?"
     edges:

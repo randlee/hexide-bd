@@ -12,6 +12,7 @@ flowchart TD
   duplicate{"bead already has an open ATM task?"}
   gate{"wave gate passes?"}
   metadata{"dispatch metadata complete?"}
+  assignee{"pour-named assignee available (lead for LAND)?"}
   load{"recipient has room (pour-named assignee; lead for LAND)?"}
   assign["assign<br/>atm task assign #lt;assignee#gt; --task-id #lt;bead#gt;"]:::ok
   hold["hold: report to lead"]:::ok
@@ -21,8 +22,9 @@ flowchart TD
   phase -->|"open"| close-pass
   close-pass -->|"done"| stage
   stage -->|"subtask"| skip
+  stage -->|"any other stage"| skip
   stage -->|"land"| ci
-  stage -->|"qa"| duplicate
+  stage -->|"qa or review"| duplicate
   stage -->|"dev or fix"| duplicate
   ci -->|"pending, failed, unavailable or other head"| hold
   ci -->|"passing"| duplicate
@@ -31,7 +33,9 @@ flowchart TD
   gate -->|"hold"| hold
   gate -->|"pass"| metadata
   metadata -->|"missing"| hold
-  metadata -->|"complete"| load
+  metadata -->|"complete"| assignee
+  assignee -->|"no"| hold
+  assignee -->|"yes"| load
   load -->|"2 or more open tasks"| skip
   load -->|"quality-mgr"| assign
   load -->|"fewer than 2"| assign
