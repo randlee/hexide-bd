@@ -344,8 +344,37 @@ def test_output_too_large_fails_before_escalations_acknowledged(tmp_path, monkey
         lambda *args: [] if args[1] == "task" else {"members": []},
         lambda rows, config: {},
     )
+    assert edge_by_id("emit.overflow")["to"] == "error"
     assert not acknowledged
     assert "at most 32" in reply["cron-output"][0]["body"]
+
+
+def test_journal_failure_uses_diagram_error_edge(tmp_path, monkeypatch):
+    native = NativeCache([row("root", stage="phase")])
+
+    def fail(*args):
+        raise RuntimeError("controlled drain failure")
+
+    native.drain = fail
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    reply = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+    )
+    assert edge_by_id("journal.failed")["to"] == "error"
+    assert "controlled drain failure" in reply["cron-output"][0]["body"]
+    assert native.calls == [] and native.released
 
 
 def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatch):
@@ -374,6 +403,8 @@ def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatc
         lambda *args: [] if args[1] == "task" else {"members": []},
         lambda rows, config: {},
     )
+    assert edge_by_id("journal.ready")["to"] == "phase"
+    assert edge_by_id("emit.packed")["to"] == "emitted"
     assert calls == ["drain", "sync", ("ack", 3)]
     assert "failure" in reply["cron-output"][0]["body"]
 
@@ -397,6 +428,7 @@ def test_stop_refuses_pending_closed_root(tmp_path, monkeypatch):
         },
         lambda _: Cache("p", native),
     )
+    assert edge_by_id("stop.pending")["to"] == "stop-false"
     assert result == {"stop": False}
 
 
@@ -598,8 +630,17 @@ TERMINAL_EDGES = [
     edge
     for node in DIAGRAM["decisions"]
     for edge in node["edges"]
-    if edge["to"] in DIAGRAM["outcomes"]
+    if edge["to"] in DIAGRAM["outcomes"] and not edge.get("adapter")
 ]
+
+
+def edge_by_id(edge_id):
+    return next(
+        edge
+        for node in DIAGRAM["decisions"]
+        for edge in node["edges"]
+        if edge["id"] == edge_id
+    )
 
 
 @pytest.mark.parametrize("edge", TERMINAL_EDGES, ids=lambda edge: edge["id"])
