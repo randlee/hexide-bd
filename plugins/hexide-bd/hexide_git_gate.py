@@ -1,4 +1,4 @@
-"""Git dispatch facts copied from atm-bd 4385714; no atm_bd runtime import."""
+"""Git dispatch facts copied from atm-bd 15aa919; no atm_bd runtime import."""
 
 from __future__ import annotations
 
@@ -141,30 +141,30 @@ def dispatch_gate_merge_tree(
         "rev-parse",
         "--verify",
         "--quiet",
-        f"{base}^{{commit}}",
+        f"origin/{base}^{{commit}}",
         phase=phase,
         run=run,
         ok_codes=(0, 1),
     )
     if isinstance(found, Refusal):
         return found
-    if found.returncode != 0 and not re.fullmatch(
-        r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", base
-    ):
+    if found.returncode != 0:
+        if re.fullmatch(r"[0-9a-fA-F]{40}", base) is None:
+            return DispatchGateMerge(True, False, ())
         found = _run_dispatch_gate_git(
             repo,
             "rev-parse",
             "--verify",
             "--quiet",
-            f"origin/{base}^{{commit}}",
+            f"{base}^{{commit}}",
             phase=phase,
             run=run,
             ok_codes=(0, 1),
         )
         if isinstance(found, Refusal):
             return found
-    if found.returncode != 0:
-        return DispatchGateMerge(True, False, ())
+        if found.returncode != 0:
+            return DispatchGateMerge(True, False, ())
     result = _run_dispatch_gate_git(
         repo,
         "merge-tree",
@@ -215,7 +215,7 @@ class DispatchGateFacts:
         if not self.worktree_exists:
             return "worktree missing"
         if not self.base_branch_exists:
-            return "base branch missing"
+            return "base missing (branch or commit)"
         if self.conflicting_files:
             files = ", ".join(self.conflicting_files)
             return f"merge conflict with {target} ({files})"
@@ -289,7 +289,7 @@ def dispatch_gate_report(
         fix = f"Push branch {branch or '<branch>'} to origin."
     elif reason == "worktree missing":
         fix = f"Create the worktree at {worktree_path}."
-    elif reason == "base branch missing":
+    elif reason == "base missing (branch or commit)":
         fix = f"Push or create base {base or '<base>'}."
     else:
         files = reason.partition("(")[2].removesuffix(")")

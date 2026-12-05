@@ -10,7 +10,7 @@ records: [REQ-HXB-0001, REQ-ABL-0027, REQ-ABL-0031]
 inputs:
   caller: {values: [present, missing], read: "authenticated cron envelope caller.identity"}
   phase: {values: [open, closed, unreadable], read: "phase root bead from the bd-cache snapshot (no refresh; Q47 open)"}
-  gate: {values: [pass, hold], read: "wave gate: branch on origin, worktree exists, base branch exists, clean merge into target"}
+  gate: {values: [pass, hold], read: "wave gate: branch on origin, worktree exists, base exists (branch on origin or commit), clean merge into target"}
   stage: {values: [dev, fix, qa, review, land, subtask, other], read: "stage: label"}
   metadata: {values: [complete, missing], read: "bead metadata merged over its parent chain (worktree, module, paths, commands, base_commit); retry_limit defaults"}
   assignee: {values: [available, unavailable], read: "pour-named assignee is on the roster (lite never launches or replaces)"}

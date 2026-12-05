@@ -633,13 +633,17 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
 @pytest.mark.parametrize(
     ("base", "found", "expected"),
     [
-        ("a" * 40, {"a" * 40 + "^{commit}"}, ["a" * 40 + "^{commit}"]),
+        (
+            "a" * 40,
+            {"a" * 40 + "^{commit}"},
+            ["origin/" + "a" * 40 + "^{commit}", "a" * 40 + "^{commit}"],
+        ),
         (
             "wave-base",
             {"origin/wave-base^{commit}"},
-            ["wave-base^{commit}", "origin/wave-base^{commit}"],
+            ["origin/wave-base^{commit}"],
         ),
-        ("b" * 40, set(), ["b" * 40 + "^{commit}"]),
+        ("b" * 40, set(), ["origin/" + "b" * 40 + "^{commit}", "b" * 40 + "^{commit}"]),
     ],
 )
 def test_merge_gate_resolves_commit_and_remote_branch_base(
@@ -756,3 +760,21 @@ def test_merge_tree_exit_one_without_output_is_an_error(tmp_path):
     )
     assert isinstance(result, Refusal)
     assert "not something we can merge" in result.message()
+
+
+def test_merge_gate_rejects_local_only_branch(tmp_path):
+    import subprocess
+
+    calls = []
+
+    def git(args, **kwargs):
+        calls.append(args)
+        return subprocess.CompletedProcess(args, 1, "", "")
+
+    result = cron.git.dispatch_gate_merge_tree(
+        tmp_path, "wave", "integrate", "local-only", phase="p", run=git
+    )
+    assert result.base_branch_exists is False
+    assert [args[-1] for args in calls] == ["origin/local-only^{commit}"]
+    facts = cron.git.DispatchGateFacts(True, True, (), result.base_branch_exists)
+    assert facts.blocked_reason("integrate") == "base missing (branch or commit)"
