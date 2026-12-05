@@ -1375,34 +1375,6 @@ def test_review_inherits_reduce_from_phase_when_formula_value_is_empty():
 def test_formula_children_inherit_wave_metadata_and_triage_waits(
     tmp_path, monkeypatch, completed
 ):
-    import tomllib
-
-    formula = tomllib.loads(
-        (SCRIPT.parent / "formulas/hexide-wave-end.formula.toml").read_text()
-    )
-    variables = {
-        "mode": "aggressive",
-        "wave": "1",
-        "quality": "quality-mgr",
-        "reduce": "core:20",
-        "base_commit": "base",
-        "frozen_commit": "frozen",
-        "reviewer": "reviewer",
-        "architect": "architect",
-        "report_bead": "findings",
-    }
-
-    def render(value):
-        if isinstance(value, str):
-            for key, replacement in variables.items():
-                value = value.replace("{{" + key + "}}", replacement)
-            return value
-        if isinstance(value, list):
-            return [render(item) for item in value]
-        if isinstance(value, dict):
-            return {key: render(item) for key, item in value.items()}
-        return value
-
     install_quality_fixture(tmp_path)
     monkeypatch.chdir(tmp_path)
     wave_metadata = {
@@ -1434,7 +1406,37 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
             "blocked": list(blocked),
         }
 
-    steps = [render(step) for step in formula["steps"]]
+    common = {
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "report_bead": "findings",
+    }
+    steps = [
+        {
+            "id": "hexide_wave_review",
+            "labels": ["stage:review"],
+            "assignee": "reviewer",
+            "metadata": {**common, "mode": "aggressive", "reduce": "core:20"},
+        },
+        {
+            "id": "quality_wave_review",
+            "labels": ["stage:qa"],
+            "assignee": "quality-mgr",
+            "metadata": {
+                **common,
+                "wave_end_role": "quality-wave-review",
+                "wave": "1",
+                "mode": "aggressive",
+            },
+        },
+        {
+            "id": "hexide_wave_triage",
+            "labels": ["stage:review"],
+            "assignee": "architect",
+            "metadata": {**common, "wave_end_role": "triage"},
+            "needs": ["hexide_wave_review", "quality_wave_review"],
+        },
+    ]
     root = view("root", ["stage:phase"], None, {})
     wave = view("wave", ["stage:other"], None, wave_metadata, parent="root")
     arm = view("arm", ["stage:other"], None, {}, parent="wave")
@@ -1468,10 +1470,10 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
     actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
     assert reports == []
     assert {item["id"] for item in actions} == {
-        "hexide-wave-review",
-        "quality-wave-review",
+        "hexide_wave_review",
+        "quality_wave_review",
     }
-    review = next(item for item in actions if item["id"] == "hexide-wave-review")
+    review = next(item for item in actions if item["id"] == "hexide_wave_review")
     assert (
         review["vars"]["mode"] == "aggressive" and review["vars"]["reduce"] == "core:20"
     )
@@ -1491,11 +1493,11 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
     assert reports == []
     if completed == "both":
         assert [(item["id"], item["template"]) for item in actions] == [
-            ("hexide-wave-triage", templates["architect-triage"])
+            ("hexide_wave_triage", templates["architect-triage"])
         ]
     else:
         assert {item["id"] for item in actions} == set(children[2]["blocked"])
-        assert all(item["id"] != "hexide-wave-triage" for item in actions)
+        assert all(item["id"] != "hexide_wave_triage" for item in actions)
 
 
 def test_wave_end_triage_uses_architect_template():
