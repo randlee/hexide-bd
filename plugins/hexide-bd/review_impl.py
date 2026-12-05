@@ -18,6 +18,15 @@ class ReviewFailure(ValueError):
         super().__init__(refusal.message())
 
 
+class RecordsMissing(ReviewFailure):
+    code = "RECORDS.MISSING"
+
+    def __init__(self, fields):
+        ValueError.__init__(
+            self, f"{self.code}: supply {', '.join(fields)} and retry the review."
+        )
+
+
 def invalid(reason):
     raise ReviewFailure(Refusal(ErrorId.PHASE_CONFIG_INVALID, cause=reason))
 
@@ -47,7 +56,13 @@ def launch(path, *, model="sonnet", runner=subprocess.run):
             if target not in scopes:
                 scopes = [*scopes, target]
     else:
-        inputs["scope"] = {"kind": "slice", "modules": scopes}
+        missing_records = [
+            key for key in ("layer_record", "records_root") if not inputs.get(key)
+        ]
+        if missing_records:
+            raise RecordsMissing(missing_records)
+        if not isinstance(inputs["scope"], dict):
+            inputs["scope"] = {"kind": "slice", "modules": scopes}
     output = task.findtext("output-path")
     agent = (
         ROOT

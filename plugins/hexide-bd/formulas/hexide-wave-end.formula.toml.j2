@@ -50,6 +50,7 @@ labels = ["stage:review"]
 needs = ["hexide_wave_review", "quality_wave_review"]
 [steps.metadata]
 wave_end_role = "triage"
+mode = "{{ mode }}"
 base_commit = "{{ base_commit }}"
 frozen_commit = "{{ frozen_commit }}"
 report_bead = "{{ report_bead }}"

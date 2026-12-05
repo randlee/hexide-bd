@@ -152,6 +152,8 @@ def rendered_assignment(tmp_path, **updates):
         "repository_name": "sc-runtime",
         "consumer_name": "sc-agent",
         "reduce": ["crates/core"],
+        "layer_record": "/layer.md",
+        "records_root": "/records",
     }
     inputs.update(updates)
     task = ET.Element("atm-task")
@@ -287,3 +289,15 @@ def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
     assert "consumers=[none]" in request
     assert "scope=crates/core, crates/extra" in request
     assert "used by none" in request
+
+
+@pytest.mark.parametrize("key", ["layer_record", "records_root"])
+def test_normal_missing_records_refused_before_launch(tmp_path, key):
+    launcher = load_launcher()
+    with pytest.raises(launcher.RecordsMissing) as failure:
+        launcher.launch(
+            rendered_assignment(tmp_path, mode="normal", **{key: ""}),
+            runner=lambda *a, **k: pytest.fail("blank records launched"),
+        )
+    assert failure.value.code == "RECORDS.MISSING"
+    assert str(failure.value) == f"RECORDS.MISSING: supply {key} and retry the review."
