@@ -213,3 +213,89 @@ def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
         )
     assert error.value.code == "BEADS_RENDER_FAILED"
     assert message in str(error.value)
+
+
+def test_changed_wave_repour_returns_controlled_graph_delta(tmp_path):
+    atm_bd = pytest.importorskip("atm_bd")
+    if not hasattr(atm_bd, "compose"):
+        pytest.skip("atm-bd compose API is not installed")
+    from atm_bd import compose
+
+    previous = {"one", "retired"}
+    revised_work = [
+        {"id": "one", "title": "Revised", "description": "Updated", "assignee": "dev1"},
+        {"id": "two", "title": "Added", "description": "New", "assignee": "dev2"},
+    ]
+    graph = {
+        "ids": {"one": "wave-1.one", "two": "wave-1.two"},
+        "nodes": [
+            {"id": "wave-1.one", "step": "one", "action": "updated"},
+            {"id": "wave-1.two", "step": "two", "action": "created"},
+            {"id": "wave-1.retired", "step": "retired", "action": "retained"},
+        ],
+        "changes": [
+            {"change": "add_node", "step": "two"},
+            {
+                "change": "mark_removed_node",
+                "bead": "wave-1.retired",
+                "status": "open",
+                "remove_command": "bd delete -- wave-1.retired",
+            },
+            {
+                "change": "field_change",
+                "bead": "wave-1.one",
+                "status": "open",
+                "field": "title",
+                "before": "Original",
+                "after": "Revised",
+            },
+        ],
+        "edges": [
+            {
+                "from": "wave-1.two",
+                "to": "wave-1.one",
+                "type": "blocks",
+                "action": "added",
+            }
+        ],
+    }
+    calls = []
+
+    def runner(args, cwd, timeout):
+        calls.append(args)
+        if args == ["sc-compose", "--version"]:
+            return 0, "sc-compose 1.9.0\n", ""
+        assert args[:3] == ["sc-compose", "bead", "repour"]
+        request = json.loads(Path(args[4]).read_text())
+        assert request["parent"] == "wave-1"
+        assert request["operation"] == "repour"
+        assert request["pour_authorization"] == "CreatePersistentBeads"
+        assert request["compose_variables"]["work"] == revised_work
+        assert {work["id"] for work in revised_work} != previous
+        return 0, json.dumps({"payload": {"outcome": "succeeded", "graph": graph}}), ""
+
+    result = compose(
+        "repour",
+        {
+            "template": "formulas/hexide-wave.formula.toml.j2",
+            "formula_name": "hexide-wave",
+            "parent": "wave-1",
+            "compose_variables": {"work": revised_work},
+            "bead_variables": {},
+            "relations": [],
+        },
+        tmp_path,
+        runner=runner,
+    )
+    assert {(node["step"], node["action"]) for node in result["nodes"]} == {
+        ("one", "updated"),
+        ("two", "created"),
+        ("retired", "retained"),
+    }
+    assert result["edges"] == graph["edges"]
+    assert {change["change"] for change in result["changes"]} == {
+        "add_node",
+        "mark_removed_node",
+        "field_change",
+    }
+    assert len(calls) == 2
