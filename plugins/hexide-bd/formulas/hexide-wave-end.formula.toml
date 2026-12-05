@@ -3,6 +3,15 @@ description = "Review and triage a frozen wave before pouring fixes into the nex
 version = 2
 type = "workflow"
 
+[vars.wave]
+description = "Wave number"
+required = true
+pattern = "^[1-9][0-9]*$"
+
+[vars.quality]
+description = "Roster agent with role qa"
+required = true
+
 [vars.mode]
 description = "Review mode"
 required = true
@@ -37,8 +46,9 @@ id = "hexide-wave-review"
 title = "hexide-wave-review"
 description = """
 Assignee: {{reviewer}} (hexide-bd-reviewer).
-Review mode: {{mode}}. Reduce (largest crates and targets from phase): {{reduce}}.
+Mode: {{mode}}. Reduce (phase's largest crates and targets): {{reduce}}.
 Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
+Report prompt version and lines removable per crate.
 """
 assignee = "{{reviewer}}"
 labels = ["stage:review"]
@@ -53,12 +63,15 @@ report_bead = "{{report_bead}}"
 id = "quality-wave-review"
 title = "quality-wave-review"
 description = """
-Assignee: quality-mgr. Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
-Screen every finding for ceremony and drop ceremony before reporting; include blastr results in the final report.
+Assignee: {{quality}}. Wave: {{wave}}. Mode: {{mode}}. Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
+Pin reviewers to the frozen commit; render assignments and run in background. Screen every finding; file and close ceremony findings with a reason. File findings under {{report_bead}}; pour no fix groups. Per agent run, report findings count, ceremony-dropped count and blastr results.
 """
-assignee = "quality-mgr"
+assignee = "{{quality}}"
 labels = ["stage:qa"]
 [steps.metadata]
+wave_end_role = "quality-wave-review"
+wave = "{{wave}}"
+mode = "{{mode}}"
 base_commit = "{{base_commit}}"
 frozen_commit = "{{frozen_commit}}"
 report_bead = "{{report_bead}}"
@@ -69,7 +82,7 @@ title = "hexide-wave-triage"
 description = """
 Assignee: {{architect}} (hexide-bd-architect).
 Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
-Consolidate reviewer and quality-mgr findings; pour accepted fixes or sprint beads into wave N+1.
+Consolidate and triage every finding. RBP, ruthless-boundary and service-hardening are adversarial, not record-driven; early findings usually good and hexide-aligned, repeated runs drift into nit-picks; hexide-bd-architect judges each on its merits; never a bead without triage. Reject non-adversarial findings that no record, PRD line or real defect requires, including additions. Never reopen a frozen wave; pour accepted fixes or sprint beads into wave N+1 only.
 """
 assignee = "{{architect}}"
 labels = ["stage:review"]

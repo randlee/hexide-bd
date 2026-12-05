@@ -57,6 +57,10 @@ def row(
                 "paths": ["src"],
                 "commands": "cargo test",
                 "base_commit": "base",
+                "frozen_commit": "frozen",
+                "report_bead": "findings",
+                "wave": "2",
+                "mode": "normal",
                 **meta,
             },
             "dependencies": []
@@ -116,6 +120,112 @@ def test_no_crate_cap_and_quality_manager_is_uncapped_for_qa_and_review():
     actions, _ = decide(rows)
     assert len(actions) == 4
     assert all(a["to"] == "quality-mgr" for a in actions)
+
+
+@pytest.mark.parametrize(
+    ("wave", "mode", "expected"),
+    [
+        (1, "normal", ["req-qa", "arch-qa"]),
+        (2, "aggressive", ["req-qa", "arch-qa"]),
+        (2, "normal", ["rust-qa"]),
+        (3, "normal", []),
+    ],
+)
+def test_qa_dispatch_renders_wave_reviewers(
+    tmp_path, monkeypatch, wave, mode, expected
+):
+    import subprocess
+    import xml.etree.ElementTree as ET
+
+    path = tmp_path / ".claude/project/atm-bd-orchestration.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text("reviewers_round1: [req-qa, arch-qa]\n")
+    monkeypatch.chdir(tmp_path)
+    qa = row("qa", stage="qa", agent="quality-agent", wave=str(wave), mode=mode)
+    fix = row(
+        "fix",
+        stage="fix",
+        agent="dev",
+        wave="2",
+        finding_ref="finding",
+        status="closed",
+    )
+    finding = row("finding", stage="other", reviewer="rust-qa", status="closed")
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), qa, fix, finding],
+        [],
+        {"quality-agent": "qa"},
+        {"qa": True},
+        CONFIG,
+        cron.template_map(),
+    )
+    assert reports == []
+    assert actions[0]["vars"]["reviewers"] == expected
+    var_file = tmp_path / "vars.json"
+    var_file.write_text(json.dumps(actions[0]["vars"]))
+    rendered = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            actions[0]["template"],
+            "--var-file",
+            str(var_file),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=SCRIPT.parent,
+    )
+    assert [
+        node.text
+        for node in ET.fromstring(rendered.stdout).findall("./reviewers/reviewer")
+    ] == expected
+
+
+def test_full_roster_missing_reports_instead_of_dispatch(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    qa = row("qa", stage="qa", agent="qa-agent", wave="1", mode="normal")
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), qa],
+        [],
+        {"qa-agent": "qa"},
+        {"qa": True},
+        CONFIG,
+        cron.template_map(),
+    )
+    assert actions == []
+    assert len(reports) == 1 and "QA reviewer roster unavailable" in reports[0]
+
+
+def test_uncapped_capacity_follows_qa_role_not_agent_name():
+    rows = [row(f"a-{i}", stage="qa", agent="role-qa") for i in range(3)]
+    tasks = [{"task_id": "old", "assignee": "role-qa", "state": "active"}]
+    actions, _ = decide(rows, tasks=tasks, roles={"role-qa": "qa"})
+    assert len(actions) == 3
+    rows = [row(f"b-{i}", stage="qa", agent="quality-mgr") for i in range(3)]
+    actions, _ = decide(
+        rows,
+        tasks=[{"task_id": "old", "assignee": "quality-mgr", "state": "active"}],
+        roles={"quality-mgr": "dev", "real-qa": "qa"},
+    )
+    assert len(actions) == 1
+
+
+def test_wave_quality_assignee_must_be_a_qa_role_member():
+    qa = row("qa", stage="qa", agent="dev", wave_end_role="quality-wave-review")
+    actions, reports = decide([qa], roles={"dev": "dev", "qa-agent": "qa"})
+    assert actions == []
+    assert len(reports) == 1 and "must have the qa role" in reports[0]
+
+
+def test_missing_qa_role_reports_to_lead():
+    actions, reports = decide(
+        [row("qa", stage="qa", agent="someone")], roles={"someone": "dev"}
+    )
+    assert actions == []
+    assert len(reports) == 1 and "no roster member has the qa role" in reports[0]
 
 
 def test_qa_uses_the_pour_named_reviewer_and_the_normal_task_cap():
@@ -866,6 +976,7 @@ def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
         "hexide_cron_cache.py",
         "hexide_git_gate.py",
         "hexide_assignment_retry.py",
+        "hexide_qa_roster.py",
         "hexide_assignment_store.py",
         "hexide_prepare_assignment.py",
     ):
@@ -979,7 +1090,7 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge
 
 
 @pytest.mark.parametrize("stage", ["qa", "review", "land", "architect-triage"])
-def test_assignment_template_map_and_render(stage):
+def test_assignment_template_map_and_render(stage, tmp_path):
     import shutil
     import subprocess
     import xml.etree.ElementTree as ET
@@ -990,6 +1101,10 @@ def test_assignment_template_map_and_render(stage):
     references = SCRIPT.parent / "references"
     template = Path(cron.template_map()[stage])
     assert template == references / f"{stage}-assignment.xml.j2"
+    vars_file = tmp_path / "vars.json"
+    vars_file.write_text(
+        json.dumps({"reviewers": ["req-qa", "arch-qa"], "report_bead": "findings"})
+    )
     result = subprocess.run(
         [
             composer,
@@ -997,6 +1112,8 @@ def test_assignment_template_map_and_render(stage):
             "--strict",
             "--file",
             str(template),
+            "--var-file",
+            str(vars_file),
             "--var",
             "task_id=scratch-1",
             "--var",
@@ -1021,7 +1138,15 @@ def test_assignment_template_map_and_render(stage):
     if stage == "qa":
         assert all(
             value in result.stdout
-            for value in ("quality-mgr", "ceremony", "blastr", "lead")
+            for value in (
+                "quality-mgr",
+                "ceremony",
+                "blastr",
+                "lead",
+                "req-qa",
+                "frozen123",
+                "findings",
+            )
         )
     elif stage == "review":
         assert all(
@@ -1077,7 +1202,7 @@ def test_review_inherits_reduce_from_phase_when_formula_value_is_empty():
     assert actions[0]["vars"]["mode"] == "aggressive"
 
 
-def test_formula_children_inherit_wave_metadata_and_triage_waits(monkeypatch):
+def test_formula_children_inherit_wave_metadata_and_triage_waits(tmp_path, monkeypatch):
     import tomllib
 
     formula = tomllib.loads(
@@ -1085,6 +1210,8 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(monkeypatch):
     )
     variables = {
         "mode": "aggressive",
+        "wave": "1",
+        "quality": "quality-mgr",
         "reduce": "core:20",
         "base_commit": "base",
         "frozen_commit": "frozen",
@@ -1104,6 +1231,10 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(monkeypatch):
             return {key: render(item) for key, item in value.items()}
         return value
 
+    config_path = tmp_path / ".claude/project/atm-bd-orchestration.yaml"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text("reviewers_round1: [req-qa, arch-qa]\n")
+    monkeypatch.chdir(tmp_path)
     wave_metadata = {
         "phase": "p",
         "branch": "wave",
@@ -1258,6 +1389,15 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
     }
     if stage == "review":
         expected.update(mode="normal", reduce=[])
+    elif stage == "qa":
+        expected = {
+            "task_id": bead_id,
+            "worktree_path": "/wave",
+            "frozen_commit": "frozen",
+            "report_bead": "findings",
+            "reviewers": [],
+            "phase_lead": "lead",
+        }
     assert {
         name: values[name] for name in frontmatter["required_variables"]
     } == expected
