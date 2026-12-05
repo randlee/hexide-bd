@@ -19,10 +19,16 @@ def wheel(tmp_path):
     source.mkdir()
     for name in ("pyproject.toml", "LICENSE"):
         shutil.copy2(ROOT / name, source / name)
-    shutil.copytree(ROOT / "plugins" / "hexide-bd", source / "plugins" / "hexide-bd",
-                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(
+        ROOT / "plugins" / "hexide-bd",
+        source / "plugins" / "hexide-bd",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
     wheels = tmp_path / "wheels"
-    subprocess.run(["uv", "build", "--offline", "--wheel", "--out-dir", str(wheels), str(source)], check=True)
+    subprocess.run(
+        ["uv", "build", "--offline", "--wheel", "--out-dir", str(wheels), str(source)],
+        check=True,
+    )
     wheel = next(wheels.glob("hexide_bd_lite-*.whl"))
     return wheel
 
@@ -33,7 +39,10 @@ def test_wheel_contains_all_assets(wheel):
         for kind in ("skills", "agents", "references"):
             for source in (ASSETS / kind).rglob("*"):
                 if source.is_file() and "__pycache__" not in source.parts:
-                    assert f"hexide_bd_assets/{source.relative_to(ASSETS).as_posix()}" in names
+                    assert (
+                        f"hexide_bd_assets/{source.relative_to(ASSETS).as_posix()}"
+                        in names
+                    )
 
 
 def test_wheel_installs_all_skills_and_agents(tmp_path, wheel):
@@ -41,12 +50,35 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel):
     if not atm_wheel:
         pytest.skip("set ATM_BD_WHEEL to a local atm-bd wheel with plugin installation")
     venv = tmp_path / "venv"
-    subprocess.run(["uv", "venv", "--offline", "--python", sys.executable, str(venv)], check=True)
+    subprocess.run(
+        ["uv", "venv", "--offline", "--python", sys.executable, str(venv)], check=True
+    )
     python = venv / "bin" / "python"
-    subprocess.run(["uv", "pip", "install", "--offline", "--python", str(python), atm_wheel, str(wheel)], check=True)
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--offline",
+            "--python",
+            str(python),
+            atm_wheel,
+            str(wheel),
+        ],
+        check=True,
+    )
     repo = tmp_path / "repo"
     repo.mkdir()
-    subprocess.run([str(venv / "bin" / "atm-bd"), "install", "hexide-bd-lite", "--repo", str(repo)], check=True)
+    subprocess.run(
+        [
+            str(venv / "bin" / "atm-bd"),
+            "install",
+            "hexide-bd-lite",
+            "--repo",
+            str(repo),
+        ],
+        check=True,
+    )
     for kind in ("skills", "agents", "references"):
         for source in (ASSETS / kind).rglob("*"):
             if source.is_file() and "__pycache__" not in source.parts:
