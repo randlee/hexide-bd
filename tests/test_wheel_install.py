@@ -99,6 +99,28 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
         assert not any(".sc-compose" in name for name in archive.namelist())
 
 
+def test_wheel_does_not_bundle_sc_rust_qa_agents_or_templates(wheel):
+    # These names are owned by synaptic-canvas/packages/sc-rust/manifest.yaml.
+    shared = {
+        "rust-architect.md",
+        "rust-code-reviewer.md",
+        "rust-code-explorer.md",
+        "rust-developer.md",
+        "rust-qa-agent.md",
+        "rust-best-practices-agent.md",
+        "rust-service-hardening-agent.md",
+        "rust-qa-assignment.json.j2",
+        "rust-best-practices-assignment.json.j2",
+        "rust-service-hardening-assignment.json.j2",
+        "quality-mgr.rust.md",
+    }
+    with zipfile.ZipFile(wheel) as archive:
+        paths = [Path(name) for name in archive.namelist()]
+    assert not [
+        path for path in paths if "sc-rust" in path.parts or path.name in shared
+    ]
+
+
 def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     atm_wheel = os.environ.get("ATM_BD_WHEEL")
     if not atm_wheel:

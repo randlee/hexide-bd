@@ -1146,6 +1146,18 @@ def test_assignment_template_map_and_render(stage, tmp_path):
                 "findings",
             )
         )
+        assert all(
+            name in result.stdout
+            for name in (
+                "rust-qa-agent",
+                "rust-best-practices-agent",
+                "rust-service-hardening-agent",
+                ".claude/assets/sc-rust/quality-mgr/templates/",
+                "rust-qa-assignment.json.j2",
+                "rust-best-practices-assignment.json.j2",
+                "rust-service-hardening-assignment.json.j2",
+            )
+        )
     elif stage == "qa":
         assert "quality-mgr" in result.stdout
     elif stage == "review":
