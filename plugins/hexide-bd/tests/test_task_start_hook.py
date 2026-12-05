@@ -1,0 +1,83 @@
+"""Test each terminal task.start diagram edge with controlled inputs."""
+
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+SCRIPT = Path(__file__).parents[1] / "task_start_hook.py"
+spec = importlib.util.spec_from_file_location("hexide_start", SCRIPT)
+hook = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(hook)
+
+DIAGRAM = yaml.safe_load(
+    (Path(hook.__file__).parent / "diagrams/task-start.yaml").read_text()
+)
+EDGES = [
+    edge
+    for node in DIAGRAM["decisions"]
+    for edge in node["edges"]
+    if edge["to"] in DIAGRAM["outcomes"]
+]
+
+
+def request():
+    return {
+        "schema_version": "1.0.0",
+        "hook": "task.start",
+        "team": "t",
+        "phase": "bo",
+        "caller": {"identity": "dev", "team": "t", "host": None},
+        "custom": {},
+        "request": {
+            "home_dir": "/h",
+            "current_dir": "/r",
+            "caller_identity": "dev",
+            "caller_team": "t",
+            "to": None,
+            "message_source": {"Inline": ""},
+            "requires_ack": False,
+            "task_id": "bo-3",
+            "task_op": None,
+            "dry_run": False,
+        },
+    }
+
+
+@pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
+def test_terminal_edge(tmp_path, edge):
+    case = {**DIAGRAM["baseline"], **edge.get("given", {})}
+    phase = tmp_path / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    if case["route"] != "no-phase-file":
+        phase.write_text('phase = "bo"\n')
+    bead = {
+        "id": "bo-3",
+        "labels": [] if case["route"] == "no-stage" else ["stage:dev"],
+        "metadata": {"phase": "other" if case["route"] == "other-phase" else "bo"},
+        "assignee": {"caller": "dev", "other": "someone", "none": None}[
+            case["assignee"]
+        ],
+    }
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        if case["bead"] == "missing":
+            return subprocess.CompletedProcess(args, 1, "", "no issue found")
+        if case["bead"] == "read-fails":
+            return subprocess.CompletedProcess(args, 1, "", "offline")
+        return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
+
+    payload = "{}" if case["request"] == "malformed" else json.dumps(request())
+    result = json.loads(hook.run(payload, tmp_path, run))
+    expected = DIAGRAM["outcomes"][edge["to"]]
+    assert result["result"] == expected["result"]
+    if "error" in expected:
+        assert result["message"].startswith(expected["error"] + ":")
+    if edge["to"] == "refused-owner":
+        assert "Start only your own task" in result["message"]
+    assert all(args[:2] == ("bd", "show") for args in calls)

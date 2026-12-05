@@ -1,6 +1,6 @@
 # Hexide as an atm-bd profile
 
-The `hexide_bd:PhaseProfile` plugin registers Hexide’s own hook and cron through `atm-bd start` and `stop`.
+The `hexide_bd:PhaseProfile` plugin registers Hexide’s own hooks and cron through `atm-bd start` and `stop`.
 
 - Keep it understandable to the lead, architect and a person (owner, 30 Nov 2026).
 - State lives only in beads; no file tracks state. Add no config files to manage; discover what software can.
@@ -73,6 +73,7 @@ Before closing its last task, an agent files every known issue as a bead for the
 |---|---|
 | Phase TOML | names the Hexide profile, own cron and close hook for atm-bd |
 | `phase_cron.py` | own phase cron |
+| `task_start_hook.py` | own assignee check on task start |
 | `task_close_hook.py` | own dev/fix hook |
 | `references/*-assignment.xml.j2` | assignment templates |
 
