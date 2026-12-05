@@ -216,6 +216,7 @@ def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
 
 
 def test_changed_wave_repour_returns_controlled_graph_delta(tmp_path):
+    """Use the abd-ye4.96 runner seam agreed with ab-lead for repour."""
     atm_bd = pytest.importorskip("atm_bd")
     if not hasattr(atm_bd, "compose"):
         pytest.skip("atm-bd compose API is not installed")
