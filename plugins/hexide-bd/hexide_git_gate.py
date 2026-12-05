@@ -128,6 +128,12 @@ def dispatch_gate_merge_tree(
     run: GitRunner = subprocess.run,
 ) -> DispatchGateMerge | Refusal:
     """Check the bead base after origin/worktree checks, then run merge-tree."""
+    if not isinstance(target, str) or not target.strip():
+        return Refusal(
+            ErrorId.GIT_UNAVAILABLE,
+            phase=phase,
+            reason="integration_branch is required for the dispatch gate",
+        )
     if not base:
         return DispatchGateMerge(True, False, ())
     found = _run_dispatch_gate_git(
@@ -175,6 +181,13 @@ def dispatch_gate_merge_tree(
         return result
     if result.returncode == 0:
         return DispatchGateMerge(True, True, ())
+    if not result.stdout.strip():
+        return Refusal(
+            ErrorId.GIT_UNAVAILABLE,
+            phase=phase,
+            reason=result.stderr.strip()
+            or "git merge-tree failed without conflict output",
+        )
     try:
         files, _messages = _conflict_output(result.stdout)
     except (IndexError, ValueError) as error:
