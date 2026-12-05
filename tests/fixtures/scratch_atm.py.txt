@@ -1,0 +1,47 @@
+
+import json, os, sys
+from pathlib import Path
+
+store = Path(__file__).with_name("atm-state.json")
+state = json.loads(store.read_text()) if store.exists() else {"hook": [], "cron": []}
+args = sys.argv[1:]
+
+def option(name):
+    return args[args.index(name) + 1]
+
+team = os.environ.get("ATM_TEAM")
+if Path(__file__).with_name("require-identity").exists() and os.environ.get("ATM_IDENTITY") != "lead":
+    sys.exit("caller identity missing from atm child")
+state.setdefault("tasks", [])
+state.setdefault("messages", [])
+if args[:2] == ["task", "list"]:
+    print(json.dumps(state["tasks"]))
+elif args[:2] == ["task", "assign"]:
+    task_id = option("--task-id")
+    state["tasks"] = [row for row in state["tasks"] if row["task_id"] != task_id]
+    state["tasks"].append({"task_id": task_id, "assignee": args[2], "state": "assigned", "team": team})
+    sys.stdin.read()
+elif args[0] == "send":
+    state["messages"].append({"to": args[1], "body": sys.stdin.read()})
+elif args[0] == "members":
+    members = __MEMBERS__
+    print(json.dumps({"members": [{"name": n, "agent_type": t} for n, t in members.items()]}))
+elif args[0] == "list":
+    print(json.dumps({"count": 0}))
+elif args[0] in ("hook", "cron") and args[1] == "list":
+    print(json.dumps([r for r in state[args[0]] if r["phase"] == option("--phase")]))
+elif args[:2] in (["hook", "register"], ["cron", "start"]):
+    row = {"team": team, "phase": option("--phase"), "active": True,
+           "module_path": option("--module"), "cwd": str(Path(option("--cwd")).resolve())}
+    if args[0] == "hook":
+        row["hook"] = args[2]
+    else:
+        row.update(name=args[2], cron_expr=option("--cron"), custom=json.loads(option("--custom")))
+    state[args[0]].append(row)
+elif args[:2] in (["hook", "disable"], ["cron", "end"]):
+    for row in state[args[0]]:
+        if row["team"] == team and row["phase"] == option("--phase"):
+            row["active"] = False
+else:
+    sys.exit(f"stub atm: unsupported command {args}")
+store.write_text(json.dumps(state))

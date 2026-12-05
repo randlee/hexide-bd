@@ -1,0 +1,155 @@
+{
+  "success": false,
+  "phase": "hexidesmoke",
+  "repo": "/private/tmp/hxd-ajm51-dry-run-final/repo",
+  "cli": "/private/tmp/hxd-ajm51-cli/bin/atm-bd",
+  "cli_version": "0.20.2",
+  "bd_metadata": {
+    "database": "dolt",
+    "backend": "dolt",
+    "dolt_mode": "embedded",
+    "dolt_database": "h51",
+    "project_id": "1989ff8e-e700-4953-a45b-ccc8a898ca63"
+  },
+  "beads": [
+    {
+      "id": "h51-qa",
+      "title": "Hexide smoke QA",
+      "status": "open",
+      "priority": 2,
+      "issue_type": "task",
+      "assignee": "qa",
+      "created_at": "2026-12-05T22:57:37Z",
+      "created_by": "randlee",
+      "updated_at": "2026-12-05T22:57:37Z",
+      "metadata": {
+        "phase": "hexidesmoke"
+      },
+      "labels": [
+        "phase-hexidesmoke",
+        "stage:qa"
+      ],
+      "dependencies": [
+        {
+          "issue_id": "h51-qa",
+          "depends_on_id": "h51-dev",
+          "type": "blocks",
+          "created_at": "2026-12-05T22:57:39Z",
+          "created_by": "randlee",
+          "metadata": "{}"
+        },
+        {
+          "issue_id": "h51-qa",
+          "depends_on_id": "h51-root",
+          "type": "parent-child",
+          "created_at": "2026-12-05T22:57:38Z",
+          "created_by": "randlee",
+          "metadata": "{}"
+        }
+      ],
+      "dependency_count": 1,
+      "dependent_count": 0,
+      "comment_count": 0,
+      "parent": "h51-root"
+    },
+    {
+      "id": "h51-dev",
+      "title": "Hexide smoke dev",
+      "status": "open",
+      "priority": 2,
+      "issue_type": "task",
+      "assignee": "dev",
+      "created_at": "2026-12-05T22:57:35Z",
+      "created_by": "randlee",
+      "updated_at": "2026-12-05T22:57:35Z",
+      "metadata": {
+        "phase": "hexidesmoke"
+      },
+      "labels": [
+        "phase-hexidesmoke",
+        "stage:dev"
+      ],
+      "dependencies": [
+        {
+          "issue_id": "h51-dev",
+          "depends_on_id": "h51-root",
+          "type": "parent-child",
+          "created_at": "2026-12-05T22:57:36Z",
+          "created_by": "randlee",
+          "metadata": "{}"
+        }
+      ],
+      "dependency_count": 0,
+      "dependent_count": 1,
+      "comment_count": 0,
+      "parent": "h51-root"
+    },
+    {
+      "id": "h51-root",
+      "title": "Hexide smoke phase",
+      "status": "open",
+      "priority": 2,
+      "issue_type": "epic",
+      "created_at": "2026-12-05T22:57:34Z",
+      "created_by": "randlee",
+      "updated_at": "2026-12-05T22:57:34Z",
+      "metadata": {
+        "phase": "hexidesmoke"
+      },
+      "labels": [
+        "phase-hexidesmoke",
+        "stage:phase"
+      ],
+      "dependency_count": 0,
+      "dependent_count": 0,
+      "comment_count": 0
+    }
+  ],
+  "results": {
+    "queues": {
+      "command": [
+        "/private/tmp/hxd-ajm51-cli/bin/atm-bd",
+        "queues",
+        "--phase",
+        "hexidesmoke",
+        "--all"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "atm-bd queues: atm-bd queues --phase hexidesmoke: `set lead in /private/tmp/hxd-ajm51-dry-run-final/repo/.atm-bd/phase-hexidesmoke.toml to a nonempty ATM identity` config_invalid lead\n",
+      "bead_ids_seen": []
+    },
+    "console": {
+      "command": [
+        "/private/tmp/hxd-ajm51-cli/bin/atm-bd",
+        "console",
+        "--phase",
+        "hexidesmoke",
+        "--github",
+        "off",
+        "--no-fetch",
+        "--dry-run"
+      ],
+      "returncode": 3,
+      "stdout": "atm-bd console: `set lead in /private/tmp/hxd-ajm51-dry-run-final/repo/.atm-bd/phase-hexidesmoke.toml to a nonempty ATM identity` config_invalid lead\n",
+      "stderr": "",
+      "bead_ids_seen": []
+    },
+    "cron": {
+      "command": [
+        "/private/tmp/hxd-ajm51-cli/bin/atm-bd",
+        "cron",
+        "--phase",
+        "hexidesmoke",
+        "--github",
+        "off",
+        "--no-fetch",
+        "--dry-run"
+      ],
+      "returncode": 3,
+      "stdout": "atm-bd cron: `set lead in /private/tmp/hxd-ajm51-dry-run-final/repo/.atm-bd/phase-hexidesmoke.toml to a nonempty ATM identity` config_invalid lead\n",
+      "stderr": "",
+      "bead_ids_seen": []
+    }
+  }
+}
