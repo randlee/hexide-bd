@@ -5,7 +5,7 @@ from __future__ import annotations
 import heapq
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
-from typing import Protocol, cast
+from typing import Protocol
 
 from atm_bd_types import Action, Assign, Refusal, Report, Status, TaskFact, TaskState
 
@@ -22,22 +22,13 @@ class Plan:
     children: dict[str, list[str]]
 
 
-@dataclass(frozen=True)
-class AssignContext:
-    open_tasks: tuple[TaskFact, ...]
-    assigned_beads: tuple[CachedBead, ...]
-    agent_roles: Mapping[str, str]
-
-
 class PassCache(Protocol):
     """Cache operations used by one complete cron pass."""
 
-    def list(self) -> list[CachedBead] | Refusal: ...
     def close(self, bead: CachedBead) -> Refusal | None: ...
-    def close_handle(self) -> None: ...
 
 
-AssignBuilder = Callable[[CachedBead, AssignContext], Assign | Report | None]
+AssignBuilder = Callable[[CachedBead], Assign | Report | None]
 AssignGate = Callable[[CachedBead], Report | None]
 
 
@@ -129,37 +120,18 @@ def close_pass(
 
 
 def assign_pass(
-    cache: PassCache,
-    tasks: Iterable[TaskFact] | None,
+    tasks: Iterable[TaskFact],
     build_assign: AssignBuilder,
     *,
-    beads: Iterable[CachedBead] | None = None,
-    closed_ids: set[str] | None = None,
+    beads: Iterable[CachedBead],
     uncapped_roles: Collection[str] = (),
     agent_roles: Mapping[str, str] | None = None,
     gate_assign: AssignGate | None = None,
 ) -> list[Action]:
-    """Assign ready work through a profile builder.
-
-    When a close pass already listed the cache, pass its rows and successful
-    close ids to avoid another read. Standalone calls list the cache once.
-    """
-    if beads is None:
-        beads = cache.list()
-        if isinstance(beads, Refusal):
-            phase = getattr(cache, "phase", None)
-            text = cast(Refusal, beads).message()
-            return [
-                Report(
-                    "cron:read", "cache", None, f"{phase}: {text}" if phase else text
-                )
-            ]
+    """Assign ready work from the already refreshed and closed snapshot."""
     rows = tuple(beads)
-    if tasks is None:
-        return []
     tasks = tuple(task for task in tasks if task.state != TaskState.COMPLETE)
     closed_after = {bead.id for bead in rows if bead.status == Status.CLOSED}
-    closed_after.update(closed_ids or ())
     tasked_beads = {task.bead_id for task in tasks if task.bead_id is not None}
     ready = [
         bead
@@ -175,7 +147,6 @@ def assign_pass(
             queued[task.assignee] = queued.get(task.assignee, 0) + 1
     ready.sort(key=lambda bead: (bead.priority, bead.id))
     actions: list[Action] = []
-    assigned_beads: list[CachedBead] = []
     roles = agent_roles or {}
     for bead in ready:
         if gate_assign is not None:
@@ -184,8 +155,7 @@ def assign_pass(
                 actions.append(held)
                 continue
         if not bead.assignee:
-            context = AssignContext(tasks, tuple(assigned_beads), roles)
-            if build_assign(bead, context) is not None:
+            if build_assign(bead) is not None:
                 actions.append(
                     Report(
                         f"cron:params:{bead.id}",
@@ -198,8 +168,7 @@ def assign_pass(
         agent = bead.assignee
         if roles.get(agent) not in uncapped_roles and queued.get(agent, 0) >= 2:
             continue
-        context = AssignContext(tasks, tuple(assigned_beads), roles)
-        action = build_assign(bead, context)
+        action = build_assign(bead)
         if action is None:
             continue
         if isinstance(action, Assign) and action.to != bead.assignee:
@@ -215,5 +184,4 @@ def assign_pass(
         actions.append(action)
         if isinstance(action, Assign):
             queued[agent] = queued.get(agent, 0) + 1
-            assigned_beads.append(bead)
     return actions
