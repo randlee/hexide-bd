@@ -1,9 +1,9 @@
 # Decision: hexide wave loop and its convergence criterion
 
 **Status:** Proposed  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Created:** 2026-12-02  
-**Last Updated:** 2026-12-04  
+**Last Updated:** 2026-12-05  
 **Owner:** Rand Lee  
 **Decision Date:** 2026-12-02  
 
@@ -39,9 +39,9 @@ Each wave executes and then freezes; its findings are fixed in the next wave.
 
 **Key Principles:**
 
-- A wave executes, then freezes: no further commits go to it. quality-mgr and the Hexide reviewer review the frozen head, every finding is poured as a bead, and hexide-arch triages the findings.
+- A wave executes, then freezes: no further commits go to it. quality-mgr and the Hexide reviewer review the frozen head. QA drops ceremony findings; every non-ceremony finding is poured as a bead, and hexide-arch triages the findings.
 - Every accepted finding's fix is poured into wave n+1: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead (Rand 18:42, 3 Dec).
-- Only beads of the current open wave are assigned (arch-ai relay of Rand 22:14, message 01M8ZV1PFS).
+- The cron has no wave filter: it dispatches any ready bead that passes the gate. At wave N freeze, cut and dispatch wave N+1 from the frozen head without waiting for wave-N review closure or CI; red wave-N CI becomes a wave-N+1 bead.
 - The next wave is poured while the current one runs, and new work drops into it.
 - The lead, with hexide-arch, labels the last planned wave FINAL; there is no fixed round count. FINAL takes new work; its findings open a fix-only wave, reviewed conservatively and repeated until a review accepts no findings; then the stack lands.
 - Each fix references its finding and each finding its fix, through a bd `related` dependency between the fix bead and the finding bead (`bd dep add <fix> <finding> -t related`). It does not block: only `blocks` edges gate `bd ready`.
@@ -115,3 +115,5 @@ Source quotes (Rand Lee, relayed by arch-ai, 2 Dec 2026):
 - 17:43 (FINAL in-wave fixes superseded by 22:14, 3 Dec): "hexide: a wave can be labelled the FINAL wave. In it, all findings are fixed and QA'd by the QA subagent that reported them (standard QA). Otherwise findings become dev tasks, with dependencies, in the next wave. Each fix references its finding, both ways. At phase end, the review accounts for every finding and confirms it done in a post-mortem (standard quality-mgr). Hexide is an optimisation loop with swarm tasks: minimal dependency graph, same branch, parallel agents, controlled chaos with a control loop that removes bloat."
 - 19:02 (Q8, arch-ai message 01M8WXX667Y973D4YMCSBWS8T5): "when a wave is FINAL is decided with the lead. With hexide review + quality-mgr + hexide-arch triage, findings should drop quickly. On a tight codebase only adversarial findings remain, and hexide-arch is trained to counter those. Expectation: hexide on existing code (e.g. sc-runtime) shrinks the codebase until it reaches a baseline that can't easily be optimized further. This counters the growth agents manufacture by overspecifying and heavy implementations. arch-ai verifies with a data pull from sc-agent and sc-runtime."
 - 19:31 (arch-ai message 01M8X1VBHWM8VBHE3M5V8K2P2A, quoted; recorded in rulings-1120.md 19:31 in other words): "what matters is finding quality: real bugs should drop over time, and churn QA turns up must be squashed by hexide review/hexide-arch triage."
+
+Amendment (5 Dec 2026, arch-ab 09:55; Rand 09:40, hxd-ajm.25): QA drops ceremony findings before pouring; every non-ceremony finding becomes a bead. The cron dispatches ready, gate-passing beads without a wave filter.
