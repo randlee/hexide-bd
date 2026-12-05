@@ -9,27 +9,36 @@ flowchart TD
   hook{"cron hook?"}
   journal{"drain journal, collect escalations, then sync phase cache"}
   stop-check{"sync and read phase root; any pending writes?"}
-  prepare{"prepare selected assignment: check readiness and record phase, including review"}
-  retry{"unconfirmed assignments?"}
+  wave-freeze{"wave frozen; lead pours hexide-wave-end (not done by cron)"}
+  wave-pour{"formula creates hexide-wave-review and quality-wave-review in parallel; triage needs both"}
+  prepare{"prepare selected assignment: check stage, readiness and assignee transition; record phase_bead when absent (including review)"}
+  retry{"unconfirmed assignments? select fresh or rotating retry, then at most 32 assignments per tick (atm action limit)"}
   emit{"pack cron output within ATM limits; report escalations then mark announced"}
   phase{"phase root open?"}
   close-pass{"bottom-up close of parents whose children are all closed and with no open blockers (never leaves)"}
+  ready{"bead open with all blockers closed (triage needs both review and QA closed)?"}
   stage{"ready bead stage?"}
   ci{"CI passing on the current top-of-stack head?"}
   duplicate{"bead already has an open ATM task?"}
   gate{"wave gate passes?"}
+  quality-install{"wave_end_role quality-wave-review has orchestration quality-mgr installed?"}
   metadata{"dispatch metadata complete?"}
+  qa-role{"QA has a qa-role member; wave QA pour-named assignee has role qa?"}
   assignee{"pour-named assignee available (lead for LAND)?"}
   load{"recipient has room (pour-named assignee; lead for LAND)?"}
+  template{"build template vars from inherited metadata; default mode normal and reduce from phase"}
+  qa-inputs{"wave, mode, frozen_commit and report_bead present?"}
+  qa-roster{"wave 1 or aggressive uses full repo roster; later normal/conservative uses related finding reviewers"}
   assign["assign<br/>atm task assign #lt;assignee#gt; --task-id #lt;bead#gt;"]:::ok
-  emitted["pass-through: packed cron-output and any assignments"]:::ok
+  emitted["handled if assignments, otherwise pass-through: packed cron-output and selected assignments; record attempt and retry state"]:::ok
   error["pass-through: cron-output error"]:::ok
   hold["hold: report to lead"]:::ok
-  refused-identity["refused: caller.identity is required"]:::refused
+  refused-identity["refused: REQUEST_INVALID: caller.identity is required"]:::refused
   skip["skip"]:::ok
   stop-false["stop: false"]:::ok
   stop-true["stop: true"]:::ok
-  identity -->|"no"| refused-identity
+  identity -->|"no on cron.tick"| refused-identity
+  identity -->|"no on cron.stop"| stop-false
   identity -->|"yes"| hook
   hook -->|"cron.tick"| journal
   hook -->|"cron.stop"| stop-check
@@ -38,6 +47,8 @@ flowchart TD
   stop-check -->|"pending #gt; 0"| stop-false
   stop-check -->|"no pending and root closed"| stop-true
   stop-check -->|"no pending and root open, or read fails"| stop-false
+  wave-freeze -->|"pour wave, mode, reduce, base_commit, frozen_commit, report_bead, reviewer, qa-role quality and architect"| wave-pour
+  wave-pour -->|"next cron reads the poured beads; triage stays blocked until both review and QA close"| identity
   prepare -->|"prepared"| retry
   prepare -->|"preparation refuses; report and omit assignment"| retry
   retry -->|"fresh assignments proceed"| emit
@@ -46,27 +57,45 @@ flowchart TD
   emit -->|"packed successfully; acknowledge escalations"| emitted
   emit -->|"packing exceeds limits; leave escalations unannounced"| error
   phase -->|"root missing, or cache/ATM read fails"| error
-  phase -->|"closed"| emit
+  phase -->|"closed on cron.tick; emit escalations only, no assignments"| emit
   phase -->|"open"| close-pass
-  close-pass -->|"done"| duplicate
+  close-pass -->|"a parent write fails; report error, do not release its dependants, continue pass"| ready
+  close-pass -->|"done"| ready
+  ready -->|"no"| skip
+  ready -->|"yes"| duplicate
   stage -->|"subtask"| skip
   stage -->|"any other stage"| skip
   stage -->|"land"| ci
   stage -->|"qa or review"| gate
   stage -->|"dev or fix"| gate
+  ci -->|"live run has no stack-top source; LAND not built"| hold
   ci -->|"pending, failed, unavailable or other head"| hold
   ci -->|"passing"| gate
   duplicate -->|"yes"| skip
   duplicate -->|"no"| stage
   gate -->|"hold"| hold
-  gate -->|"pass"| metadata
+  gate -->|"pass"| quality-install
+  quality-install -->|"wave QA and missing"| hold
+  quality-install -->|"installed, or not wave QA"| metadata
   metadata -->|"missing"| hold
-  metadata -->|"complete"| assignee
+  metadata -->|"complete"| qa-role
+  qa-role -->|"QA and no qa-role member"| hold
+  qa-role -->|"wave QA assignee is not qa"| hold
+  qa-role -->|"yes, or non-QA"| assignee
   assignee -->|"no"| hold
   assignee -->|"yes"| load
   load -->|"2 or more open tasks"| skip
-  load -->|"qa role"| assign
-  load -->|"fewer than 2"| assign
+  load -->|"qa role"| template
+  load -->|"fewer than 2"| template
+  template -->|"template unavailable"| hold
+  template -->|"wave_end_role triage: architect-triage-assignment.xml.j2 (hexide-wave-triage)"| assign
+  template -->|"wave_end_role quality-wave-review: quality-wave-review-assignment.xml.j2"| qa-inputs
+  template -->|"stage review: review-assignment.xml.j2 (hexide-wave-review)"| assign
+  template -->|"dev/fix use dev; plain QA uses qa; LAND uses land template"| assign
+  qa-inputs -->|"missing"| hold
+  qa-inputs -->|"yes"| qa-roster
+  qa-roster -->|"invalid inputs/config or unresolved related finding reviewer"| hold
+  qa-roster -->|"reviewers selected and frozen/worktree/report inputs passed"| assign
   assign -->|"after the pass"| prepare
   hold -->|"after the pass"| prepare
   skip -->|"after the pass"| prepare
