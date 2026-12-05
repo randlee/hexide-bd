@@ -28,6 +28,8 @@ artifacts:
     - references/dev-assignment.xml.j2
     - references/qa-assignment.xml.j2
     - references/quality-wave-review-assignment.xml.j2
+    - references/hexide-review-run-prompt.txt
+    - skills/hexide-bd/scripts/review.py
     - references/review-assignment.xml.j2
     - references/architect-triage-assignment.xml.j2
     - references/land-assignment.xml.j2
@@ -43,6 +45,7 @@ artifacts:
     - agents/registry.yaml
     - agents/hexide-bd-architect.md
     - agents/hexide-bd-reviewer.md
+    - agents/hexide-bd-reviewer-aggressive.md
     - agents/hexide-bd-planner.md
     - agents/hexide-bd-dev.md
     - agents/hexide-bd-simplify.md

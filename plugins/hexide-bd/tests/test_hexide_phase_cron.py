@@ -1397,7 +1397,7 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
         "phase_lead": "lead",
     }
     if stage == "review":
-        expected.update(mode="normal", reduce=[])
+        expected.update(mode="normal", reduce=[], frozen_commit="frozen")
     elif stage == "qa" and "reviewers" in values:
         expected = {
             "task_id": bead_id,
@@ -1560,3 +1560,25 @@ def test_tick_limits_emitted_assignments_to_atm_limit(monkeypatch):
     reply = cron.finish_tick([], [], {}, {}, {}, [], [], store)
     assert reply["result"] == "handled"
     assert reply["atm-action"] == assignments[:32]
+
+
+def test_review_assignment_carries_phase_owned_context():
+    config = {
+        **CONFIG,
+        "scope": ["crates/core"],
+        "hexide_root": "/hexide",
+        "consumers": ["/consumer"],
+        "external_repo": "/source",
+    }
+    assignments, reports = cron.decide(
+        [row("review", stage="review")],
+        [],
+        {"dev": "qa"},
+        config,
+        TEMPLATES,
+    )
+    assert reports == []
+    values = assignments[0]["vars"]
+    assert {key: values[key] for key in ("scope", "hexide_root", "consumers")} == {
+        key: config[key] for key in ("scope", "hexide_root", "consumers")
+    }

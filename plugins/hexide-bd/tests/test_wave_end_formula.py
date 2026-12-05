@@ -166,7 +166,35 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert steps["hexide_wave_triage"]["metadata"] == {
         **common,
         "wave_end_role": "triage",
+        "mode": "aggressive",
     }
+    import subprocess
+
+    context = {
+        **variables,
+        **steps["hexide_wave_triage"]["metadata"],
+        "task_id": "triage",
+        "worktree_path": "/wave",
+        "phase_lead": "lead",
+    }
+    variables_file = repo[0] / "triage-vars.json"
+    variables_file.write_text(json.dumps(context))
+    rendered = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(FORMULAS.parent / "references/architect-triage-assignment.xml.j2"),
+            "--var-file",
+            str(variables_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "Create each kept reviewer finding bead" in rendered.stdout
+    assert "Use the reviewer's existing finding beads" not in rendered.stdout
     assert steps["quality_wave_review"]["assignee"] == "quality-mgr"
     assert steps["quality_wave_review"]["labels"] == ["stage:qa"]
     assert steps["hexide_wave_triage"]["assignee"] == "arch"
@@ -187,10 +215,10 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     ) in edges
 
 
-def test_reviewer_requires_reduce_for_aggressive_mode():
-    text = (FORMULAS.parent / "agents/hexide-bd-reviewer.md").read_text()
-    assert "`--aggressive` has an empty `reduce`" in text
-    assert "refuse with `VALIDATION.INPUT`" in text
+def test_reviewer_uses_verbatim_aggressive_method():
+    text = (FORMULAS.parent / "agents/hexide-bd-reviewer-aggressive.md").read_text()
+    assert "Hunt for excess in every crate in scope" in text
+    assert "`VALIDATION.INPUT`: a missing input" in text
 
 
 @pytest.mark.parametrize(

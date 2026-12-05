@@ -186,6 +186,15 @@ def _build(bead, by_id, config, templates, specs, warnings):
         "phase_lead": config["phase-lead"],
         "phase": config["phase"],
     }
+    if stage == "review" and role != "triage":
+        values.update(
+            {
+                key: values.get(key) or config.get(key)
+                for key in ("scope", "hexide_root", "consumers")
+            }
+        )
+        values["repository_name"] = Path(config.get("external_repo") or Path.cwd()).name
+        values["consumer_name"] = Path((values["consumers"] or [""])[0]).name
     if stage == "qa" and role == "quality-wave-review":
         missing_qa = [
             key
