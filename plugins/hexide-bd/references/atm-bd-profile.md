@@ -1,6 +1,6 @@
 # Hexide as an atm-bd profile
 
-Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd queues`, `cron` and `console` must work for Hexide phases.
+The `hexide_bd:PhaseProfile` plugin registers Hexide’s own hook and cron through `atm-bd start` and `stop`.
 
 - Keep it understandable to the lead, architect and a person (owner, 30 Nov 2026).
 - State lives only in beads; no file tracks state. Add no config files to manage; discover what software can.
@@ -8,7 +8,7 @@ Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd que
 
 ## Phase file
 
-The shared phase file contains `phase`, `team` (one team), `[[hooks]]`, `[[cron]]`, optional `external_repo`, and `[plugin]` with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile` (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
+The phase file contains `phase`, `team` (one team), `[[hooks]]`, `[[cron]]`, optional `external_repo`, and `[plugin]` with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile` (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
 
 ```toml
 phase = "example"
@@ -39,7 +39,7 @@ Replace the example values with the phase’s values.
 
 | Question | Answer from |
 |---|---|
-| What is ready | `bd ready` |
+| What is ready | open beads with closed blockers in the cache snapshot |
 | Who does a bead | assignee, set at pour |
 | What order | edges |
 | Is the phase over | root bead closed |
@@ -54,7 +54,7 @@ Name devs `<level>-<short>-<prefix>`: difficulty, module short name, project bea
 - Names omit wave, bounding them to three per module; each agent is an ATM roster member with inbox.
 - Launch maps names to windows/panes for lookup; over four agents per window is awkward.
 
-Architect name: `hex-arch-<wave>` (owner-decided); reviewer name undecided.
+Architect: `hex-arch-<wave>`; reviewer: assignee set at pour.
 
 ## Agent pool
 
@@ -74,19 +74,19 @@ Proposals:
 
 ## Agent lifetime
 
-Swarm: launch devs with ready beads; stop agents and sessions when none remain. Launch the architect per wave; stop at its final commit.
+Swarm lifecycle is planned: launch devs for ready work and the architect per wave; stop them when their work ends.
 
 ## Hooks and cron return commands
 
-Cron and hook functions return lists of ATM commands without executing effects; ATM runs them.
+The cron journals parent closes through the cache. Hook and cron return assignment/close actions for ATM to execute.
 
 ## Cron
 
-Own cron (hxd-jx4): bottom-up close, then the assignment pass. Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target); review and triage also require restack on the frozen target. Send holds to lead for resolution or escalation to the team oversight agent. Dispatch follows REQ-HXB-0001; dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip; `stage:land` → `Assign` to lead with `references/land-assignment.xml.j2` and vars `task_id, phase, repo, pr_number, branch, commit` only if ready and GitHub CI passes on the current head: top layer for LandStack, integration for LandPhase (REQ-ABL-0031); else skip. LandStack and LandPhase follow `wave-lifecycle.md`. After the pass, the profile launches any swarm assignee with no running agent.
+`hexide_bd.phase_cron` follows `../diagrams/phase-cron.yaml`: one existing cache snapshot, bottom-up parent closure, then priority-ordered dispatch. The copied git gate checks origin branch, worktree and clean merge. Dev/fix use `dev-assignment.xml.j2` with inherited metadata; all open tasks count toward two per assignee, except quality-mgr. No crate cap. QA/review use copied templates and the pour-named reviewer; LAND holds for Rand’s authoritative stack-top source. Lite uses the existing roster; swarm lifecycle remains unbuilt.
 
 ## Task-close hook
 
-hexide-bd's own dev/fix hook; SSOT `diagrams/dev-fix-close.yaml`. It checks closed status and unread/pending-ack inbox counts; determine applicability from registered cwd and bead stage/metadata phase. Accept triggers the cron; no parent-chain walk, next-bead assignment or agent launch/stop. Lead/cron own dispatch and lifetime. QA close passes through.
+hexide-bd's own dev/fix hook; SSOT `../diagrams/dev-fix-close.yaml`. It verifies typed evidence/local SHA, closed status and inbox counts; applicability is registered cwd plus stage and `metadata.phase`. Accept triggers the cron; no parent-chain walk, next-bead assignment or agent launch/stop. Lead/cron own dispatch and lifetime. QA close passes through.
 
 Before closing its last task, an agent files every known issue as a bead for the architect. No separate clean-up task.
 
@@ -95,8 +95,8 @@ Before closing its last task, an agent files every known issue as a bead for the
 | File | Purpose |
 |---|---|
 | Phase TOML | names the Hexide profile, own cron and close hook for atm-bd |
-| own cron | assignment pass |
-| close hook | own dev/fix hook above |
-| templates | brief-pointer assignment message and loader-required close messages |
+| `phase_cron.py` | own phase cron |
+| `task_close_hook.py` | own dev/fix hook |
+| `references/*-assignment.xml.j2` | assignment templates |
 
 Implementation status/manual fallbacks: `scripts-needed.md`.

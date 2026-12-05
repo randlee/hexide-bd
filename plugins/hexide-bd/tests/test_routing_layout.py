@@ -1,4 +1,4 @@
-"""Checks for the renamed plugin's installed artifact and legacy profile paths."""
+"""Checks that declared plugin artifacts exist."""
 
 from pathlib import Path
 import re

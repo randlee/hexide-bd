@@ -30,8 +30,8 @@ A document this plugin refers to from `hexide` lands at the same path in the des
 ## Status: 0.1.0
 
 - Written from the first run, done by hand on 29 Nov 2026, and the owner's statements of that day.
-- Hexide runs on atm-bd as a profile (`references/atm-bd-profile.md`); the swarm profile is unwritten and own cron (hxd-jx4) is unwritten; legacy lite scripts exist (`references/scripts-needed.md`).
-- Nothing here has been run as written. Wave 0 was run once by hand; wave 1 onward, bead-driven dispatch and the planning loop have not been run.
+- Hexide runs on atm-bd as a profile (`references/atm-bd-profile.md`); own close hook and dev/fix + QA/review cron ship; LAND and swarm lifecycle remain incomplete (`references/scripts-needed.md`).
+- Runtime tests use controlled inputs. Live phase validation remains in hxd-ajm.10.
 - References mark each rule as the owner's, existing convention, or proposal.
 
 ## Conventions

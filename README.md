@@ -22,15 +22,14 @@ The wheel depends on `atm-bd>=0.22.0`.
 
 ## Compatibility with atm-bd
 
-hexide-bd runs as a profile of [atm-bd](https://github.com/randlee/atm-bd). A phase selects it with the `profile` line of its phase file, and the standard atm-bd tools work on it unchanged:
+[atm-bd](https://github.com/randlee/atm-bd) installs the assets and registers Hexide’s own hook and cron. The phase file `.atm-bd/phase-<x>.toml` selects `hexide_bd:PhaseProfile`, the team and module entry points.
 
 | Command | Purpose |
 |---|---|
-| `atm-bd queues` | Shows the phase's beads, tasks and agent queues |
-| `atm-bd cron` | Runs one orchestration tick: reads the current state, lets the profile decide, executes the resulting commands (`--dry-run` prints them) |
-| `atm-bd console` | A live dashboard that combines `queues` and `cron` on an interval |
+| `atm-bd start --phase <x>` | Register the phase hooks and dispatch schedule |
+| `atm-bd stop --phase <x>` | Disable the phase hooks and schedules |
 
-The phase file `.atm-bd/phase-<x>.toml` supplies the team, plugin, hooks and cron to atm-bd. See `plugins/hexide-bd/skills/hexide-bd-planning/references/naming.md` for the shared layout.
+Phase layout: `plugins/hexide-bd/references/atm-bd-profile.md`.
 
 ## Skills
 
@@ -48,7 +47,7 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 ## Status
 
-0.1.0, early. The skills and agents are written. The swarm profile is unwritten and own cron (hxd-jx4) is unwritten; legacy lite scripts exist. See `plugins/hexide-bd/references/scripts-needed.md`.
+0.1.0, early. Skills, agents, the own close hook and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete. See `plugins/hexide-bd/references/scripts-needed.md`.
 
 ## License
 

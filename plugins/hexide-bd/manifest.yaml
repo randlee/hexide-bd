@@ -36,7 +36,6 @@ artifacts:
     - references/requests.md
     - references/scripts-needed.md
     - references/wave-lifecycle.md
-    - skills/hexide-bd/scripts/hexide-close.py
   agents:
     - agents/registry.yaml
     - agents/hexide-bd-architect.md
