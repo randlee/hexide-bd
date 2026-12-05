@@ -1,5 +1,5 @@
 ---
-name: hexide-bd-review
+name: hexide-wave-review
 version: 0.1.0
 description: hexide-bd-review assignment
 format: xml
@@ -11,7 +11,7 @@ required_variables:
   - mode
   - reduce
 ---
-<atm-task id="{{ task_id }}" mode="hexide-bd-review">
+<atm-task id="{{ task_id }}" mode="hexide-wave-review">
   <worktree><![CDATA[{{ worktree_path | string | cdata_escape }} (wave from {{ base_commit | string | cdata_escape }})]]></worktree>
   <steps>
     <step id="a"><![CDATA[`bd update {{ task_id | string | cdata_escape }} --claim`, then `atm task start {{ task_id | string | cdata_escape }}`.]]></step>

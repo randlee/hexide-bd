@@ -20,6 +20,10 @@ required = true
 description = "Frozen wave commit"
 required = true
 
+[vars.report_bead]
+description = "Separate parent bead for wave review and QA findings"
+required = true
+
 [vars.reviewer]
 description = "Pour-named hexide-bd-reviewer"
 required = true
@@ -29,8 +33,8 @@ description = "Pour-named hexide-bd-architect"
 required = true
 
 [[steps]]
-id = "review"
-title = "Hexide review of frozen wave {{frozen_commit}}"
+id = "hexide-wave-review"
+title = "hexide-wave-review"
 description = """
 Assignee: {{reviewer}} (hexide-bd-reviewer).
 Review mode: {{mode}}. Reduce (largest crates and targets from phase): {{reduce}}.
@@ -43,10 +47,11 @@ mode = "{{mode}}"
 reduce = "{{reduce}}"
 base_commit = "{{base_commit}}"
 frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"
 
 [[steps]]
-id = "qa"
-title = "Quality review of frozen wave {{frozen_commit}}"
+id = "quality-wave-review"
+title = "quality-wave-review"
 description = """
 Assignee: quality-mgr. Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
 Screen every finding for ceremony and drop ceremony before reporting; include blastr results in the final report.
@@ -56,19 +61,21 @@ labels = ["stage:qa"]
 [steps.metadata]
 base_commit = "{{base_commit}}"
 frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"
 
 [[steps]]
-id = "triage"
-title = "Architect triage of frozen wave {{frozen_commit}}"
+id = "hexide-wave-triage"
+title = "hexide-wave-triage"
 description = """
 Assignee: {{architect}} (hexide-bd-architect).
 Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
-Consolidate reviewer and quality-mgr findings; pour accepted fixes into wave N+1.
+Consolidate reviewer and quality-mgr findings; pour accepted fixes or sprint beads into wave N+1.
 """
 assignee = "{{architect}}"
 labels = ["stage:review"]
-needs = ["review", "qa"]
+needs = ["hexide-wave-review", "quality-wave-review"]
 [steps.metadata]
 wave_end_role = "triage"
 base_commit = "{{base_commit}}"
 frozen_commit = "{{frozen_commit}}"
+report_bead = "{{report_bead}}"

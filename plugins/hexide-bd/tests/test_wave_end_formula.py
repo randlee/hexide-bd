@@ -12,15 +12,22 @@ def test_formula_declares_review_qa_and_dependent_triage():
     assert data["formula"] == "hexide-wave-end"
     assert data["vars"]["mode"]["enum"] == ["aggressive", "normal", "conservative"]
     steps = {step["id"]: step for step in data["steps"]}
-    assert set(steps) == {"review", "qa", "triage"}
-    assert steps["review"]["labels"] == ["stage:review"]
-    assert steps["qa"]["labels"] == ["stage:qa"]
-    assert steps["triage"]["labels"] == ["stage:review"]
-    assert steps["triage"]["needs"] == ["review", "qa"]
-    assert steps["review"]["metadata"]["reduce"] == "{{reduce}}"
-    assert steps["review"]["metadata"]["mode"] == "{{mode}}"
-    assert steps["qa"]["assignee"] == "quality-mgr"
-    assert steps["triage"]["metadata"]["wave_end_role"] == "triage"
+    assert set(steps) == {
+        "hexide-wave-review",
+        "quality-wave-review",
+        "hexide-wave-triage",
+    }
+    assert steps["hexide-wave-review"]["labels"] == ["stage:review"]
+    assert steps["quality-wave-review"]["labels"] == ["stage:qa"]
+    assert steps["hexide-wave-triage"]["labels"] == ["stage:review"]
+    assert steps["hexide-wave-triage"]["needs"] == [
+        "hexide-wave-review",
+        "quality-wave-review",
+    ]
+    assert steps["hexide-wave-review"]["metadata"]["reduce"] == "{{reduce}}"
+    assert steps["hexide-wave-review"]["metadata"]["mode"] == "{{mode}}"
+    assert steps["quality-wave-review"]["assignee"] == "quality-mgr"
+    assert steps["hexide-wave-triage"]["metadata"]["wave_end_role"] == "triage"
     assert all(
         "{{base_commit}}" in step["description"]
         and "{{frozen_commit}}" in step["description"]
@@ -37,6 +44,7 @@ def test_controlled_vars_reach_assignment_fields():
         "frozen_commit": "def",
         "reviewer": "reviewer",
         "architect": "architect",
+        "report_bead": "findings",
     }
 
     def render(value):
@@ -51,11 +59,15 @@ def test_controlled_vars_reach_assignment_fields():
         return value
 
     steps = {step["id"]: render(step) for step in data["steps"]}
-    assert steps["review"]["assignee"] == "reviewer"
-    assert steps["review"]["metadata"]["mode"] == "aggressive"
-    assert steps["review"]["metadata"]["reduce"] == "core:20,api:10"
-    assert steps["triage"]["assignee"] == "architect"
-    assert steps["triage"]["needs"] == ["review", "qa"]
+    assert steps["hexide-wave-review"]["assignee"] == "reviewer"
+    assert steps["hexide-wave-review"]["metadata"]["report_bead"] == "findings"
+    assert steps["hexide-wave-review"]["metadata"]["mode"] == "aggressive"
+    assert steps["hexide-wave-review"]["metadata"]["reduce"] == "core:20,api:10"
+    assert steps["hexide-wave-triage"]["assignee"] == "architect"
+    assert steps["hexide-wave-triage"]["needs"] == [
+        "hexide-wave-review",
+        "quality-wave-review",
+    ]
     assert all(step["metadata"]["frozen_commit"] == "def" for step in steps.values())
 
 

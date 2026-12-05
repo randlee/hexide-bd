@@ -1077,6 +1077,117 @@ def test_review_inherits_reduce_from_phase_when_formula_value_is_empty():
     assert actions[0]["vars"]["mode"] == "aggressive"
 
 
+def test_formula_children_inherit_wave_metadata_and_triage_waits(monkeypatch):
+    import tomllib
+
+    formula = tomllib.loads(
+        (SCRIPT.parent / "formulas/hexide-wave-end.formula.toml").read_text()
+    )
+    variables = {
+        "mode": "aggressive",
+        "reduce": "core:20",
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "reviewer": "reviewer",
+        "architect": "architect",
+        "report_bead": "findings",
+    }
+
+    def render(value):
+        if isinstance(value, str):
+            for key, replacement in variables.items():
+                value = value.replace("{{" + key + "}}", replacement)
+            return value
+        if isinstance(value, list):
+            return [render(item) for item in value]
+        if isinstance(value, dict):
+            return {key: render(item) for key, item in value.items()}
+        return value
+
+    wave_metadata = {
+        "phase": "p",
+        "branch": "wave",
+        "worktree": "/wave",
+        "module": "whole-wave",
+        "paths": ["src"],
+        "commands": "test",
+        "base_commit": "base",
+    }
+
+    def view(bid, labels, assignee, metadata, parent=None, blocked=()):
+        return {
+            "bead": {
+                "id": bid,
+                "title": bid,
+                "status": "open",
+                "priority": 2,
+                "labels": labels,
+                "assignee": assignee,
+                "metadata": metadata,
+                "dependencies": (
+                    [{"type": "parent-child", "depends_on_id": parent}]
+                    if parent
+                    else []
+                ),
+            },
+            "blocked": list(blocked),
+        }
+
+    steps = [render(step) for step in formula["steps"]]
+    root = view("root", ["stage:phase"], None, {})
+    wave = view("wave", ["stage:other"], None, wave_metadata, parent="root")
+    arm = view("arm", ["stage:other"], None, {}, parent="wave")
+    children = [
+        view(
+            step["id"],
+            step["labels"],
+            step["assignee"],
+            step["metadata"],
+            parent="arm",
+            blocked=step.get("needs", []),
+        )
+        for step in steps
+    ]
+    rows = [root, wave, arm, *children]
+    roles = {"reviewer": "qa", "quality-mgr": "qa", "architect": "architect"}
+    from types import SimpleNamespace
+
+    seen_branches = []
+    monkeypatch.setattr(cron.git, "dispatch_gate_fetch", lambda *args, **kwargs: None)
+    monkeypatch.setattr(cron.git, "dispatch_gate_worktrees", lambda *args, **kwargs: [])
+
+    def facts(repo, branch, target, base, worktrees, **kwargs):
+        seen_branches.append((branch, base))
+        return SimpleNamespace(blocked_reason=lambda target: None)
+
+    monkeypatch.setattr(cron.git, "dispatch_gate_facts", facts)
+    gates = cron.wave_gates(rows, CONFIG)
+    assert seen_branches.count(("wave", "base")) >= 3
+    templates = cron.template_map()
+    actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
+    assert reports == []
+    assert {item["id"] for item in actions} == {
+        "hexide-wave-review",
+        "quality-wave-review",
+    }
+    review = next(item for item in actions if item["id"] == "hexide-wave-review")
+    assert (
+        review["vars"]["mode"] == "aggressive" and review["vars"]["reduce"] == "core:20"
+    )
+    assert (
+        review["vars"]["report_bead"] == "findings"
+        and review["vars"]["worktree_path"] == "/wave"
+    )
+    for item in children[:2]:
+        item["bead"]["status"] = "closed"
+    children[2]["blocked"] = []
+    actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
+    assert reports == []
+    assert [(item["id"], item["template"]) for item in actions] == [
+        ("hexide-wave-triage", templates["architect-triage"])
+    ]
+
+
 def test_wave_end_triage_uses_architect_template():
     templates = cron.template_map()
     candidate = row(
