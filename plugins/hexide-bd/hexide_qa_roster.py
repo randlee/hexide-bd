@@ -60,14 +60,21 @@ def filing_reviewers(by_id, wave, inherited_metadata, qa_id=None):
                 continue
         elif str(inherited_metadata(bid, by_id).get("wave")) != str(wave):
             continue
-        ref = (bead.get("metadata") or {}).get("finding_ref")
-        if not ref:
-            continue
-        finding = by_id.get(ref)
-        if finding is None:
-            raise ValueError(f"missing finding {ref} for fix {bid}")
-        reviewer = (finding.get("metadata") or {}).get("reviewer")
-        if not reviewer:
-            raise ValueError(f"finding {ref} has no reviewer")
-        reviewers.append(reviewer)
+        refs = [
+            edge.get("depends_on_id")
+            for edge in bead.get("dependencies", [])
+            if edge.get("type") == "related"
+        ]
+        findings = [
+            by_id[ref]
+            for ref in refs
+            if ref in by_id and "stage:finding" in (by_id[ref].get("labels") or [])
+        ]
+        if not findings:
+            raise ValueError(f"fix {bid} has no resolvable related finding")
+        for finding in findings:
+            reviewer = (finding.get("metadata") or {}).get("reviewer")
+            if not reviewer:
+                raise ValueError(f"related finding for fix {bid} has no reviewer")
+            reviewers.append(reviewer)
     return reviewers

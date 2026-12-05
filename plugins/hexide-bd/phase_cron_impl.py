@@ -182,8 +182,13 @@ def _gate(bead, by_id, gates, roles, config, land):
 def _build(bead, context, by_id, config, templates, land, specs):
     stage = bead.stage.as_str()
     values = metadata(bead.id, by_id)
+    role = values.get("wave_end_role")
     template_key = (
-        "architect-triage" if values.get("wave_end_role") == "triage" else stage
+        "architect-triage"
+        if role == "triage"
+        else "quality-wave-review"
+        if role == "quality-wave-review"
+        else stage
     )
     template = templates.get(template_key)
     if not template and stage in ("qa", "review"):
@@ -207,7 +212,7 @@ def _build(bead, context, by_id, config, templates, land, specs):
         "phase_lead": config["phase-lead"],
         "phase": config["phase"],
     }
-    if stage == "qa":
+    if stage == "qa" and role == "quality-wave-review":
         missing_qa = [
             key
             for key in ("wave", "mode", "frozen_commit", "report_bead")
@@ -390,7 +395,7 @@ def wave_gates(rows, config):
 def template_map(root=None):
     root = root or Path(__file__).parent / "references"
     result = {}
-    for stage in STAGES | {"architect-triage"}:
+    for stage in STAGES | {"architect-triage", "quality-wave-review"}:
         filename = (
             "dev-assignment.xml.j2"
             if stage in ("dev", "fix")

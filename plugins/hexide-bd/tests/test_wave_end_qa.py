@@ -1,6 +1,5 @@
 """Controlled wave QA roster selection and role capacity."""
 
-import importlib.util
 import sys
 from pathlib import Path
 
@@ -32,12 +31,14 @@ def test_repository_roster_and_actual_finding_filers(tmp_path):
     beads = {
         "fix": {
             "labels": ["stage:fix"],
-            "metadata": {"wave": 2, "finding_ref": "finding"},
+            "metadata": {"wave": 2, "finding_ref": "RQA-001"},
+            "dependencies": [{"type": "related", "depends_on_id": "finding"}],
         },
         "finding": {"labels": ["stage:finding"], "metadata": {"reviewer": "rust-qa"}},
         "other": {
             "labels": ["stage:fix"],
-            "metadata": {"wave": 3, "finding_ref": "finding"},
+            "metadata": {"wave": 3},
+            "dependencies": [{"type": "related", "depends_on_id": "finding"}],
         },
     }
     assert filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"]) == [
@@ -45,14 +46,15 @@ def test_repository_roster_and_actual_finding_filers(tmp_path):
     ]
 
 
-def test_unknown_finding_ref_is_not_silently_ignored():
+def test_unresolvable_related_finding_is_not_silently_ignored():
     beads = {
         "fix": {
             "labels": ["stage:fix"],
-            "metadata": {"wave": 2, "finding_ref": "missing"},
+            "metadata": {"wave": 2},
+            "dependencies": [{"type": "related", "depends_on_id": "missing"}],
         }
     }
-    with pytest.raises(ValueError, match="missing finding"):
+    with pytest.raises(ValueError, match="no resolvable related finding"):
         filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"])
 
 
@@ -71,9 +73,11 @@ def test_filers_follow_wave_parent_not_a_shared_wave_number():
         "arm": item([], "wave-a"),
         "wave-a": item([]),
         "wave-b": item([]),
-        "own": item(["stage:fix"], "wave-a", finding_ref="f1"),
-        "other": item(["stage:fix"], "wave-b", finding_ref="f2"),
-        "f1": item([], reviewer="own-reviewer"),
-        "f2": item([], reviewer="other-reviewer"),
+        "own": item(["stage:fix"], "wave-a"),
+        "other": item(["stage:fix"], "wave-b"),
+        "f1": item(["stage:finding"], reviewer="own-reviewer"),
+        "f2": item(["stage:finding"], reviewer="other-reviewer"),
     }
+    beads["own"]["dependencies"].append({"type": "related", "depends_on_id": "f1"})
+    beads["other"]["dependencies"].append({"type": "related", "depends_on_id": "f2"})
     assert filing_reviewers(beads, 2, lambda *_: {}, "qa") == ["own-reviewer"]

@@ -141,16 +141,23 @@ def test_qa_dispatch_renders_wave_reviewers(
     path.parent.mkdir(parents=True)
     path.write_text("reviewers_round1: [req-qa, arch-qa]\n")
     monkeypatch.chdir(tmp_path)
-    qa = row("qa", stage="qa", agent="quality-agent", wave=str(wave), mode=mode)
+    qa = row(
+        "qa",
+        stage="qa",
+        agent="quality-agent",
+        wave=str(wave),
+        mode=mode,
+        wave_end_role="quality-wave-review",
+    )
     fix = row(
         "fix",
         stage="fix",
         agent="dev",
         wave="2",
-        finding_ref="finding",
         status="closed",
     )
-    finding = row("finding", stage="other", reviewer="rust-qa", status="closed")
+    fix["bead"]["dependencies"].append({"type": "related", "depends_on_id": "finding"})
+    finding = row("finding", stage="finding", reviewer="rust-qa", status="closed")
     actions, reports = cron.decide(
         [row("root", stage="phase"), qa, fix, finding],
         [],
@@ -184,9 +191,41 @@ def test_qa_dispatch_renders_wave_reviewers(
     ] == expected
 
 
+def test_unresolved_fix_finding_reports_instead_of_dispatch(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    qa = row(
+        "qa",
+        stage="qa",
+        agent="qa-agent",
+        wave="2",
+        mode="normal",
+        wave_end_role="quality-wave-review",
+    )
+    fix = row("fix", stage="fix", wave="2", status="closed", finding_ref="RQA-001")
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), qa, fix],
+        [],
+        {"qa-agent": "qa"},
+        {"qa": True},
+        CONFIG,
+        cron.template_map(),
+    )
+    assert actions == []
+    assert (
+        len(reports) == 1 and "fix fix has no resolvable related finding" in reports[0]
+    )
+
+
 def test_full_roster_missing_reports_instead_of_dispatch(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    qa = row("qa", stage="qa", agent="qa-agent", wave="1", mode="normal")
+    qa = row(
+        "qa",
+        stage="qa",
+        agent="qa-agent",
+        wave="1",
+        mode="normal",
+        wave_end_role="quality-wave-review",
+    )
     actions, reports = cron.decide(
         [row("root", stage="phase"), qa],
         [],
@@ -211,6 +250,23 @@ def test_uncapped_capacity_follows_qa_role_not_agent_name():
         roles={"quality-mgr": "dev", "real-qa": "qa"},
     )
     assert len(actions) == 1
+
+
+def test_plain_qa_dispatches_without_wave_end_fields():
+    qa = row("plain-qa", stage="qa", agent="qa-agent")
+    for key in ("wave", "mode", "frozen_commit", "report_bead", "wave_end_role"):
+        qa["bead"]["metadata"].pop(key, None)
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), qa],
+        [],
+        {"qa-agent": "qa"},
+        {"plain-qa": True},
+        CONFIG,
+        cron.template_map(),
+    )
+    assert reports == []
+    assert actions[0]["id"] == "plain-qa"
+    assert actions[0]["template"] == cron.template_map()["qa"]
 
 
 def test_wave_quality_assignee_must_be_a_qa_role_member():
@@ -1089,7 +1145,9 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge
         assert actions == []
 
 
-@pytest.mark.parametrize("stage", ["qa", "review", "land", "architect-triage"])
+@pytest.mark.parametrize(
+    "stage", ["qa", "quality-wave-review", "review", "land", "architect-triage"]
+)
 def test_assignment_template_map_and_render(stage, tmp_path):
     import shutil
     import subprocess
@@ -1135,7 +1193,7 @@ def test_assignment_template_map_and_render(stage, tmp_path):
     )
     rendered = ET.fromstring(result.stdout)
     assert rendered.attrib["id"] == "scratch-1"
-    if stage == "qa":
+    if stage == "quality-wave-review":
         assert all(
             value in result.stdout
             for value in (
@@ -1148,6 +1206,8 @@ def test_assignment_template_map_and_render(stage, tmp_path):
                 "findings",
             )
         )
+    elif stage == "qa":
+        assert "quality-mgr" in result.stdout
     elif stage == "review":
         assert all(
             value in result.stdout
@@ -1389,7 +1449,7 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
     }
     if stage == "review":
         expected.update(mode="normal", reduce=[])
-    elif stage == "qa":
+    elif stage == "qa" and "reviewers" in values:
         expected = {
             "task_id": bead_id,
             "worktree_path": "/wave",
