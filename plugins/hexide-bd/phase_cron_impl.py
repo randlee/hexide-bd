@@ -39,7 +39,6 @@ from atm_bd_types import (
     TaskState,
 )
 
-CRON_TIMEOUT_MS = 30000
 TIMEOUT_MS = 2500
 STAGES = {"dev", "fix", "qa", "review", "land", "stack"}
 
