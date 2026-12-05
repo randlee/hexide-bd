@@ -409,7 +409,7 @@ def finish_tick(
     return reply
 
 
-def refresh_phase(cache, name, hook):
+def refresh_phase(cache, name):
     from atm_bd import refresh
 
     fresh = refresh(cache.cache, name, 4)
@@ -417,8 +417,6 @@ def refresh_phase(cache, name, hook):
         raise RuntimeError(fresh.message())
     if fresh:
         return None
-    if hook == "cron.stop":
-        return {"stop": False}
     return {
         "result": "pass-through",
         "cron-output": [
@@ -448,13 +446,11 @@ def _run(envelope, cache_factory=Cache.for_phase, read=command):
         cache = cache_factory(name)
         if isinstance(cache, Refusal):
             raise RuntimeError(cache.message())
-        escalations, store = [], None
-        if envelope["hook"] != "cron.stop":
-            store = cache
-            escalations = cache.journal_tick()
-            if isinstance(escalations, Refusal):
-                raise RuntimeError(escalations.message())
-        deferred = refresh_phase(cache, name, envelope["hook"])
+        store = cache
+        escalations = cache.journal_tick()
+        if isinstance(escalations, Refusal):
+            raise RuntimeError(escalations.message())
+        deferred = refresh_phase(cache, name)
         if deferred is not None:
             return deferred
         cache.cache = Snapshot(cache.cache, name)
@@ -464,11 +460,6 @@ def _run(envelope, cache_factory=Cache.for_phase, read=command):
         )
         if root is None:
             raise RuntimeError("phase root missing from cache snapshot")
-        if envelope["hook"] == "cron.stop":
-            view = cache.cache.native.get(config["root"])
-            if view.get("pending", 0):
-                return {"stop": False}
-            return {"stop": view["row"]["bead"]["status"] == "closed"}
         if root["status"] == "closed":
             output = [_escalation_output(item) for item in escalations]
             reply = {"result": "pass-through"}
@@ -508,8 +499,6 @@ def _run(envelope, cache_factory=Cache.for_phase, read=command):
             store,
         )
     except Exception as error:
-        if envelope.get("hook") == "cron.stop":
-            return {"stop": False}
         return {
             "result": "pass-through",
             "cron-output": [
@@ -522,11 +511,11 @@ def _run(envelope, cache_factory=Cache.for_phase, read=command):
 
 
 def run(envelope, cache_factory=Cache.for_phase, read=command):
+    if envelope.get("hook") == "cron.stop":
+        return {"stop": False}
     caller = envelope.get("caller")
     identity = caller.get("identity") if isinstance(caller, dict) else None
     if not isinstance(identity, str) or not identity.strip():
-        if envelope.get("hook") == "cron.stop":
-            return {"stop": False}
         print("REQUEST_INVALID: caller.identity is required", file=sys.stderr)
         return {"result": "pass-through"}
     with caller_identity(identity):
