@@ -1,94 +1,96 @@
-"""Hexide-owned close flow; SSOT: diagrams/dev-fix-close.yaml. Copied from atm_bd."""
+"""Owned close flow (diagrams/dev-fix-close.yaml); copied from atm-bd 4385714."""
 
+import json
+import subprocess
 import sys
+import tomllib
 from pathlib import Path
 import atm_bd_types as types
-from atm_bd_types import ErrorId as E, Hook, HookAction, Refusal, Stage, Status
-from atm_bd_types import HookReply as Reply
-from atm_bd import git, phase
-from atm_bd.beads import BdCli
+from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 TIMEOUT_MS = 2500
 
 
-def handle(req, policy, cwd, reader, config_loader=types.load_phase_config):
-    paths = sorted((cwd / ".atm-bd").glob("phase-*.toml"))
-    if not paths:
+def read(*args, cwd=None, runner=subprocess.run):
+    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=2)
+    if result.returncode:
+        if args[0] == "bd" and "no issue" in (result.stderr + result.stdout).lower():
+            raise FileNotFoundError(args[-2])
+        raise RuntimeError(result.stderr or result.stdout)
+    return json.loads(result.stdout)
+
+
+def verify_dev_evidence(evidence, repo, runner):
+    if evidence.sha:
+        cmd = ["git", "rev-parse", "--verify", "--quiet", f"{evidence.sha}^{{commit}}"]
+        result = runner(cmd, cwd=repo, capture_output=True, text=True, timeout=2)
+        if result.returncode == 1:
+            return Refusal(E.FIX_EVIDENCE, cause="fixed sha is absent")
+        if result.returncode:
+            raise RuntimeError(result.stderr or "git read failed")
+    return None
+
+
+def handle(req, envelope, cwd, io=subprocess.run):
+    bead = read("bd", "show", req.task_id, "--json", cwd=cwd, runner=io)[0]
+    name = (bead.get("metadata") or {}).get("phase")
+    if name != req.phase or not isinstance(name, str) or Path(name).name != name:
         return Reply.not_applicable()
-    bead = reader.show(req.task_id)
-    if isinstance(bead, Refusal):
-        if bead.id == E.BEAD_NOT_FOUND:
-            return Reply.not_applicable()
-        return Reply.refused(bead)
-    configs = {p.stem[6:]: config_loader(str(p)) for p in paths}
-    valid = {k: v for k, v in configs.items() if not isinstance(v, Refusal)}
-    for path in paths:
-        error = configs[path.stem[6:]]
-        if (
-            isinstance(error, Refusal)
-            and bead.phase
-            and phase.root_hint(path) == bead.phase
-        ):
-            return Reply.refused(error)
-    name = phase.task_phase(bead, req, valid)
-    config = configs.get(name)
-    if isinstance(config, Refusal):
-        return Reply.refused(config)
-    if config is None or bead.stage not in (Stage.DEV, Stage.FIX):
+    path = cwd / ".atm-bd" / f"phase-{name}.toml"
+    if not path.is_file() or not {"stage:dev", "stage:fix"}.intersection(
+        bead.get("labels") or []
+    ):
         return Reply.not_applicable()
-    transition = types.CloseTransition.select(req, bead)
-    if isinstance(transition, Refusal):
-        return Reply.refused(transition)
-    if transition == types.CloseTransition.GIVE_BACK:
+    config = tomllib.loads(path.read_text())
+    outcome = envelope["request"]["task_op"]["outcome"]
+    if outcome in ("refused", "cancelled"):
         if (
-            bead.status in (Status.IN_PROGRESS, Status.HOOKED)
-            and bead.assignee == req.caller
+            bead.get("status") in ("in_progress", "hooked")
+            and bead.get("assignee") == req.caller
         ):
-            return Reply.refused(Refusal(E.BEAD_STILL_CLAIMED, bead=bead.id))
+            return Reply.refused(Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id))
         return Reply.pass_through()
-    if transition != types.CloseTransition.WORK_CLOSE:
-        return Reply.not_applicable()
     evidence = req.fix_evidence()
     if isinstance(evidence, Refusal):
         return Reply.refused(evidence)
-    if evidence.sha:
-        exists = git.sha_exists(phase.main_repo(config, cwd), evidence.sha, req.phase)
-        if isinstance(exists, Refusal):
-            return Reply.refused(exists)
-        if not exists:
-            return Reply.refused(Refusal(E.FIX_EVIDENCE, cause="fixed sha is absent"))
-    refusal = policy.verify_dev_evidence(req, bead) if policy else None
+    refusal = verify_dev_evidence(evidence, cwd / config.get("external_repo", "."), io)
     if refusal is not None:
         return Reply.refused(refusal)
-    if bead.status != Status.CLOSED:
-        return Reply.refused(Refusal(E.BEAD_NOT_CLOSED, bead=bead.id))
-    inbox = reader.inbox_counts(req.caller)
-    if isinstance(inbox, Refusal):
-        return Reply.refused(inbox)
-    if inbox != (0, 0):
-        return Reply.refused(
-            Refusal(E.INBOX_NOT_CLEAR, unread=str(inbox[0]), pending_ack=str(inbox[1]))
-        )
+    if bead.get("status") != "closed":
+        return Reply.refused(Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id))
+    counts = [
+        read("atm", "list", req.caller, selector, "--json", cwd=cwd, runner=io)["count"]
+        for selector in ("--unread", "--pending-ack")
+    ]
+    if counts != [0, 0]:
+        context = dict(unread=str(counts[0]), pending_ack=str(counts[1]))
+        return Reply.refused(Refusal(E.INBOX_NOT_CLEAR, **context))
     return Reply.handled(
-        [HookAction.close_original(req), HookAction.cron_trigger(name)]
+        [types.HookAction.close_original(req), types.HookAction.cron_trigger(name)]
     )
 
 
-def run(policy=None, stdin=None, cwd=None, reader=None):
+def run(stdin=None, cwd=None, runner=subprocess.run):
     try:
-        req = types.HookRequest.parse(sys.stdin.read() if stdin is None else stdin)
+        stdin = sys.stdin.read() if stdin is None else stdin
+        req = types.HookRequest.parse(stdin)
+        if isinstance(req, Refusal):
+            return req_reply(req)
     except Exception as error:
-        req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
-    if isinstance(req, Refusal):
-        return Reply.refused(req).to_json(Hook.TASK_CLOSE)
-    cwd = (cwd or Path.cwd()).resolve()
+        return req_reply(Refusal(E.REQUEST_INVALID, field="request", cause=str(error)))
     try:
-        reply = handle(req, policy, cwd, reader or BdCli(cwd, req.phase))
+        reply = handle(req, json.loads(stdin), (cwd or Path.cwd()).resolve(), runner)
+    except FileNotFoundError:
+        reply = Reply.not_applicable()
     except Exception as error:
         reply = Reply.refused(
             Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
         )
-    return reply.to_json(Hook.TASK_CLOSE)
+    return reply.to_json(types.Hook.TASK_CLOSE)
+
+
+def req_reply(refusal):
+    return Reply.refused(refusal).to_json(types.Hook.TASK_CLOSE)
 
 
 if __name__ == "__main__":
