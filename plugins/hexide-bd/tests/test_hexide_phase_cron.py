@@ -1574,7 +1574,6 @@ def test_review_assignment_carries_phase_owned_context():
         [row("review", stage="review")],
         [],
         {"dev": "qa"},
-        {"review": True},
         config,
         TEMPLATES,
     )
