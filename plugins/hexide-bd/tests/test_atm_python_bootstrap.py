@@ -61,7 +61,13 @@ def test_recorded_interpreter_is_used_for_implementation_and_arguments(
 
 
 @pytest.mark.parametrize(
-    "entry", ["task_start_hook.py", "task_close_hook.py", "phase_cron.py"]
+    "entry",
+    [
+        "task_start_hook.py",
+        "task_assign_hook.py",
+        "task_close_hook.py",
+        "phase_cron.py",
+    ],
 )
 def test_entrypoint_runs_with_recorded_python_from_cleared_env(tmp_path, entry):
     record = tmp_path / ".atm-bd/python"
@@ -78,11 +84,20 @@ def test_entrypoint_runs_with_recorded_python_from_cleared_env(tmp_path, entry):
     )
     reply = json.loads(result.stdout)
     assert reply["result"] == "pass-through"
-    assert "REQUEST_INVALID:" in result.stderr
+    if entry in ("task_close_hook.py", "phase_cron.py"):
+        assert "REQUEST_INVALID:" in result.stderr
+    else:
+        assert not result.stderr
 
 
 @pytest.mark.parametrize(
-    "entry", ["task_start_hook.py", "task_close_hook.py", "phase_cron.py"]
+    "entry",
+    [
+        "task_start_hook.py",
+        "task_assign_hook.py",
+        "task_close_hook.py",
+        "phase_cron.py",
+    ],
 )
 def test_launcher_works_with_old_system_python(tmp_path, entry):
     system_python = Path("/usr/bin/python3")

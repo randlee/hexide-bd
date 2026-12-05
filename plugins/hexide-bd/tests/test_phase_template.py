@@ -89,6 +89,11 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
             "timeout_ms": 2500,
         },
         {
+            "name": "task.assign",
+            "module": "hexide_bd.task_assign_hook",
+            "timeout_ms": 2500,
+        },
+        {
             "name": "task.close",
             "module": "hexide_bd.task_close_hook",
             "timeout_ms": 2500,

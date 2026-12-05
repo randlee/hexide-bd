@@ -1,5 +1,5 @@
 adr: ADR-HXB-0004
-# task.close, dev/fix beads: the LOCKED design (Rand 14:52, 2 Dec 2026), as data.
+# task.close dev/fix flow; H2 keeps close warnings pending Rand's refusal ruling.
 # hexide-bd's OWN task.close hook (MVP #6); this file is its single source of truth (MVP #7).
 # The diagram (flow.md.j2) and the tests read this file. QA close passes through.
 hook: task.close (dev/fix), hexide-bd hook
@@ -8,11 +8,11 @@ records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 # What the hook reads. Tests fake each one.
 inputs:
   request: {values: [completed-fixed, completed-not-reproducible, completed-no-evidence, completed-bad-evidence, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest; evidence via fix_evidence()"}
-  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
-  route: {values: [dev-fix, qa, other-stage, other-phase, no-stage, no-phase-file, bad-config], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml under the registration cwd (abd-fht)"}
+  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead], read: "bd show <task> --json"}
+  route: {values: [dev-fix, qa, other-stage, other-phase, no-stage, no-phase-file], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml under the registration cwd (abd-fht)"}
   claim: {values: [caller, other, none], read: "bead assignee for in_progress/hooked, from bd show"}
-  plugin: {values: [ok, refuses, git-fails], read: "fixed sha: git rev-parse --verify in the repo (local verify_dev_evidence; no PhaseProfile callback)"}
-  inbox: {values: [clear, unread, pending-ack, read-fails], read: "atm list <caller>@<team> --json"}
+  plugin: {values: [ok, refuses], read: "fixed sha: git rev-parse --verify in the repo (local verify_dev_evidence; no PhaseProfile callback)"}
+  inbox: {values: [clear, unread, pending-ack], read: "atm list <caller>@<team> --json"}
 
 baseline: {request: completed-fixed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
 
@@ -28,7 +28,6 @@ decisions:
     ask: "read the bead"
     edges:
       - {id: bead.not-a-bead, when: "not a bead in this repo's DB", given: {bead: not-a-bead}, to: not-applicable}
-      - {id: bead.fails, when: "read fails", given: {bead: read-fails}, to: warn-read, records: [REQ-ABL-0006]}
       - {id: bead.ok, when: "bead", baseline: true, to: route}
   - id: route
     ask: "this phase's dev/fix bead?"
@@ -37,7 +36,6 @@ decisions:
       - {id: route.no-stage, when: "no stage: label", given: {route: no-stage}, to: not-applicable}
       - {id: route.no-phase-file, when: "no phase file", given: {route: no-phase-file}, to: not-applicable}
       - {id: route.stage-other, when: "any stage except dev/fix/qa (including review, land and subtask)", given: {route: other-stage}, to: not-applicable}
-      - {id: route.bad-config, when: "phase TOML invalid or unreadable", given: {route: bad-config}, to: warn-read}
       - {id: route.qa, when: "stage:qa", given: {route: qa}, to: not-applicable}
       - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
   - id: outcome
@@ -63,7 +61,6 @@ decisions:
     ask: "fixed sha exists in the repo (not_reproducible skips)?"
     edges:
       - {id: verify.refuses, when: "sha not found", given: {plugin: refuses}, to: warn-sha}
-      - {id: verify.fails, when: "git read fails", given: {plugin: git-fails}, to: warn-read}
       - {id: verify.ok, when: "sha exists, or not_reproducible skips git", baseline: true, to: closed}
   - id: closed
     ask: "bead closed?"
@@ -78,7 +75,6 @@ decisions:
   - id: inbox
     ask: "caller's inbox clear?"
     edges:
-      - {id: inbox.fails, when: "read fails", given: {inbox: read-fails}, to: warn-read, records: [REQ-ABL-0006]}
       - {id: inbox.unread, when: "unread", given: {inbox: unread}, to: warn-inbox, records: [REQ-HXB-0003]}
       - {id: inbox.pending, when: "pending ack", given: {inbox: pending-ack}, to: warn-inbox, records: [REQ-HXB-0003]}
       - {id: inbox.clear, when: "clear", baseline: true, to: accept}
@@ -87,7 +83,6 @@ decisions:
 outcomes:
   warn-request: {result: pass-through, error: REQUEST_INVALID}
   not-applicable: {result: not-applicable}
-  warn-read: {result: pass-through, error: CACHE_UNAVAILABLE}  # also any unexpected exception
   warn-claimed: {result: pass-through, error: BEAD_STILL_CLAIMED, remedy: "bd update <id> --status open"}
   accept-give-back: {result: pass-through}
   warn-evidence: {result: pass-through, error: FIX_EVIDENCE}

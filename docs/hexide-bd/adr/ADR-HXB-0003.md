@@ -24,34 +24,25 @@ Record the `task.start` hook in its own `raptor`-template ADR, `ADR-HXB-0003`. F
 <!-- BEGIN GENERATED MERMAID -->
 ```mermaid
 flowchart TD
-  start["task.start, hexide-bd hook"]
+  start["task.start / task.assign ownership"]
   start --> request
-  request["typed task start request?"]
-  bead["bead exists and can be read?"]
-  route["belongs to this phase and has a stage?"]
-  assignee["bead assignee equals the authenticated caller?"]
+  request["typed ownership request?"]
+  bead["bead can be read?"]
+  assignee["bead assignee equals caller?"]
   accept["pass-through"]
   not_applicable["not-applicable"]
   warn_owner["pass-through: TASK_NOT_ASSIGNEE"]
-  warn_read["pass-through: CACHE_UNAVAILABLE"]
-  warn_request["pass-through: REQUEST_INVALID"]
-  request -->|"no"| warn_request
+  request -->|"no"| accept
   request -->|"yes"| bead
   bead -->|"not found"| not_applicable
-  bead -->|"read fails"| warn_read
-  bead -->|"yes"| route
-  route -->|"other phase"| not_applicable
-  route -->|"no phase file"| not_applicable
-  route -->|"no stage"| not_applicable
-  route -->|"yes"| assignee
+  bead -->|"read fails"| accept
+  bead -->|"yes"| assignee
   assignee -->|"different"| warn_owner
   assignee -->|"unassigned"| warn_owner
   assignee -->|"yes"| accept
   style accept fill:#dcfae6,stroke:#067647
   style not_applicable fill:#eaecf0,stroke:#475467
   style warn_owner fill:#dcfae6,stroke:#067647
-  style warn_read fill:#dcfae6,stroke:#067647
-  style warn_request fill:#dcfae6,stroke:#067647
 ```
 <!-- END GENERATED MERMAID -->
 

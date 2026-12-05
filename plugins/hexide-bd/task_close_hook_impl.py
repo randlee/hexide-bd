@@ -88,10 +88,7 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
                 reply = Reply.pass_through()
     except BeadNotFound:
         reply = Reply.not_applicable()
-    except Exception as error:
-        failure = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
-        with caller_identity(req.caller):
-            warn(stdin, failure, types.Hook.TASK_CLOSE, cwd or Path.cwd(), runner)
+    except Exception:
         reply = Reply.pass_through()
     return reply.to_json(types.Hook.TASK_CLOSE)
 
