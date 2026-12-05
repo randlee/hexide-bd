@@ -1,0 +1,32 @@
+{
+  "ADR-HXB-0003": {
+    "candidate": 3,
+    "lowest_median": 0.96,
+    "verdicts": [
+      "yes",
+      "yes",
+      "yes"
+    ],
+    "gate": ".sc/judge-jev/write/cohort-3-gate.json"
+  },
+  "ADR-HXB-0004": {
+    "candidate": 2,
+    "lowest_median": 0.83,
+    "verdicts": [
+      "yes",
+      "yes",
+      "yes"
+    ],
+    "gate": ".sc/judge-jev/write/cohort-2-gate.json"
+  },
+  "ADR-HXB-0005": {
+    "candidate": 3,
+    "lowest_median": 0.8,
+    "verdicts": [
+      "yes",
+      "yes",
+      "yes"
+    ],
+    "gate": ".sc/judge-jev/write/cohort-3-gate.json"
+  }
+}

@@ -1,3 +1,4 @@
+adr: ADR-HXB-0003
 hook: task.start, hexide-bd hook
 records: []
 inputs:

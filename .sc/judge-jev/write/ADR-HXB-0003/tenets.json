@@ -1,0 +1,116 @@
+{
+  "record_id": "ADR-HXB-0003",
+  "tenets": [
+    {
+      "id": "T1",
+      "part": "decision",
+      "text": "`ADR-HXB-0003` is the dedicated `raptor`-template ADR for the `task.start` hook.",
+      "from": "PRD clauses that govern it",
+      "prd": [
+        "hxd-ajm.8.5-description"
+      ]
+    },
+    {
+      "id": "T2",
+      "part": "decision",
+      "text": "The Decision in `ADR-HXB-0003` embeds the generated `Mermaid` diagram for `task.start`.",
+      "from": "Decision",
+      "prd": [
+        "hxd-ajm.8.5-description"
+      ]
+    },
+    {
+      "id": "T3",
+      "part": "decision",
+      "text": "`plugins/hexide-bd/diagrams/task-start.yaml` is the single source of the `task.start` decision diagram.",
+      "from": "Decision",
+      "prd": [
+        "hxd-ajm.8.5-description"
+      ]
+    },
+    {
+      "id": "T4",
+      "part": "force",
+      "text": "The `task.start` diagram in `ADR-HXB-0003` must come from the version of `plugins/hexide-bd/diagrams/task-start.yaml` after `hxd-ajm.50`.",
+      "from": "PRD clauses that govern it",
+      "prd": [
+        "hex-lead-post-50"
+      ]
+    },
+    {
+      "id": "T5",
+      "part": "decision",
+      "text": "`render.sh` regenerates the embedded `Mermaid` for `ADR-HXB-0003` from `plugins/hexide-bd/diagrams/task-start.yaml`.",
+      "from": "PRD clauses that govern it",
+      "prd": [
+        "hxd-ajm.8.5-description"
+      ]
+    },
+    {
+      "id": "T6",
+      "part": "force",
+      "text": "CI checks that the `Mermaid` in `ADR-HXB-0003` equals the `Mermaid` in `plugins/hexide-bd/diagrams/task-start.md` byte for byte.",
+      "from": "PRD clauses that govern it",
+      "prd": [
+        "hxd-ajm.8.5-acceptance",
+        "hxd-ajm.8.5-description"
+      ]
+    }
+  ],
+  "rationale": [],
+  "terms": [
+    {
+      "name": "ADR-HXB-0003",
+      "meaning": "The architecture decision record for the task.start hook decision diagram.",
+      "source": ".sc/judge-jev/write/ADR-HXB-0003/tenets-prompt.md:3"
+    },
+    {
+      "name": "task.start",
+      "meaning": "The hexide-bd task start hook.",
+      "source": "plugins/hexide-bd/diagrams/task-start.yaml:1"
+    },
+    {
+      "name": "raptor",
+      "meaning": "The repository's record template format used for the hook ADR.",
+      "source": ".sc/judge-jev/write/ADR-HXB-0003/tenets-prompt.md:21"
+    },
+    {
+      "name": "Mermaid",
+      "meaning": "The fenced flowchart in the rendered task.start Markdown.",
+      "source": "plugins/hexide-bd/diagrams/task-start.md:5"
+    },
+    {
+      "name": "plugins/hexide-bd/diagrams/task-start.yaml",
+      "meaning": "The authoritative diagram data for task.start.",
+      "source": ".sc/judge-jev/write/ADR-HXB-0003/tenets-prompt.md:13"
+    },
+    {
+      "name": "render.sh",
+      "meaning": "The diagram renderer that generates Markdown from the diagram YAML.",
+      "source": "plugins/hexide-bd/diagrams/render.sh:10"
+    },
+    {
+      "name": "plugins/hexide-bd/diagrams/task-start.md",
+      "meaning": "The generated Markdown diagram for task.start.",
+      "source": "plugins/hexide-bd/diagrams/task-start.md:3"
+    },
+    {
+      "name": "hxd-ajm.50",
+      "meaning": "The change that converts close refusals to warnings and removes the LAND hold.",
+      "source": ".sc/judge-jev/write/ADR-HXB-0003/tenets-prompt.md:23"
+    },
+    {
+      "name": "CI",
+      "meaning": "The continuous integration check for byte equality between embedded and generated Mermaid.",
+      "source": ".sc/judge-jev/write/ADR-HXB-0003/tenets-prompt.md:22"
+    }
+  ],
+  "must_not_say": [
+    "The embedded `Mermaid` is a separately maintained source or can be edited by hand.",
+    "A prose description or a modified diagram can replace the exact generated `Mermaid`.",
+    "The source is a pre-`hxd-ajm.50` diagram.",
+    "A hook may refuse a close or impose the former `LAND` hold.",
+    "`hxd-ajm.50` requires changing a `task.start` transition beyond what the post-`hxd-ajm.50` YAML shows."
+  ],
+  "conflicts": []
+}

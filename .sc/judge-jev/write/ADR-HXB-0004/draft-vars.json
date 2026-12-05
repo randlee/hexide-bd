@@ -1,0 +1,14 @@
+{
+  "id": "ADR-HXB-0004",
+  "title": "Dev/fix task.close decision diagram",
+  "status": "Draft",
+  "version": "0.1.0",
+  "created": "2026-12-05",
+  "last_updated": "2026-12-05",
+  "owner": "Rand Lee",
+  "decision_date": "2026-12-05",
+  "context": "",
+  "decision": "<!-- GENERATED MERMAID FROM plugins/hexide-bd/diagrams/dev-fix-close.yaml -->",
+  "rationale": "",
+  "consequences": ""
+}

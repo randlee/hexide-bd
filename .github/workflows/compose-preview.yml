@@ -23,4 +23,8 @@ jobs:
       - run: cargo install sc-compose --version 1.9.0 --locked
       - run: sc-compose --version
       - run: uv run --no-project --with pytest --with ./.ci-atm-bd/crates/atm-bd-types python -c "from atm_bd import compose, relations"
-      - run: uv run --no-project --with pytest --with ./.ci-atm-bd/crates/atm-bd-types pytest plugins/hexide-bd/tests/test_wave_end_formula.py -q
+      - run: uv run --no-project --with pytest --with ./.ci-atm-bd/crates/atm-bd-types pytest plugins/hexide-bd/tests/test_wave_end_formula.py tests/test_diagram_adrs.py -q
+      - name: Regenerate diagram ADRs from YAML and reject drift
+        run: |
+          uv run --no-project --with pyyaml sh plugins/hexide-bd/diagrams/render.sh
+          git diff --exit-code -- plugins/hexide-bd/diagrams docs/hexide-bd/adr site/diagrams

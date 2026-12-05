@@ -1,0 +1,199 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": false,
+    "results": [
+      {
+        "record": {
+          "id": "ADR-HXB-0004",
+          "kind": "adr",
+          "source": {
+            "raptor_index": ".sc/judge-jev/write/cohort-3-quality-index.json"
+          }
+        },
+        "tree": {
+          "id": "diag-adr",
+          "sha256": "c0f2f5576d7fcfcf451de60b03c3e1b1b8b48796ff7d771b10f1e1cda98b62f7",
+          "source": "override",
+          "path": ".codex/skills/judge-jev/assets/questions/diag-adr.json"
+        },
+        "definitions": [
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/ADR-HXB-0004",
+            "term": "ADR-HXB-0004",
+            "digest": "d7d06b1a8e371226448a9f21e0d5dc44d78d86f02b1dce70a1e01a4e72d6e7e3"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/CI",
+            "term": "CI",
+            "digest": "9f1dff63bc3389e467d1c97551954446387f00abf030fa507859e9cbb74fa270"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/Mermaid",
+            "term": "Mermaid",
+            "digest": "8fb556f7172f88d089933dd51fec9d746ff24f334b396d82bfa65806efc57b91"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/dev%2Ffix%20task.close",
+            "term": "dev/fix task.close",
+            "digest": "0740a3ae058338a92578a14c978b74aa41e867b249b50fb79b3be83aa6de3921"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/hxd-ajm.50",
+            "term": "hxd-ajm.50",
+            "digest": "4d398ca97efd25789f725f3d5fd538e3889706397488d1ce9f277e52f985ddcc"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fdev-fix-close.yaml",
+            "term": "plugins/hexide-bd/diagrams/dev-fix-close.yaml",
+            "digest": "dffe735c0a6c11fb40db5a1b9653371db6ce993134c15676fa95b77517a79c61"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/render.sh",
+            "term": "render.sh",
+            "digest": "15108ce51ae6e7738c0457053878dc291d0d5fc5da0a2a793c9b25888a8bd700"
+          }
+        ],
+        "verdict": "yes",
+        "path": [
+          "wave-1"
+        ],
+        "waves": [
+          {
+            "node": "wave-1",
+            "request_id": "quality/ADR-HXB-0004/wave-1/r1",
+            "reason": [
+              {
+                "id": "context",
+                "text": "`item.text` is one architecture decision record as JSON. Does its context name the problem and the forces behind the decision?",
+                "choice": "problem and forces",
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "confidence": 0.2,
+                "probabilities": {
+                  "background only": 0.15,
+                  "missing": 0.38,
+                  "problem and forces": 0.47
+                },
+                "runner_up": {
+                  "choice": "missing",
+                  "probability": 0.38,
+                  "criterion": "No context in substance. Fix: add the problem and its forces."
+                }
+              },
+              {
+                "id": "alternatives",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the alternatives considered?",
+                "choice": "named with reasons rejected",
+                "criterion": "Names alternatives and why each was rejected.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "named only": 0.0,
+                  "named with reasons rejected": 1.0,
+                  "none": 0.0
+                },
+                "runner_up": null
+              },
+              {
+                "id": "consequences",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the decision's consequences?",
+                "choice": "positive and negative",
+                "criterion": "Names benefits and costs.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "missing": 0.0,
+                  "positive and negative": 1.0,
+                  "positive only": 0.0
+                },
+                "runner_up": null
+              },
+              {
+                "id": "d_ctx_gap",
+                "text": "`item.text` is one architecture decision record as JSON. What is the context section most missing?",
+                "choice": "problem",
+                "criterion": "A statement of the problem being decided.",
+                "confidence": 0.61,
+                "probabilities": {
+                  "forces": 0.12,
+                  "mixed": 0.17,
+                  "nothing": 0.01,
+                  "problem": 0.69,
+                  "scope": 0.01
+                },
+                "runner_up": {
+                  "choice": "mixed",
+                  "probability": 0.17,
+                  "criterion": "It mixes context with the decision itself."
+                }
+              },
+              {
+                "id": "d_alt_gap",
+                "text": "`item.text` is one architecture decision record as JSON. What is the alternatives section most missing?",
+                "choice": "alternatives",
+                "criterion": "Real alternatives (only straw men or none are listed).",
+                "confidence": 0.55,
+                "probabilities": {
+                  "alternatives": 0.66,
+                  "link": 0.06,
+                  "nothing": 0.25,
+                  "reasons": 0.03
+                },
+                "runner_up": {
+                  "choice": "nothing",
+                  "probability": 0.25,
+                  "criterion": "Each alternative is named with why it was rejected."
+                }
+              },
+              {
+                "id": "d_cons_gap",
+                "text": "`item.text` is one architecture decision record as JSON. What is the consequences section most missing?",
+                "choice": "nothing",
+                "criterion": "It names positive and negative consequences.",
+                "confidence": 0.42,
+                "probabilities": {
+                  "concrete": 0.42,
+                  "negative": 0.02,
+                  "nothing": 0.54,
+                  "positive": 0.01,
+                  "separation": 0.01
+                },
+                "runner_up": {
+                  "choice": "concrete",
+                  "probability": 0.42,
+                  "criterion": "Concrete effects (it is abstract or restates the decision)."
+                }
+              },
+              {
+                "id": "d_cons_weak",
+                "text": "`item.text` is one architecture decision record as JSON. Which consequence statement is weakest?",
+                "choice": "restates",
+                "criterion": "One restates the decision instead of an effect.",
+                "confidence": 0.34,
+                "probabilities": {
+                  "none": 0.36,
+                  "restates": 0.47,
+                  "speculative": 0.01,
+                  "unowned": 0.15,
+                  "vague": 0.01
+                },
+                "runner_up": {
+                  "choice": "none",
+                  "probability": 0.36,
+                  "criterion": "All are clear."
+                }
+              }
+            ],
+            "next": null,
+            "verdict": "yes",
+            "models": [
+              "jev-1.14.0"
+            ]
+          }
+        ]
+      }
+    ],
+    "log": {
+      "run": "diagram-adrs-c3-diagnostic"
+    }
+  }
+}

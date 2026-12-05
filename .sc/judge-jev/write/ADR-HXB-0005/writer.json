@@ -1,0 +1,90 @@
+{
+  "record_id": "ADR-HXB-0005",
+  "candidates": [
+    {
+      "n": 1,
+      "varies": "grain: states the source, regeneration, and embedded decision in separate sentences.",
+      "text": "### Context\n\nThe phase cron needs a record of its decision diagram that stays in step with the source. ADR-HXB-0005 uses the raptor template. The source diagram must reflect the state after hxd-ajm.50. CI checks that the embedded Mermaid in ADR-HXB-0005 is byte-equal to the Mermaid that render.sh renders from plugins/hexide-bd/diagrams/phase-cron.yaml.\n\n### Decision\n\nADR-HXB-0005 is the sole ADR dedicated to the phase cron. The diagram’s sole source is plugins/hexide-bd/diagrams/phase-cron.yaml. From that file, render.sh regenerates the Mermaid embedded below. That diagram is the decision.\n\n<!-- GENERATED_MERMAID -->\n\n### Rationale\n\nRendering the decision from the source keeps the phase cron transitions in one place.\n\n### Consequences\n\n**Positive:**\n- Readers can see the phase cron diagram in its decision record.\n\n**Negative:**\n- A change to the source that changes the diagram requires regenerating the embedded Mermaid.\n\n### Alternatives Considered\n\n#### Alternative 1: Maintain the ADR diagram by hand\n\n**Description:**\nCopy the phase cron diagram into the record and maintain the copy by hand.\n\n**Why Rejected:**\nSeparate edits could leave readers with a diagram that differs from the source.",
+      "covers": {
+        "T1": [
+          "Decision"
+        ],
+        "T2": [
+          "Context"
+        ],
+        "T3": [
+          "Decision"
+        ],
+        "T4": [
+          "Decision"
+        ],
+        "T5": [
+          "Context"
+        ],
+        "T6": [
+          "Decision"
+        ],
+        "T7": [
+          "Context"
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "varies": "check: describes the two byte sequences CI compares and ties the decision to the output of render.sh.",
+      "text": "### Context\n\nHow can readers see the phase cron decision in ADR-HXB-0005 and verify it against its source? The record uses the raptor template, and its source diagram must describe the state after hxd-ajm.50. CI compares the bytes of the Mermaid embedded in ADR-HXB-0005 with the bytes of the Mermaid rendered by render.sh from plugins/hexide-bd/diagrams/phase-cron.yaml and requires equality.\n\n### Decision\n\nDedicate exactly one ADR, ADR-HXB-0005, to the phase cron. Use plugins/hexide-bd/diagrams/phase-cron.yaml as the sole source of the phase cron diagram. The decision is the embedded Mermaid below, which render.sh regenerates from that file.\n\n<!-- GENERATED_MERMAID -->\n\n### Rationale\n\nGenerating the embedded decision ties what readers see to the same source that CI renders for comparison.\n\n### Consequences\n\n**Positive:**\n- The CI comparison detects a stale embedded diagram when its bytes differ from the current rendering.\n\n**Negative:**\n- Even a change in rendered whitespace requires an update to the embedded diagram.\n\n### Alternatives Considered\n\n#### Alternative 1: Link to the source diagram\n\n**Description:**\nPut a link to the YAML file in the Decision section.\n\n**Why Rejected:**\nA link alone would leave the record without the embedded decision diagram.",
+      "covers": {
+        "T1": [
+          "Decision"
+        ],
+        "T2": [
+          "Context"
+        ],
+        "T3": [
+          "Decision"
+        ],
+        "T4": [
+          "Decision"
+        ],
+        "T5": [
+          "Context"
+        ],
+        "T6": [
+          "Decision"
+        ],
+        "T7": [
+          "Context"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "varies": "grain: groups the single source, generator and embedded decision in one sentence, and checks the decision by inspecting the dedicated record.",
+      "text": "### Context\n\nThe phase cron diagram needs a home where readers can find the decision and trust that it matches the source. ADR-HXB-0005 uses the raptor template, and plugins/hexide-bd/diagrams/phase-cron.yaml must reflect the state after hxd-ajm.50. CI must check that the Mermaid embedded in ADR-HXB-0005 is byte-equal to the Mermaid rendered from that file by render.sh.\n\n### Decision\n\nADR-HXB-0005 is the one ADR dedicated to the phase cron. Its decision is the Mermaid embedded here, which render.sh regenerates from the sole source of the phase cron diagram, plugins/hexide-bd/diagrams/phase-cron.yaml.\n\n<!-- GENERATED_MERMAID -->\n\n### Rationale\n\nEmbedding the rendering lets a reader inspect the decision in the record and trace it back to its source.\n\n### Consequences\n\n**Positive:**\n- Readers and CI can use the same embedded diagram to inspect and verify the decision.\n\n**Negative:**\n- Keeping the record current requires a regeneration whenever a source edit changes the rendered diagram.\n\n### Alternatives Considered\n\n#### Alternative 1: Describe the tick in prose\n\n**Description:**\nWrite a narrative of one phase cron tick as the decision.\n\n**Why Rejected:**\nThe narrative would introduce a second account of the transitions that the diagram source already specifies.",
+      "covers": {
+        "T1": [
+          "Decision"
+        ],
+        "T2": [
+          "Context"
+        ],
+        "T3": [
+          "Decision"
+        ],
+        "T4": [
+          "Decision"
+        ],
+        "T5": [
+          "Context"
+        ],
+        "T6": [
+          "Decision"
+        ],
+        "T7": [
+          "Context"
+        ]
+      }
+    }
+  ],
+  "cannot": []
+}
