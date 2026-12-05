@@ -11,11 +11,18 @@ class PhaseProfile:
     def validate(self, ctx):
         from atm_bd_types import Finding
 
-        return [
-            Finding(f"missing-{name}", True)
-            for name in ("root", "lead")
-            if not isinstance(ctx.plugin.get(name), str) or not ctx.plugin[name].strip()
-        ]
+        findings = []
+        if (
+            not isinstance(ctx.plugin.get("root"), str)
+            or not ctx.plugin["root"].strip()
+        ):
+            findings.append(Finding("missing-root", True))
+        if (
+            not isinstance(ctx.config.phase_lead, str)
+            or not ctx.config.phase_lead.strip()
+        ):
+            findings.append(Finding("missing-phase-lead", True))
+        return findings
 
     def start(self, ctx):
         pass

@@ -145,7 +145,7 @@ def _build(bead, context, by_id, config, templates, land, specs):
     values = {
         **metadata(bead.id, by_id),
         "task_id": bead.id,
-        "lead": config["lead"],
+        "phase_lead": config["phase-lead"],
         "phase": config["phase"],
     }
     values["worktree_path"] = values["worktree"]
@@ -180,7 +180,7 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
     if isinstance(beads, Refusal):
         return [], [beads.message()]
     beads = [
-        replace(b, assignee=config["lead"]) if b.stage == Stage.LAND else b
+        replace(b, assignee=config["phase-lead"]) if b.stage == Stage.LAND else b
         for b in beads
     ]
     eligible = {
@@ -239,7 +239,7 @@ def action(assignment, envelope, config):
     request = {
         "home_dir": str(Path.home()),
         "current_dir": str(Path.cwd()),
-        "caller_identity": config["lead"],
+        "caller_identity": config["phase-lead"],
         "caller_team": envelope["team"],
         "to": {"agent": assignment["to"], "team": envelope["team"]},
         "task_id": assignment["id"],
@@ -259,7 +259,7 @@ def action(assignment, envelope, config):
             }
         },
     }
-    return {"command": "task.assign", "as": config["lead"], "request": request}
+    return {"command": "task.assign", "as": config["phase-lead"], "request": request}
 
 
 def command(*args):
@@ -325,7 +325,12 @@ def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave
         config = tomllib.loads(
             (Path.cwd() / ".atm-bd" / f"phase-{name}.toml").read_text()
         )
-        config = {**config, **config.get("plugin", {}), "phase": name}
+        config = {
+            **config,
+            **config.get("plugin", {}),
+            "phase": name,
+            "phase-lead": config["phase-lead"],
+        }
         cache = cache_factory(name)
         if isinstance(cache, Refusal):
             raise RuntimeError(cache.message())

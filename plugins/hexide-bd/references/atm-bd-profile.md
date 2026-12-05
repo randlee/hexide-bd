@@ -8,7 +8,7 @@ The `hexide_bd:PhaseProfile` plugin registers Hexide’s own hooks and cron thro
 
 ## Phase file
 
-The phase file contains `phase`, `team` (one team), `[[hooks]]`, `[[cron]]`, optional `external_repo`, and `[plugin]` with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile` (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
+The phase file contains `phase`, `team` (one team), `phase-lead` (a roster member), `[[hooks]]`, `[[cron]]`, optional `external_repo`, and `[plugin]` with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile` (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
 
 Render `phase.toml.j2` with sc-compose into `.atm-bd/phase-<x>.toml`.
 
