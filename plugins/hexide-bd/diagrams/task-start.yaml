@@ -36,5 +36,5 @@ outcomes:
   refused-request: {result: refused, error: REQUEST_INVALID}
   not-applicable: {result: not-applicable}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE}
-  refused-owner: {result: refused, error: TASK_NOT_ASSIGNEE, remedy: "Only the assignee starts its bead."}
+  refused-owner: {result: refused, error: TASK_NOT_ASSIGNEE, remedy: "Start only your own task."}
   accept: {result: pass-through}

@@ -7,6 +7,7 @@ from pathlib import Path
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
+# atm-bd validates this literal against the registered phase hook timeout.
 TIMEOUT_MS = 2500
 
 
@@ -31,7 +32,9 @@ def handle(req, cwd, io=subprocess.run):
     if bead.get("assignee") != req.caller:
         return Reply.refused(
             Refusal(
-                E.TASK_NOT_ASSIGNEE, bead=req.task_id, agent=bead.get("assignee") or ""
+                E.TASK_NOT_ASSIGNEE,
+                bead=req.task_id,
+                agent=bead.get("assignee") or "unassigned",
             )
         )
     return Reply.pass_through()
