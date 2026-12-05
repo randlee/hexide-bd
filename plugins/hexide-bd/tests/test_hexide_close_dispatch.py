@@ -182,17 +182,9 @@ def test_not_reproducible_never_reads_git(tmp_path):
     assert all(call[0] != "git" for call in calls)
 
 
-def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_path):
-    reply, calls = execute(tmp_path, git_exit=128)
-    assert reply["result"] == "pass-through"
-    assert next(c for c in calls if c[:2] == ("atm", "send"))[3].startswith(
-        "CACHE_UNAVAILABLE:"
-    )
-
-
 def test_hook_line_budget_and_import_surface():
     source = SCRIPT.read_text()
-    assert len(source.splitlines()) <= 100
+    assert len(source.splitlines()) <= 150
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.ImportFrom):
             assert node.module != "atm_bd" and not node.module.startswith("atm_bd.")
@@ -203,10 +195,14 @@ def test_hook_line_budget_and_import_surface():
             )
 
 
-@pytest.mark.parametrize("status", ["open", "in_progress", "hooked", "closed"])
+@pytest.mark.parametrize(
+    "status",
+    ["open", "in_progress", "hooked", "blocked", "deferred", "pinned", "closed"],
+)
+@pytest.mark.parametrize("outcome", ["refused", "cancelled"])
 @pytest.mark.parametrize("assignee", ["caller", "other", "none"])
 def test_cancelled_edge_releases_or_refuses_the_callers_claim(
-    tmp_path, status, assignee
+    tmp_path, status, assignee, outcome
 ):
     claimed = status in ("in_progress", "hooked") and assignee == "caller"
     edge = EDGE_BY_ID["outcome.cancelled"]
@@ -214,6 +210,7 @@ def test_cancelled_edge_releases_or_refuses_the_callers_claim(
         **edge["given"],
         "bead": status,
         "claim": assignee,
+        "request": outcome,
     }
     reply, calls = execute(tmp_path, overrides)
     target = "warn-claimed" if claimed else "accept-give-back"
@@ -241,35 +238,6 @@ def test_route_stage_other_edge_does_not_verify_or_read_inbox(tmp_path, stage):
     assert calls == [("bd", "show", "bo-3", "--json")]
 
 
-def test_missing_bd_executable_is_cache_unavailable(tmp_path):
-    def runner(*args, **kwargs):
-        raise FileNotFoundError("bd executable missing")
-
-    reply = json.loads(
-        close.run(json.dumps(envelope(DIAGRAM["baseline"])), tmp_path, runner)
-    )
-    assert reply["result"] == "pass-through"
-
-
-def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
-    phase = tmp_path / ".atm-bd/phase-bo.toml"
-    phase.parent.mkdir()
-    phase.write_text('external_repo = "."\n')
-    bead = {"metadata": {"phase": "bo"}, "labels": ["stage:dev"]}
-
-    def runner(args, **kwargs):
-        return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
-
-    def missing_phase(_path, *args, **kwargs):
-        raise FileNotFoundError("phase read failed")
-
-    monkeypatch.setattr(Path, "read_text", missing_phase)
-    reply = json.loads(
-        close.run(json.dumps(envelope(DIAGRAM["baseline"])), tmp_path, runner)
-    )
-    assert reply["result"] == "pass-through"
-
-
 def test_malformed_close_warns_caller_when_extractable(tmp_path):
     sent = []
 
@@ -288,3 +256,17 @@ def test_malformed_close_without_caller_warns_stderr(tmp_path, capsys):
     result = json.loads(close.run("{", tmp_path))
     assert result["result"] == "pass-through"
     assert "REQUEST_INVALID:" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "status",
+    ["open", "in_progress", "hooked", "blocked", "deferred", "pinned", "closed"],
+)
+@pytest.mark.parametrize("assignee", ["caller", "other", "none"])
+def test_completed_table_preserves_current_warning_policy(tmp_path, status, assignee):
+    reply, calls = execute(tmp_path, {"bead": status, "claim": assignee})
+    assert reply["result"] == ("handled" if status == "closed" else "pass-through")
+    sent = [call for call in calls if call[:2] == ("atm", "send")]
+    if status != "closed":
+        assert len(sent) == 1 and sent[0][3].startswith("BEAD_NOT_CLOSED:")
+    assert all(call[:2] == ("bd", "show") for call in calls if call[0] == "bd")

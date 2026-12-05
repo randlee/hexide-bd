@@ -4,7 +4,7 @@ TOML format follows atm-bd `docs/abd-1ua-43-44-hook-diagrams` at `4c7594f`.
 through `scripts.pointers.record_section` and `record_hash` from the
 hot-path-touch Raptor checkout; it is not the whole-file Jev acceptance hash.
 
-ADR-HXB-0003 covers start applicability and warning handling (`handle`, `run`).
+ADR-HXB-0003 covers the shared task.start/task.assign ownership check (`run`).
 ADR-HXB-0004 covers development evidence, close handling, and warning handling
 (`verify_dev_evidence`, `handle`, `run`). ADR-HXB-0005 covers the cron decision,
 build, dispatch, refresh, and tick functions. Its `template_map` and `action`

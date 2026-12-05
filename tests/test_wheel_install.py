@@ -82,6 +82,8 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             "hexide_identity.py",
             "atm_bd_bootstrap.py",
             "task_start_hook_impl.py",
+            "task_assign_hook.py",
+            "task_assign_hook_impl.py",
             "task_close_hook_impl.py",
             "phase_cron_impl.py",
             "review_impl.py",
@@ -230,8 +232,9 @@ from atm_bd import atm, cli
 import hexide_bd.phase_cron
 import hexide_bd.task_close_hook
 import hexide_bd.task_start_hook
+import hexide_bd.task_assign_hook
 
-for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
+for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_assign_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
     assert atm._module_path(name).is_file()
 from hexide_bd import PhaseProfile
 profile = PhaseProfile()
@@ -240,6 +243,7 @@ assert profile.validate(NS(plugin={'root': 'root'}, config=NS(phase_lead='lead')
 entry = NS(package='hexide_bd', class_name='PhaseProfile')
 config = NS(plugin=NS(profile=entry, settings={'root': 'root'}), team='team', phase='p', phase_lead='lead',
             hooks=[NS(name=NS(as_str=lambda: 'task.start'), module='hexide_bd.task_start_hook', timeout_ms=2500),
+                   NS(name=NS(as_str=lambda: 'task.assign'), module='hexide_bd.task_assign_hook', timeout_ms=2500),
                    NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
             cron=[NS(module='hexide_bd.phase_cron')])
 root = Path(sys.argv[1])
@@ -264,11 +268,14 @@ assert calls == []
 os.environ['ATM_IDENTITY'] = 'lead'
 cli.start('p', cwd=root)
 assert (root / '.atm-bd/python').read_text().strip() == sys.executable
-for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
+for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_assign_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
     result = subprocess.run([sys.executable, str(atm._module_path(name))], cwd=root,
                             env={'PATH': os.defpath}, input='{}', text=True, capture_output=True, check=True)
     assert json.loads(result.stdout)['result'] == 'pass-through', (name, result.stdout, result.stderr)
-    assert 'REQUEST_INVALID:' in result.stderr, (name, result.stdout, result.stderr)
+    if name in ('hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
+        assert 'REQUEST_INVALID:' in result.stderr, (name, result.stdout, result.stderr)
+    else:
+        assert not result.stderr, (name, result.stdout, result.stderr)
 cli.stop('p', cwd=root)
 assert calls == ['register', 'disable']
 """,

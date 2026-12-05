@@ -1,4 +1,4 @@
-"""Owned start flow (diagrams/task-start.yaml); copied from atm-bd task-start hook."""
+"""Ownership only for task.start and task.assign (Rand's close-hook page)."""
 
 import subprocess
 import sys
@@ -14,63 +14,30 @@ else:
     from hexide_hook_io import BeadNotFound, read, warn
     from hexide_identity import caller_identity
 
-# atm-bd validates this literal against the registered phase hook timeout.
 TIMEOUT_MS = 2500
 
 
-def handle(req, cwd, io=subprocess.run):
-    bead = read("bd", "show", req.task_id, "--json", cwd=cwd, runner=io)[0]
-    name = (bead.get("metadata") or {}).get("phase")
-    if name != req.phase or not isinstance(name, str) or Path(name).name != name:
-        return Reply.not_applicable()
-    if not (cwd / ".atm-bd" / f"phase-{name}.toml").is_file():
-        return Reply.not_applicable()
-    if not any(label.startswith("stage:") for label in bead.get("labels") or []):
-        return Reply.not_applicable()
-    if bead.get("assignee") != req.caller:
-        return Refusal(
-            E.TASK_NOT_ASSIGNEE,
-            bead=req.task_id,
-            agent=bead.get("assignee") or "unassigned",
-        )
-    return Reply.pass_through()
-
-
-def run(stdin=None, cwd=None, runner=subprocess.run):
+def run(stdin=None, cwd=None, runner=subprocess.run, hook=types.Hook.TASK_START):
+    stdin = sys.stdin.read() if stdin is None else stdin
+    root = cwd or Path.cwd()
     try:
-        stdin = sys.stdin.read() if stdin is None else stdin
         req = types.HookRequest.parse(stdin)
         if isinstance(req, Refusal):
-            warn(stdin, req, types.Hook.TASK_START, cwd or Path.cwd(), runner)
-            return Reply.pass_through().to_json(types.Hook.TASK_START)
-    except Exception as error:
-        warn(
-            stdin,
-            Refusal(E.REQUEST_INVALID, field="request", cause=str(error)),
-            types.Hook.TASK_START,
-            cwd or Path.cwd(),
-            runner,
-        )
-        return Reply.pass_through().to_json(types.Hook.TASK_START)
-    try:
+            return Reply.pass_through().to_json(hook)
         with caller_identity(req.caller):
-            reply = handle(req, (cwd or Path.cwd()).resolve(), runner)
-            if isinstance(reply, Refusal):
-                warn(stdin, reply, types.Hook.TASK_START, cwd or Path.cwd(), runner)
-                reply = Reply.pass_through()
+            bead = read("bd", "show", req.task_id, "--json", cwd=root, runner=runner)[0]
+            if bead.get("assignee") != req.caller:
+                refusal = Refusal(
+                    E.TASK_NOT_ASSIGNEE,
+                    bead=req.task_id,
+                    agent=bead.get("assignee") or "unassigned",
+                )
+                warn(stdin, refusal, hook, root, runner)
     except BeadNotFound:
-        reply = Reply.not_applicable()
-    except Exception as error:
-        with caller_identity(req.caller):
-            warn(
-                stdin,
-                Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error)),
-                types.Hook.TASK_START,
-                cwd or Path.cwd(),
-                runner,
-            )
-        reply = Reply.pass_through()
-    return reply.to_json(types.Hook.TASK_START)
+        return Reply.not_applicable().to_json(hook)
+    except Exception:
+        pass
+    return Reply.pass_through().to_json(hook)
 
 
 if __name__ == "__main__":
