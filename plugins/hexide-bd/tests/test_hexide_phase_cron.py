@@ -567,3 +567,42 @@ def test_dispatch_has_no_unsourced_per_tick_assignment_limit():
     actions, reports = decide(rows, roles={f"dev-{n}": "dev" for n in range(40)})
     assert reports == []
     assert [a["id"] for a in actions] == [f"work-{n:02d}" for n in range(40)]
+
+
+@pytest.mark.parametrize("stage", ["qa", "review"])
+def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(stage):
+    templates = cron.template_map()
+    reviewer = "pour-named-reviewer"
+    bead_id = f"ready-{stage}"
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), row(bead_id, stage=stage, agent=reviewer)],
+        [],
+        {reviewer: "qa"},
+        {bead_id: True},
+        CONFIG,
+        templates,
+    )
+    assert reports == []
+    assert len(actions) == 1
+    assignment = actions[0]
+    template = SCRIPT.parent / "references" / f"{stage}-assignment.xml.j2"
+    assert assignment["id"] == bead_id
+    assert assignment["to"] == reviewer
+    assert Path(assignment["template"]) == template
+    action = cron.action(assignment, {"team": "t"}, CONFIG)
+    assert action["command"] == "task.assign" and action["as"] == "lead"
+    request = action["request"]
+    assert request["task_id"] == bead_id
+    assert request["to"] == {"agent": reviewer, "team": "t"}
+    source = request["message_source"]["Template"]
+    assert source["canonical_template_path"] == str(template.resolve())
+    assert bytes(source["raw_file_bytes"]) == template.read_bytes()
+    frontmatter = yaml.safe_load(template.read_text().split("---", 2)[1])
+    values = source["var_file_values"]
+    assert all(values.get(name) for name in frontmatter["required_variables"])
+    assert {name: values[name] for name in frontmatter["required_variables"]} == {
+        "task_id": bead_id,
+        "worktree_path": "/wave",
+        "base_commit": "base",
+        "lead": "lead",
+    }
