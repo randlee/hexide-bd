@@ -12,10 +12,12 @@ from pathlib import Path
 if __package__:
     from . import hexide_cron_support as cron
     from . import hexide_git_gate as git
+    from .hexide_identity import caller_identity
     from .hexide_cron_cache import Cache
 else:
     import hexide_cron_support as cron
     import hexide_git_gate as git
+    from hexide_identity import caller_identity
     from hexide_cron_cache import Cache
 from atm_bd_types import (
     Refusal,
@@ -317,7 +319,9 @@ def template_map(root=None):
     return result
 
 
-def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates):
+def _run(
+    envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates
+):
     """Own adapter: one cache snapshot, copied parent closes, reads, then returned ATM actions."""
     cache = None
     try:
@@ -389,6 +393,20 @@ def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave
     finally:
         if cache is not None and not isinstance(cache, Refusal):
             cache.close_handle()
+
+
+def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates):
+    caller = envelope.get("caller")
+    identity = caller.get("identity") if isinstance(caller, dict) else None
+    if not isinstance(identity, str) or not identity.strip():
+        if envelope.get("hook") == "cron.stop":
+            return {"stop": False}
+        return {
+            "result": "refused",
+            "message": "REQUEST_INVALID: caller.identity is required",
+        }
+    with caller_identity(identity):
+        return _run(envelope, cache_factory, read, gather_gates)
 
 
 if __name__ == "__main__":

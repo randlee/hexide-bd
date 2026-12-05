@@ -7,6 +7,11 @@ from pathlib import Path
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
+if __package__:
+    from .hexide_identity import caller_identity
+else:
+    from hexide_identity import caller_identity
+
 # atm-bd validates this literal against the registered phase hook timeout.
 TIMEOUT_MS = 2500
 
@@ -49,7 +54,8 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
     except Exception as error:
         return req_reply(Refusal(E.REQUEST_INVALID, field="request", cause=str(error)))
     try:
-        reply = handle(req, (cwd or Path.cwd()).resolve(), runner)
+        with caller_identity(req.caller):
+            reply = handle(req, (cwd or Path.cwd()).resolve(), runner)
     except FileNotFoundError:
         reply = Reply.not_applicable()
     except Exception as error:

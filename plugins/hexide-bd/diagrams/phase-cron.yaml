@@ -8,6 +8,7 @@ records: [REQ-HXB-0001, REQ-ABL-0027, REQ-ABL-0031]
 
 # What the tick reads. Tests fake each one.
 inputs:
+  caller: {values: [present, missing], read: "authenticated cron envelope caller.identity"}
   phase: {values: [open, closed, unreadable], read: "phase root bead from the bd-cache snapshot (no refresh; Q47 open)"}
   gate: {values: [pass, hold], read: "wave gate: branch on origin, worktree exists, base branch exists, clean merge into target"}
   stage: {values: [dev, fix, qa, review, land, subtask, other], read: "stage: label"}
@@ -17,12 +18,17 @@ inputs:
   load: {values: [under-2, 2-or-more, uncapped], read: "open ATM tasks of the pour-named assignee, incl. this pass; quality-mgr uncapped"}
   ci: {values: [passing, pending, failed, unavailable, other-head], read: "GitHub CI on the current top-of-stack head"}
 
-baseline: {assignee: available, phase: open, gate: pass, stage: dev, metadata: complete, task: none, load: under-2, ci: passing}
+baseline: {caller: present, assignee: available, phase: open, gate: pass, stage: dev, metadata: complete, task: none, load: under-2, ci: passing}
 
-start: phase
+start: identity
 # A close that fails is reported as cron-output error; the pass continues.
 
 decisions:
+  - id: identity
+    ask: "authenticated caller identity present?"
+    edges:
+      - {id: identity.missing, when: "no", given: {caller: missing}, to: refused-identity}
+      - {id: identity.present, when: "yes", baseline: true, to: phase}
   - id: phase
     ask: "phase root open?"
     edges:
@@ -74,6 +80,7 @@ decisions:
       - {id: load.room, when: "fewer than 2", baseline: true, to: assign, records: [REQ-HXB-0001]}
 
 outcomes:
+  refused-identity: {result: refused, message: "caller.identity is required"}
   stop: {result: pass-through, message: "no dispatch; the cron.stop hook reports stop"}
   error: {result: pass-through, message: "cron-output error"}
   skip: {result: skip}

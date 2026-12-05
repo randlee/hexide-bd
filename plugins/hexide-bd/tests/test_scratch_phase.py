@@ -122,7 +122,12 @@ integration_branch = "integration/scratch"
 
     def tick():
         return phase_cron.run(
-            {"phase": "scratch", "team": "scratch-team", "hook": "cron.tick"},
+            {
+                "phase": "scratch",
+                "team": "scratch-team",
+                "hook": "cron.tick",
+                "caller": {"identity": "lead"},
+            },
             cache_factory,
             read,
             lambda _rows, _config: {"dev-1": True, "review-1": True},

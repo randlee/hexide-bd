@@ -3,13 +3,16 @@
 import ast
 import importlib.util
 import json
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
 SCRIPT = Path(__file__).parents[1] / "task_close_hook.py"
+sys.path.insert(0, str(SCRIPT.parent))
 spec = importlib.util.spec_from_file_location("hexide_owned_close", SCRIPT)
 close = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(close)
@@ -93,6 +96,7 @@ def execute(
     calls = []
 
     def runner(args, **kwargs):
+        assert os.environ.get("ATM_IDENTITY") == "dev"
         calls.append(tuple(args))
         code, stdout, stderr = 0, "", ""
         if args[0] == "bd":
@@ -123,7 +127,8 @@ def execute(
 
 
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
-def test_terminal_edges_match_the_diagram(tmp_path, edge):
+def test_terminal_edges_match_the_diagram(tmp_path, edge, monkeypatch):
+    monkeypatch.setenv("ATM_IDENTITY", "previous")
     reply, _ = execute(tmp_path, edge.get("given"))
     expected = DIAGRAM["outcomes"][edge["to"]]
     assert reply["result"] == expected["result"]
@@ -158,6 +163,8 @@ def test_completed_close_has_no_owner_gate_and_uses_only_the_typed_sha(tmp_path,
     reply, calls = execute(tmp_path, {"claim": "other"}, stage=stage)
     assert reply["result"] == "handled"
     assert ("git", "rev-parse", "--verify", "--quiet", f"{SHA}^{{commit}}") in calls
+    assert ("atm", "list", "dev@t", "--unread", "--json") in calls
+    assert ("atm", "list", "dev@t", "--pending-ack", "--json") in calls
     assert not any("ready" in call or "task.assign" in call for call in calls)
 
 
