@@ -23,7 +23,7 @@ A document this plugin refers to from `hexide` lands at the same path in the des
 |---|---|
 | `hexide-bd-architect` | Named teammate `hex-arch-<wave>`; owns one wave |
 | `hexide-bd-dev` | Runs as `<level>-<short>-<prefix>` (for example `f-types-agt`); one dev bead at a time in one module; commits with the bead id |
-| `hexide-bd-reviewer` | Read-only review of one scope; findings as beads |
+| `hexide-bd-reviewer` | Read-only review of one scope; findings as JSON |
 | `hexide-bd-planner` | Applies one fix list to one module's plan |
 | `hexide-bd-simplify` | After mvp-done, proposes removals for one module |
 

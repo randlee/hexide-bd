@@ -187,10 +187,10 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     ) in edges
 
 
-def test_reviewer_requires_reduce_for_aggressive_mode():
+def test_reviewer_uses_verbatim_aggressive_method():
     text = (FORMULAS.parent / "agents/hexide-bd-reviewer.md").read_text()
-    assert "`--aggressive` has an empty `reduce`" in text
-    assert "refuse with `VALIDATION.INPUT`" in text
+    assert "Hunt for excess in every crate in scope" in text
+    assert "`VALIDATION.INPUT`: a missing input" in text
 
 
 @pytest.mark.parametrize(

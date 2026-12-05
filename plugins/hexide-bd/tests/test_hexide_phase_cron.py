@@ -1397,7 +1397,7 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
         "phase_lead": "lead",
     }
     if stage == "review":
-        expected.update(mode="normal", reduce=[])
+        expected.update(mode="normal", reduce=[], frozen_commit="frozen")
     elif stage == "qa" and "reviewers" in values:
         expected = {
             "task_id": bead_id,
