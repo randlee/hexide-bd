@@ -141,21 +141,22 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     graph, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
     assert {n["step"] for n in graph["nodes"] if n["step"]} == {
         "quality_wave_review",
-        "hexide_wave_review",
+        "hexide_wave_review_1",
         "hexide_wave_triage",
     }
-    assert steps["hexide_wave_review"]["title"] == "hexide-wave-review"
-    assert steps["hexide_wave_review"]["assignee"] == "senary"
-    assert steps["hexide_wave_review"]["labels"] == ["stage:review"]
+    assert steps["hexide_wave_review_1"]["title"] == "hexide-wave-review crates/core"
+    assert steps["hexide_wave_review_1"]["assignee"] == "senary"
+    assert steps["hexide_wave_review_1"]["labels"] == ["stage:review"]
     common = {
         "base_commit": "abc123",
         "frozen_commit": "def456",
         "report_bead": "findings",
     }
-    assert steps["hexide_wave_review"]["metadata"] == {
+    assert steps["hexide_wave_review_1"]["metadata"] == {
         **common,
         "mode": "aggressive",
-        "reduce": "core:20",
+        "reduce": ["crates/core"],
+        "scope": ["crates/core"],
     }
     assert steps["quality_wave_review"]["metadata"] == {
         **common,
@@ -193,19 +194,19 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         text=True,
         check=True,
     )
-    assert "Create each kept reviewer finding bead" in rendered.stdout
+    assert "Create every reviewer removal finding bead" in rendered.stdout
     assert "Use the reviewer's existing finding beads" not in rendered.stdout
     assert steps["quality_wave_review"]["assignee"] == "quality-mgr"
     assert steps["quality_wave_review"]["labels"] == ["stage:qa"]
     assert steps["hexide_wave_triage"]["assignee"] == "arch"
     assert steps["hexide_wave_triage"]["needs"] == [
-        "hexide_wave_review",
+        "hexide_wave_review_1",
         "quality_wave_review",
     ]
     edges = {(e["from"], e["to"], e["type"]) for e in graph["edges"]}
     assert (
         "phase-1.wave_end-hexide_wave_triage",
-        "phase-1.wave_end-hexide_wave_review",
+        "phase-1.wave_end-hexide_wave_review_1",
         "blocks",
     ) in edges
     assert (
@@ -346,3 +347,149 @@ def test_changed_wave_repour_returns_controlled_graph_delta(tmp_path):
         "field_change",
     }
     assert len(calls) == 2
+
+
+def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
+    import importlib.util
+    import subprocess
+    import xml.etree.ElementTree as ET
+
+    variables = {
+        "mode": "aggressive",
+        "wave": "2",
+        "quality": "quality-mgr",
+        "reduce": ["core", "store:cache", "store:ports"],
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "reviewer": "reviewer",
+        "architect": "architect",
+        "report_bead": "phase-findings",
+    }
+    graph, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    review_ids = [f"hexide_wave_review_{n}" for n in (1, 2, 3)]
+    assert steps["hexide_wave_triage"]["needs"] == [*review_ids, "quality_wave_review"]
+    edges = {
+        (edge["from"], edge["to"])
+        for edge in graph["edges"]
+        if edge["type"] == "blocks"
+    }
+    for step_id in review_ids:
+        assert (
+            "phase-1.wave_end-hexide_wave_triage",
+            f"phase-1.wave_end-{step_id}",
+        ) in edges
+    spec = importlib.util.spec_from_file_location(
+        "scope_launcher", FORMULAS.parent / "review_impl.py"
+    )
+    launcher = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(launcher)
+    for step_id, scope in zip(
+        review_ids, ["crates/core", "crates/store/cache", "crates/store/ports"]
+    ):
+        metadata = steps[step_id]["metadata"]
+        assert metadata["scope"] == metadata["reduce"] == [scope]
+        assert metadata["frozen_commit"] == "frozen"
+        context = {
+            **variables,
+            **metadata,
+            "task_id": step_id,
+            "worktree_path": "/source",
+            "phase_lead": "lead",
+            "hexide_root": "/hexide",
+            "repository_name": "project",
+        }
+        var_file = repo[0] / f"{step_id}.json"
+        var_file.write_text(json.dumps(context))
+        assignment = repo[0] / f"{step_id}.xml"
+        subprocess.run(
+            [
+                "sc-compose",
+                "render",
+                "--strict",
+                "--file",
+                str(FORMULAS.parent / "references/review-assignment.xml.j2"),
+                "--var-file",
+                str(var_file),
+                "--output",
+                str(assignment),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        task = ET.parse(assignment).getroot()
+        assert "lines_reviewed_by_crate" in task.findtext(
+            "steps/step[@id='review_scope']"
+        )
+        calls = []
+
+        def capture(args, **kwargs):
+            calls.append(args)
+            return subprocess.CompletedProcess(args, 0, "{}", "")
+
+        launcher.launch(assignment, runner=capture)
+        prompt = json.JSONDecoder().raw_decode(calls[0][-1].split("verbatim: ", 1)[1])[
+            0
+        ]
+        assert f"revision=frozen, scope={scope}, consumers=[none]" in prompt
+        if scope.startswith("crates/store/"):
+            assert "scope=crates/store," not in prompt
+
+
+@pytest.mark.parametrize("mode", ["aggressive", "normal", "conservative"])
+@pytest.mark.parametrize("reduce", ["", [], ["core", "core:20"]])
+def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
+    repo, mode, reduce
+):
+    import test_hexide_phase_cron as phase
+
+    variables = {
+        "mode": mode,
+        "wave": "1",
+        "quality": "quality-mgr",
+        "reduce": reduce,
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "reviewer": "reviewer",
+        "architect": "architect",
+        "report_bead": "findings",
+    }
+    _, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    reviews = [
+        step for key, step in steps.items() if key.startswith("hexide_wave_review_")
+    ]
+    assert len(reviews) == 1
+    metadata = reviews[0]["metadata"]
+    inherited = mode != "aggressive" or not reduce
+    if inherited:
+        assert "scope" not in metadata and "reduce" not in metadata
+    else:
+        assert metadata["scope"] == metadata["reduce"] == ["crates/core"]
+    assert steps["hexide_wave_triage"]["needs"] == [
+        "hexide_wave_review_1",
+        "quality_wave_review",
+    ]
+    config = {
+        **phase.CONFIG,
+        "scope": ["crates/vertical-slice"],
+        "reduce": ["phase:20"],
+        "hexide_root": "/hexide",
+        "consumers": [],
+    }
+    actions, reports = phase.cron.decide(
+        [
+            phase.row("root", stage="phase"),
+            phase.row("review", stage="review", agent="reviewer", **metadata),
+        ],
+        [],
+        {"reviewer": "qa"},
+        config,
+        phase.TEMPLATES,
+    )
+    assert reports == []
+    assert actions[0]["vars"]["scope"] == (
+        config["scope"] if inherited else ["crates/core"]
+    )
+    assert actions[0]["vars"]["reduce"] == (
+        config["reduce"] if inherited else ["crates/core"]
+    )
