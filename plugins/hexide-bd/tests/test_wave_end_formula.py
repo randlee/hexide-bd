@@ -1,80 +1,174 @@
-"""Controlled checks of the wave-end formula's bead graph and variables."""
+"""Preview both wave formulas through the shared compose API, without a beads DB."""
 
+import json
+import shutil
 import tomllib
 from pathlib import Path
 
+import pytest
 
-FORMULA = Path(__file__).parents[1] / "formulas/hexide-wave-end.formula.toml"
+atm_bd = pytest.importorskip("atm_bd")
+if not hasattr(atm_bd, "compose"):
+    pytest.skip("atm-bd compose API is not installed", allow_module_level=True)
+from atm_bd import compose, relations
+
+FORMULAS = Path(__file__).parents[1] / "formulas"
 
 
-def test_formula_declares_review_qa_and_dependent_triage():
-    data = tomllib.loads(FORMULA.read_text())
-    assert data["formula"] == "hexide-wave-end"
-    assert data["vars"]["mode"]["enum"] == ["aggressive", "normal", "conservative"]
-    steps = {step["id"]: step for step in data["steps"]}
-    assert set(steps) == {
-        "hexide-wave-review",
-        "quality-wave-review",
-        "hexide-wave-triage",
+@pytest.fixture
+def repo(tmp_path):
+    if not shutil.which("sc-compose"):
+        pytest.skip("sc-compose 1.9.0 is required")
+    shutil.copytree(FORMULAS, tmp_path / "formulas")
+    (tmp_path / ".beads").mkdir()
+    fake = tmp_path / "bd-fake"
+    fake.write_text("""#!/usr/bin/env python3
+import json, pathlib, sys, tomllib
+args = sys.argv[1:]
+if args[0] == "cook":
+    data = tomllib.loads(pathlib.Path(args[1]).read_text())
+    print(json.dumps(data))
+elif args[0] == "show":
+    print(json.dumps([{"id": "phase-1"}]))
+elif args[0] == "where":
+    print(json.dumps({"path": str(pathlib.Path.cwd() / ".beads")}))
+else:
+    print("{}")
+""")
+    fake.chmod(0o755)
+    return tmp_path, fake
+
+
+def preview(repo, name, variables, *, parent=None):
+    root, fake = repo
+    request = {
+        "template": f"formulas/{name}.formula.toml.j2",
+        "formula_name": name,
+        "compose_variables": variables,
+        "bead_variables": {},
+        "bd_executable": str(fake),
+        "relations": relations(root / f"formulas/{name}.relations.json", variables),
     }
-    assert steps["hexide-wave-review"]["labels"] == ["stage:review"]
-    assert steps["quality-wave-review"]["labels"] == ["stage:qa"]
-    assert steps["hexide-wave-triage"]["labels"] == ["stage:review"]
-    assert steps["hexide-wave-triage"]["needs"] == [
-        "hexide-wave-review",
-        "quality-wave-review",
-    ]
-    assert steps["hexide-wave-review"]["metadata"]["reduce"] == "{{reduce}}"
-    assert steps["hexide-wave-review"]["metadata"]["mode"] == "{{mode}}"
-    assert steps["quality-wave-review"]["assignee"] == "{{quality}}"
-    assert steps["hexide-wave-triage"]["metadata"]["wave_end_role"] == "triage"
-    assert all(
-        "{{base_commit}}" in step["description"]
-        and "{{frozen_commit}}" in step["description"]
-        for step in steps.values()
-    )
+    operation = "pour"
+    if parent:
+        operation = "attach"
+        request.update(parent=parent, ref="wave_end")
+    graph = compose(operation, request, root, preview=True)
+    stem = f"{parent}.wave_end.{name}" if parent else name
+    rendered = tomllib.loads((root / f".atm-bd/pour/{stem}.formula.toml").read_text())
+    return graph, {step["id"]: step for step in rendered["steps"]}
 
 
-def test_controlled_vars_reach_assignment_fields():
-    data = tomllib.loads(FORMULA.read_text())
-    values = {
+def test_wave_preview_has_independent_work(repo):
+    variables = {
+        "phase": "p9",
+        "wave": "1",
+        "branch": "wave/1",
+        "worktree": "/tmp/work",
+        "base_commit": "abc123",
+        "work": [
+            {
+                "id": "one",
+                "title": "First",
+                "description": "First work",
+                "assignee": "dev1",
+            },
+            {
+                "id": "two",
+                "title": "Second",
+                "description": "Second work",
+                "assignee": "dev2",
+            },
+        ],
+    }
+    graph, steps = preview(repo, "hexide-wave", variables)
+    assert {n["step"] for n in graph["nodes"] if n["step"]} == {"one", "two"}
+    assert steps["one"]["assignee"] == "dev1"
+    assert steps["one"]["labels"] == ["stage:dev", "phase-p9"]
+    assert steps["one"]["metadata"] == {
+        "phase": "p9",
+        "wave": "1",
+        "branch": "wave/1",
+        "worktree": "/tmp/work",
+        "base_commit": "abc123",
+    }
+    assert not any(e["type"] == "blocks" for e in graph["edges"])
+
+
+def test_wave_preview_preserves_explicit_work_dependencies(repo):
+    variables = {
+        "phase": "p9",
+        "wave": "1",
+        "branch": "wave/1",
+        "worktree": "/tmp/work",
+        "base_commit": "abc123",
+        "work": [
+            {
+                "id": "contract",
+                "title": "Contract",
+                "description": "Contract",
+                "assignee": "dev1",
+            },
+            {
+                "id": "consumer",
+                "title": "Consumer",
+                "description": "Consumer",
+                "assignee": "dev2",
+                "needs": ["contract"],
+            },
+        ],
+    }
+    graph, steps = preview(repo, "hexide-wave", variables)
+    assert steps["consumer"]["needs"] == ["contract"]
+    assert ("step:consumer", "step:contract", "blocks") in {
+        (edge["from"], edge["to"], edge["type"]) for edge in graph["edges"]
+    }
+
+
+def test_wave_end_preview_contains_every_mandatory_review(repo):
+    variables = {
         "mode": "aggressive",
         "wave": "1",
         "quality": "quality-mgr",
-        "reduce": "core:20,api:10",
-        "base_commit": "abc",
-        "frozen_commit": "def",
-        "reviewer": "reviewer",
-        "architect": "architect",
+        "reduce": "core:20",
+        "base_commit": "abc123",
+        "frozen_commit": "def456",
+        "reviewer": "senary",
+        "architect": "arch",
         "report_bead": "findings",
     }
-
-    def render(value):
-        if isinstance(value, str):
-            for key, replacement in values.items():
-                value = value.replace("{{" + key + "}}", replacement)
-            return value
-        if isinstance(value, dict):
-            return {key: render(item) for key, item in value.items()}
-        if isinstance(value, list):
-            return [render(item) for item in value]
-        return value
-
-    steps = {step["id"]: render(step) for step in data["steps"]}
-    assert steps["hexide-wave-review"]["assignee"] == "reviewer"
-    assert steps["hexide-wave-review"]["metadata"]["report_bead"] == "findings"
-    assert steps["hexide-wave-review"]["metadata"]["mode"] == "aggressive"
-    assert steps["hexide-wave-review"]["metadata"]["reduce"] == "core:20,api:10"
-    assert steps["hexide-wave-triage"]["assignee"] == "architect"
-    assert steps["hexide-wave-triage"]["needs"] == [
-        "hexide-wave-review",
-        "quality-wave-review",
+    graph, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    assert {n["step"] for n in graph["nodes"] if n["step"]} == {
+        "quality_wave_review",
+        "hexide_wave_review",
+        "hexide_wave_triage",
+    }
+    assert steps["hexide_wave_review"]["title"] == "hexide-wave-review"
+    assert steps["hexide_wave_review"]["assignee"] == "senary"
+    assert steps["hexide_wave_review"]["labels"] == ["stage:review"]
+    assert steps["hexide_wave_review"]["metadata"]["mode"] == "aggressive"
+    assert steps["hexide_wave_review"]["metadata"]["frozen_commit"] == "def456"
+    assert steps["quality_wave_review"]["assignee"] == "quality-mgr"
+    assert steps["quality_wave_review"]["labels"] == ["stage:qa"]
+    assert steps["hexide_wave_triage"]["assignee"] == "arch"
+    assert steps["hexide_wave_triage"]["needs"] == [
+        "hexide_wave_review",
+        "quality_wave_review",
     ]
-    assert all(step["metadata"]["frozen_commit"] == "def" for step in steps.values())
+    edges = {(e["from"], e["to"], e["type"]) for e in graph["edges"]}
+    assert (
+        "phase-1.wave_end-hexide_wave_triage",
+        "phase-1.wave_end-hexide_wave_review",
+        "blocks",
+    ) in edges
+    assert (
+        "phase-1.wave_end-hexide_wave_triage",
+        "phase-1.wave_end-quality_wave_review",
+        "blocks",
+    ) in edges
 
 
 def test_reviewer_requires_reduce_for_aggressive_mode():
-    reviewer = FORMULA.parents[1] / "agents/hexide-bd-reviewer.md"
-    text = reviewer.read_text()
+    text = (FORMULAS.parent / "agents/hexide-bd-reviewer.md").read_text()
     assert "`--aggressive` has an empty `reduce`" in text
     assert "refuse with `VALIDATION.INPUT`" in text
