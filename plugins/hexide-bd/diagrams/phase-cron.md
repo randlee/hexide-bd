@@ -6,7 +6,7 @@ Rendered by sc-compose from `phase-cron.yaml` with `flow.md.j2`. Do not edit; ed
 flowchart TD
   start(["phase cron tick (every 30 s), hexide-bd cron"]) --> phase
   phase{"phase root open?"}
-  close-pass{"bottom-up close of parents whose children are all closed (never leaves)"}
+  close-pass{"bottom-up close of parents whose children are all closed and with no open blockers (never leaves)"}
   stage{"ready bead stage?"}
   ci{"CI passing on the current top-of-stack head?"}
   duplicate{"bead already has an open ATM task?"}
@@ -15,21 +15,23 @@ flowchart TD
   assignee{"pour-named assignee available (lead for LAND)?"}
   load{"recipient has room (pour-named assignee; lead for LAND)?"}
   assign["assign<br/>atm task assign #lt;assignee#gt; --task-id #lt;bead#gt;"]:::ok
+  error["pass-through: cron-output error"]:::ok
   hold["hold: report to lead"]:::ok
   skip["skip"]:::ok
-  stop["stop"]:::ok
+  stop["pass-through: no dispatch; the cron.stop hook reports stop"]:::ok
+  phase -->|"root missing, or cache/ATM read fails"| error
   phase -->|"closed"| stop
   phase -->|"open"| close-pass
-  close-pass -->|"done"| stage
+  close-pass -->|"done"| duplicate
   stage -->|"subtask"| skip
   stage -->|"any other stage"| skip
   stage -->|"land"| ci
-  stage -->|"qa or review"| duplicate
-  stage -->|"dev or fix"| duplicate
+  stage -->|"qa or review"| gate
+  stage -->|"dev or fix"| gate
   ci -->|"pending, failed, unavailable or other head"| hold
-  ci -->|"passing"| duplicate
+  ci -->|"passing"| gate
   duplicate -->|"yes"| skip
-  duplicate -->|"no"| gate
+  duplicate -->|"no"| stage
   gate -->|"hold"| hold
   gate -->|"pass"| metadata
   metadata -->|"missing"| hold
