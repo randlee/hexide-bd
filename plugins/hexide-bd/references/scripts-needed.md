@@ -1,7 +1,7 @@
 # What is still to be written
 
-Lite ships its profile, assignment template and legacy close scripts. Own close hook: `skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml`. hxd-lyl tracks the legacy hook rebuild.
-- hxd-lyl: legacy dispatch requires crate-feature parent and `hexide-lite` label; it also rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
+Lite ships its profile, assignment template and legacy close scripts. Own close hook: `skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml`. hxd-b5k replaces the legacy hook with the code-adjacent SSOT flow.
+- hxd-b5k: the owned hook routes by stage and `metadata.phase`, verifies typed fix evidence and a local SHA, closed status and inbox counts. The old pushed-commit, subject, trailer and path checks are gone. Typed contract release/install and ATM 1.7.1 runtime checks remain outstanding.
 
 - Hexide has no loadable `PhaseProfile` yet: `atm-bd start` cannot start it. Until it exists, register the phase hooks and, once available, own cron (hxd-jx4) by hand for the phase-file team with repository-root `--cwd`; remove them by hand at phase end. Until the own cron (hxd-jx4) lands, the lead dispatches, checks CI and lands by hand.
 - Wave formula `.beads/formulas/<wave>.formula.toml` unwritten: pour by hand with `branch`, `worktree` and the mandatory review bead (`hexide-sprint-plan-guidelines.md`); set `base_commit` at wave start.
