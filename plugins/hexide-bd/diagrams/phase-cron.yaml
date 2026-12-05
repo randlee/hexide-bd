@@ -63,14 +63,8 @@ decisions:
   - id: prepare
     ask: "prepare selected assignment: check stage, readiness and assignee transition; record phase_bead when absent (including review)"
     edges:
-      - {id: prepare.ready, when: "prepared", to: retry}
-      - {id: prepare.refused, when: "preparation refuses; warn and dispatch", to: retry}
-  - id: retry
-    ask: "unconfirmed assignments? select fresh or rotating retry, then at most 32 assignments per tick (atm action limit)"
-    edges:
-      - {id: retry.fresh, when: "fresh assignments proceed", to: emit}
-      - {id: retry.report, when: "attempt not confirmed; report and hold for this tick", to: emit}
-      - {id: retry.rotate, when: "retry one held assignment in bead-id rotation", to: emit}
+      - {id: prepare.ready, when: "prepared", to: emit}
+      - {id: prepare.refused, when: "preparation refuses; warn and dispatch", to: emit}
   - id: emit
     ask: "pack cron output within ATM limits; report escalations then mark announced"
     edges:
@@ -156,7 +150,7 @@ outcomes:
   refused-identity: {result: pass-through, message: "REQUEST_INVALID: caller.identity is required (stderr)"}
   stop-false: {result: "stop: false"}
   stop-true: {result: "stop: true"}
-  emitted: {result: "handled if assignments, otherwise pass-through", message: "packed cron-output and selected assignments; record attempt and retry state"}
+  emitted: {result: "handled if assignments, otherwise pass-through", message: "packed cron-output and up to 32 assignments"}
   deferred: {result: pass-through, message: "cache sync deferred; next tick retries"}
   error: {result: pass-through, message: "cron-output error"}
   skip: {result: skip, next: prepare, next_when: "after the pass"}
