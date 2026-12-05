@@ -10,20 +10,13 @@ import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 if __package__:
+    from .hexide_hook_io import BeadNotFound, read
     from .hexide_identity import caller_identity
 else:
+    from hexide_hook_io import BeadNotFound, read
     from hexide_identity import caller_identity
 
 TIMEOUT_MS = 2500
-
-
-def read(*args, cwd=None, runner=subprocess.run):
-    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=2)
-    if result.returncode:
-        if args[0] == "bd" and "no issue" in (result.stderr + result.stdout).lower():
-            raise FileNotFoundError(args[-2])
-        raise RuntimeError(result.stderr or result.stdout)
-    return json.loads(result.stdout)
 
 
 def verify_dev_evidence(evidence, repo, runner):
@@ -88,7 +81,7 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
         root = (cwd or Path.cwd()).resolve()
         with caller_identity(req.caller):
             reply = handle(req, json.loads(stdin), root, runner)
-    except FileNotFoundError:
+    except BeadNotFound:
         reply = Reply.not_applicable()
     except Exception as error:
         failure = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))

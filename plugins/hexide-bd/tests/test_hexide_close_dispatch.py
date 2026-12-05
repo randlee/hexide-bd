@@ -232,3 +232,35 @@ def test_route_stage_other_edge_does_not_verify_or_read_inbox(tmp_path, stage):
     reply, calls = execute(tmp_path, stage=stage)
     assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
     assert calls == [("bd", "show", "bo-3", "--json")]
+
+
+def test_missing_bd_executable_is_cache_unavailable(tmp_path):
+    def runner(*args, **kwargs):
+        raise FileNotFoundError("bd executable missing")
+
+    reply = json.loads(
+        close.run(json.dumps(envelope(DIAGRAM["baseline"])), tmp_path, runner)
+    )
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+    assert "bd executable missing" in reply["message"]
+
+
+def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
+    phase = tmp_path / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    phase.write_text('external_repo = "."\n')
+    bead = {"metadata": {"phase": "bo"}, "labels": ["stage:dev"]}
+
+    def runner(args, **kwargs):
+        return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
+
+    def missing_phase(_path, *args, **kwargs):
+        raise FileNotFoundError("phase read failed")
+
+    monkeypatch.setattr(Path, "read_text", missing_phase)
+    reply = json.loads(
+        close.run(json.dumps(envelope(DIAGRAM["baseline"])), tmp_path, runner)
+    )
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
