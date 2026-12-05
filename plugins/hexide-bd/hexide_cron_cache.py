@@ -1,4 +1,4 @@
-"""Cache adapter copied from atm-bd 4385714; consumes existing snapshots, never refreshes."""
+"""Cache adapter copied from atm-bd 4385714; reads the snapshot refreshed by the cron."""
 
 from __future__ import annotations
 from dataclasses import dataclass

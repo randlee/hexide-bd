@@ -243,6 +243,9 @@ class NativeCache:
             False,
         )
 
+    def sync(self, phase, timeout):
+        assert (phase, timeout) == ("p", 4)
+
     def list(self, phase):
         self.calls.append(phase)
         return {"rows": self.rows}
@@ -293,6 +296,44 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
         lambda rows, config: {v["bead"]["id"]: True for v in rows},
     )
     return native, reads, reply
+
+
+def test_tick_refreshes_closed_bead_before_deciding(tmp_path, monkeypatch):
+    source = [row("root", stage="phase"), row("done", status="open", parent="root")]
+    native = NativeCache([])
+    native.rows = [
+        row("root", stage="phase"),
+        row("done", status="open", parent="root"),
+    ]
+    source[1]["bead"]["status"] = "closed"
+    calls = []
+
+    def sync(phase, timeout):
+        calls.append((phase, timeout))
+        native.rows = source
+
+    native.sync = sync
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    result = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+        lambda *args: [] if args[1] == "task" else {"members": []},
+        lambda rows, config: {},
+    )
+    assert calls == [("p", 4)]
+    assert native.closed == ["root"]
+    assert result["result"] == "pass-through"
 
 
 def test_adapter_reads_one_cache_snapshot_and_closes_parents_before_releasing_work(

@@ -339,6 +339,7 @@ def _run(
         cache = cache_factory(name)
         if isinstance(cache, Refusal):
             raise RuntimeError(cache.message())
+        cache.cache.sync(name, 4)
         cache.cache = Snapshot(cache.cache, name)
         rows = copy.deepcopy(cache.cache.reply["rows"])
         root = next(
