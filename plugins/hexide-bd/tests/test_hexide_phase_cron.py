@@ -483,3 +483,54 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(edge):
     assert actual == DIAGRAM["outcomes"][edge["to"]]["result"]
     if scenario["phase"] == "closed":
         assert actions == []
+
+
+@pytest.mark.parametrize("stage", ["qa", "review", "land"])
+def test_assignment_template_map_and_render(stage):
+    import shutil
+    import subprocess
+    import xml.etree.ElementTree as ET
+
+    composer = shutil.which("sc-compose")
+    if composer is None:
+        pytest.skip("sc-compose is required to render assignment templates")
+    references = SCRIPT.parent / "references"
+    template = Path(cron.template_map()[stage])
+    assert template == references / f"{stage}-assignment.xml.j2"
+    result = subprocess.run(
+        [
+            composer,
+            "render",
+            "--strict",
+            "--file",
+            str(template),
+            "--var",
+            "task_id=scratch-1",
+            "--var",
+            "worktree_path=/wave",
+            "--var",
+            "base_commit=abc123",
+            "--var",
+            "lead=lead",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    rendered = ET.fromstring(result.stdout)
+    assert rendered.attrib["id"] == "scratch-1"
+    if stage in ("qa", "review"):
+        assert all(
+            value in result.stdout
+            for value in (
+                "abc123",
+                "lead",
+                "scope",
+                "mode",
+                "report_bead",
+                "qa-and-review.md",
+                "hexide-bd-reviewer.md",
+            )
+        )
+    else:
+        assert "wave-lifecycle.md" in result.stdout

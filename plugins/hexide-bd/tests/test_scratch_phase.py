@@ -171,16 +171,17 @@ integration_branch = "integration/scratch"
         ]
         rows[2]["blocked"] = []
         review = tick()
-        assert "atm-action" not in review
-        assert any("review not built" in msg["body"] for msg in review["cron-output"])
+        assert [a["request"]["task_id"] for a in review["atm-action"]] == ["review-1"]
     finally:
         assert cli.main(["stop", "--phase", "scratch"]) == 0
     state = json.loads(statefile.read_text())
     assert [state[k][0]["active"] for k in ("hook", "cron")] == [False, False]
 
 
-@pytest.mark.skip(reason="pending: QA/review and LAND template source (hxd-ajm.11)")
-def test_review_and_land_assignments_are_pending():
+@pytest.mark.skip(
+    reason="pending: QA/review completion and LAND execution in the scratch phase"
+)
+def test_review_completion_and_land_execution_are_pending():
     pass
 
 

@@ -3,8 +3,8 @@
 Lite ships its profile, assignment template and legacy close scripts. Own close hook: `diagrams/dev-fix-close.yaml`. hxd-b5k replaces the legacy hook with the code-adjacent SSOT flow.
 - hxd-b5k: the owned hook routes by stage and `metadata.phase`, verifies typed fix evidence and a local SHA, closed status and inbox counts. The old pushed-commit, subject, trailer and path checks are gone. Typed contract release/install and ATM 1.7.1 runtime checks remain outstanding.
 
-- The own cron implements dev/fix dispatch and bottom-up parent closure; the lead dispatches QA/review, checks CI and lands by hand.
-- LAND is not built: awaiting the authoritative stack-top source (arch-ab). QA/review dispatch is not built: awaiting the assignment template source (arch-ab). Their runtime paths hold and report to the lead.
+- The own cron implements dev/fix and QA/review dispatch and bottom-up parent closure; the lead checks CI and lands by hand.
+- LAND dispatch is held: awaiting authoritative stack-top and CI facts (arch-ab). Its runtime path holds and reports to the lead.
 - Wave formula `.beads/formulas/<wave>.formula.toml` unwritten: pour by hand with `branch`, `worktree` and the mandatory review bead (`hexide-sprint-plan-guidelines.md`); set `base_commit` at wave start.
 - atm_bd shared git gate unreleased: lead checks branch on origin, worktree exists, clean merge before dispatch.
 
@@ -21,7 +21,7 @@ Build for named consumers; observe `atm-bd-profile.md` caps.
 | N3 | Task-close hook | Own hook: `diagrams/dev-fix-close.yaml` | `atm task close` |
 | N4 | Launch and stop | Through installed hmux script: start agent by name with pool harness/model, add to roster if absent, check state, stop agent and session | N2, lead |
 | N5 | Harness ratio | Set Claude/Codex ratio location; reuse atm-bd's existing difficulty-to-model table (`plan_contract.py`, `DIFFICULTY_MODELS`) | N4 |
-| N6 | Templates | Assignment and loader-required close messages; LAND template `references/land-assignment.xml.j2` unwritten; lead lands manually until released | N2, N3 |
+| N6 | Templates | QA, review and LAND assignment templates exist; LAND dispatch stays held until stack-top and CI facts are available | N2, N3 |
 | N7 | Pour | Dev beads under each wave with module label or assignee and edges, plus wave QA and report beads; architect pours ordered landing beads after the last clean wave | planner (wave 1), `hexide-bd-architect` (later waves) |
 
 Read `atm-bd-profile.md` for N1–N6 design.
