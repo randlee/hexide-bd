@@ -147,8 +147,26 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert steps["hexide_wave_review"]["title"] == "hexide-wave-review"
     assert steps["hexide_wave_review"]["assignee"] == "senary"
     assert steps["hexide_wave_review"]["labels"] == ["stage:review"]
-    assert steps["hexide_wave_review"]["metadata"]["mode"] == "aggressive"
-    assert steps["hexide_wave_review"]["metadata"]["frozen_commit"] == "def456"
+    common = {
+        "base_commit": "abc123",
+        "frozen_commit": "def456",
+        "report_bead": "findings",
+    }
+    assert steps["hexide_wave_review"]["metadata"] == {
+        **common,
+        "mode": "aggressive",
+        "reduce": "core:20",
+    }
+    assert steps["quality_wave_review"]["metadata"] == {
+        **common,
+        "wave_end_role": "quality-wave-review",
+        "wave": "1",
+        "mode": "aggressive",
+    }
+    assert steps["hexide_wave_triage"]["metadata"] == {
+        **common,
+        "wave_end_role": "triage",
+    }
     assert steps["quality_wave_review"]["assignee"] == "quality-mgr"
     assert steps["quality_wave_review"]["labels"] == ["stage:qa"]
     assert steps["hexide_wave_triage"]["assignee"] == "arch"
