@@ -152,7 +152,7 @@ decisions:
       - {id: qa-roster.ready, when: "reviewers selected and frozen/worktree/report inputs passed", to: assign, adapter: true}
 
 outcomes:
-  refused-identity: {result: refused, message: "REQUEST_INVALID: caller.identity is required"}
+  refused-identity: {result: pass-through, message: "REQUEST_INVALID: caller.identity is required (stderr)"}
   stop-false: {result: "stop: false"}
   stop-true: {result: "stop: true"}
   emitted: {result: "handled if assignments, otherwise pass-through", message: "packed cron-output and selected assignments; record attempt and retry state"}

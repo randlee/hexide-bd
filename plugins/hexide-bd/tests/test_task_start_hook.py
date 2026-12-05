@@ -66,11 +66,12 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
             case["assignee"]
         ],
     }
-    calls = []
+    calls, timeouts = [], []
 
     def run(args, **kwargs):
         assert os.environ.get("ATM_IDENTITY") == "dev"
         calls.append(args)
+        timeouts.append(kwargs["timeout"])
         if args[:2] == ("atm", "send"):
             return subprocess.CompletedProcess(args, 0, "", "")
         if case["bead"] == "missing":
@@ -95,6 +96,7 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
         if case["assignee"] == "none":
             assert "assigned to unassigned" in sent[0][3]
     assert all(args[:2] in (("bd", "show"), ("atm", "send")) for args in calls)
+    assert sum(timeouts) <= 2
 
 
 def test_missing_bd_executable_is_cache_unavailable(tmp_path):

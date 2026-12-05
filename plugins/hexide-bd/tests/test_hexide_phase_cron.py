@@ -82,16 +82,14 @@ def row(
     }
 
 
-def decide(rows, tasks=(), roles=None, gates=None, **kwargs):
+def decide(rows, tasks=(), roles=None):
     rows = [row("root", stage="phase"), *rows]
     return cron.decide(
         rows,
         tasks,
         roles or {"dev": "dev", "lead": "lead", "quality-mgr": "qa"},
-        {r["bead"]["id"]: True for r in rows} if gates is None else gates,
         CONFIG,
         TEMPLATES,
-        **kwargs,
     )
 
 
@@ -172,7 +170,6 @@ def test_qa_dispatch_renders_wave_reviewers(
         [row("root", stage="phase"), qa, fix, finding],
         [],
         {"quality-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
@@ -217,7 +214,6 @@ def test_unresolved_fix_finding_reports_instead_of_dispatch(tmp_path, monkeypatc
         [row("root", stage="phase"), qa, fix],
         [],
         {"qa-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
@@ -251,7 +247,6 @@ def test_missing_quality_install_reports_to_lead(tmp_path, monkeypatch, missing)
         [row("root", stage="phase"), qa],
         [],
         {"qa-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
@@ -280,7 +275,6 @@ def test_finding_missing_reviewer_reports_instead_of_dispatch(tmp_path, monkeypa
         [row("root", stage="phase"), qa, fix, finding],
         [],
         {"qa-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
@@ -302,7 +296,6 @@ def test_full_roster_missing_reports_instead_of_dispatch(tmp_path, monkeypatch):
         [row("root", stage="phase"), qa],
         [],
         {"qa-agent": "qa"},
-        {"qa": True},
         CONFIG,
         cron.template_map(),
     )
@@ -334,7 +327,6 @@ def test_plain_qa_dispatches_without_wave_end_fields():
         [row("root", stage="phase"), qa],
         [],
         {"qa-agent": "qa"},
-        {"plain-qa": True},
         CONFIG,
         cron.template_map(),
     )
@@ -351,7 +343,6 @@ def test_wave_quality_assignee_must_be_a_qa_role_member(tmp_path, monkeypatch):
         [row("root", stage="phase"), qa],
         [],
         {"dev": "dev", "qa-agent": "qa"},
-        {},
         CONFIG,
         cron.template_map(),
     )
@@ -384,7 +375,6 @@ def test_missing_assignee_is_reported_without_choosing_a_replacement():
 def test_held_wave_does_not_stop_unrelated_work_or_consume_a_slot():
     actions, reports = decide(
         [row("a"), row("b"), row("c")],
-        gates={"a": "merge conflict", "b": True, "c": True},
     )
     assert [a["id"] for a in actions] == ["a", "b"]
     assert not reports
@@ -408,7 +398,6 @@ def test_missing_task_snapshot_and_closed_phase_do_not_dispatch():
             [row("root", status="closed"), row("a")],
             [],
             {"dev": "dev"},
-            {"a": True},
             CONFIG,
             TEMPLATES,
         )[0]
@@ -534,7 +523,6 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
         },
         lambda _: cache,
         read,
-        lambda rows, config: {v["bead"]["id"]: True for v in rows},
     )
     return native, reads, reply
 
@@ -595,7 +583,6 @@ def test_tick_reports_unconfirmed_before_retrying(tmp_path, monkeypatch):
                 if args[1] == "task"
                 else {"members": [{"name": "dev", "agent_type": "dev"}]}
             ),
-            lambda rows, config: {"work": True},
         )
 
     first = tick()
@@ -641,7 +628,6 @@ def test_tick_performs_real_assignment_preparation(tmp_path, monkeypatch):
             if args[1] == "task"
             else {"members": [{"name": "dev", "agent_type": "dev"}]}
         ),
-        lambda rows, config: {"dev": True},
     )
     assert reply["atm-action"][0]["request"]["task_id"] == "dev"
     assert recorded == [(tmp_path, "dev", "root")]
@@ -763,7 +749,6 @@ def test_output_too_large_fails_before_escalations_acknowledged(tmp_path, monkey
         },
         lambda _: Cache("p", native),
         lambda *args: [] if args[1] == "task" else {"members": []},
-        lambda rows, config: {},
     )
     assert edge_by_id("emit.overflow")["to"] == "error"
     assert not acknowledged
@@ -822,7 +807,6 @@ def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatc
         },
         lambda _: Cache("p", native),
         lambda *args: [] if args[1] == "task" else {"members": []},
-        lambda rows, config: {},
     )
     assert edge_by_id("hook.tick")["to"] == "journal"
     assert edge_by_id("journal.ready")["to"] == "phase"
@@ -929,7 +913,6 @@ def test_tick_refreshes_closed_bead_before_deciding(tmp_path, monkeypatch):
         },
         lambda _: Cache("p", native),
         lambda *args: [] if args[1] == "task" else {"members": []},
-        lambda rows, config: {},
     )
     assert calls == [("p", 4)]
     assert native.closed == ["root"]
@@ -1108,7 +1091,6 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge
     if scenario["caller"] == "missing":
         reply = cron.run({"phase": "p", "team": "t", "hook": "cron.tick"})
         assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
-        assert "caller.identity" in reply["message"]
         return
     if scenario["phase"] in ("closed", "unreadable"):
         rows = [row("root", status="closed")] if scenario["phase"] == "closed" else []
@@ -1133,16 +1115,13 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge
             {"task_id": f"existing-{n}", "assignee": agent, "state": "active"}
             for n in range(2)
         )
-    gates, land = {}, None
     rows = [row("root", stage="phase", status=scenario["phase"]), candidate]
     actions, reports = cron.decide(
         rows,
         tasks,
         {"dev": "dev", "quality-mgr": "qa", "lead": "lead"},
-        gates,
         CONFIG,
         TEMPLATES,
-        land,
     )
     actual = "assign" if actions else "hold" if reports else "skip"
     assert actual == DIAGRAM["outcomes"][edge["to"]]["result"]
@@ -1250,7 +1229,6 @@ def test_ready_fix_bead_dispatches_through_the_dev_assignment_template(
         [row("root", stage="phase"), row("fix", stage="fix")],
         [],
         {"dev": "dev"},
-        {"fix": True},
         CONFIG,
         templates,
     )
@@ -1286,7 +1264,6 @@ def test_review_inherits_reduce_from_phase_when_formula_value_is_empty():
         [row("root", stage="phase"), candidate],
         [],
         {"reviewer": "qa"},
-        {"review": True},
         config,
         cron.template_map(),
     )
@@ -1377,9 +1354,8 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
     ]
     rows = [root, wave, arm, *children]
     roles = {"reviewer": "qa", "quality-mgr": "qa", "architect": "architect"}
-    gates = {}
     templates = cron.template_map()
-    actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
+    actions, reports = cron.decide(rows, [], roles, CONFIG, templates)
     assert reports == []
     assert {item["id"] for item in actions} == {
         "hexide_wave_review",
@@ -1401,7 +1377,7 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(
         for item in children[:2]
         if item["bead"]["status"] != "closed"
     ]
-    actions, reports = cron.decide(rows, [], roles, gates, CONFIG, templates)
+    actions, reports = cron.decide(rows, [], roles, CONFIG, templates)
     assert reports == []
     if completed == "both":
         assert [(item["id"], item["template"]) for item in actions] == [
@@ -1425,7 +1401,6 @@ def test_wave_end_triage_uses_architect_template():
         [row("root", stage="phase"), candidate],
         [],
         {"architect": "architect"},
-        {"triage": True},
         CONFIG,
         templates,
     )
@@ -1539,7 +1514,6 @@ def test_deferred_sync_never_decides_or_acknowledges(tmp_path, monkeypatch, hook
         {"phase": "p", "team": "t", "hook": hook, "caller": {"identity": "lead"}},
         lambda _: Cache("p", native),
         unexpected,
-        unexpected,
     )
     assert native.calls == [] and native.closed == [] and native.released
     if hook == "cron.stop":
@@ -1579,7 +1553,6 @@ def test_refresh_refuses_snapshot_with_missing_ready_base(tmp_path, monkeypatch)
             "caller": {"identity": "lead"},
         },
         lambda _: Cache("p", native),
-        unexpected,
         unexpected,
     )
     assert reply["result"] == "pass-through"

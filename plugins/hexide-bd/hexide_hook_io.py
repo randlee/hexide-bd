@@ -28,7 +28,7 @@ def warn(stdin, refusal, hook, cwd, runner):
             cwd=cwd,
             capture_output=True,
             text=True,
-            timeout=2,
+            timeout=1,
         )
         if result.returncode:
             raise RuntimeError(result.stderr or result.stdout)
@@ -37,7 +37,7 @@ def warn(stdin, refusal, hook, cwd, runner):
 
 
 def read(*args, cwd=None, runner=subprocess.run):
-    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=2)
+    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=1)
     if result.returncode:
         if (
             args[:2] == ("bd", "show")

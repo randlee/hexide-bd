@@ -33,7 +33,7 @@ flowchart TD
   emitted["handled if assignments, otherwise pass-through: packed cron-output and selected assignments; record attempt and retry state"]:::ok
   error["pass-through: cron-output error"]:::ok
   hold["hold: report to lead"]:::ok
-  refused-identity["refused: REQUEST_INVALID: caller.identity is required"]:::refused
+  refused-identity["pass-through: REQUEST_INVALID: caller.identity is required (stderr)"]:::ok
   skip["skip"]:::ok
   stop-false["stop: false"]:::ok
   stop-true["stop: true"]:::ok

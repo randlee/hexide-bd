@@ -155,7 +155,7 @@ def _gate(bead, by_id, roles, config, warnings):
     return None
 
 
-def _build(bead, by_id, config, templates, land, specs, warnings):
+def _build(bead, by_id, config, templates, specs, warnings):
     stage = bead.stage.as_str()
     values = metadata(bead.id, by_id)
     role = values.get("wave_end_role")
@@ -239,8 +239,8 @@ def _build(bead, by_id, config, templates, land, specs, warnings):
     )
 
 
-def decide(rows, tasks, roles, gates, config, templates, land=None):
-    """Copied assign_pass owns readiness/caps; Hexide supplies gates and rich assignment metadata."""
+def decide(rows, tasks, roles, config, templates):
+    """Select ready assignments with Hexide's template metadata."""
     by_id = {view["bead"]["id"]: view["bead"] for view in rows}
     if by_id.get(config["root"], {}).get("status") == "closed" or tasks is None:
         return [], []
@@ -274,7 +274,6 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
             by_id=by_id,
             config=config,
             templates=templates,
-            land=land,
             specs=specs,
             warnings=warnings,
         ),
@@ -417,16 +416,12 @@ def finish_tick(
     roles,
     config,
     envelope,
-    gather_gates,
     reports,
     escalations,
     store,
-    land=None,
 ):
     templates = template_map()
-    assignments, held = decide(
-        rows, tasks, roles, gather_gates(rows, config), config, templates, land=land
-    )
+    assignments, held = decide(rows, tasks, roles, config, templates)
     assignments, problems = prepare_assignments(
         assignments, rows, config, store.cache.native
     )
@@ -490,12 +485,7 @@ def refresh_phase(cache, name, hook):
     }
 
 
-def _run(
-    envelope,
-    cache_factory=Cache.for_phase,
-    read=command,
-    gather_gates=lambda rows, config: {},
-):
+def _run(envelope, cache_factory=Cache.for_phase, read=command):
     """Own adapter: one cache snapshot, copied parent closes, reads, then returned ATM actions."""
     cache = None
     try:
@@ -569,7 +559,6 @@ def _run(
             roles,
             config,
             envelope,
-            gather_gates,
             reports,
             escalations,
             store,
@@ -588,23 +577,16 @@ def _run(
             cache.close_handle()
 
 
-def run(
-    envelope,
-    cache_factory=Cache.for_phase,
-    read=command,
-    gather_gates=lambda rows, config: {},
-):
+def run(envelope, cache_factory=Cache.for_phase, read=command):
     caller = envelope.get("caller")
     identity = caller.get("identity") if isinstance(caller, dict) else None
     if not isinstance(identity, str) or not identity.strip():
         if envelope.get("hook") == "cron.stop":
             return {"stop": False}
-        return {
-            "result": "refused",
-            "message": "REQUEST_INVALID: caller.identity is required",
-        }
+        print("REQUEST_INVALID: caller.identity is required", file=sys.stderr)
+        return {"result": "pass-through"}
     with caller_identity(identity):
-        return _run(envelope, cache_factory, read, gather_gates)
+        return _run(envelope, cache_factory, read)
 
 
 if __name__ == "__main__":

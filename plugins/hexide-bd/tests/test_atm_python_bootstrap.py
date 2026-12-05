@@ -77,12 +77,8 @@ def test_entrypoint_runs_with_recorded_python_from_cleared_env(tmp_path, entry):
         check=True,
     )
     reply = json.loads(result.stdout)
-    assert reply["result"] == (
-        "refused" if entry == "phase_cron.py" else "pass-through"
-    )
-    assert "REQUEST_INVALID:" in (
-        reply.get("message", "") if entry == "phase_cron.py" else result.stderr
-    )
+    assert reply["result"] == "pass-through"
+    assert "REQUEST_INVALID:" in result.stderr
 
 
 @pytest.mark.parametrize(
@@ -112,6 +108,4 @@ def test_launcher_works_with_old_system_python(tmp_path, entry):
         env={"PATH": os.defpath},
         check=True,
     )
-    assert json.loads(result.stdout)["result"] == (
-        "refused" if entry == "phase_cron.py" else "pass-through"
-    )
+    assert json.loads(result.stdout)["result"] == "pass-through"
