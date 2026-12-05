@@ -133,14 +133,18 @@ def execute(
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
 def test_terminal_edges_match_the_diagram(tmp_path, edge, monkeypatch):
     monkeypatch.setenv("ATM_IDENTITY", "previous")
-    reply, _ = execute(tmp_path, edge.get("given"))
+    reply, calls = execute(tmp_path, edge.get("given"))
     expected = DIAGRAM["outcomes"][edge["to"]]
     assert reply["result"] == expected["result"]
     if "error" in expected:
         error = expected["error"].split()[0]
         if error == "plugin":
             error = "FIX_EVIDENCE"
-        assert reply["message"].startswith(error + ":")
+        sent = [call for call in calls if call[:2] == ("atm", "send")]
+        if edge["id"] == "request.malformed":
+            assert not sent
+        else:
+            assert len(sent) == 1 and sent[0][3].startswith(error + ":")
     if "actions" in expected:
         assert [action["command"] for action in reply["atm-action"]] == expected[
             "actions"
@@ -179,8 +183,11 @@ def test_not_reproducible_never_reads_git(tmp_path):
 
 
 def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_path):
-    reply, _ = execute(tmp_path, git_exit=128)
-    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+    reply, calls = execute(tmp_path, git_exit=128)
+    assert reply["result"] == "pass-through"
+    assert next(c for c in calls if c[:2] == ("atm", "send"))[3].startswith(
+        "CACHE_UNAVAILABLE:"
+    )
 
 
 def test_hook_line_budget_and_import_surface():
@@ -209,13 +216,13 @@ def test_cancelled_edge_releases_or_refuses_the_callers_claim(
         "claim": assignee,
     }
     reply, calls = execute(tmp_path, overrides)
-    target = "refused-claimed" if claimed else "accept-give-back"
+    target = "warn-claimed" if claimed else "accept-give-back"
     expected = DIAGRAM["outcomes"][target]
     assert reply["result"] == expected["result"]
     if claimed:
-        assert reply["message"].startswith(expected["error"].split()[0] + ":")
+        assert calls[-1][3].startswith(expected["error"].split()[0] + ":")
     assert "atm-action" not in reply
-    assert calls == [("bd", "show", "bo-3", "--json")]
+    assert calls[0] == ("bd", "show", "bo-3", "--json")
 
 
 @pytest.mark.parametrize("stage, phase_exists", [(None, True), ("dev", False)])
@@ -241,9 +248,7 @@ def test_missing_bd_executable_is_cache_unavailable(tmp_path):
     reply = json.loads(
         close.run(json.dumps(envelope(DIAGRAM["baseline"])), tmp_path, runner)
     )
-    assert reply["result"] == "refused"
-    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
-    assert "bd executable missing" in reply["message"]
+    assert reply["result"] == "pass-through"
 
 
 def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
@@ -262,5 +267,24 @@ def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
     reply = json.loads(
         close.run(json.dumps(envelope(DIAGRAM["baseline"])), tmp_path, runner)
     )
-    assert reply["result"] == "refused"
-    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+    assert reply["result"] == "pass-through"
+
+
+def test_malformed_close_warns_caller_when_extractable(tmp_path):
+    sent = []
+
+    def runner(args, **kwargs):
+        sent.append(args)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    payload = {"caller": {"identity": "dev"}, "team": "t"}
+    result = json.loads(close.run(json.dumps(payload), tmp_path, runner))
+    assert result["result"] == "pass-through"
+    assert len(sent) == 1 and sent[0][:3] == ("atm", "send", "dev@t")
+    assert sent[0][3].startswith("REQUEST_INVALID:")
+
+
+def test_malformed_close_without_caller_warns_stderr(tmp_path, capsys):
+    result = json.loads(close.run("{", tmp_path))
+    assert result["result"] == "pass-through"
+    assert "REQUEST_INVALID:" in capsys.readouterr().err

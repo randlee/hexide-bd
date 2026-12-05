@@ -71,6 +71,8 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
     def run(args, **kwargs):
         assert os.environ.get("ATM_IDENTITY") == "dev"
         calls.append(args)
+        if args[:2] == ("atm", "send"):
+            return subprocess.CompletedProcess(args, 0, "", "")
         if case["bead"] == "missing":
             return subprocess.CompletedProcess(args, 1, "", "no issue found")
         if case["bead"] == "read-fails":
@@ -83,12 +85,16 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
     expected = DIAGRAM["outcomes"][edge["to"]]
     assert result["result"] == expected["result"]
     if "error" in expected:
-        assert result["message"].startswith(expected["error"] + ":")
-    if edge["to"] == "refused-owner":
-        assert expected["remedy"] in result["message"]
+        sent = [args for args in calls if args[:2] == ("atm", "send")]
+        if edge["id"] == "request.invalid":
+            assert not sent
+        else:
+            assert len(sent) == 1 and sent[0][3].startswith(expected["error"] + ":")
+    if edge["to"] == "warn-owner":
+        assert expected["remedy"] in sent[0][3]
         if case["assignee"] == "none":
-            assert "assigned to unassigned" in result["message"]
-    assert all(args[:2] == ("bd", "show") for args in calls)
+            assert "assigned to unassigned" in sent[0][3]
+    assert all(args[:2] in (("bd", "show"), ("atm", "send")) for args in calls)
 
 
 def test_missing_bd_executable_is_cache_unavailable(tmp_path):
@@ -96,9 +102,7 @@ def test_missing_bd_executable_is_cache_unavailable(tmp_path):
         raise FileNotFoundError("bd executable missing")
 
     reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
-    assert reply["result"] == "refused"
-    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
-    assert "bd executable missing" in reply["message"]
+    assert reply["result"] == "pass-through"
 
 
 def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
@@ -112,5 +116,24 @@ def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path, "is_file", missing_phase)
     reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
-    assert reply["result"] == "refused"
-    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+    assert reply["result"] == "pass-through"
+
+
+def test_malformed_request_warns_caller_when_extractable(tmp_path):
+    sent = []
+
+    def runner(args, **kwargs):
+        sent.append(args)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    payload = {"caller": {"identity": "dev"}, "team": "t"}
+    result = json.loads(hook.run(json.dumps(payload), tmp_path, runner))
+    assert result["result"] == "pass-through"
+    assert len(sent) == 1 and sent[0][:3] == ("atm", "send", "dev@t")
+    assert sent[0][3].startswith("REQUEST_INVALID:")
+
+
+def test_malformed_request_without_caller_warns_stderr(tmp_path, capsys):
+    result = json.loads(hook.run("{", tmp_path))
+    assert result["result"] == "pass-through"
+    assert "REQUEST_INVALID:" in capsys.readouterr().err

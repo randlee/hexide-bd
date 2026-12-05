@@ -19,9 +19,7 @@ flowchart TD
   close-pass{"bottom-up close of parents whose children are all closed and with no open blockers (never leaves)"}
   ready{"bead open with all blockers closed (triage needs both review and QA closed)?"}
   stage{"ready bead stage?"}
-  ci{"CI passing on the current top-of-stack head?"}
   duplicate{"bead already has an open ATM task?"}
-  gate{"wave gate passes?"}
   quality-install{"wave_end_role quality-wave-review has orchestration quality-mgr installed?"}
   metadata{"dispatch metadata complete?"}
   qa-role{"QA has a qa-role member; wave QA pour-named assignee has role qa?"}
@@ -53,7 +51,7 @@ flowchart TD
   wave-freeze -->|"pour wave, mode, reduce, base_commit, frozen_commit, report_bead, reviewer, qa-role quality and architect"| wave-pour
   wave-pour -->|"next cron reads the poured beads; triage stays blocked until both review and QA close"| identity
   prepare -->|"prepared"| retry
-  prepare -->|"preparation refuses; report and omit assignment"| retry
+  prepare -->|"preparation refuses; warn and dispatch"| retry
   retry -->|"fresh assignments proceed"| emit
   retry -->|"attempt not confirmed; report and hold for this tick"| emit
   retry -->|"retry one held assignment in bead-id rotation"| emit
@@ -68,23 +66,19 @@ flowchart TD
   ready -->|"yes"| duplicate
   stage -->|"subtask"| skip
   stage -->|"any other stage"| skip
-  stage -->|"land"| ci
-  stage -->|"qa or review"| gate
-  stage -->|"dev or fix"| gate
-  ci -->|"pending, failed, unavailable or other head"| hold
-  ci -->|"passing"| gate
+  stage -->|"land"| quality-install
+  stage -->|"qa or review"| quality-install
+  stage -->|"dev or fix"| quality-install
   duplicate -->|"yes"| skip
   duplicate -->|"no"| stage
-  gate -->|"hold"| hold
-  gate -->|"pass"| quality-install
-  quality-install -->|"wave QA and missing"| hold
+  quality-install -->|"wave QA and missing; warn"| metadata
   quality-install -->|"installed, or not wave QA"| metadata
   metadata -->|"missing"| hold
   metadata -->|"complete"| qa-role
-  qa-role -->|"QA and no qa-role member"| hold
-  qa-role -->|"wave QA assignee is not qa"| hold
+  qa-role -->|"QA and no qa-role member; warn"| assignee
+  qa-role -->|"wave QA assignee is not qa; warn"| assignee
   qa-role -->|"yes, or non-QA"| assignee
-  assignee -->|"no"| hold
+  assignee -->|"no; warn"| load
   assignee -->|"yes"| load
   load -->|"2 or more open tasks"| skip
   load -->|"qa role"| template
@@ -96,7 +90,7 @@ flowchart TD
   template -->|"dev/fix use dev; plain QA uses qa; LAND uses land template"| assign
   qa-inputs -->|"missing"| hold
   qa-inputs -->|"yes"| qa-roster
-  qa-roster -->|"invalid inputs/config or unresolved related finding reviewer"| hold
+  qa-roster -->|"invalid inputs/config or unresolved related finding reviewer; warn"| assign
   qa-roster -->|"reviewers selected and frozen/worktree/report inputs passed"| assign
   assign -->|"after the pass"| prepare
   hold -->|"after the pass"| prepare

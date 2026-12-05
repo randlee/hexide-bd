@@ -12,7 +12,6 @@ from pathlib import Path
 
 if __package__:
     from . import hexide_cron_support as cron
-    from . import hexide_git_gate as git
     from .hexide_identity import caller_identity
     from .hexide_cron_cache import Cache
     from . import hexide_assignment_retry as retry
@@ -21,7 +20,6 @@ if __package__:
     from .hexide_assignment_store import CacheStore
 else:
     import hexide_cron_support as cron
-    import hexide_git_gate as git
     from hexide_identity import caller_identity
     from hexide_cron_cache import Cache
     import hexide_assignment_retry as retry
@@ -29,6 +27,7 @@ else:
     from hexide_prepare_assignment import prepare_assignment
     from hexide_assignment_store import CacheStore
 from atm_bd_types import (
+    ErrorId,
     Refusal,
     Report,
     Assign,
@@ -114,74 +113,49 @@ def metadata(bead_id, rows):
     return merged
 
 
-def _gate(bead, by_id, gates, roles, config, land):
+def _gate(bead, by_id, roles, config, warnings):
     bid = bead.id
-    if bead.stage == Stage.LAND:
-        if (
-            not land
-            or land.get("state") != "passing"
-            or not land.get("top_head")
-            or land.get("head") != land["top_head"]
-        ):
-            return Report(
-                bid,
-                "lead",
-                bid,
-                f"{bid}: LAND held; current top-head CI unavailable or not passing",
-            )
-    if gates.get(bid) is not True:
-        return Report(
-            bid,
-            "lead",
-            bid,
-            f"{bid}: wave gate holds: {gates.get(bid, 'facts unavailable')}",
-        )
     values = metadata(bid, by_id)
     if values.get(
         "wave_end_role"
     ) == "quality-wave-review" and not qa_roster.quality_installed(
         Path(config.get("external_repo") or Path.cwd())
     ):
-        return Report(
-            bid, "lead", bid, "atm-bd-orchestration quality-mgr not installed"
-        )
-    missing = [
-        key
-        for key in ("worktree", "module", "paths", "commands", "base_commit")
-        if not values.get(key)
-    ]
+        warnings.append("atm-bd-orchestration quality-mgr not installed")
+    required = (
+        ("worktree",)
+        if bead.stage == Stage.LAND
+        else ("worktree", "module", "paths", "commands", "base_commit")
+    )
+    missing = [key for key in required if not values.get(key)]
     if missing:
         return Report(
             bid,
             "lead",
             bid,
-            f"{bid}: missing dispatch metadata {', '.join(missing)}; ask the lead",
+            Refusal(
+                ErrorId.REQUEST_INVALID,
+                field=f"{bid}: dispatch metadata {', '.join(missing)}",
+            ).message()
+            + "; ask the lead",
         )
     if bead.stage == Stage.QA and "qa" not in roles.values():
-        return Report(
-            bid, "lead", bid, f"{bid}: no roster member has the qa role; ask the lead"
-        )
+        warnings.append(f"{bid}: no roster member has the qa role; ask the lead")
     if (
         values.get("wave_end_role") == "quality-wave-review"
         and roles.get(bead.assignee) != "qa"
     ):
-        return Report(
-            bid,
-            "lead",
-            bid,
-            f"{bid}: wave quality assignee must have the qa role; ask the lead",
+        warnings.append(
+            f"{bid}: wave quality assignee must have the qa role; ask the lead"
         )
     if bead.assignee not in roles:
-        return Report(
-            bid,
-            "lead",
-            bid,
-            f"{bid}: pour-named assignee {bead.assignee!r} unavailable; ask the lead",
+        warnings.append(
+            f"{bid}: pour-named assignee {bead.assignee!r} unavailable; ask the lead"
         )
     return None
 
 
-def _build(bead, by_id, config, templates, land, specs):
+def _build(bead, by_id, config, templates, land, specs, warnings):
     stage = bead.stage.as_str()
     values = metadata(bead.id, by_id)
     role = values.get("wave_end_role")
@@ -243,16 +217,13 @@ def _build(bead, by_id, config, templates, land, specs):
             )
             values["reviewers"] = qa_roster.select_reviewers(wave, mode, full, filers)
         except (OSError, ValueError, TypeError, KeyError) as error:
-            return Report(
-                bead.id, "lead", bead.id, f"QA reviewer roster unavailable: {error}"
-            )
+            warnings.append(f"QA reviewer roster unavailable: {error}")
+            values["reviewers"] = []
     values["worktree_path"] = values["worktree"]
     values.setdefault("mode", "normal")
     if not values.get("reduce"):
         values["reduce"] = config.get("reduce", [])
     values["retry_limit"] = config.get("retry_limit", "10 tries, 1 minute apart")
-    if stage == "land":
-        values.update(land)
     specs[bead.id] = {
         "id": bead.id,
         "to": bead.assignee,
@@ -295,7 +266,7 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
         for t in tasks
         if t.get("state") != "complete"
     ]
-    specs = {}
+    specs, warnings = {}, []
     actions = cron.assign_pass(
         open_tasks,
         partial(
@@ -305,18 +276,19 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
             templates=templates,
             land=land,
             specs=specs,
+            warnings=warnings,
         ),
         beads=beads,
         uncapped_roles={"qa"},
         agent_roles=roles,
         gate_assign=lambda b: (
-            _gate(b, by_id, gates, roles, config, land)
+            _gate(b, by_id, roles, config, warnings)
             if b.id in eligible
             else Report(b.id, "skip", b.id, "")
         ),
     )
     assignments = [specs[a.bead_id] for a in actions if isinstance(a, Assign)]
-    reports = [a.text for a in actions if isinstance(a, Report) and a.text]
+    reports = warnings + [a.text for a in actions if isinstance(a, Report) and a.text]
     return assignments, reports
 
 
@@ -358,39 +330,6 @@ def command(*args):
     if reply.returncode:
         raise RuntimeError(reply.stderr.strip() or reply.stdout.strip())
     return json.loads(reply.stdout)
-
-
-def wave_gates(rows, config):
-    repo = Path(config.get("external_repo") or Path.cwd()).resolve()
-    error = git.dispatch_gate_fetch(repo, phase=config["phase"])
-    worktrees = (
-        git.dispatch_gate_worktrees(repo, phase=config["phase"])
-        if error is None
-        else error
-    )
-    gates = {}
-    by_id = {view["bead"]["id"]: view["bead"] for view in rows}
-    for bid, bead in by_id.items():
-        if bead.get("status") != "open":
-            continue
-        meta = metadata(bid, by_id)
-        if isinstance(worktrees, Refusal):
-            gates[bid] = worktrees.message()
-            continue
-        facts = git.dispatch_gate_facts(
-            repo,
-            bead.get("branch") or meta.get("branch", ""),
-            config.get("integration_branch", ""),
-            meta.get("base_commit", ""),
-            worktrees,
-            phase=config["phase"],
-        )
-        gates[bid] = (
-            facts.message()
-            if isinstance(facts, Refusal)
-            else facts.blocked_reason(config.get("integration_branch", "")) or True
-        )
-    return gates
 
 
 def template_map(root=None):
@@ -461,104 +400,14 @@ def prepare_assignments(assignments, rows, config, native):
         result = prepare_assignment(
             store, owner, item["id"], item["to"], config["phase-lead"], stages=supported
         )
-        if result is True:
-            ready.append(item)
-        else:
+        ready.append(item)
+        if result is not True:
             problems.append(
                 result.message()
                 if isinstance(result, Refusal)
                 else "bead is not an assignable phase task"
             )
     return ready, problems
-
-
-def land_facts(rows, config, runner=subprocess.run):
-    """Temporary adapter for atm-bd collect_stack/collect_checks until publicly exported."""
-    from atm_bd import bead, layer, stack
-    from atm_bd_types import Stage, Status
-
-    candidates = [
-        view["bead"]
-        for view in rows
-        if "stage:stack" in (view["bead"].get("labels") or [])
-    ]
-    if len(candidates) != 1 or not config.get("integration_branch"):
-        return {}
-    row = candidates[0]
-    try:
-        metadata = row.get("metadata") or {}
-        layers = metadata["layers"]
-        ledger = stack(
-            [
-                layer(x["branch"], x["head"], x["pr"], x.get("base") or None)
-                for x in layers
-            ]
-        )
-        source = bead(row["id"], Status.parse(row["status"]), Stage.STACK, stack=ledger)
-        if not source.stack or not source.stack.layers:
-            return {}
-        top = source.stack.layers[-1]
-        repo = Path(config.get("external_repo") or Path.cwd())
-        suffix = ["--repo", config["repo"]] if config.get("repo") else []
-        base = ["gh", "pr", "view", str(top.pr)]
-        head_cmd = [*base, "--json", "headRefOid", "--jq", ".headRefOid", *suffix]
-        checks_cmd = [
-            *base,
-            "--json",
-            "statusCheckRollup",
-            "--jq",
-            "[.statusCheckRollup[] | .conclusion // .state // .status]",
-            *suffix,
-        ]
-
-        def call(cmd):
-            result = runner(
-                cmd, cwd=repo, capture_output=True, text=True, check=False, timeout=8
-            )
-            if result.returncode:
-                raise ValueError(result.stderr or result.stdout)
-            return result.stdout.strip()
-
-        head = call(head_cmd)
-        if head.lower() != str(top.head).lower():
-            return {}
-        checks = json.loads(call(checks_cmd))
-        if (
-            call(head_cmd).lower() != head.lower()
-            or not isinstance(checks, list)
-            or any(not isinstance(x, str) for x in checks)
-        ):
-            return {}
-        values = {x.lower() for x in checks}
-        failing = {"failure", "error", "cancelled", "timed_out", "action_required"}
-        pending = {
-            "pending",
-            "queued",
-            "in_progress",
-            "expected",
-            "waiting",
-            "requested",
-            "",
-        }
-        passing = {"success", "neutral", "skipped"}
-        state = (
-            "failing"
-            if values & failing
-            else "pending"
-            if values & pending
-            else "passing"
-            if values and not values - passing
-            else "unavailable"
-        )
-        return {
-            "state": state,
-            "head": head,
-            "top_head": str(top.head),
-            "branch": top.branch,
-            "pr_number": top.pr,
-        }
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
-        return {}
 
 
 def finish_tick(
@@ -642,7 +491,10 @@ def refresh_phase(cache, name, hook):
 
 
 def _run(
-    envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates
+    envelope,
+    cache_factory=Cache.for_phase,
+    read=command,
+    gather_gates=lambda rows, config: {},
 ):
     """Own adapter: one cache snapshot, copied parent closes, reads, then returned ATM actions."""
     cache = None
@@ -721,13 +573,6 @@ def _run(
             reports,
             escalations,
             store,
-            land_facts(rows, config)
-            if any(
-                "stage:land" in (view["bead"].get("labels") or [])
-                and view["bead"].get("status") == "open"
-                for view in rows
-            )
-            else None,
         )
     except Exception as error:
         if envelope.get("hook") == "cron.stop":
@@ -743,7 +588,12 @@ def _run(
             cache.close_handle()
 
 
-def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates):
+def run(
+    envelope,
+    cache_factory=Cache.for_phase,
+    read=command,
+    gather_gates=lambda rows, config: {},
+):
     caller = envelope.get("caller")
     identity = caller.get("identity") if isinstance(caller, dict) else None
     if not isinstance(identity, str) or not identity.strip():
