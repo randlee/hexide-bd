@@ -16,12 +16,11 @@ def select_reviewers(wave, mode, reviewers_round1, filing_reviewers):
 
 def repo_reviewers(repo: Path):
     path = repo / ".claude/project/atm-bd-orchestration.yaml"
-    config = yaml.safe_load(path.read_text())
-    reviewers = config["reviewers_round1"]
+    reviewers = yaml.safe_load(path.read_text())["reviewers_round1"]
     if (
         not isinstance(reviewers, list)
         or not reviewers
-        or any(not isinstance(x, str) or not x for x in reviewers)
+        or not all(isinstance(x, str) and x for x in reviewers)
     ):
         raise ValueError(f"{path}: reviewers_round1 must be a list of names")
     return reviewers
@@ -37,22 +36,17 @@ def quality_installed(repo: Path):
 
 
 def parent_id(bead):
-    return next(
-        (
-            edge["depends_on_id"]
-            for edge in bead.get("dependencies", [])
-            if edge.get("type") == "parent-child"
-        ),
-        None,
+    parents = (
+        e["depends_on_id"]
+        for e in bead.get("dependencies", [])
+        if e.get("type") == "parent-child"
     )
+    return next(parents, None)
 
 
 def ancestors(bid, by_id):
     seen = set()
-    while bid in by_id:
-        bid = parent_id(by_id[bid])
-        if not bid or bid in seen:
-            break
+    while bid in by_id and (bid := parent_id(by_id[bid])) and bid not in seen:
         seen.add(bid)
     return seen
 
@@ -78,7 +72,12 @@ def filing_reviewers(by_id, wave, inherited_metadata, qa_id=None):
         if not findings:
             raise ValueError(f"fix {bid} has no resolvable related finding")
         for finding in findings:
-            reviewer = (finding.get("metadata") or {}).get("reviewer")
+            meta = finding.get("metadata") or {}
+            if "reviewer" not in meta and "stage:finding" not in (
+                finding.get("labels") or []
+            ):
+                continue
+            reviewer = meta.get("reviewer")
             if not isinstance(reviewer, str) or not reviewer.strip():
                 raise ValueError(f"related finding for fix {bid} has no reviewer")
             reviewers.append(reviewer)

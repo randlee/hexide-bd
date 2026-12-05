@@ -275,7 +275,7 @@ def test_finding_missing_reviewer_reports_instead_of_dispatch(tmp_path, monkeypa
     )
     fix = row("fix", stage="fix", wave="2", status="closed")
     fix["bead"]["dependencies"].append({"type": "related", "depends_on_id": "finding"})
-    finding = row("finding", stage="other", status="closed")
+    finding = row("finding", stage="finding", status="closed")
 
     actions, reports = cron.decide(
         [row("root", stage="phase"), qa, fix, finding],

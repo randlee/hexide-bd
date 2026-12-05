@@ -90,7 +90,7 @@ def test_missing_reviewer_is_rejected():
             "metadata": {"wave": 2},
             "dependencies": [{"type": "related", "depends_on_id": "finding"}],
         },
-        "finding": {"labels": [], "metadata": {}},
+        "finding": {"labels": ["stage:finding"], "metadata": {}},
     }
     with pytest.raises(ValueError, match="has no reviewer"):
         filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"])
@@ -105,6 +105,24 @@ def test_hexide_reviewer_finding_resolves_without_label():
         },
         "finding": {"labels": [], "metadata": {"reviewer": "hexide-bd-reviewer"}},
     }
+    assert filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"]) == [
+        "hexide-bd-reviewer"
+    ]
+
+
+def test_nonfinding_related_beads_do_not_hold_or_enter_roster():
+    fix = {
+        "labels": ["stage:fix"],
+        "metadata": {"wave": 2},
+        "dependencies": [{"type": "related", "depends_on_id": "context"}],
+    }
+    beads = {"fix": fix, "context": {"labels": ["stage:dev"], "metadata": {}}}
+    assert filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"]) == []
+    beads["finding"] = {
+        "labels": ["stage:finding"],
+        "metadata": {"reviewer": "hexide-bd-reviewer"},
+    }
+    fix["dependencies"].append({"type": "related", "depends_on_id": "finding"})
     assert filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"]) == [
         "hexide-bd-reviewer"
     ]
