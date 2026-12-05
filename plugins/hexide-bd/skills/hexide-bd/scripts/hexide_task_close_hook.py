@@ -1,167 +1,95 @@
-"""Hexide-owned task.close flow, copied from atm_bd; diagram: diagrams/dev-fix-close.yaml."""
-
-from __future__ import annotations
+"""Hexide-owned close flow; SSOT: diagrams/dev-fix-close.yaml. Copied from atm_bd."""
 
 import sys
-from collections.abc import Callable
 from pathlib import Path
-from typing import Any
-
 import atm_bd_types as types
-from atm_bd_types import ErrorId as E
-from atm_bd_types import Hook, HookAction, HookReply, Refusal, Stage, Status
-
+from atm_bd_types import ErrorId as E, Hook, HookAction, Refusal, Stage, Status
+from atm_bd_types import HookReply as Reply
 from atm_bd import git, phase
-from atm_bd.beads import BdCli, BeadReader
-from atm_bd.profile import ClosePolicy
+from atm_bd.beads import BdCli
+
+TIMEOUT_MS = 2500
 
 
-def _close_dev_fix(
-    req: types.HookRequest,
-    bead: types.Bead,
-    config: types.PhaseConfig,
-    reader: BeadReader,
-    policy: ClosePolicy,
-    registration_cwd: Path,
-    phase_name: str,
-) -> HookReply:
+def handle(req, policy, cwd, reader, config_loader=types.load_phase_config):
+    paths = sorted((cwd / ".atm-bd").glob("phase-*.toml"))
+    if not paths:
+        return Reply.not_applicable()
+    bead = reader.show(req.task_id)
+    if isinstance(bead, Refusal):
+        if bead.id == E.BEAD_NOT_FOUND:
+            return Reply.not_applicable()
+        return Reply.refused(bead)
+    configs = {p.stem[6:]: config_loader(str(p)) for p in paths}
+    valid = {k: v for k, v in configs.items() if not isinstance(v, Refusal)}
+    for path in paths:
+        error = configs[path.stem[6:]]
+        if (
+            isinstance(error, Refusal)
+            and bead.phase
+            and phase.root_hint(path) == bead.phase
+        ):
+            return Reply.refused(error)
+    name = phase.task_phase(bead, req, valid)
+    config = configs.get(name)
+    if isinstance(config, Refusal):
+        return Reply.refused(config)
+    if config is None or bead.stage not in (Stage.DEV, Stage.FIX):
+        return Reply.not_applicable()
     transition = types.CloseTransition.select(req, bead)
     if isinstance(transition, Refusal):
-        return HookReply.refused(transition)
+        return Reply.refused(transition)
     if transition == types.CloseTransition.GIVE_BACK:
         if (
             bead.status in (Status.IN_PROGRESS, Status.HOOKED)
             and bead.assignee == req.caller
         ):
-            return HookReply.refused(Refusal(E.BEAD_STILL_CLAIMED, bead=bead.id))
-        return HookReply.pass_through()
+            return Reply.refused(Refusal(E.BEAD_STILL_CLAIMED, bead=bead.id))
+        return Reply.pass_through()
     if transition != types.CloseTransition.WORK_CLOSE:
-        return HookReply.not_applicable()
-
+        return Reply.not_applicable()
     evidence = req.fix_evidence()
     if isinstance(evidence, Refusal):
-        return HookReply.refused(evidence)
+        return Reply.refused(evidence)
     if evidence.sha:
-        exists = git.sha_exists(
-            phase.main_repo(config, registration_cwd), evidence.sha, req.phase
-        )
+        exists = git.sha_exists(phase.main_repo(config, cwd), evidence.sha, req.phase)
         if isinstance(exists, Refusal):
-            return HookReply.refused(exists)
+            return Reply.refused(exists)
         if not exists:
-            return HookReply.refused(
-                Refusal(
-                    E.FIX_EVIDENCE,
-                    cause="fixed sha is not present in the local repository",
-                )
-            )
-
-    refusal = policy.verify_dev_evidence(req, bead)
+            return Reply.refused(Refusal(E.FIX_EVIDENCE, cause="fixed sha is absent"))
+    refusal = policy.verify_dev_evidence(req, bead) if policy else None
     if refusal is not None:
-        return HookReply.refused(refusal)
+        return Reply.refused(refusal)
     if bead.status != Status.CLOSED:
-        return HookReply.refused(Refusal(E.BEAD_NOT_CLOSED, bead=bead.id))
-
+        return Reply.refused(Refusal(E.BEAD_NOT_CLOSED, bead=bead.id))
     inbox = reader.inbox_counts(req.caller)
     if isinstance(inbox, Refusal):
-        return HookReply.refused(inbox)
+        return Reply.refused(inbox)
     if inbox != (0, 0):
-        return HookReply.refused(
+        return Reply.refused(
             Refusal(E.INBOX_NOT_CLEAR, unread=str(inbox[0]), pending_ack=str(inbox[1]))
         )
-    return _accepted_close(req, phase_name)
-
-
-def _accepted_close(req: types.HookRequest, phase_name: str) -> HookReply:
-    """Run the original close action, then trigger cron for the same phase."""
-    return HookReply.handled(
-        [HookAction.close_original(req), HookAction.cron_trigger(phase_name)]
+    return Reply.handled(
+        [HookAction.close_original(req), HookAction.cron_trigger(name)]
     )
 
 
-def handle(
-    req: types.HookRequest,
-    policy: ClosePolicy,
-    registration_cwd: Path,
-    reader: BeadReader,
-    config_loader: Callable[[str], Any] = types.load_phase_config,
-) -> HookReply:
-    """Apply phase routing and the shared dev/fix close flow using injected readers."""
-    phase_paths = sorted((registration_cwd / ".atm-bd").glob("phase-*.toml"))
-    if not phase_paths:
-        return HookReply.not_applicable()
-
-    bead = reader.show(req.task_id)
-    if isinstance(bead, Refusal):
-        return (
-            HookReply.not_applicable()
-            if bead.id == E.BEAD_NOT_FOUND
-            else HookReply.refused(bead)
-        )
-
-    configs = {}
-    errors = {}
-    bad_roots = {}
-    for path in phase_paths:
-        name = path.stem.removeprefix("phase-")
-        config = config_loader(str(path))
-        if isinstance(config, Refusal):
-            errors[name] = config
-            root = phase.root_hint(path)
-            if root is not None:
-                bad_roots[root] = config
-        else:
-            configs[name] = config
-
-    phase_name = phase.task_phase(bead, req, configs)
-    if bead.phase is not None and bead.phase in bad_roots:
-        return HookReply.refused(bad_roots[bead.phase])
-    if not phase_name:
-        return HookReply.not_applicable()
-    config = configs.get(phase_name)
-    if config is None:
-        if phase_name in errors:
-            return HookReply.refused(errors[phase_name])
-        return HookReply.not_applicable()
-    if bead.stage not in (Stage.DEV, Stage.FIX):
-        return HookReply.not_applicable()
-    return _close_dev_fix(
-        req, bead, config, reader, policy, registration_cwd, phase_name
-    )
-
-
-def run(
-    policy: ClosePolicy,
-    stdin: str | None = None,
-    cwd: Path | None = None,
-    reader: BeadReader | None = None,
-) -> str:
-    """Parse one task.close request, run the shared flow, and serialize its reply."""
+def run(policy=None, stdin=None, cwd=None, reader=None):
     try:
         req = types.HookRequest.parse(sys.stdin.read() if stdin is None else stdin)
-    except Exception as error:  # noqa: BLE001 - every hook exception becomes a refusal.
+    except Exception as error:
         req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
     if isinstance(req, Refusal):
-        return HookReply.refused(req).to_json(Hook.TASK_CLOSE)
-
-    registration_cwd = Path.cwd().resolve() if cwd is None else cwd.resolve()
+        return Reply.refused(req).to_json(Hook.TASK_CLOSE)
+    cwd = (cwd or Path.cwd()).resolve()
     try:
-        beads = reader or BdCli(registration_cwd, req.phase)
-        reply = handle(req, policy, registration_cwd, beads)
-    except Exception as error:  # noqa: BLE001 - every hook exception becomes a refusal.
-        reply = HookReply.refused(
+        reply = handle(req, policy, cwd, reader or BdCli(cwd, req.phase))
+    except Exception as error:
+        reply = Reply.refused(
             Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
         )
     return reply.to_json(Hook.TASK_CLOSE)
 
 
-TIMEOUT_MS = 2500
-
-
-class HexidePolicy:
-    def verify_dev_evidence(self, req, bead):
-        # Typed fix evidence and SHA existence are checked by the owned flow.
-        return None
-
-
 if __name__ == "__main__":
-    print(run(HexidePolicy()))
+    print(run())
