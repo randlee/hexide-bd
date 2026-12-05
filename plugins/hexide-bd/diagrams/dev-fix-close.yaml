@@ -10,7 +10,7 @@ inputs:
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [dev-fix, qa, other-stage, other-phase, bad-config], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml under the registration cwd (abd-fht)"}
   claim: {values: [caller, other, none], read: "bead assignee for in_progress/hooked, from bd show"}
-  plugin: {values: [ok, refuses, git-fails], read: "fixed sha: git cat-file in the repo (hexide's verify_dev_evidence, local)"}
+  plugin: {values: [ok, refuses, git-fails], read: "fixed sha: git rev-parse --verify in the repo (hexide's verify_dev_evidence, local)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "atm list <caller> --json"}
 
 baseline: {request: completed-fixed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}

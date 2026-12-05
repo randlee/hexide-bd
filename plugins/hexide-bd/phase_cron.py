@@ -225,7 +225,7 @@ def decide(rows, tasks, roles, gates, config, templates, land=None):
             else Report(b.id, "skip", b.id, "")
         ),
     )
-    assignments = [specs[a.bead_id] for a in actions if isinstance(a, Assign)][:32]
+    assignments = [specs[a.bead_id] for a in actions if isinstance(a, Assign)]
     reports = [a.text for a in actions if isinstance(a, Report) and a.text]
     return assignments, reports
 

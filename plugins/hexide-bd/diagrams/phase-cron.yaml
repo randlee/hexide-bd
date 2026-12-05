@@ -2,7 +2,7 @@
 # One tick. Ready = open AND all blockers closed; beads visited in bead priority order.
 # Only successful parent closes release blockers for this tick. The diagram (flow.md.j2) and the tests read this file.
 # Rulings: arch-ab 5 Dec 21:52 (no crate cap; reviewer named at pour; ~100 lines per function).
-# Open with Rand: Q47, who refreshes the bd cache. LAND stack-top source and QA/LAND templates: asked of arch-ab.
+# Open with Rand: Q47 cache refresh ownership and the authoritative LAND stack-top/CI source.
 hook: phase cron tick (every 30 s), hexide-bd cron
 records: [REQ-HXB-0001, REQ-ABL-0027, REQ-ABL-0031]
 

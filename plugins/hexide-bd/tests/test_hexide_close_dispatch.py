@@ -15,6 +15,9 @@ close = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(close)
 DIAGRAM = yaml.safe_load((SCRIPT.parent / "diagrams/dev-fix-close.yaml").read_text())
 SHA = "0123456789abcdef0123456789abcdef01234567"
+EDGE_BY_ID = {
+    edge["id"]: edge for node in DIAGRAM["decisions"] for edge in node["edges"]
+}
 EDGES = [
     edge
     for node in DIAGRAM["decisions"]
@@ -57,12 +60,19 @@ def envelope(scenario):
     }
 
 
-def execute(tmp_path, overrides=None, metadata_phase="bo", stage="dev", git_exit=0):
+def execute(
+    tmp_path,
+    overrides=None,
+    metadata_phase="bo",
+    stage="dev",
+    git_exit=0,
+    phase_exists=True,
+):
     scenario = {**DIAGRAM["baseline"], **(overrides or {})}
     bead = {
         "id": "bo-3",
         "status": scenario["bead"],
-        "labels": [f"stage:{stage}"],
+        "labels": [f"stage:{stage}"] if stage is not None else [],
         "assignee": {"caller": "dev", "other": "other", "none": None}[
             scenario["claim"]
         ],
@@ -70,11 +80,16 @@ def execute(tmp_path, overrides=None, metadata_phase="bo", stage="dev", git_exit
     }
     if scenario["route"] == "qa":
         bead["labels"] = ["stage:qa"]
+    if scenario["route"] == "other-stage":
+        bead["labels"] = ["stage:review"]
     if scenario["route"] == "other-phase":
         bead["metadata"]["phase"] = "other"
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir(exist_ok=True)
-    phase.write_text('external_repo = "."\n')
+    if phase_exists:
+        phase.write_text(
+            "[" if scenario["route"] == "bad-config" else 'external_repo = "."\n'
+        )
     calls = []
 
     def runner(args, **kwargs):
@@ -90,7 +105,7 @@ def execute(tmp_path, overrides=None, metadata_phase="bo", stage="dev", git_exit
                     else "database unavailable",
                 )
         elif args[0] == "git":
-            code = 1 if scenario["plugin"] == "refuses" else git_exit
+            code = {"refuses": 1, "git-fails": 128}.get(scenario["plugin"], git_exit)
         else:
             count = int(
                 ("--unread" in args and scenario["inbox"] == "unread")
@@ -168,3 +183,36 @@ def test_hook_line_budget_and_import_surface():
                 alias.name != "atm_bd" and not alias.name.startswith("atm_bd.")
                 for alias in node.names
             )
+
+
+@pytest.mark.parametrize("claimed", [False, True])
+def test_cancelled_edge_releases_or_refuses_the_callers_claim(tmp_path, claimed):
+    edge = EDGE_BY_ID["outcome.cancelled"]
+    overrides = {
+        **edge["given"],
+        "bead": "hooked" if claimed else "open",
+        "claim": "caller" if claimed else "none",
+    }
+    reply, calls = execute(tmp_path, overrides)
+    target = "refused-claimed" if claimed else "accept-give-back"
+    expected = DIAGRAM["outcomes"][target]
+    assert reply["result"] == expected["result"]
+    if claimed:
+        assert reply["message"].startswith(expected["error"].split()[0] + ":")
+    assert calls == [("bd", "show", "bo-3", "--json")]
+
+
+@pytest.mark.parametrize("stage, phase_exists", [(None, True), ("dev", False)])
+def test_route_other_edge_without_stage_or_phase_file(tmp_path, stage, phase_exists):
+    edge = EDGE_BY_ID["route.other"]
+    reply, calls = execute(tmp_path, stage=stage, phase_exists=phase_exists)
+    assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
+    assert calls == [("bd", "show", "bo-3", "--json")]
+
+
+@pytest.mark.parametrize("stage", ["review", "land", "subtask"])
+def test_route_stage_other_edge_does_not_verify_or_read_inbox(tmp_path, stage):
+    edge = EDGE_BY_ID["route.stage-other"]
+    reply, calls = execute(tmp_path, stage=stage)
+    assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
+    assert calls == [("bd", "show", "bo-3", "--json")]
