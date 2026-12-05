@@ -16,7 +16,7 @@
 ### Related Documents
 
 - atm-bd ADR-ABD-0004: the lite finding/fix/qa bead graph that the wave loop's findings and fixes live in.
-- atm-bd ADR-ABD-0003: the dev/fix close hook every dev and fix bead in a wave closes through.
+- `plugins/hexide-bd/skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml`: the own dev/fix close hook.
 
 ### Context
 
