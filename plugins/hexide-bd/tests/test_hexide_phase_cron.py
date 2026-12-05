@@ -616,3 +616,39 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
         "base_commit": "base",
         "phase_lead": "lead",
     }
+
+
+@pytest.mark.parametrize(
+    ("base", "found", "expected"),
+    [
+        ("a" * 40, {"a" * 40 + "^{commit}"}, ["a" * 40 + "^{commit}"]),
+        (
+            "wave-base",
+            {"origin/wave-base^{commit}"},
+            ["wave-base^{commit}", "origin/wave-base^{commit}"],
+        ),
+        ("b" * 40, set(), ["b" * 40 + "^{commit}"]),
+    ],
+)
+def test_merge_gate_resolves_commit_and_remote_branch_base(
+    tmp_path, base, found, expected
+):
+    import subprocess
+
+    calls = []
+
+    def git(args, **kwargs):
+        calls.append(args)
+        if args[1] == "rev-parse":
+            return subprocess.CompletedProcess(
+                args, 0 if args[-1] in found else 1, "", ""
+            )
+        assert args[1] == "merge-tree"
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    result = cron.git.dispatch_gate_merge_tree(
+        tmp_path, "wave", "integrate", base, phase="p", run=git
+    )
+    assert [args[-1] for args in calls if args[1] == "rev-parse"] == expected
+    assert result.base_branch_exists == bool(found)
+    assert any(args[1] == "merge-tree" for args in calls) == bool(found)
