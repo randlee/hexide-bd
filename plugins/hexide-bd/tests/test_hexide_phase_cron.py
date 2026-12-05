@@ -848,7 +848,7 @@ def test_wave_gate_fetch_failure_holds_without_running_more_git(monkeypatch):
     assert "controlled failure" in cron.wave_gates([row("dev")], CONFIG)["dev"]
 
 
-def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
+def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
     for name in (
         "phase_cron_impl.py",
         "hexide_cron_support.py",
@@ -862,12 +862,23 @@ def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
             if isinstance(node, ast.FunctionDef):
                 assert node.end_lineno - node.lineno + 1 <= 100, (name, node.name)
             if isinstance(node, ast.ImportFrom):
-                assert node.module != "atm_bd" and not (node.module or "").startswith(
-                    "atm_bd."
-                )
+                if node.module == "atm_bd":
+                    assert name == "hexide_assignment_store.py"
+                    assert {a.name for a in node.names} == {
+                        "bead",
+                        "layer",
+                        "stack",
+                        "encode_evidence",
+                    }
+                    assert all(a.asname is None for a in node.names)
+                else:
+                    assert not (node.module or "").startswith("atm_bd.")
+                assert node.module != "atm_bd_types._native"
             if isinstance(node, ast.Import):
                 assert all(
-                    a.name != "atm_bd" and not a.name.startswith("atm_bd.")
+                    a.name != "atm_bd"
+                    and not a.name.startswith("atm_bd.")
+                    and not a.name.startswith("atm_bd_types._")
                     for a in node.names
                 )
             if isinstance(node, ast.Call) and (
@@ -884,6 +895,7 @@ def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
                     assert node.args[0].value != "atm_bd" and not node.args[
                         0
                     ].value.startswith("atm_bd.")
+                    assert not node.args[0].value.startswith("atm_bd_types._")
 
 
 import yaml

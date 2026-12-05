@@ -4,7 +4,7 @@ from importlib import import_module
 import uuid
 
 from atm_bd_types import ErrorId, PatchKind, Refusal, Stage, Status
-from atm_bd_types._native import _bead, _layer, _stack, encode_evidence
+from atm_bd import bead, layer, stack, encode_evidence
 
 if __package__:
     from .hexide_cron_cache import _stage
@@ -58,15 +58,15 @@ class CacheStore:
                 f"blockers for {row['id']} are unknown; run `atm cron trigger --phase {self.phase}` and retry"
             )
         blocks_ids = blocks_index.get(row["id"], [])
-        stack = None
+        stack_value = None
         if stage == Stage.STACK:
-            stack = _stack(
+            stack_value = stack(
                 [
-                    _layer(x["branch"], x["head"], x["pr"], x.get("base") or None)
+                    layer(x["branch"], x["head"], x["pr"], x.get("base") or None)
                     for x in metadata.get("layers", [])
                 ]
             )
-        return _bead(
+        return bead(
             row["id"],
             status,
             stage,
@@ -78,7 +78,7 @@ class CacheStore:
             sprint=metadata.get("sprint_bead") or None,
             phase=metadata.get("phase_bead") or None,
             checked_bead=metadata.get("checked_bead"),
-            stack=stack,
+            stack=stack_value,
         )
 
     def refresh(self, bead_ids: list[str | None]):
