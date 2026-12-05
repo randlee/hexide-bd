@@ -60,6 +60,18 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel):
             "--python",
             str(python),
             atm_wheel,
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--offline",
+            "--no-deps",
+            "--python",
+            str(python),
             str(wheel),
         ],
         check=True,
@@ -77,8 +89,12 @@ import hexide_bd.task_close_hook
 
 for name in ('hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
     assert atm._module_path(name).is_file()
+from hexide_bd import PhaseProfile
+profile = PhaseProfile()
+assert [f.id for f in profile.validate(NS(plugin={}))] == ['missing-root', 'missing-lead']
+assert profile.validate(NS(plugin={'root': 'root', 'lead': 'lead'})) == []
 entry = NS(package='hexide_bd', class_name='PhaseProfile')
-config = NS(plugin=NS(profile=entry, settings={}), team='team', phase='p',
+config = NS(plugin=NS(profile=entry, settings={'root': 'root', 'lead': 'lead'}), team='team', phase='p',
             hooks=[NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
             cron=[NS(module='hexide_bd.phase_cron')])
 assert atm.validate_phase(config) is None

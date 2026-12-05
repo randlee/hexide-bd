@@ -21,15 +21,19 @@ timeout_ms = 2500
 
 [[cron]]
 name = "hexide-dispatch"
-expression = "0 */5 * * * *"
+expression = "*/30 * * * * *"
 module = "hexide_bd.phase_cron"
 stop = "atm cron end --phase example"
 
 [plugin]
 profile = "hexide_bd:PhaseProfile"
+root = "example-phase-bead"
+lead = "example-lead"
+integration_branch = "integration/example"
+retry_limit = "10 tries, 1 minute apart"
 ```
 
-Replace the example phase, team, schedule and stop command with the phase's values.
+Replace the example values with the phase’s values.
 
 ## What is read from beads
 
