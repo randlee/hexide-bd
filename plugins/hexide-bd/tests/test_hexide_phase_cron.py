@@ -243,9 +243,24 @@ class NativeCache:
             False,
         )
 
+    def drain(self, timeout, count):
+        assert (timeout, count) == (20, 25)
+
+    def unannounced_escalations(self):
+        return []
+
+    def sync(self, phase, timeout):
+        assert (phase, timeout) == ("p", 4)
+
     def list(self, phase):
         self.calls.append(phase)
         return {"rows": self.rows}
+
+    def get(self, bid):
+        return {
+            "row": next(view for view in self.rows if view["bead"]["id"] == bid),
+            "pending": 0,
+        }
 
     def write(self, bid, *args):
         if bid in self.fail:
@@ -293,6 +308,134 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
         lambda rows, config: {v["bead"]["id"]: True for v in rows},
     )
     return native, reads, reply
+
+
+def test_output_packing_preserves_unicode_and_bounds():
+    items = [{"kind": "error", "body": "é" * 10000} for _ in range(33)]
+    packed = cron._pack_output(items)
+    assert len(packed) <= 32
+    assert all(0 < len(item["body"].encode("utf-8")) <= 65536 for item in packed)
+    assert "".join(item["body"] for item in packed) == "\n\n".join(
+        item["body"] for item in items
+    )
+
+
+def test_output_too_large_fails_before_escalations_acknowledged(tmp_path, monkeypatch):
+    native = NativeCache([row("root", stage="phase")])
+    item = {"phase": "p", "bead": "x", "seq": 3, "last_error": "x" * (33 * 65536)}
+    native.unannounced_escalations = lambda: [item]
+    acknowledged = []
+    native.mark_announced = acknowledged.append
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    reply = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+        lambda *args: [] if args[1] == "task" else {"members": []},
+        lambda rows, config: {},
+    )
+    assert not acknowledged
+    assert "at most 32" in reply["cron-output"][0]["body"]
+
+
+def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatch):
+    native = NativeCache([row("root", stage="phase")])
+    calls = []
+    item = {"phase": "p", "bead": "x", "seq": 3, "last_error": "failure"}
+    native.drain = lambda timeout, count: calls.append("drain")
+    native.unannounced_escalations = lambda: [item]
+    native.sync = lambda phase, timeout: calls.append("sync")
+    native.mark_announced = lambda seq: calls.append(("ack", seq))
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    reply = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+        lambda *args: [] if args[1] == "task" else {"members": []},
+        lambda rows, config: {},
+    )
+    assert calls == ["drain", "sync", ("ack", 3)]
+    assert "failure" in reply["cron-output"][0]["body"]
+
+
+def test_stop_refuses_pending_closed_root(tmp_path, monkeypatch):
+    native = NativeCache([row("root", status="closed")])
+    native.get = lambda bid: {"row": native.rows[0], "pending": 1}
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    result = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.stop",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+    )
+    assert result == {"stop": False}
+
+
+def test_tick_refreshes_closed_bead_before_deciding(tmp_path, monkeypatch):
+    source = [row("root", stage="phase"), row("done", status="open", parent="root")]
+    native = NativeCache([])
+    native.rows = [
+        row("root", stage="phase"),
+        row("done", status="open", parent="root"),
+    ]
+    source[1]["bead"]["status"] = "closed"
+    calls = []
+
+    def sync(phase, timeout):
+        calls.append((phase, timeout))
+        native.rows = source
+
+    native.sync = sync
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    result = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.tick",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+        lambda *args: [] if args[1] == "task" else {"members": []},
+        lambda rows, config: {},
+    )
+    assert calls == [("p", 4)]
+    assert native.closed == ["root"]
+    assert result["result"] == "pass-through"
 
 
 def test_adapter_reads_one_cache_snapshot_and_closes_parents_before_releasing_work(

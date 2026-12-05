@@ -52,6 +52,40 @@ class Snapshot:
         self.native.close()
 
 
+def _escalation_output(item):
+    reason = item.get("last_error") or "journal write escalated"
+    error = (
+        "BEAD_RACED"
+        if reason.startswith("BD_CACHE.PRECONDITION:")
+        else "CACHE_UNAVAILABLE"
+    )
+    return {"kind": "error", "body": f"[cache] ({item['bead']}) {error}: {reason}"}
+
+
+def _pack_output(items):
+    """Preserve report text while meeting ATM's 32-item, 65536-byte limits."""
+    if len(items) <= 32 and all(
+        0 < len(item["body"].encode("utf-8")) <= 65536 for item in items
+    ):
+        return items
+    result = []
+    for kind in ("message", "error"):
+        remaining = "\n\n".join(
+            item["body"] for item in items if item["kind"] == kind
+        ).encode("utf-8")
+        while remaining:
+            body = remaining[:65536].decode("utf-8", errors="ignore")
+            if not body:
+                raise ValueError("Fix empty cron output and retry.")
+            result.append({"kind": kind, "body": body})
+            remaining = remaining[len(body.encode("utf-8")) :]
+    if len(result) > 32:
+        raise ValueError(
+            "Reduce cron output to at most 32 messages of 65536 bytes, then retry."
+        )
+    return result
+
+
 def metadata(bead_id, rows):
     chain, seen = [], set()
     while bead_id in rows and bead_id not in seen:
@@ -339,6 +373,15 @@ def _run(
         cache = cache_factory(name)
         if isinstance(cache, Refusal):
             raise RuntimeError(cache.message())
+        escalations = []
+        store = None
+        if envelope["hook"] == "cron.stop":
+            cache.cache.sync(name, 4)
+        else:
+            store = cache
+            escalations = cache.journal_tick()
+            if isinstance(escalations, Refusal):
+                raise RuntimeError(escalations.message())
         cache.cache = Snapshot(cache.cache, name)
         rows = copy.deepcopy(cache.cache.reply["rows"])
         root = next(
@@ -347,9 +390,18 @@ def _run(
         if root is None:
             raise RuntimeError("phase root missing from cache snapshot")
         if envelope["hook"] == "cron.stop":
-            return {"stop": root["status"] == "closed"}
+            view = cache.cache.native.get(config["root"])
+            if view.get("pending", 0):
+                return {"stop": False}
+            return {"stop": view["row"]["bead"]["status"] == "closed"}
         if root["status"] == "closed":
-            return {"result": "pass-through"}
+            output = [_escalation_output(item) for item in escalations]
+            reply = {"result": "pass-through"}
+            if output:
+                reply["cron-output"] = _pack_output(output)
+            for item in escalations:
+                store.cache.native.mark_announced(item["seq"])
+            return reply
         beads = cache.list()
         if isinstance(beads, Refusal):
             raise RuntimeError(beads.message())
@@ -374,13 +426,16 @@ def _run(
         assignments, held = decide(
             rows, tasks, roles, gather_gates(rows, config), config, templates
         )
-        output = [{"kind": "error", "body": r.text} for r in reports]
+        output = [_escalation_output(item) for item in escalations]
+        output.extend({"kind": "error", "body": r.text} for r in reports)
         output.extend({"kind": "message", "body": text} for text in held)
         reply = {"result": "handled" if assignments else "pass-through"}
         if assignments:
             reply["atm-action"] = [action(a, envelope, config) for a in assignments]
         if output:
-            reply["cron-output"] = output
+            reply["cron-output"] = _pack_output(output)
+        for item in escalations:
+            store.cache.native.mark_announced(item["seq"])
         return reply
     except Exception as error:
         if envelope.get("hook") == "cron.stop":

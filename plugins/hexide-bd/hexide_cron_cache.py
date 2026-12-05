@@ -1,4 +1,4 @@
-"""Cache adapter copied from atm-bd 4385714; consumes existing snapshots, never refreshes."""
+"""Cache adapter copied from atm-bd 4385714; reads the snapshot refreshed by the cron."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -71,6 +71,46 @@ class Cache:
         if bead is not None:
             context["bead"] = bead
         return Refusal(error_id, **context)
+
+    def _resolve_obsolete_start(self, item):
+        """Settle only a stale start whose bead is already closed in bd."""
+        if (
+            item.get("op") != "update"
+            or item.get("args") != {"status": "in_progress"}
+            or (item.get("precondition") or {}).get("status") != "open"
+            or not str(item.get("last_error") or "").startswith(
+                "BD_CACHE.PRECONDITION:"
+            )
+        ):
+            return False
+        cache_error = import_module("bd_cache_rs").CacheError
+        try:
+            self.cache.refresh([item["bead"]], 4)
+            if self.cache.get(item["bead"])["row"]["bead"]["status"] != "closed":
+                return False
+            self.cache.resolve(
+                item["seq"], "start superseded by closed bead", item["actor"]
+            )
+            return True
+        except (cache_error, KeyError, TypeError, ValueError, OSError, RuntimeError):
+            return False
+
+    def journal_tick(self):
+        """Drain and refresh before collecting; defer escalation acknowledgement."""
+        try:
+            self.cache.drain(20, 25)
+            escalations = [
+                item
+                for item in self.cache.unannounced_escalations()
+                if item.get("phase") == self.phase
+                and not self._resolve_obsolete_start(item)
+            ]
+            self.cache.sync(self.phase, 4)
+            return escalations
+        except Exception as error:
+            return self._refusal(
+                self.phase, RuntimeError(f"journal drain or sync failed: {error}")
+            )
 
     def list(self) -> list[CachedBead] | Refusal:
         try:
