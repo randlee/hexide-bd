@@ -32,7 +32,7 @@ For a missing CLI or PATH entry, read `../../references/installation-and-trouble
 
 Names and phase fields: `references/naming.md`; record lookup: `references/records.md`.
 
-1. Create the phase epic in beads. Phase plan `docs/plans/phase-<x>/plan.toml` names `lead` (task assigner), `architect`, `integration_branch`, `base` (default `develop`), `reduce` crates and targets, and review `ceiling` (default `aggressive`).
+1. Create the phase epic in beads. Phase plan `docs/plans/phase-<x>/plan.toml` names `phase-lead` (task assigner), `architect`, `integration_branch`, `base` (default `develop`), `reduce` crates and targets, and review `ceiling` (default `aggressive`).
 2. Create the plan branch and worktree off the trunk.
 3. Create the integration branch and worktree off the trunk or the branch the user names.
 4. Use sc-compose to render `.atm-bd/phase-<x>.toml` from `../../references/phase.toml.j2`; never hand-edit the generated file.
