@@ -13,7 +13,6 @@ flowchart TD
   wave_freeze["wave frozen; lead pours hexide-wave-end (not done by cron)"]
   wave_pour["formula creates hexide-wave-review and quality-wave-review in parallel; triage needs both"]
   prepare["prepare selected assignment: check stage, readiness and assignee transition; record phase_bead when absent (including review)"]
-  retry["unconfirmed assignments? select fresh or rotating retry, then at most 32 assignments per tick (atm action limit)"]
   emit["pack cron output within ATM limits; report escalations then mark announced"]
   phase["phase root open?"]
   close_pass["bottom-up close of parents whose children are all closed and with no open blockers (never leaves)"]
@@ -30,7 +29,7 @@ flowchart TD
   qa_roster["wave 1 or aggressive uses full repo roster; later normal/conservative uses related finding reviewers"]
   assign["assign<br/>atm task assign #lt;assignee#gt; --task-id #lt;bead#gt;"]
   deferred["pass-through: cache sync deferred; next tick retries"]
-  emitted["handled if assignments, otherwise pass-through: packed cron-output and selected assignments; record attempt and retry state"]
+  emitted["handled if assignments, otherwise pass-through: packed cron-output and up to 32 assignments"]
   error["pass-through: cron-output error"]
   hold["hold: report to lead"]
   refused_identity["pass-through: REQUEST_INVALID: caller.identity is required (stderr)"]
@@ -50,11 +49,8 @@ flowchart TD
   stop_check -->|"no pending and root open, or read fails"| stop_false
   wave_freeze -->|"pour wave, mode, reduce, base_commit, frozen_commit, report_bead, reviewer, qa-role quality and architect"| wave_pour
   wave_pour -->|"next cron reads the poured beads; triage stays blocked until both review and QA close"| identity
-  prepare -->|"prepared"| retry
-  prepare -->|"preparation refuses; warn and dispatch"| retry
-  retry -->|"fresh assignments proceed"| emit
-  retry -->|"attempt not confirmed; report and hold for this tick"| emit
-  retry -->|"retry one held assignment in bead-id rotation"| emit
+  prepare -->|"prepared"| emit
+  prepare -->|"preparation refuses; warn and dispatch"| emit
   emit -->|"packed successfully; acknowledge escalations"| emitted
   emit -->|"packing exceeds limits; leave escalations unannounced"| error
   phase -->|"root missing, or cache/ATM read fails"| error

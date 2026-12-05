@@ -527,75 +527,6 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick", members=None):
     return native, reads, reply
 
 
-def test_retry_rotation_waits_for_report_and_clears_confirmed():
-    from hexide_assignment_retry import _assignment_retry_actions
-    from atm_bd_types import Assign, AssignVars
-
-    actions = [
-        Assign(bid, "dev", bid, "template", AssignVars(bid, "p", "hexide"))
-        for bid in ("a", "b")
-    ]
-    first, retries, held, selected = _assignment_retry_actions(
-        actions, set(), set(), None
-    )
-    assert [a.bead_id for a in first] == ["a", "b"]
-    assert edge_by_id("retry.fresh")["to"] == "emit"
-    report, retries, held, selected = _assignment_retry_actions(
-        actions, {"a", "b"}, set(), None
-    )
-    assert report == [] and held == {"a", "b"} and retries == held
-    assert edge_by_id("retry.report")["to"] == "emit"
-    one, retries, held, selected = _assignment_retry_actions(
-        actions, set(), retries, None
-    )
-    assert [a.bead_id for a in one] == ["a"] and selected == "a"
-    two, retries, held, selected = _assignment_retry_actions(
-        actions, set(), retries, "a"
-    )
-    assert [a.bead_id for a in two] == ["b"] and selected == "b"
-    assert edge_by_id("retry.rotate")["to"] == "emit"
-    _, retries, _, _ = _assignment_retry_actions([], {"a"}, retries, "b")
-    assert not retries
-
-
-def test_tick_reports_unconfirmed_before_retrying(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / ".atm-bd").mkdir()
-    (tmp_path / ".atm-bd/phase-p.toml").write_text(
-        'root = "root"\nphase-lead = "lead"\n'
-    )
-    from hexide_cron_cache import Cache
-
-    rows = [row("root", stage="phase"), row("work")]
-    envelope = {
-        "phase": "p",
-        "team": "t",
-        "hook": "cron.tick",
-        "caller": {"identity": "lead"},
-    }
-
-    def tick():
-        return cron.run(
-            envelope,
-            lambda _: Cache("p", NativeCache(rows)),
-            lambda *args: (
-                []
-                if args[1] == "task"
-                else {"members": [{"name": "dev", "agent_type": "dev"}]}
-            ),
-        )
-
-    first = tick()
-    assert first["atm-action"][0]["request"]["task_id"] == "work"
-    second = tick()
-    assert (
-        second["result"] == "pass-through"
-        and "not confirmed" in second["cron-output"][0]["body"]
-    )
-    third = tick()
-    assert third["atm-action"][0]["request"]["task_id"] == "work"
-
-
 def test_tick_performs_real_assignment_preparation(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from hexide_cron_cache import Cache
@@ -716,7 +647,7 @@ def test_review_stage_is_decoded_and_prepared(tmp_path, monkeypatch):
     )
     assert ready == [{"id": "review", "to": "reviewer"}] and errors == []
     assert recorded == [(tmp_path, "review", "root")]
-    assert edge_by_id("prepare.ready")["to"] == "retry"
+    assert edge_by_id("prepare.ready")["to"] == "emit"
 
 
 def test_prepare_routes_review_through_shared_preparation(monkeypatch):
@@ -739,8 +670,8 @@ def test_prepare_routes_review_through_shared_preparation(monkeypatch):
     from atm_bd_types import Stage
 
     assert Stage.REVIEW in calls[1][4]
-    assert edge_by_id("prepare.ready")["to"] == "retry"
-    assert edge_by_id("prepare.refused")["to"] == "retry"
+    assert edge_by_id("prepare.ready")["to"] == "emit"
+    assert edge_by_id("prepare.refused")["to"] == "emit"
 
 
 def test_output_packing_preserves_unicode_and_bounds():
@@ -1045,7 +976,6 @@ def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
         "phase_cron_impl.py",
         "hexide_cron_support.py",
         "hexide_cron_cache.py",
-        "hexide_assignment_retry.py",
         "hexide_qa_roster.py",
         "hexide_assignment_store.py",
         "hexide_prepare_assignment.py",
@@ -1230,21 +1160,6 @@ def test_assignment_template_map_and_render(stage, tmp_path):
         )
     else:
         assert "wave-lifecycle.md" in result.stdout
-
-
-def test_tick_selection_limits_actions_without_losing_deferred_fresh_work(
-    tmp_path, monkeypatch
-):
-    monkeypatch.chdir(tmp_path)
-    assignments = [
-        {"id": f"work-{n:02}", "to": "dev", "template": "dev.xml"} for n in range(40)
-    ]
-    selected, state = cron.select_attempts(assignments, "p")
-    assert selected == assignments[:32]
-    assert state[-1] == {item["id"] for item in selected}
-    confirmed = assignments[32:]
-    later, _ = cron.select_attempts(confirmed, "p")
-    assert later == confirmed  # Work beyond the ATM bound is still eligible next pass.
 
 
 def test_ready_fix_bead_dispatches_through_the_dev_assignment_template(
@@ -1626,3 +1541,22 @@ def test_ready_land_dispatches_to_lead_without_stack_or_ci():
     )
     assert not reports
     assert [(item["id"], item["to"]) for item in actions] == [("land", "lead")]
+
+
+def test_tick_limits_emitted_assignments_to_atm_limit(monkeypatch):
+    from types import SimpleNamespace
+
+    assignments = [
+        {"id": f"work-{n:02}", "to": "dev", "template": "dev.xml", "vars": {}}
+        for n in range(40)
+    ]
+    monkeypatch.setattr(cron, "template_map", lambda: {})
+    monkeypatch.setattr(cron, "decide", lambda *args: (assignments, []))
+    monkeypatch.setattr(cron, "prepare_assignments", lambda items, *args: (items, []))
+    monkeypatch.setattr(cron, "action", lambda item, *args: item)
+    store = SimpleNamespace(
+        cache=SimpleNamespace(native=SimpleNamespace(mark_announced=lambda *args: None))
+    )
+    reply = cron.finish_tick([], [], {}, {}, {}, [], [], store)
+    assert reply["result"] == "handled"
+    assert reply["atm-action"] == assignments[:32]
