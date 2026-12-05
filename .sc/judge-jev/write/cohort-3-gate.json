@@ -1,0 +1,626 @@
+{
+  "data": {
+    "failed": 1,
+    "passed": 2,
+    "records": [
+      {
+        "answers": [
+          {
+            "asked": 3,
+            "choice": "named with reasons rejected",
+            "confidences": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "criterion": "Names alternatives and why each was rejected.",
+            "gating": true,
+            "median": 1.0,
+            "question": "alternatives",
+            "runner_up": null,
+            "runs": [
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              },
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              },
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              }
+            ],
+            "statement": null
+          },
+          {
+            "asked": 3,
+            "choice": "positive and negative",
+            "confidences": [
+              1.0,
+              0.97,
+              1.0
+            ],
+            "criterion": "Names benefits and costs.",
+            "gating": true,
+            "median": 1.0,
+            "question": "consequences",
+            "runner_up": null,
+            "runs": [
+              {
+                "choice": "positive and negative",
+                "confidence": 1.0,
+                "criterion": "Names benefits and costs.",
+                "runner_up": null
+              },
+              {
+                "choice": "positive and negative",
+                "confidence": 0.97,
+                "criterion": "Names benefits and costs.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "Names no consequence. Fix: add benefits and costs.",
+                  "probability": 0.02
+                }
+              },
+              {
+                "choice": "positive and negative",
+                "confidence": 1.0,
+                "criterion": "Names benefits and costs.",
+                "runner_up": null
+              }
+            ],
+            "statement": null
+          },
+          {
+            "asked": 3,
+            "choice": "problem and forces",
+            "confidences": [
+              0.96,
+              0.96,
+              0.96
+            ],
+            "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+            "gating": true,
+            "median": 0.96,
+            "question": "context",
+            "runner_up": {
+              "choice": "missing",
+              "criterion": "No context in substance. Fix: add the problem and its forces.",
+              "probability": 0.03
+            },
+            "runs": [
+              {
+                "choice": "problem and forces",
+                "confidence": 0.96,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.03
+                }
+              },
+              {
+                "choice": "problem and forces",
+                "confidence": 0.96,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.03
+                }
+              },
+              {
+                "choice": "problem and forces",
+                "confidence": 0.96,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.03
+                }
+              }
+            ],
+            "statement": null
+          }
+        ],
+        "comparable": true,
+        "id": "ADR-HXB-0003",
+        "kind": "adr",
+        "low": [],
+        "lowest": {
+          "asked": 3,
+          "choice": "problem and forces",
+          "confidences": [
+            0.96,
+            0.96,
+            0.96
+          ],
+          "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+          "gating": true,
+          "median": 0.96,
+          "question": "context",
+          "runner_up": {
+            "choice": "missing",
+            "criterion": "No context in substance. Fix: add the problem and its forces.",
+            "probability": 0.03
+          },
+          "runs": [
+            {
+              "choice": "problem and forces",
+              "confidence": 0.96,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.03
+              }
+            },
+            {
+              "choice": "problem and forces",
+              "confidence": 0.96,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.03
+              }
+            },
+            {
+              "choice": "problem and forces",
+              "confidence": 0.96,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.03
+              }
+            }
+          ],
+          "statement": null
+        },
+        "pass": true,
+        "verdicts": [
+          "yes",
+          "yes",
+          "yes"
+        ]
+      },
+      {
+        "answers": [
+          {
+            "asked": 3,
+            "choice": "named with reasons rejected",
+            "confidences": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "criterion": "Names alternatives and why each was rejected.",
+            "gating": true,
+            "median": 1.0,
+            "question": "alternatives",
+            "runner_up": null,
+            "runs": [
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              },
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              },
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              }
+            ],
+            "statement": null
+          },
+          {
+            "asked": 3,
+            "choice": "positive and negative",
+            "confidences": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "criterion": "Names benefits and costs.",
+            "gating": true,
+            "median": 1.0,
+            "question": "consequences",
+            "runner_up": null,
+            "runs": [
+              {
+                "choice": "positive and negative",
+                "confidence": 1.0,
+                "criterion": "Names benefits and costs.",
+                "runner_up": null
+              },
+              {
+                "choice": "positive and negative",
+                "confidence": 1.0,
+                "criterion": "Names benefits and costs.",
+                "runner_up": null
+              },
+              {
+                "choice": "positive and negative",
+                "confidence": 1.0,
+                "criterion": "Names benefits and costs.",
+                "runner_up": null
+              }
+            ],
+            "statement": null
+          },
+          {
+            "asked": 3,
+            "choice": "problem and forces",
+            "confidences": [
+              0.16,
+              0.2,
+              0.19
+            ],
+            "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+            "gating": true,
+            "median": 0.19,
+            "question": "context",
+            "runner_up": {
+              "choice": "missing",
+              "criterion": "No context in substance. Fix: add the problem and its forces.",
+              "probability": 0.39
+            },
+            "runs": [
+              {
+                "choice": "problem and forces",
+                "confidence": 0.16,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.42
+                }
+              },
+              {
+                "choice": "problem and forces",
+                "confidence": 0.2,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.38
+                }
+              },
+              {
+                "choice": "problem and forces",
+                "confidence": 0.19,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.39
+                }
+              }
+            ],
+            "statement": null
+          }
+        ],
+        "comparable": true,
+        "id": "ADR-HXB-0004",
+        "kind": "adr",
+        "low": [
+          {
+            "asked": 3,
+            "choice": "problem and forces",
+            "confidences": [
+              0.16,
+              0.2,
+              0.19
+            ],
+            "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+            "gating": true,
+            "median": 0.19,
+            "question": "context",
+            "runner_up": {
+              "choice": "missing",
+              "criterion": "No context in substance. Fix: add the problem and its forces.",
+              "probability": 0.39
+            },
+            "runs": [
+              {
+                "choice": "problem and forces",
+                "confidence": 0.16,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.42
+                }
+              },
+              {
+                "choice": "problem and forces",
+                "confidence": 0.2,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.38
+                }
+              },
+              {
+                "choice": "problem and forces",
+                "confidence": 0.19,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.39
+                }
+              }
+            ],
+            "statement": null
+          }
+        ],
+        "lowest": {
+          "asked": 3,
+          "choice": "problem and forces",
+          "confidences": [
+            0.16,
+            0.2,
+            0.19
+          ],
+          "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+          "gating": true,
+          "median": 0.19,
+          "question": "context",
+          "runner_up": {
+            "choice": "missing",
+            "criterion": "No context in substance. Fix: add the problem and its forces.",
+            "probability": 0.39
+          },
+          "runs": [
+            {
+              "choice": "problem and forces",
+              "confidence": 0.16,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.42
+              }
+            },
+            {
+              "choice": "problem and forces",
+              "confidence": 0.2,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.38
+              }
+            },
+            {
+              "choice": "problem and forces",
+              "confidence": 0.19,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.39
+              }
+            }
+          ],
+          "statement": null
+        },
+        "pass": false,
+        "verdicts": [
+          "yes",
+          "yes",
+          "yes"
+        ]
+      },
+      {
+        "answers": [
+          {
+            "asked": 3,
+            "choice": "named with reasons rejected",
+            "confidences": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "criterion": "Names alternatives and why each was rejected.",
+            "gating": true,
+            "median": 1.0,
+            "question": "alternatives",
+            "runner_up": null,
+            "runs": [
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              },
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              },
+              {
+                "choice": "named with reasons rejected",
+                "confidence": 1.0,
+                "criterion": "Names alternatives and why each was rejected.",
+                "runner_up": null
+              }
+            ],
+            "statement": null
+          },
+          {
+            "asked": 3,
+            "choice": "positive and negative",
+            "confidences": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "criterion": "Names benefits and costs.",
+            "gating": true,
+            "median": 1.0,
+            "question": "consequences",
+            "runner_up": null,
+            "runs": [
+              {
+                "choice": "positive and negative",
+                "confidence": 1.0,
+                "criterion": "Names benefits and costs.",
+                "runner_up": null
+              },
+              {
+                "choice": "positive and negative",
+                "confidence": 1.0,
+                "criterion": "Names benefits and costs.",
+                "runner_up": null
+              },
+              {
+                "choice": "positive and negative",
+                "confidence": 1.0,
+                "criterion": "Names benefits and costs.",
+                "runner_up": null
+              }
+            ],
+            "statement": null
+          },
+          {
+            "asked": 3,
+            "choice": "problem and forces",
+            "confidences": [
+              0.82,
+              0.8,
+              0.79
+            ],
+            "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+            "gating": true,
+            "median": 0.8,
+            "question": "context",
+            "runner_up": {
+              "choice": "missing",
+              "criterion": "No context in substance. Fix: add the problem and its forces.",
+              "probability": 0.07
+            },
+            "runs": [
+              {
+                "choice": "problem and forces",
+                "confidence": 0.82,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.07
+                }
+              },
+              {
+                "choice": "problem and forces",
+                "confidence": 0.8,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.07
+                }
+              },
+              {
+                "choice": "problem and forces",
+                "confidence": 0.79,
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "runner_up": {
+                  "choice": "missing",
+                  "criterion": "No context in substance. Fix: add the problem and its forces.",
+                  "probability": 0.08
+                }
+              }
+            ],
+            "statement": null
+          }
+        ],
+        "comparable": true,
+        "id": "ADR-HXB-0005",
+        "kind": "adr",
+        "low": [],
+        "lowest": {
+          "asked": 3,
+          "choice": "problem and forces",
+          "confidences": [
+            0.82,
+            0.8,
+            0.79
+          ],
+          "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+          "gating": true,
+          "median": 0.8,
+          "question": "context",
+          "runner_up": {
+            "choice": "missing",
+            "criterion": "No context in substance. Fix: add the problem and its forces.",
+            "probability": 0.07
+          },
+          "runs": [
+            {
+              "choice": "problem and forces",
+              "confidence": 0.82,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.07
+              }
+            },
+            {
+              "choice": "problem and forces",
+              "confidence": 0.8,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.07
+              }
+            },
+            {
+              "choice": "problem and forces",
+              "confidence": 0.79,
+              "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+              "runner_up": {
+                "choice": "missing",
+                "criterion": "No context in substance. Fix: add the problem and its forces.",
+                "probability": 0.08
+              }
+            }
+          ],
+          "statement": null
+        },
+        "pass": true,
+        "verdicts": [
+          "yes",
+          "yes",
+          "yes"
+        ]
+      }
+    ],
+    "runs": 3,
+    "threshold": 0.6
+  },
+  "error": null,
+  "success": true
+}

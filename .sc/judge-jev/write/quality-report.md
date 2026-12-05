@@ -1,0 +1,67 @@
+# Diagram ADR quality evidence
+
+Raptor template/source:8ce2be8363318be2f7c2e2b79d1f646399cab2fd; final import with hot-path-touch edbf80f8f7b24dda3edfe1244c65f5ab113a2413. Diagram design source:post-hxd-ajm.50 @6353487, merged in e19ef18. GateT=0.6 unchanged. Each candidate had three identical live runs; no answers were supplied locally.
+
+|Record|Tenets|Candidates measured/passed|Kept|Lowest median|
+|---|---:|---:|---|---:|
+|ADR-HXB-0003|6|3/1|writer-c3|0.96|
+|ADR-HXB-0004|5|3/1|writer-c2|0.83|
+|ADR-HXB-0005|7|3/3|writer-c3, final diagram rerun|0.82|
+
+Each tenets writer confirmed the selected text requires all its tenets and nothing else. All source-number/code-span/id guards pass. Definitions copy writer-supplied source meanings without rewording. The Mermaid is generated data, inserted after candidate writing; it was never redrawn.
+
+## Rejected candidates: Jev reasons
+
+### ADR-HXB-0003, candidate1
+Verdicts: ['yes', 'yes', 'yes'].
+Gate `context` choice `problem and forces`, median0.43; criterion: Names the problem and the forces or constraints that shaped the decision..
+- Run1: {"choice": "problem and forces", "confidence": 0.38, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.29}}
+- Run2: {"choice": "problem and forces", "confidence": 0.43, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.21}}
+- Run3: {"choice": "problem and forces", "confidence": 0.44, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.25}}
+- Diagnostic: {"id": "d_ctx_gap", "text": "`item.text` is one architecture decision record as JSON. What is the context section most missing?", "choice": "problem", "criterion": "A statement of the problem being decided.", "confidence": 0.49, "probabilities": {"forces": 0.2, "mixed": 0.19, "nothing": 0.01, "problem": 0.59, "scope": 0.01}, "runner_up": {"choice": "forces", "probability": 0.2, "criterion": "The forces or constraints pulling against each other."}}
+- Diagnostic: {"id": "d_alt_gap", "text": "`item.text` is one architecture decision record as JSON. What is the alternatives section most missing?", "choice": "alternatives", "criterion": "Real alternatives (only straw men or none are listed).", "confidence": 0.41, "probabilities": {"alternatives": 0.56, "link": 0.06, "nothing": 0.33, "reasons": 0.05}, "runner_up": {"choice": "nothing", "probability": 0.33, "criterion": "Each alternative is named with why it was rejected."}}
+- Diagnostic: {"id": "d_cons_gap", "text": "`item.text` is one architecture decision record as JSON. What is the consequences section most missing?", "choice": "nothing", "criterion": "It names positive and negative consequences.", "confidence": 0.77, "probabilities": {"concrete": 0.11, "negative": 0.01, "nothing": 0.82, "positive": 0.04, "separation": 0.02}, "runner_up": {"choice": "concrete", "probability": 0.11, "criterion": "Concrete effects (it is abstract or restates the decision)."}}
+- Diagnostic: {"id": "d_cons_weak", "text": "`item.text` is one architecture decision record as JSON. Which consequence statement is weakest?", "choice": "restates", "criterion": "One restates the decision instead of an effect.", "confidence": 0.3, "probabilities": {"none": 0.43, "restates": 0.44, "speculative": 0.0, "unowned": 0.13, "vague": 0.0}, "runner_up": {"choice": "none", "probability": 0.43, "criterion": "All are clear."}}
+
+### ADR-HXB-0004, candidate1
+Verdicts: ['yes', 'yes', 'yes'].
+Gate `context` choice `problem and forces`, median0.55; criterion: Names the problem and the forces or constraints that shaped the decision..
+- Run1: {"choice": "problem and forces", "confidence": 0.61, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.21}}
+- Run2: {"choice": "problem and forces", "confidence": 0.55, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.25}}
+- Run3: {"choice": "problem and forces", "confidence": 0.49, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.29}}
+- Diagnostic: {"id": "d_ctx_gap", "text": "`item.text` is one architecture decision record as JSON. What is the context section most missing?", "choice": "problem", "criterion": "A statement of the problem being decided.", "confidence": 0.44, "probabilities": {"forces": 0.23, "mixed": 0.17, "nothing": 0.03, "problem": 0.55, "scope": 0.02}, "runner_up": {"choice": "forces", "probability": 0.23, "criterion": "The forces or constraints pulling against each other."}}
+- Diagnostic: {"id": "d_alt_gap", "text": "`item.text` is one architecture decision record as JSON. What is the alternatives section most missing?", "choice": "alternatives", "criterion": "Real alternatives (only straw men or none are listed).", "confidence": 0.55, "probabilities": {"alternatives": 0.66, "link": 0.07, "nothing": 0.21, "reasons": 0.06}, "runner_up": {"choice": "nothing", "probability": 0.21, "criterion": "Each alternative is named with why it was rejected."}}
+- Diagnostic: {"id": "d_cons_gap", "text": "`item.text` is one architecture decision record as JSON. What is the consequences section most missing?", "choice": "nothing", "criterion": "It names positive and negative consequences.", "confidence": 0.37, "probabilities": {"concrete": 0.45, "negative": 0.02, "nothing": 0.5, "positive": 0.02, "separation": 0.01}, "runner_up": {"choice": "concrete", "probability": 0.45, "criterion": "Concrete effects (it is abstract or restates the decision)."}}
+- Diagnostic: {"id": "d_cons_weak", "text": "`item.text` is one architecture decision record as JSON. Which consequence statement is weakest?", "choice": "restates", "criterion": "One restates the decision instead of an effect.", "confidence": 0.44, "probabilities": {"none": 0.29, "restates": 0.55, "speculative": 0.0, "unowned": 0.15, "vague": 0.01}, "runner_up": {"choice": "none", "probability": 0.29, "criterion": "All are clear."}}
+
+### ADR-HXB-0003, candidate2
+Verdicts: ['yes', 'yes', 'yes'].
+Gate `context` choice `problem and forces`, median0.58; criterion: Names the problem and the forces or constraints that shaped the decision..
+- Run1: {"choice": "problem and forces", "confidence": 0.58, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.2}}
+- Run2: {"choice": "problem and forces", "confidence": 0.49, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.23}}
+- Run3: {"choice": "problem and forces", "confidence": 0.61, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.18}}
+- Diagnostic: {"id": "d_ctx_gap", "text": "`item.text` is one architecture decision record as JSON. What is the context section most missing?", "choice": "problem", "criterion": "A statement of the problem being decided.", "confidence": 0.54, "probabilities": {"forces": 0.25, "mixed": 0.1, "nothing": 0.01, "problem": 0.63, "scope": 0.01}, "runner_up": {"choice": "forces", "probability": 0.25, "criterion": "The forces or constraints pulling against each other."}}
+- Diagnostic: {"id": "d_alt_gap", "text": "`item.text` is one architecture decision record as JSON. What is the alternatives section most missing?", "choice": "alternatives", "criterion": "Real alternatives (only straw men or none are listed).", "confidence": 0.61, "probabilities": {"alternatives": 0.71, "link": 0.05, "nothing": 0.22, "reasons": 0.02}, "runner_up": {"choice": "nothing", "probability": 0.22, "criterion": "Each alternative is named with why it was rejected."}}
+- Diagnostic: {"id": "d_cons_gap", "text": "`item.text` is one architecture decision record as JSON. What is the consequences section most missing?", "choice": "nothing", "criterion": "It names positive and negative consequences.", "confidence": 0.8, "probabilities": {"concrete": 0.13, "negative": 0.01, "nothing": 0.84, "positive": 0.01, "separation": 0.01}, "runner_up": {"choice": "concrete", "probability": 0.13, "criterion": "Concrete effects (it is abstract or restates the decision)."}}
+- Diagnostic: {"id": "d_cons_weak", "text": "`item.text` is one architecture decision record as JSON. Which consequence statement is weakest?", "choice": "restates", "criterion": "One restates the decision instead of an effect.", "confidence": 0.26, "probabilities": {"none": 0.39, "restates": 0.41, "speculative": 0.01, "unowned": 0.17, "vague": 0.02}, "runner_up": {"choice": "none", "probability": 0.39, "criterion": "All are clear."}}
+
+### ADR-HXB-0004, candidate3
+Verdicts: ['yes', 'yes', 'yes'].
+Gate `context` choice `problem and forces`, median0.19; criterion: Names the problem and the forces or constraints that shaped the decision..
+- Run1: {"choice": "problem and forces", "confidence": 0.16, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.42}}
+- Run2: {"choice": "problem and forces", "confidence": 0.2, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.38}}
+- Run3: {"choice": "problem and forces", "confidence": 0.19, "criterion": "Names the problem and the forces or constraints that shaped the decision.", "runner_up": {"choice": "missing", "criterion": "No context in substance. Fix: add the problem and its forces.", "probability": 0.39}}
+- Diagnostic: {"id": "d_ctx_gap", "text": "`item.text` is one architecture decision record as JSON. What is the context section most missing?", "choice": "problem", "criterion": "A statement of the problem being decided.", "confidence": 0.61, "probabilities": {"forces": 0.12, "mixed": 0.17, "nothing": 0.01, "problem": 0.69, "scope": 0.01}, "runner_up": {"choice": "mixed", "probability": 0.17, "criterion": "It mixes context with the decision itself."}}
+- Diagnostic: {"id": "d_alt_gap", "text": "`item.text` is one architecture decision record as JSON. What is the alternatives section most missing?", "choice": "alternatives", "criterion": "Real alternatives (only straw men or none are listed).", "confidence": 0.55, "probabilities": {"alternatives": 0.66, "link": 0.06, "nothing": 0.25, "reasons": 0.03}, "runner_up": {"choice": "nothing", "probability": 0.25, "criterion": "Each alternative is named with why it was rejected."}}
+- Diagnostic: {"id": "d_cons_gap", "text": "`item.text` is one architecture decision record as JSON. What is the consequences section most missing?", "choice": "nothing", "criterion": "It names positive and negative consequences.", "confidence": 0.42, "probabilities": {"concrete": 0.42, "negative": 0.02, "nothing": 0.54, "positive": 0.01, "separation": 0.01}, "runner_up": {"choice": "concrete", "probability": 0.42, "criterion": "Concrete effects (it is abstract or restates the decision)."}}
+- Diagnostic: {"id": "d_cons_weak", "text": "`item.text` is one architecture decision record as JSON. Which consequence statement is weakest?", "choice": "restates", "criterion": "One restates the decision instead of an effect.", "confidence": 0.34, "probabilities": {"none": 0.36, "restates": 0.47, "speculative": 0.01, "unowned": 0.15, "vague": 0.01}, "runner_up": {"choice": "none", "probability": 0.36, "criterion": "All are clear."}}
+
+## Validation
+
+- Raptor import:12 records,0 diagnostics.
+- Mermaid parser: all three embedded flowcharts parse.
+- Actual YAML ->render.sh ->ADR block equality; deliberate stale ADR fails check, regeneration restores exact bytes and authored sections.
+-195 tests pass,1 skip, using atm-bd07cd8d9315b71222e56ce8b912f69b1f04b27ff7 (the CI source pin), not the canceled assignment-service branch.
+- Runtime Python budget unchanged: only build-time tooling/ADR data is added.
+
+The first repo_import.py snapshot was not accepted by judge-jev because it omits legacy diagnostics metadata. The supported extract.py output from the same hot-path-touch checkout was used instead; initial INPUT.MALFORMED result is retained as cohort-1-input-error.json. No failed call was treated as a verdict.

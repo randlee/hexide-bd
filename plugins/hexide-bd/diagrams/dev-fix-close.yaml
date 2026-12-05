@@ -1,3 +1,4 @@
+adr: ADR-HXB-0004
 # task.close, dev/fix beads: the LOCKED design (Rand 14:52, 2 Dec 2026), as data.
 # hexide-bd's OWN task.close hook (MVP #6); this file is its single source of truth (MVP #7).
 # The diagram (flow.md.j2) and the tests read this file. QA close passes through.

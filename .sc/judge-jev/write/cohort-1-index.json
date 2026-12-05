@@ -1,0 +1,1016 @@
+{
+  "decisions": [
+    {
+      "alternatives": {
+        "groups": [
+          {
+            "cons": [],
+            "description": "Put a link to `plugins/hexide-bd/diagrams/task-start.md` in the Decision.",
+            "name": "Link to the rendered diagram",
+            "pros": [],
+            "why_rejected": "A link alone leaves the Decision without the generated Mermaid readers need there."
+          }
+        ],
+        "text": ""
+      },
+      "consequences": {
+        "negative": [
+          "A change to the source diagram that changes the Mermaid requires regenerating the embedded copy."
+        ],
+        "neutral": [],
+        "positive": [
+          "Readers can inspect the generated hook decision directly in its ADR."
+        ],
+        "text": ""
+      },
+      "context": {
+        "background": "",
+        "problem_statement": "",
+        "text": "Readers need the decision diagram for the `task.start` hook in its architecture record. The diagram must come from the version of `plugins/hexide-bd/diagrams/task-start.yaml` after `hxd-ajm.50`. CI must check that the Mermaid in `ADR-HXB-0003` equals the Mermaid in `plugins/hexide-bd/diagrams/task-start.md` byte for byte."
+      },
+      "created": "2026-12-05",
+      "decision": {
+        "chosen_approach": "",
+        "key_principles": [],
+        "text": "Use `ADR-HXB-0003` as the dedicated `raptor`-template ADR for the `task.start` hook. Use `plugins/hexide-bd/diagrams/task-start.yaml` as the single source of its decision diagram. Embed the generated Mermaid in this Decision. `render.sh` regenerates the embedded Mermaid from `plugins/hexide-bd/diagrams/task-start.yaml`.\n\n<!-- BEGIN GENERATED MERMAID -->\n<!-- Awaiting post-hxd-ajm.50 YAML. -->\n<!-- END GENERATED MERMAID -->"
+      },
+      "decision_date": "2026-12-05",
+      "id": "ADR-HXB-0003",
+      "impact_analysis": {
+        "affected_components": "",
+        "maintainability_impact": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "text": ""
+      },
+      "implementation": {
+        "code_examples": "",
+        "integration_points": [],
+        "key_components": [],
+        "text": ""
+      },
+      "last_updated": "2026-12-05",
+      "owner": "Rand Lee",
+      "rationale": {
+        "benefits": [],
+        "text": "Rendering both copies from the same diagram data lets a reader follow the hook in the ADR and lets CI check the exact bytes against the rendered Markdown.",
+        "trade_offs": []
+      },
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "",
+        "work_items": []
+      },
+      "status": "Draft",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "task.start hook decision diagram",
+      "version": "0.1.0"
+    },
+    {
+      "alternatives": {
+        "groups": [
+          {
+            "cons": [],
+            "description": "Put a link to the YAML in place of the decision diagram.",
+            "name": "Link to the YAML",
+            "pros": [],
+            "why_rejected": "A link would leave ADR-HXB-0004 without the required embedded Mermaid."
+          }
+        ],
+        "text": ""
+      },
+      "consequences": {
+        "negative": [
+          "When a YAML change alters the diagram, the embedded Mermaid requires regeneration."
+        ],
+        "neutral": [],
+        "positive": [
+          "A reader can follow the dev/fix task.close decision in ADR-HXB-0004."
+        ],
+        "text": ""
+      },
+      "context": {
+        "background": "",
+        "problem_statement": "",
+        "text": "Which diagram should record the dev/fix task.close decision? ADR-HXB-0004 must use the version of `plugins/hexide-bd/diagrams/dev-fix-close.yaml` after `hxd-ajm.50`. CI checks that the embedded Mermaid is byte-equal to the Mermaid that `render.sh` produces from that file."
+      },
+      "created": "2026-12-05",
+      "decision": {
+        "chosen_approach": "",
+        "key_principles": [],
+        "text": "The decision of ADR-HXB-0004 is the generated Mermaid for the dev/fix task.close hook, embedded below. Its single source is `plugins/hexide-bd/diagrams/dev-fix-close.yaml`. Running `render.sh` regenerates the Mermaid in ADR-HXB-0004 from that file.\n\n<!-- BEGIN GENERATED MERMAID -->\n<!-- Awaiting post-hxd-ajm.50 YAML. -->\n<!-- END GENERATED MERMAID -->"
+      },
+      "decision_date": "2026-12-05",
+      "id": "ADR-HXB-0004",
+      "impact_analysis": {
+        "affected_components": "",
+        "maintainability_impact": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "text": ""
+      },
+      "implementation": {
+        "code_examples": "",
+        "integration_points": [],
+        "key_components": [],
+        "text": ""
+      },
+      "last_updated": "2026-12-05",
+      "owner": "Rand Lee",
+      "rationale": {
+        "benefits": [],
+        "text": "Generating the embedded Mermaid from the YAML avoids maintaining a second copy by hand.",
+        "trade_offs": []
+      },
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "",
+        "work_items": []
+      },
+      "status": "Draft",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Dev/fix task.close decision diagram",
+      "version": "0.1.0"
+    },
+    {
+      "alternatives": {
+        "groups": [
+          {
+            "cons": [],
+            "description": "Copy the phase cron diagram into the record and maintain the copy by hand.",
+            "name": "Maintain the ADR diagram by hand",
+            "pros": [],
+            "why_rejected": "Separate edits could leave readers with a diagram that differs from the source."
+          }
+        ],
+        "text": ""
+      },
+      "consequences": {
+        "negative": [
+          "A change to the source that changes the diagram requires regenerating the embedded Mermaid."
+        ],
+        "neutral": [],
+        "positive": [
+          "Readers can see the phase cron diagram in its decision record."
+        ],
+        "text": ""
+      },
+      "context": {
+        "background": "",
+        "problem_statement": "",
+        "text": "The phase cron needs a record of its decision diagram that stays in step with the source. ADR-HXB-0005 uses the raptor template. The source diagram must reflect the state after hxd-ajm.50. CI checks that the embedded Mermaid in ADR-HXB-0005 is byte-equal to the Mermaid that render.sh renders from plugins/hexide-bd/diagrams/phase-cron.yaml."
+      },
+      "created": "2026-12-05",
+      "decision": {
+        "chosen_approach": "",
+        "key_principles": [],
+        "text": "ADR-HXB-0005 is the sole ADR dedicated to the phase cron. The diagram\u2019s sole source is plugins/hexide-bd/diagrams/phase-cron.yaml. From that file, render.sh regenerates the Mermaid embedded below. That diagram is the decision.\n\n<!-- BEGIN GENERATED MERMAID -->\n<!-- Awaiting post-hxd-ajm.50 YAML. -->\n<!-- END GENERATED MERMAID -->"
+      },
+      "decision_date": "2026-12-05",
+      "id": "ADR-HXB-0005",
+      "impact_analysis": {
+        "affected_components": "",
+        "maintainability_impact": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "text": ""
+      },
+      "implementation": {
+        "code_examples": "",
+        "integration_points": [],
+        "key_components": [],
+        "text": ""
+      },
+      "last_updated": "2026-12-05",
+      "owner": "Rand Lee",
+      "rationale": {
+        "benefits": [],
+        "text": "Rendering the decision from the source keeps the phase cron transitions in one place.",
+        "trade_offs": []
+      },
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "",
+        "work_items": []
+      },
+      "status": "Draft",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Phase cron decision diagram",
+      "version": "0.1.0"
+    },
+    {
+      "alternatives": {
+        "groups": [
+          {
+            "cons": [
+              "The rounds needed differ by codebase; on a tight codebase only adversarial findings remain."
+            ],
+            "description": "End the loop after a set number of waves.",
+            "name": "Fixed round count",
+            "pros": [
+              "Predictable schedule."
+            ],
+            "why_rejected": "Rand Lee rejected it (19:02, Q8): when a wave is FINAL is decided with the lead, with no fixed round count."
+          },
+          {
+            "cons": [
+              "Churn findings count as progress or regress alike with real bugs."
+            ],
+            "description": "Treat the loop as converged when the number of all findings per wave falls.",
+            "name": "Converge on total finding count",
+            "pros": [
+              "Simple to count."
+            ],
+            "why_rejected": "Rand Lee (19:31): what matters is finding quality; churn must be squashed at triage, so only real-bug findings measure convergence."
+          }
+        ],
+        "text": ""
+      },
+      "consequences": {
+        "negative": [
+          "The end of the loop depends on the lead's judgement with hexide-arch; no rule ends it automatically.",
+          "Without numeric thresholds, convergence is a trend that arch-ai must verify by a data pull from sc-agent and sc-runtime, not a pass/fail check.",
+          "Each wave carries the cost of two reviews and a triage step.",
+          "A frozen wave cannot be patched, so even a blocking finding waits one wave."
+        ],
+        "neutral": [],
+        "positive": [
+          "Real-bug findings, not the raw finding count, measure progress, so churn does not count as work.",
+          "Code size falls toward a baseline, countering agent-made growth.",
+          "Every finding is traced to its fix in both directions and accounted for at phase end.",
+          "The `related` dependency links fix and finding without blocking either bead."
+        ],
+        "text": ""
+      },
+      "context": {
+        "background": "",
+        "problem_statement": "Decide how findings flow from one wave to the next, which wave ends the loop, and how to tell that the loop is converging.\n\nForces:\n\n- Parallel agents on one branch produce controlled chaos; without a control loop, bloat and churn accumulate.\n- QA turns up churn (findings that are not real bugs) as well as real bugs; counting all findings alike would reward churn.\n- On a tight codebase only adversarial findings remain, so the number of rounds needed differs from codebase to codebase.\n- Every finding must be accounted for at phase end, so each fix must be traceable to its finding and back.",
+        "text": "Agents grow a codebase by overspecifying and writing heavy implementations. Hexide is meant as an optimisation loop that counters this growth: swarm tasks on a minimal dependency graph, on one branch, run by parallel agents, with a control loop that removes bloat. A loop needs a rule for what happens to each wave's findings and a criterion for when it has converged."
+      },
+      "created": "2026-12-02",
+      "decision": {
+        "chosen_approach": "",
+        "key_principles": [
+          "A wave executes, then freezes: no further commits go to it. quality-mgr and the Hexide reviewer review the frozen head. QA drops ceremony findings; every non-ceremony finding is poured as a bead, and hexide-arch triages the findings.",
+          "Every accepted finding's fix is poured into wave n+1: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead (Rand 18:42, 3 Dec).",
+          "The cron has no wave filter: it dispatches any ready bead that passes the gate. At wave N freeze, cut and dispatch wave N+1 from the frozen head without waiting for wave-N review closure or CI; red wave-N CI becomes a wave-N+1 bead.",
+          "The next wave is poured while the current one runs, and new work drops into it.",
+          "The lead, with hexide-arch, labels the last planned wave FINAL; there is no fixed round count. FINAL takes new work; its findings open a fix-only wave, reviewed conservatively and repeated until a review accepts no findings; then the stack lands.",
+          "Each fix references its finding and each finding its fix, through a bd `related` dependency between the fix bead and the finding bead (`bd dep add <fix> <finding> -t related`). It does not block: only `blocks` edges gate `bd ready`.",
+          "At phase end, the quality-mgr post-mortem accounts for every finding and confirms it done (standard quality-mgr).",
+          "Convergence criterion: real-bug findings per wave fall wave over wave; churn findings are declined at triage; code size falls toward a baseline that cannot easily be optimised further. No numeric threshold is set."
+        ],
+        "text": "Each wave executes and then freezes; its findings are fixed in the next wave."
+      },
+      "decision_date": "2026-12-02",
+      "id": "ADR-HXB-0001",
+      "impact_analysis": {
+        "affected_components": "",
+        "maintainability_impact": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "text": ""
+      },
+      "implementation": {
+        "code_examples": "",
+        "integration_points": [],
+        "key_components": [],
+        "text": "Source quotes (Rand Lee, relayed by arch-ai, 2 Dec 2026):\n\n- 13:44 (4 Dec, on arch-ab decision 7, \"FINAL means (a): findings on the last wave open a fix-only wave\"): \"7. You are defining final wave as FIX ONLY? I think that is a good strategy.\"\n- 22:33 (Q25, arch-ai message 01M8X9QSTBT619VAH9GZRFQ8AA): \"for a non-FINAL wave, your inference is right (reviews start when the wave's dev beads are done; next wave poured while the current runs). Add: new beads drop into the new wave, and fixes for wave n-1 findings are poured as tasks in wave n, each with a back link to its finding.\"\n- 17:43 (FINAL in-wave fixes superseded by 22:14, 3 Dec): \"hexide: a wave can be labelled the FINAL wave. In it, all findings are fixed and QA'd by the QA subagent that reported them (standard QA). Otherwise findings become dev tasks, with dependencies, in the next wave. Each fix references its finding, both ways. At phase end, the review accounts for every finding and confirms it done in a post-mortem (standard quality-mgr). Hexide is an optimisation loop with swarm tasks: minimal dependency graph, same branch, parallel agents, controlled chaos with a control loop that removes bloat.\"\n- 19:02 (Q8, arch-ai message 01M8WXX667Y973D4YMCSBWS8T5): \"when a wave is FINAL is decided with the lead. With hexide review + quality-mgr + hexide-arch triage, findings should drop quickly. On a tight codebase only adversarial findings remain, and hexide-arch is trained to counter those. Expectation: hexide on existing code (e.g. sc-runtime) shrinks the codebase until it reaches a baseline that can't easily be optimized further. This counters the growth agents manufacture by overspecifying and heavy implementations. arch-ai verifies with a data pull from sc-agent and sc-runtime.\"\n- 19:31 (arch-ai message 01M8X1VBHWM8VBHE3M5V8K2P2A, quoted; recorded in rulings-1120.md 19:31 in other words): \"what matters is finding quality: real bugs should drop over time, and churn QA turns up must be squashed by hexide review/hexide-arch triage.\"\n\nAmendment (5 Dec 2026, arch-ab 09:55; Rand 09:40, hxd-ajm.25): QA drops ceremony findings before pouring; every non-ceremony finding becomes a bead. The cron dispatches ready, gate-passing beads without a wave filter."
+      },
+      "last_updated": "2026-12-05",
+      "owner": "Rand Lee",
+      "rationale": {
+        "benefits": [],
+        "text": "Rand Lee states that what matters is finding quality: real bugs should drop over time, and churn that QA turns up must be squashed by Hexide review and hexide-arch triage. With Hexide review, quality-mgr and hexide-arch triage, findings should drop quickly, so the lead can judge when a wave should be FINAL from the trend rather than from a count fixed in advance. Rand Lee (22:14, 3 Dec) set the freeze and the wave n+1 placement of all fixes, superseding the 18:42 current-wave fixes and restoring the 22:33 (2 Dec) rule.",
+        "trade_offs": []
+      },
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "- atm-bd ADR-ABD-0004: the lite finding/fix/qa bead graph that the wave loop's findings and fixes live in.\n- `plugins/hexide-bd/diagrams/dev-fix-close.yaml`: the own dev/fix close hook.",
+        "work_items": []
+      },
+      "status": "Proposed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "hexide wave loop and its convergence criterion",
+      "version": "0.3.0"
+    },
+    {
+      "alternatives": {
+        "groups": [
+          {
+            "cons": [
+              "Stalls legitimate work, including benchmark-improving changes."
+            ],
+            "description": "Block any merge whose change touches a pinned hot path.",
+            "name": "Merge block",
+            "pros": [
+              "Strongest protection of hot paths."
+            ],
+            "why_rejected": "Rand Lee rejected it (Q18): a touch raises a warning, not a merge block."
+          },
+          {
+            "cons": [
+              "Regression churn on optimised paths, as in atm-core's writer."
+            ],
+            "description": "Treat changes to hot paths like any other change.",
+            "name": "No rule",
+            "pros": [
+              "No triage overhead."
+            ],
+            "why_rejected": "Each regression costs a benchmark re-verification of about 10x the change, and re-fixing it is churn on a path already optimised."
+          }
+        ],
+        "text": ""
+      },
+      "consequences": {
+        "negative": [
+          "A warning can be ignored; protection depends on hexide-arch and QA applying the rule.",
+          "Rejected changes must route around the hot path, which can add code elsewhere.",
+          "Judging whether a benefit is worth about 10x its cost is a judgement call, not a pass/fail check.",
+          "Each hot path needs an NFR, sitr pointers and markers kept in sync."
+        ],
+        "neutral": [],
+        "positive": [
+          "Optimised paths are protected from regression churn such as the atm-core 45k to 2k msg/s drop.",
+          "Benchmark-improving work stays cheap to attempt.",
+          "No merge is blocked by tooling; the decision stays with hexide-arch and QA."
+        ],
+        "text": ""
+      },
+      "context": {
+        "background": "",
+        "problem_statement": "Decide what happens to a change that touches a pinned hot path, given that each regression costs about 10x the change to re-verify.\n\nForces:\n\n- Re-verifying a hot path with a benchmark run costs about 10x the change itself.\n- A change aimed at improving the benchmark is low risk to attempt, because the benchmark run is part of that work.\n- Any other change touching a hot path carries a high regression risk.\n- Agents still need to change code near hot paths, so a hard block would stall legitimate work.",
+        "text": "A hot path is code that a record pins to a benchmark: an NFR with a benchmark gate, sitr pointers from that NFR to the hot functions, and a `HOT PATH` marker at each pinned item. Hot paths carry hours of optimisation, and a change that touches one can undo it: in atm-core, edits near the message writer dropped throughput from 45k to 2k msg/s, and re-fixing that is churn on an already optimised path. Hexide needs a rule, in every repo it runs on, for how hexide-arch triage and QA treat such a change."
+      },
+      "created": "2026-12-03",
+      "decision": {
+        "chosen_approach": "",
+        "key_principles": [
+          "A change aimed at improving the hot path's benchmark may proceed; it includes a benchmark run.",
+          "Any other change that touches a hot path is rejected at hexide-arch triage and at QA unless its benefit is worth about 10x its cost (a 10% risk/reward ratio).",
+          "The default is to leave the hot path alone or route the change around it.",
+          "The rule applies in every repo hexide runs on, not only sc-runtime."
+        ],
+        "text": "A touch on a pinned hot path raises a warning, not a merge block. hexide-arch at triage, and QA, decide what happens to the change."
+      },
+      "decision_date": "2026-12-03",
+      "id": "ADR-HXB-0002",
+      "impact_analysis": {
+        "affected_components": "",
+        "maintainability_impact": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "text": ""
+      },
+      "implementation": {
+        "code_examples": "",
+        "integration_points": [],
+        "key_components": [],
+        "text": ""
+      },
+      "last_updated": "2026-12-03",
+      "owner": "Rand Lee",
+      "rationale": {
+        "benefits": [],
+        "text": "Rand Lee ruled that a touch on a hot path warns rather than blocks (Q18), and that, since re-verification costs about 10x the change, only benchmark-improving changes or changes worth that cost go ahead (Q27). The rule's scope, every repo hexide runs on rather than only sc-runtime, is arch-ai's request (message 01M8XEMTB64ZFF3QQWB7BC7C3M), not a Rand Lee ruling; plan section 5 pilots it on sc-runtime first. Source: plan section 5, `sc-runtime-hexide-case-study-plan.md` (Rand Lee Q18 23:36, Q27 23:57 with the verbatim 10% risk/reward wording, and Q27 settled 23:59, 2 Dec 2026, relayed by arch-ai message 01M8XEMTB64ZFF3QQWB7BC7C3M).",
+        "trade_offs": []
+      },
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "- ADR-HXB-0001: the wave loop whose hexide-arch triage and QA steps apply this rule.\n- `plugins/hexide-bd/agents/hexide-bd-architect.md` step 4: the triage guidance that carries this rule.",
+        "work_items": []
+      },
+      "status": "Proposed",
+      "superseded_by": null,
+      "supersedes": null,
+      "title": "Hexide triage of changes that touch a hot path",
+      "version": "0.1.0"
+    }
+  ],
+  "implementation_matches": [],
+  "implementation_pointers": [],
+  "match_generations": [],
+  "record_inventory": [
+    {
+      "record_hash": "a5d458e6ce667bd058ec2449df5b811bda335be7506e4aa66687cff81047d819",
+      "record_id": "ADR-HXB-0001",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "b158c1a78368beca04b919fa7ab058b187fad06e046ec13b82024047d435edf2",
+      "record_id": "ADR-HXB-0002",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "38b1718a6203ea4ac7314333184e9997e2d59aac9af5d19a56c86d746608b62d",
+      "record_id": "ADR-HXB-0003",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "49654736cff124fbbfcb4c8280160a636ab00b4298aeb006e579beb9e401af72",
+      "record_id": "ADR-HXB-0004",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "ca0a4b7302d8510fbbf0fab13193c875d5292b7f27de1b1038116b1dccf46b61",
+      "record_id": "ADR-HXB-0005",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "e5a1872963c078dcbfc3fdcc086bc08ae07f811799a568ce75909ef7317a8f43",
+      "record_id": "NFR-HXB-0001",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "60c7db58d67a65fe5f4a2a41f013d01ea0acaaeec0ccd3c433da632a5aa45d4b",
+      "record_id": "REQ-HXB-0001",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "36dc0ff280698691f27c2ef8c85a0a5b8bbddc5e5003ec48db3b93273104f50c",
+      "record_id": "REQ-HXB-0002",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "ebbb222c18ea3ca17bd96d41df125a1d55f0bd93f25275ff9ad6e0ea764b93b5",
+      "record_id": "REQ-HXB-0003",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "d401909288b5a2a47d0e9ee8c8db13aec96e9985eeb85a5093177ec06f3dcd16",
+      "record_id": "REQ-HXB-0005",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "03c595f1bf63636336cc6c63552fe31758f43602636d1672a2e971dd7cdb0378",
+      "record_id": "REQ-HXB-0006",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    },
+    {
+      "record_hash": "312917a1851c481db203f47cb8ab5bf4870e05fd3f2eefd9db23b5cff7a5d756",
+      "record_id": "REQ-HXB-0007",
+      "repo_id": "urn:raptor:repo:hexide-bd"
+    }
+  ],
+  "requirements": [
+    {
+      "created": "2026-11-30",
+      "dependencies": {
+        "related": [],
+        "requires": [],
+        "text": ""
+      },
+      "id": "REQ-HXB-0001",
+      "implementation_notes": {
+        "key_considerations": [],
+        "text": ""
+      },
+      "last_updated": "2026-12-03",
+      "owner": "Rand Lee",
+      "product_applicability": {
+        "applies_to": [],
+        "does_not_apply_to": [],
+        "text": ""
+      },
+      "rationale": "Owner anchor ANC-006 (\"asignee should be assigned at pour.\"), approved by Rand on 30 Nov 2026 at 18:13 PT. Rand on 3 Dec 2026 at 18:35 PT removed the busy-crate check, superseding ANC-007 (\"max 1-per-crate\") for the cron: the atm task queue runs one task at a time, and in hexide-lite the lead must not assign work on the same files at the same time.",
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "",
+        "work_items": []
+      },
+      "requirement_statement": {
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "A profile MUST assign a bead only to the assignee recorded on that bead."
+          },
+          {
+            "modal": "MustNot",
+            "text": "In hexide-lite, the lead MUST NOT assign a bead that changes a file which an open ATM task also changes."
+          }
+        ],
+        "text": ""
+      },
+      "status": "Draft",
+      "success_criteria": {
+        "acceptance_criteria": [
+          {
+            "checked": false,
+            "text": "For a ready bead whose `assignee` is agent N, every `atm task assign` the hook or the cron issues for it names N."
+          },
+          {
+            "checked": false,
+            "text": "With an open ATM task changing file F, the hexide-lite lead issues no `atm task assign` for a bead that changes F."
+          }
+        ],
+        "test_evidence": [],
+        "text": ""
+      },
+      "superseded_by": null,
+      "supersedes": null,
+      "test_strategy": {
+        "test_types": [],
+        "text": ""
+      },
+      "title": "Profile dispatch: assignee from pour, no concurrent same-file tasks",
+      "version": "0.2.0"
+    },
+    {
+      "created": "2026-12-03",
+      "dependencies": {
+        "related": [],
+        "requires": [],
+        "text": ""
+      },
+      "id": "REQ-HXB-0007",
+      "implementation_notes": {
+        "key_considerations": [],
+        "text": ""
+      },
+      "last_updated": "2026-12-03",
+      "owner": "Rand Lee",
+      "product_applicability": {
+        "applies_to": [],
+        "does_not_apply_to": [],
+        "text": ""
+      },
+      "rationale": "Rand Lee, 3 Dec 2026 23:02 PT: \"I always say copy and only make changes that are proven to improve.\" Copying keeps working behaviour; re-deriving from records risks losing it. arch-ai's relay of this rule (3 Dec 2026, 23:02 PT) supplies the proof list (benchmark, fixed defect, fewer lines with the same behaviour) and the rule that plans that re-derive instead of copying are rejected at the plan gate. Owner anchor A6 (Rand Lee, 30 Nov 2026, 11:32 PT, `docs/notes/2026-11-30-owner-statements.md`): \"Do not copy the mess from atm-bd without an architecture review first\"; as approved in `docs/plans/phase-a/anchor-runs/anchors-owner-approved-21.json` (A6), a copy of queues, cron or console code from atm-bd-orchestration waits for that review. arch-ai (4 Dec 2026, 08:06 PT) approved required adaptation to the target (names, crate paths, APIs), kept minimal, as part of copying rather than a change needing proof.",
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "",
+        "work_items": []
+      },
+      "requirement_statement": {
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "A plan bead whose deliverable a working implementation already provides MUST name the source location of that implementation."
+          },
+          {
+            "modal": "Must",
+            "text": "The first commit of a plan bead that names a working implementation MUST copy that implementation."
+          },
+          {
+            "modal": "MustNot",
+            "text": "A plan bead MUST NOT copy queues, cron or console code from atm-bd-orchestration before an architecture review of that code."
+          },
+          {
+            "modal": "MustNot",
+            "text": "A reviewer MUST NOT approve a change to copied code that cites no proof of improvement."
+          }
+        ],
+        "text": ""
+      },
+      "status": "Draft",
+      "success_criteria": {
+        "acceptance_criteria": [
+          {
+            "checked": false,
+            "text": "The plan check finds, for each plan bead whose deliverable a working implementation provides, the repository and the path or commit of that implementation in the bead."
+          },
+          {
+            "checked": false,
+            "text": "The bead's first commit contains the named source's code unchanged apart from required adaptation to the target."
+          },
+          {
+            "checked": false,
+            "text": "For queues, cron or console code from atm-bd-orchestration, an architecture review of that code is recorded before the first commit."
+          },
+          {
+            "checked": false,
+            "text": "Each change to copied code merged after that first commit cites a benchmark result, a fixed defect, or a line count with the same behaviour in its review."
+          }
+        ],
+        "test_evidence": [],
+        "text": ""
+      },
+      "superseded_by": null,
+      "supersedes": null,
+      "test_strategy": {
+        "test_types": [],
+        "text": ""
+      },
+      "title": "Copy working implementations first; deviate only with proof",
+      "version": "0.1.0"
+    },
+    {
+      "created": "2026-11-30",
+      "dependencies": {
+        "related": [],
+        "requires": [],
+        "text": ""
+      },
+      "id": "NFR-HXB-0001",
+      "implementation_notes": {
+        "key_considerations": [],
+        "text": ""
+      },
+      "last_updated": "2026-11-30",
+      "owner": "Rand Lee",
+      "product_applicability": {
+        "applies_to": [],
+        "does_not_apply_to": [],
+        "text": ""
+      },
+      "rationale": "The owner's 08:50 statement says a limit of about 100 lines would have served the project, and the owner set the start at 100 lines for the close hook (anchor ANC-001).",
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "",
+        "work_items": []
+      },
+      "requirement_statement": {
+        "statements": [
+          {
+            "modal": "MustNot",
+            "text": "The line count of the hexide-lite task-close hook script MUST NOT exceed 100."
+          }
+        ],
+        "text": "Definitions: hexide-lite is the profile of hexide-bd whose phase file registers its task-close hook. The hexide-lite task-close hook script is the one file that profile registers as its task-close hook. Its line count is the number that `wc -l` prints for that file."
+      },
+      "status": "Draft",
+      "success_criteria": {
+        "acceptance_criteria": [
+          {
+            "checked": false,
+            "text": "A check runs `wc -l` on the hexide-lite task-close hook script and observes a number no greater than 100."
+          }
+        ],
+        "test_evidence": [],
+        "text": ""
+      },
+      "superseded_by": null,
+      "supersedes": null,
+      "test_strategy": {
+        "test_types": [],
+        "text": ""
+      },
+      "title": "hexide-lite close hook is at most 100 lines",
+      "version": "0.1.0"
+    },
+    {
+      "created": "2026-11-30",
+      "dependencies": {
+        "related": [],
+        "requires": [],
+        "text": ""
+      },
+      "id": "REQ-HXB-0002",
+      "implementation_notes": {
+        "key_considerations": [],
+        "text": ""
+      },
+      "last_updated": "2026-11-30",
+      "owner": "Rand Lee",
+      "product_applicability": {
+        "applies_to": [],
+        "does_not_apply_to": [],
+        "text": ""
+      },
+      "rationale": "The owner's 09:32 statement says the ATM task close hook would verify the bead is closed or reject the close (anchor ANC-004).",
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "- atm-bd REQ-ABT-0019: defines the error identifier `BEAD_NOT_CLOSED`.",
+        "work_items": []
+      },
+      "requirement_statement": {
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "For a task close whose bead is not closed, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`."
+          }
+        ],
+        "text": ""
+      },
+      "status": "Draft",
+      "success_criteria": {
+        "acceptance_criteria": [
+          {
+            "checked": false,
+            "text": "A test runs the hexide-lite task-close hook on a task close whose bead has status open and observes a refusal with the error identifier `BEAD_NOT_CLOSED`."
+          },
+          {
+            "checked": false,
+            "text": "A test runs the hexide-lite task-close hook on a task close whose bead has status closed and observes an answer other than refused."
+          }
+        ],
+        "test_evidence": [],
+        "text": ""
+      },
+      "superseded_by": null,
+      "supersedes": null,
+      "test_strategy": {
+        "test_types": [],
+        "text": ""
+      },
+      "title": "hexide-lite close hook refuses a close while the bead is open",
+      "version": "0.1.0"
+    },
+    {
+      "created": "2026-11-30",
+      "dependencies": {
+        "related": [],
+        "requires": [],
+        "text": ""
+      },
+      "id": "REQ-HXB-0003",
+      "implementation_notes": {
+        "key_considerations": [],
+        "text": ""
+      },
+      "last_updated": "2026-11-30",
+      "owner": "Rand Lee",
+      "product_applicability": {
+        "applies_to": [],
+        "does_not_apply_to": [],
+        "text": ""
+      },
+      "rationale": "Rand proposed this rule on 30 Nov 2026 at 09:44 PT and approved it at 18:13 PT (anchor ANC-005). On 1 Dec 2026 arch-ai ruled that this record holds the refusal policy for an unclear inbox; atm-bd REQ-ABT-0020 defines the error identifier `INBOX_NOT_CLEAR` and its Fix. `atm list --pending-ack` counts unread messages in its `unread` bucket and pending acks in its `pending_ack` bucket.",
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "docs/notes/2026-11-30-owner-statements.md\n\natm-bd REQ-ABT-0020 (error identifier `INBOX_NOT_CLEAR`; cited by id, not in Requires).",
+        "work_items": []
+      },
+      "requirement_statement": {
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "The hexide-lite task-close hook MUST refuse a task close with the error identifier `INBOX_NOT_CLEAR` while the closing agent has at least one unread message or at least one pending ack."
+          }
+        ],
+        "text": ""
+      },
+      "status": "Draft",
+      "success_criteria": {
+        "acceptance_criteria": [
+          {
+            "checked": false,
+            "text": "With one unread message and no pending ack for the closing agent, the hexide-lite task-close hook refuses the task close with the error identifier `INBOX_NOT_CLEAR`."
+          },
+          {
+            "checked": false,
+            "text": "With one pending ack and no unread message for the closing agent, the hexide-lite task-close hook refuses the task close with the error identifier `INBOX_NOT_CLEAR`."
+          },
+          {
+            "checked": false,
+            "text": "With `unread` and `pending_ack` both 0 in `atm list --pending-ack` for the closing agent, the hexide-lite task-close hook does not refuse the task close with the error identifier `INBOX_NOT_CLEAR`."
+          }
+        ],
+        "test_evidence": [],
+        "text": ""
+      },
+      "superseded_by": null,
+      "supersedes": null,
+      "test_strategy": {
+        "test_types": [],
+        "text": ""
+      },
+      "title": "hexide-lite close hook refuses a close while the closer's inbox is not clear",
+      "version": "0.1.0"
+    },
+    {
+      "created": "2026-11-30",
+      "dependencies": {
+        "related": [],
+        "requires": [],
+        "text": ""
+      },
+      "id": "REQ-HXB-0005",
+      "implementation_notes": {
+        "key_considerations": [],
+        "text": ""
+      },
+      "last_updated": "2026-11-30",
+      "owner": "Rand Lee",
+      "product_applicability": {
+        "applies_to": [],
+        "does_not_apply_to": [],
+        "text": ""
+      },
+      "rationale": "The owner's 13:12 statement describes hexide-lite as \"running hexide process w/ no agent spawning\", and locked anchor ANC-002 says the hexide-lite profile must not spawn an agent. The owner describes hexide-lite as the profile for easy, small tasks or phases where the user wants slower, more hands-on control.",
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "",
+        "work_items": []
+      },
+      "requirement_statement": {
+        "statements": [
+          {
+            "modal": "MustNot",
+            "text": "The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent."
+          },
+          {
+            "modal": "MustNot",
+            "text": "The commands the hexide-lite cron returns MUST NOT include a command that launches or stops an agent."
+          }
+        ],
+        "text": ""
+      },
+      "status": "Draft",
+      "success_criteria": {
+        "acceptance_criteria": [
+          {
+            "checked": false,
+            "text": "A test runs the hexide-lite task-close hook on a task close with a ready bead assigned to a team-mate, and observes that no returned command launches or stops an agent."
+          },
+          {
+            "checked": false,
+            "text": "A test runs the hexide-lite cron once with a ready bead assigned to a team-mate, and observes that no returned command launches or stops an agent."
+          }
+        ],
+        "test_evidence": [],
+        "text": ""
+      },
+      "superseded_by": null,
+      "supersedes": null,
+      "test_strategy": {
+        "test_types": [],
+        "text": ""
+      },
+      "title": "hexide-lite never spawns or stops an agent",
+      "version": "0.1.0"
+    },
+    {
+      "created": "2026-12-02",
+      "dependencies": {
+        "related": [
+          {
+            "id": "ADR-HXB-0001",
+            "note": null
+          }
+        ],
+        "requires": [],
+        "text": ""
+      },
+      "id": "REQ-HXB-0006",
+      "implementation_notes": {
+        "key_considerations": [],
+        "text": "Source: the case-study plan at `~/.config/atm/share/sc-ai/sc-runtime-hexide-case-study-plan.md` \u00a72-3, approved by Rand Lee at 23:42 PT on 2 Dec 2026, with the assignment relayed by arch-ai in message 01M8XDNKD83YX9AP428EBH2NF9."
+      },
+      "last_updated": "2026-12-02",
+      "owner": "Rand Lee",
+      "product_applicability": {
+        "applies_to": [],
+        "does_not_apply_to": [],
+        "text": ""
+      },
+      "rationale": "The approved case-study plan (\u00a72) makes finding quality the primary metric and sc-lint prod lines the secondary metric, counted with no hand-rolled counter, so each wave file field comes from the one source the README names for it. The README fixes the baseline that every wave is compared against, so `baseline.json` is written once.",
+      "related_documents": {
+        "architecture_decisions": [],
+        "design_documents": [],
+        "external_references": [],
+        "requirements": [],
+        "text": "- ADR-HXB-0001: the wave loop whose waves this collector measures.\n- `case-studies/sc-runtime/README.md`: the wave JSON format, Field sources table and wave table this collector writes.",
+        "work_items": []
+      },
+      "requirement_statement": {
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "The collector MUST write the wave file of wave n to `case-studies/sc-runtime/waves/wave-<n>.json`."
+          },
+          {
+            "modal": "Must",
+            "text": "The collector MUST write `case-studies/sc-runtime/waves/baseline.json` when that file does not exist."
+          },
+          {
+            "modal": "Must",
+            "text": "The collector MUST set each wave file field from the source that the Field sources table in `case-studies/sc-runtime/README.md` names for that field."
+          },
+          {
+            "modal": "Must",
+            "text": "The collector MUST regenerate the wave table from every file in `case-studies/sc-runtime/waves/`."
+          },
+          {
+            "modal": "MustNot",
+            "text": "The collector MUST NOT rewrite `case-studies/sc-runtime/waves/baseline.json` once that file exists."
+          }
+        ],
+        "text": ""
+      },
+      "status": "Draft",
+      "success_criteria": {
+        "acceptance_criteria": [
+          {
+            "checked": false,
+            "text": "A golden-fixture test gives the collector fixture command outputs and bead JSON and observes that the wave file and wave table it writes equal the expected fixtures, with no network access and no clock read."
+          },
+          {
+            "checked": false,
+            "text": "A test runs the collector when `baseline.json` does not exist and observes `baseline.json` written with the `head` and `lines` the Field sources table names."
+          },
+          {
+            "checked": false,
+            "text": "A test runs the collector when `baseline.json` exists and observes the file unchanged."
+          },
+          {
+            "checked": false,
+            "text": "The golden-fixture test observes that the collector runs no benchmark or test command."
+          }
+        ],
+        "test_evidence": [],
+        "text": ""
+      },
+      "superseded_by": null,
+      "supersedes": null,
+      "test_strategy": {
+        "test_types": [],
+        "text": ""
+      },
+      "title": "sc-runtime case-study wave collector",
+      "version": "0.1.0"
+    }
+  ],
+  "source_stamps": [
+    {
+      "repo_commit": "3e1dfb81b03fd690c92cd035651e01f2d992bf4a",
+      "repo_id": "urn:raptor:repo:hexide-bd",
+      "sources": [
+        {
+          "path": "docs/hexide-bd/adr/ADR-HXB-0003.md",
+          "sha256": "0f46e3aaf697eb7f8bfd3a25105e9c3f73453211b5389cf8c73fa7ac495bc900"
+        },
+        {
+          "path": "docs/hexide-bd/adr/ADR-HXB-0004.md",
+          "sha256": "d135ed639b16e343b11c14517ca0b4238d0b1e946de413d0f325513186ad8e88"
+        },
+        {
+          "path": "docs/hexide-bd/adr/ADR-HXB-0005.md",
+          "sha256": "60b5a5afc26803c30e7721b81749c490a5648b6137cfaf2a55a623f16b50a939"
+        },
+        {
+          "path": "docs/hexide-bd/requirements/REQ-HXB-0001.md",
+          "sha256": "1883ee01a37fba21f7b5d9f3af948c8dde9b5b429da385f9570b1928263e1388"
+        },
+        {
+          "path": "docs/hexide-bd/requirements/REQ-HXB-0007.md",
+          "sha256": "582907a059aeb9d2214cab5096a40c79d8bd440a6210f27ec1fe7be47c3b6364"
+        },
+        {
+          "path": "docs/hexide-lite/adr/ADR-HXB-0001.md",
+          "sha256": "e1b4bc592701d0fb29a0191eea39520cb5aa8e7bfc552817bdaa993a8656e76e"
+        },
+        {
+          "path": "docs/hexide-lite/adr/ADR-HXB-0002.md",
+          "sha256": "3fe6f8bd24a4c70ecac76f7a83584f7539bc6079716de6cb571eab3c6b06f494"
+        },
+        {
+          "path": "docs/hexide-lite/requirements/NFR-HXB-0001.md",
+          "sha256": "842bb140b26c4e5072aad844919e84bc30f3861fbb691418d49e1bc613258ea9"
+        },
+        {
+          "path": "docs/hexide-lite/requirements/REQ-HXB-0002.md",
+          "sha256": "e34735876abe544ee71d5b9c9c47455d9c1e56863ce444f1e4055fda37036186"
+        },
+        {
+          "path": "docs/hexide-lite/requirements/REQ-HXB-0003.md",
+          "sha256": "cb125054b5b5e1137b9b615718ce0f88c2a63070b8e7b1e5191f54bda728f114"
+        },
+        {
+          "path": "docs/hexide-lite/requirements/REQ-HXB-0005.md",
+          "sha256": "33a01a1f6208d0844385af2289aa915dd4fac8be7e094a86200bb3d1eee6d906"
+        },
+        {
+          "path": "docs/hexide-lite/requirements/REQ-HXB-0006.md",
+          "sha256": "0e256d53163112619e4eb58703f407718cc472ed51f288a62dc187748d239445"
+        }
+      ]
+    }
+  ]
+}

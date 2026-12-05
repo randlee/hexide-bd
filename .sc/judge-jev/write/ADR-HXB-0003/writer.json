@@ -1,0 +1,82 @@
+{
+  "record_id": "ADR-HXB-0003",
+  "candidates": [
+    {
+      "n": 1,
+      "varies": "Grain: each source, regeneration, and embedding decision has its own sentence.",
+      "text": "### Context\n\nReaders need the decision diagram for the `task.start` hook in its architecture record. The diagram must come from the version of `plugins/hexide-bd/diagrams/task-start.yaml` after `hxd-ajm.50`. CI must check that the Mermaid in `ADR-HXB-0003` equals the Mermaid in `plugins/hexide-bd/diagrams/task-start.md` byte for byte.\n\n### Decision\n\nUse `ADR-HXB-0003` as the dedicated `raptor`-template ADR for the `task.start` hook. Use `plugins/hexide-bd/diagrams/task-start.yaml` as the single source of its decision diagram. Embed the generated Mermaid in this Decision. `render.sh` regenerates the embedded Mermaid from `plugins/hexide-bd/diagrams/task-start.yaml`.\n\n<!-- GENERATED_MERMAID -->\n\n### Rationale\n\nRendering both copies from the same diagram data lets a reader follow the hook in the ADR and lets CI check the exact bytes against the rendered Markdown.\n\n### Consequences\n\n**Positive:**\n\n- Readers can inspect the generated hook decision directly in its ADR.\n\n**Negative:**\n\n- A change to the source diagram that changes the Mermaid requires regenerating the embedded copy.\n\n### Alternatives Considered\n\n#### Alternative 1: Link to the rendered diagram\n\n**Description:**\nPut a link to `plugins/hexide-bd/diagrams/task-start.md` in the Decision.\n\n**Why Rejected:**\nA link alone leaves the Decision without the generated Mermaid readers need there.",
+      "covers": {
+        "T1": [
+          "Decision"
+        ],
+        "T2": [
+          "Decision"
+        ],
+        "T3": [
+          "Decision"
+        ],
+        "T4": [
+          "Context"
+        ],
+        "T5": [
+          "Decision"
+        ],
+        "T6": [
+          "Context"
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "varies": "Check: identify the two file contents CI compares after rendering and state the effect of a one-byte mismatch.",
+      "text": "### Context\n\nThe `task.start` hook needs a decision record that shows which diagram governs its behavior. Its diagram must reflect `plugins/hexide-bd/diagrams/task-start.yaml` as it stands after `hxd-ajm.50`. Even a one-byte difference between the Mermaid in the record and the rendered Markdown would violate the required agreement.\n\n### Decision\n\nDedicate `ADR-HXB-0003`, using the `raptor` template, to the `task.start` hook. This Decision embeds the Mermaid that `render.sh` regenerates from the single source of the hook diagram, `plugins/hexide-bd/diagrams/task-start.yaml`.\n\n<!-- GENERATED_MERMAID -->\n\nCI compares the Mermaid in `ADR-HXB-0003` with the Mermaid in `plugins/hexide-bd/diagrams/task-start.md` and fails the check if any byte differs.\n\n### Rationale\n\nGenerating the Decision from the authoritative YAML keeps the choice of hook transitions in one place. Comparing the rendered contents reveals drift even when two flowcharts look alike.\n\n### Consequences\n\n**Positive:**\n\n- Readers of either file see the same hook diagram when CI passes.\n\n**Negative:**\n\n- Changes to the rendered diagram require updating the generated Mermaid in two places.\n\n### Alternatives Considered\n\n#### Alternative 1: Compare the rendered appearance\n\n**Description:**\nCheck whether the two diagrams look identical.\n\n**Why Rejected:**\nDifferences in the underlying Mermaid can leave the visible diagram unchanged, so an appearance check cannot establish byte equality.",
+      "covers": {
+        "T1": [
+          "Decision"
+        ],
+        "T2": [
+          "Decision"
+        ],
+        "T3": [
+          "Decision"
+        ],
+        "T4": [
+          "Context"
+        ],
+        "T5": [
+          "Decision"
+        ],
+        "T6": [
+          "Context",
+          "Decision"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "varies": "Grain and check: group the single-source and post-change constraints together, then trace both rendered destinations from the renderer.",
+      "text": "### Context\n\nHow can `ADR-HXB-0003` carry the `task.start` decision without introducing a second source for the diagram? The single source must be `plugins/hexide-bd/diagrams/task-start.yaml` in its version after `hxd-ajm.50`. CI must verify byte-for-byte equality between the Mermaid embedded in the ADR and the Mermaid in `plugins/hexide-bd/diagrams/task-start.md`.\n\n### Decision\n\nRecord the `task.start` hook in its own `raptor`-template ADR, `ADR-HXB-0003`. From `plugins/hexide-bd/diagrams/task-start.yaml`, `render.sh` generates the diagram in `plugins/hexide-bd/diagrams/task-start.md` and regenerates the same Mermaid embedded here as the Decision.\n\n<!-- GENERATED_MERMAID -->\n\n### Rationale\n\nUsing the same input for both destinations makes the generated hook diagram available wherever readers consult it. The CI comparison checks whether the embedded text still matches the rendering.\n\n### Consequences\n\n**Positive:**\n\n- A hook diagram change can be expressed once in the YAML and reflected in both documents.\n\n**Negative:**\n\n- Keeping the embedded diagram current adds an ADR output for the renderer to update.\n\n### Alternatives Considered\n\n#### Alternative 1: Embed a one-time snapshot\n\n**Description:**\nCopy the generated Mermaid into the ADR once when creating the record.\n\n**Why Rejected:**\nAfter a source change, the original snapshot could differ from the current rendered diagram. Regenerating the embed carries the change into the Decision.",
+      "covers": {
+        "T1": [
+          "Decision"
+        ],
+        "T2": [
+          "Decision"
+        ],
+        "T3": [
+          "Context"
+        ],
+        "T4": [
+          "Context"
+        ],
+        "T5": [
+          "Decision"
+        ],
+        "T6": [
+          "Context"
+        ]
+      }
+    }
+  ],
+  "cannot": []
+}

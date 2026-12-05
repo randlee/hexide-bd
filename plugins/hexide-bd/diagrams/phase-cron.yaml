@@ -1,3 +1,4 @@
+adr: ADR-HXB-0005
 # hexide-bd's OWN phase cron (MVP #6); this file is its single source of truth (MVP #7).
 # One tick. Ready = open AND all blockers closed; beads visited in bead priority order.
 # Only successful parent closes release blockers for this tick. The diagram (flow.md.j2) and the tests read this file.
