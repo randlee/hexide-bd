@@ -4,6 +4,12 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+
+if __name__ == "__main__":
+    from atm_bd_bootstrap import ensure_atm_bd
+
+    ensure_atm_bd(hook=True) or sys.exit(0)
+
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 

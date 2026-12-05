@@ -9,6 +9,12 @@ from functools import partial
 from dataclasses import replace
 from pathlib import Path
 
+if __name__ == "__main__":
+    from atm_bd_bootstrap import ensure_atm_bd
+
+    if not ensure_atm_bd(hook=False):
+        raise SystemExit(0)
+
 if __package__:
     from . import hexide_cron_support as cron
     from . import hexide_git_gate as git

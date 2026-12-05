@@ -80,6 +80,7 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             assert archive.read(f"hexide_bd/{relative.as_posix()}") == content
         for relative in (
             "hexide_identity.py",
+            "atm_bd_bootstrap.py",
             "task_start_hook.py",
             "diagrams/task-start.yaml",
             "diagrams/task-start.md",
