@@ -69,8 +69,7 @@ def filing_reviewers(by_id, wave, inherited_metadata, qa_id=None):
             if edge.get("type") == "related"
         ]
         findings = [by_id[ref] for ref in refs if ref in by_id]
-        if not findings:
-            raise ValueError(f"fix {bid} has no resolvable related finding")
+        before = len(reviewers)
         for finding in findings:
             meta = finding.get("metadata") or {}
             if "reviewer" not in meta and "stage:finding" not in (
@@ -81,4 +80,6 @@ def filing_reviewers(by_id, wave, inherited_metadata, qa_id=None):
             if not isinstance(reviewer, str) or not reviewer.strip():
                 raise ValueError(f"related finding for fix {bid} has no reviewer")
             reviewers.append(reviewer)
+        if len(reviewers) == before:
+            raise ValueError(f"fix {bid} has no resolvable related finding")
     return reviewers

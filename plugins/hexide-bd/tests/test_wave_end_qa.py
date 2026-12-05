@@ -117,7 +117,8 @@ def test_nonfinding_related_beads_do_not_hold_or_enter_roster():
         "dependencies": [{"type": "related", "depends_on_id": "context"}],
     }
     beads = {"fix": fix, "context": {"labels": ["stage:dev"], "metadata": {}}}
-    assert filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"]) == []
+    with pytest.raises(ValueError, match="no resolvable related finding"):
+        filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"])
     beads["finding"] = {
         "labels": ["stage:finding"],
         "metadata": {"reviewer": "hexide-bd-reviewer"},
