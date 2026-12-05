@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-SCRIPT = Path(__file__).parents[1] / "task_close_hook.py"
+SCRIPT = Path(__file__).parents[1] / "task_close_hook_impl.py"
 sys.path.insert(0, str(SCRIPT.parent))
 spec = importlib.util.spec_from_file_location("hexide_owned_close", SCRIPT)
 close = importlib.util.module_from_spec(spec)

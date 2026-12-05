@@ -80,6 +80,10 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             assert archive.read(f"hexide_bd/{relative.as_posix()}") == content
         for relative in (
             "hexide_identity.py",
+            "atm_bd_bootstrap.py",
+            "task_start_hook_impl.py",
+            "task_close_hook_impl.py",
+            "phase_cron_impl.py",
             "task_start_hook.py",
             "diagrams/task-start.yaml",
             "diagrams/task-start.md",
@@ -113,6 +117,18 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
         ],
         check=True,
     )
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(
+        [
+            str(venv / "bin" / "atm-bd"),
+            "install",
+            "hexide-bd-lite",
+            "--repo",
+            str(repo),
+        ],
+        check=True,
+    )
     subprocess.run(
         [
             str(python),
@@ -120,6 +136,10 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
             """
 from pathlib import Path
 from types import SimpleNamespace as NS
+import json
+import os
+import subprocess
+import sys
 from importlib.metadata import PackageNotFoundError, distribution
 try:
     distribution("atm-bd-types")
@@ -143,7 +163,8 @@ config = NS(plugin=NS(profile=entry, settings={'root': 'root'}), team='team', ph
             hooks=[NS(name=NS(as_str=lambda: 'task.start'), module='hexide_bd.task_start_hook', timeout_ms=2500),
                    NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
             cron=[NS(module='hexide_bd.phase_cron')])
-assert atm.validate_phase(config, Path.cwd()) is None
+root = Path(sys.argv[1])
+assert atm.validate_phase(config, root) is None
 atm.validate_phase_lead = lambda *_: None
 cli.phase.load = lambda *_, **_kwargs: config
 cli.phase.load_identity_for_stop = lambda *_: ("p", "team")
@@ -153,21 +174,15 @@ cli._validate_beads = lambda *_: None
 calls = []
 atm.register_phase = lambda *_: calls.append('register')
 atm.disable_phase = lambda *_: calls.append('disable')
-cli.start('p', cwd=Path.cwd())
-cli.stop('p', cwd=Path.cwd())
+cli.start('p', cwd=root)
+assert (root / '.atm-bd/python').read_text().strip() == sys.executable
+for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
+    result = subprocess.run([sys.executable, str(atm._module_path(name))], cwd=root,
+                            env={'PATH': os.defpath}, input='{}', text=True, capture_output=True, check=True)
+    assert json.loads(result.stdout)['result'] == 'refused', (name, result.stdout, result.stderr)
+cli.stop('p', cwd=root)
 assert calls == ['register', 'disable']
 """,
-        ],
-        check=True,
-    )
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    subprocess.run(
-        [
-            str(venv / "bin" / "atm-bd"),
-            "install",
-            "hexide-bd-lite",
-            "--repo",
             str(repo),
         ],
         check=True,

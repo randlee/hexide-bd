@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).parents[1] / "phase_cron.py"
+SCRIPT = Path(__file__).parents[1] / "phase_cron_impl.py"
 sys.path.insert(0, str(SCRIPT.parent))
 spec = importlib.util.spec_from_file_location("hexide_phase_cron", SCRIPT)
 cron = importlib.util.module_from_spec(spec)
@@ -429,7 +429,7 @@ def test_wave_gate_fetch_failure_holds_without_running_more_git(monkeypatch):
 
 def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
     for name in (
-        "phase_cron.py",
+        "phase_cron_impl.py",
         "hexide_cron_support.py",
         "hexide_cron_cache.py",
         "hexide_git_gate.py",

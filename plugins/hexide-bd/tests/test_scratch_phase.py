@@ -18,7 +18,8 @@ cli = pytest.importorskip(
 pytest.importorskip(
     "hexide_bd", reason="install the Hexide wheel to run the scratch test"
 )
-from hexide_bd import phase_cron, task_close_hook
+from hexide_bd import phase_cron_impl as phase_cron
+from hexide_bd import task_close_hook_impl as task_close_hook
 from hexide_bd.hexide_cron_cache import Cache
 
 from scratch_atm import install_stub_atm
