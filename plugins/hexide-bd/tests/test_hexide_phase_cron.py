@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 SCRIPT = Path(__file__).parents[1] / "skills/hexide-bd/scripts/hexide_phase_cron.py"
+sys.path.insert(0, str(SCRIPT.parent))
 spec = importlib.util.spec_from_file_location("hexide_phase_cron", SCRIPT)
 cron = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = cron
@@ -39,7 +40,14 @@ def row(
             "priority": priority,
             "labels": [f"stage:{stage}"],
             "assignee": agent,
-            "metadata": meta,
+            "metadata": {
+                "worktree": "/wave",
+                "module": "crate",
+                "paths": ["src"],
+                "commands": "cargo test",
+                "base_commit": "base",
+                **meta,
+            },
             "dependencies": []
             if parent is None
             else [{"type": "parent-child", "depends_on_id": parent}],
@@ -251,7 +259,7 @@ def run(tmp_path, monkeypatch, rows, fail=(), hook="cron.tick"):
     (tmp_path / ".atm-bd").mkdir()
     (tmp_path / ".atm-bd/phase-p.toml").write_text('root = "root"\nlead = "lead"\n')
     native = NativeCache(rows, fail)
-    from atm_bd.beads import Cache
+    from hexide_cron_cache import Cache
 
     cache = Cache("p", native)
     reads = []
@@ -285,7 +293,7 @@ def test_adapter_reads_one_cache_snapshot_and_closes_parents_before_releasing_wo
     native, reads, reply = run(tmp_path, monkeypatch, rows)
     assert native.calls == ["p"] and native.closed == ["parent"] and native.released
     assert [a["request"]["task_id"] for a in reply["atm-action"]] == ["released"]
-    assert reads[0] == ("atm", "task", "list", "--all", "--json")
+    assert reads[0] == ("atm", "task", "list", "--all", "--team", "t", "--json")
     assert rows[1]["bead"]["status"] == "open"  # Never mutate the snapshot in place.
 
 
@@ -313,3 +321,161 @@ def test_each_cron_function_is_within_the_agreed_line_budget():
     for node in ast.parse(SCRIPT.read_text()).body:
         if isinstance(node, ast.FunctionDef):
             assert node.end_lineno - node.lineno + 1 <= 100, node.name
+
+
+@pytest.mark.parametrize(
+    "missing", ["worktree", "module", "paths", "commands", "base_commit"]
+)
+def test_missing_metadata_holds_without_consuming_a_cap_slot(missing):
+    actions, reports = decide([row("a", **{missing: None}), row("b"), row("c")])
+    assert [a["id"] for a in actions] == ["b", "c"]
+    assert missing in reports[0] and "ask the lead" in reports[0]
+
+
+def test_template_map_uses_existing_dev_for_fix_and_holds_absent_qa_land(tmp_path):
+    (tmp_path / "dev-assignment.xml.j2").write_text("dev")
+    assert cron.template_map(tmp_path) == {
+        "dev": str(tmp_path / "dev-assignment.xml.j2"),
+        "fix": str(tmp_path / "dev-assignment.xml.j2"),
+    }
+    (tmp_path / "qa-assignment.xml.j2").write_text("qa")
+    assert cron.template_map(tmp_path)["qa"] == str(tmp_path / "qa-assignment.xml.j2")
+
+
+@pytest.mark.parametrize(
+    "returncode, stdout", [(0, '{"value": 1}'), (1, ""), (0, "not json")]
+)
+def test_command_uses_bounded_controlled_io(monkeypatch, returncode, stdout):
+    import subprocess
+
+    calls = []
+
+    def runner(argv, **kwargs):
+        calls.append((argv, kwargs))
+        return subprocess.CompletedProcess(argv, returncode, stdout, "controlled error")
+
+    monkeypatch.setattr(cron.subprocess, "run", runner)
+    if returncode or stdout == "not json":
+        with pytest.raises((RuntimeError, ValueError)):
+            cron.command("atm", "members", "--json")
+    else:
+        assert cron.command("atm", "members", "--json") == {"value": 1}
+    assert calls == [
+        (
+            ("atm", "members", "--json"),
+            {"capture_output": True, "text": True, "timeout": 2.5},
+        )
+    ]
+
+
+def test_wave_gates_fetch_once_and_pass_inherited_branch_base_and_target(monkeypatch):
+    from hexide_git_gate import DispatchGateFacts
+
+    calls = []
+    monkeypatch.setattr(
+        cron.git, "dispatch_gate_fetch", lambda *args, **kwargs: calls.append("fetch")
+    )
+    monkeypatch.setattr(
+        cron.git, "dispatch_gate_worktrees", lambda *args, **kwargs: ("worktree",)
+    )
+
+    def facts(repo, branch, target, base, rows, **kwargs):
+        calls.append((branch, target, base, rows))
+        return DispatchGateFacts(True, True, (), True)
+
+    monkeypatch.setattr(cron.git, "dispatch_gate_facts", facts)
+    rows = [
+        row("feature", stage="feature", branch="wave", base_commit="base"),
+        row("dev", parent="feature", base_commit="base"),
+    ]
+    gates = cron.wave_gates(rows, CONFIG)
+    assert calls.count("fetch") == 1
+    assert calls[1:] == [("wave", "integrate/p", "base", ("worktree",))] * 2
+    assert gates == {"feature": True, "dev": True}
+
+
+def test_wave_gate_fetch_failure_holds_without_running_more_git(monkeypatch):
+    from atm_bd_types import ErrorId, Refusal
+
+    failure = Refusal(ErrorId.GIT_UNAVAILABLE, phase="p", reason="controlled failure")
+    monkeypatch.setattr(
+        cron.git, "dispatch_gate_fetch", lambda *args, **kwargs: failure
+    )
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("no downstream read after fetch failure")
+
+    monkeypatch.setattr(cron.git, "dispatch_gate_worktrees", unexpected)
+    monkeypatch.setattr(cron.git, "dispatch_gate_facts", unexpected)
+    assert "controlled failure" in cron.wave_gates([row("dev")], CONFIG)["dev"]
+
+
+def test_production_cron_has_no_atm_bd_imports_and_functions_obey_budget():
+    for name in (
+        "hexide_phase_cron.py",
+        "hexide_cron_support.py",
+        "hexide_cron_cache.py",
+        "hexide_git_gate.py",
+    ):
+        for node in ast.walk(ast.parse((SCRIPT.parent / name).read_text())):
+            if isinstance(node, ast.FunctionDef):
+                assert node.end_lineno - node.lineno + 1 <= 100, (name, node.name)
+            if isinstance(node, ast.ImportFrom):
+                assert node.module != "atm_bd" and not node.module.startswith("atm_bd.")
+            if isinstance(node, ast.Import):
+                assert all(
+                    a.name != "atm_bd" and not a.name.startswith("atm_bd.")
+                    for a in node.names
+                )
+
+
+import yaml
+
+DIAGRAM = yaml.safe_load((SCRIPT.parent / "diagrams/phase-cron.yaml").read_text())
+TERMINAL_EDGES = [
+    edge
+    for node in DIAGRAM["decisions"]
+    for edge in node["edges"]
+    if edge["to"] in DIAGRAM["outcomes"]
+]
+
+
+@pytest.mark.parametrize("edge", TERMINAL_EDGES, ids=lambda edge: edge["id"])
+def test_terminal_dispatch_edges_match_the_cron_ssot(edge):
+    scenario = {**DIAGRAM["baseline"], **edge.get("given", {})}
+    agent = "quality-mgr" if scenario["load"] == "uncapped" else "dev"
+    if scenario["assignee"] == "unavailable":
+        agent = "absent"
+    candidate = row("work", stage=scenario["stage"], agent=agent)
+    if scenario["metadata"] == "missing":
+        candidate["bead"]["metadata"].pop("commands")
+    tasks = []
+    if scenario["task"] == "open":
+        tasks.append({"task_id": "work", "assignee": agent, "state": "active"})
+    if scenario["load"] == "2-or-more":
+        tasks.extend(
+            {"task_id": f"existing-{n}", "assignee": agent, "state": "active"}
+            for n in range(2)
+        )
+    gates = {"work": True if scenario["gate"] == "pass" else "controlled hold"}
+    land = {"state": scenario["ci"], "head": "current", "top_head": "current"}
+    rows = [row("root", stage="phase", status=scenario["phase"]), candidate]
+    actions, reports = cron.decide(
+        rows,
+        tasks,
+        {"dev": "dev", "quality-mgr": "qa", "lead": "lead"},
+        gates,
+        CONFIG,
+        TEMPLATES,
+        land,
+    )
+    actual = (
+        "stop"
+        if scenario["phase"] == "closed"
+        else "assign"
+        if actions
+        else "hold"
+        if reports
+        else "skip"
+    )
+    assert actual == DIAGRAM["outcomes"][edge["to"]]["result"]

@@ -5,12 +5,23 @@ import json
 import subprocess
 import sys
 import tomllib
-from collections import Counter
+from functools import partial
+from dataclasses import replace
 from pathlib import Path
 
-from atm_bd import cron, git
-from atm_bd.beads import Cache
-from atm_bd_types import Refusal
+import hexide_cron_support as cron
+import hexide_git_gate as git
+from hexide_cron_cache import Cache
+from atm_bd_types import (
+    Refusal,
+    Report,
+    Assign,
+    AssignVars,
+    Stage,
+    Status,
+    TaskFact,
+    TaskState,
+)
 
 CRON_TIMEOUT_MS = 30000
 TIMEOUT_MS = 2500
@@ -54,80 +65,150 @@ def metadata(bead_id, rows):
     return merged
 
 
+def _gate(bead, by_id, gates, roles, config, land):
+    bid = bead.id
+    if bead.stage == Stage.LAND:
+        if (
+            not land
+            or land.get("state") != "passing"
+            or not land.get("top_head")
+            or land.get("head") != land["top_head"]
+        ):
+            return Report(
+                bid,
+                "lead",
+                bid,
+                f"{bid}: LAND held; current top-head CI unavailable or not passing",
+            )
+    if gates.get(bid) is not True:
+        return Report(
+            bid,
+            "lead",
+            bid,
+            f"{bid}: wave gate holds: {gates.get(bid, 'facts unavailable')}",
+        )
+    values = metadata(bid, by_id)
+    missing = [
+        key
+        for key in ("worktree", "module", "paths", "commands", "base_commit")
+        if not values.get(key)
+    ]
+    if missing:
+        return Report(
+            bid,
+            "lead",
+            bid,
+            f"{bid}: missing dispatch metadata {', '.join(missing)}; ask the lead",
+        )
+    if bead.assignee not in roles:
+        return Report(
+            bid,
+            "lead",
+            bid,
+            f"{bid}: pour-named assignee {bead.assignee!r} unavailable; ask the lead",
+        )
+    return None
+
+
+def _build(bead, context, by_id, config, templates, land, specs):
+    stage = (
+        "review"
+        if "stage:review" in by_id[bead.id].get("labels", [])
+        else bead.stage.as_str()
+    )
+    template = templates.get(stage)
+    if not template:
+        return Report(
+            bead.id,
+            "lead",
+            bead.id,
+            f"{bead.id}: {stage} assignment template unavailable",
+        )
+    values = {
+        **metadata(bead.id, by_id),
+        "task_id": bead.id,
+        "lead": config["lead"],
+        "phase": config["phase"],
+    }
+    values["worktree_path"] = values["worktree"]
+    values["retry_limit"] = config.get("retry_limit", "10 tries, 1 minute apart")
+    if stage == "land":
+        values.update(land)
+    specs[bead.id] = {
+        "id": bead.id,
+        "to": bead.assignee,
+        "template": template,
+        "vars": values,
+    }
+    return Assign(
+        bead.id,
+        bead.assignee,
+        bead.id,
+        template,
+        AssignVars(bead.id, config["phase"], "hexide"),
+    )
+
+
 def decide(rows, tasks, roles, gates, config, templates, land=None):
-    """Pure priority-ordered dispatch; missing facts hold work, never pick a replacement."""
-    by_id = {row["bead"]["id"]: row["bead"] for row in rows}
+    """Copied assign_pass owns readiness/caps; Hexide supplies gates and rich assignment metadata."""
+    by_id = {view["bead"]["id"]: view["bead"] for view in rows}
     if by_id.get(config["root"], {}).get("status") == "closed" or tasks is None:
         return [], []
-    open_tasks = [t for t in tasks if t.get("state") != "complete"]
-    counts = Counter(t["assignee"] for t in open_tasks)
-    queued = {t.get("bead_id") or t.get("task_id") for t in open_tasks}
-    assignments, reports = [], []
-    for view in sorted(
-        rows, key=lambda v: (v["bead"].get("priority", 2), v["bead"]["id"])
-    ):
-        bead = view["bead"]
-        bid = bead["id"]
-        if bead.get("status") != "open" or view["blocked"] or bid in queued:
-            continue
-        stage = next(
-            (
-                label[6:]
-                for label in bead.get("labels", [])
-                if label.startswith("stage:")
-            ),
-            "",
+    cache = Cache(
+        config["phase"],
+        type("Rows", (), {"list": lambda self, phase: {"rows": rows}})(),
+    )
+    beads = cache.list()
+    if isinstance(beads, Refusal):
+        return [], [beads.message()]
+    beads = [
+        replace(b, assignee=config["lead"]) if b.stage == Stage.LAND else b
+        for b in beads
+    ]
+    eligible = {
+        b.id
+        for b in beads
+        if b.stage.as_str() in STAGES
+        or ("stage:review" in by_id[b.id].get("labels", []))
+    }
+    # Stage.OTHER represents review in the published enum; preserve its label for the builder.
+    open_tasks = [
+        TaskFact(
+            t["task_id"],
+            t["assignee"],
+            TaskState.ACTIVE,
+            t.get("bead_id") or t["task_id"],
         )
-        if stage not in STAGES:
-            continue
-        agent = config["lead"] if stage == "land" else bead.get("assignee")
-        if agent not in roles:
-            reports.append(
-                f"{bid}: pour-named assignee {agent!r} unavailable; ask the lead"
-            )
-            continue
-        if (
-            agent != "quality-mgr"
-            and roles[agent] != "quality-mgr"
-            and counts[agent] >= 2
-        ):
-            continue
-        if gates.get(bid) is not True:
-            reports.append(
-                f"{bid}: wave gate holds: {gates.get(bid, 'facts unavailable')}"
-            )
-            continue
-        values = {
-            **metadata(bid, by_id),
-            "task_id": bid,
-            "lead": config["lead"],
-            "phase": config["phase"],
-        }
-        values["worktree_path"] = values.get("worktree")
-        values["retry_limit"] = config.get("retry_limit", "10 tries, 1 minute apart")
-        if stage == "land":
-            if (
-                not land
-                or land.get("state") != "passing"
-                or land.get("head") != land.get("top_head")
-                or not land.get("top_head")
-            ):
-                reports.append(
-                    f"{bid}: LAND held; current top-head CI facts unavailable or not passing"
-                )
-                continue
-            values.update(land)
-        template = templates.get(stage)
-        if not template:
-            reports.append(f"{bid}: {stage} assignment template unavailable")
-            continue
-        assignments.append(
-            {"id": bid, "to": agent, "template": template, "vars": values}
-        )
-        counts[agent] += 1
-        queued.add(bid)
-        if len(assignments) == 32:
-            break
+        for t in tasks
+        if t.get("state") != "complete"
+    ]
+    roles = {
+        name: "quality-mgr" if name == "quality-mgr" else role
+        for name, role in roles.items()
+    }
+    specs = {}
+    actions = cron.assign_pass(
+        cache,
+        open_tasks,
+        partial(
+            _build,
+            by_id=by_id,
+            config=config,
+            templates=templates,
+            land=land,
+            specs=specs,
+        ),
+        beads=beads,
+        uncapped_roles={"quality-mgr"},
+        agent_roles=roles,
+        gate_assign=lambda b: (
+            _gate(b, by_id, gates, roles, config, land)
+            if b.id in eligible
+            else Report(b.id, "skip", b.id, "")
+        ),
+    )
+    assignments = [specs[a.bead_id] for a in actions if isinstance(a, Assign)][:32]
+    reports = [a.text for a in actions if isinstance(a, Report) and a.text]
     return assignments, reports
 
 
@@ -203,6 +284,21 @@ def wave_gates(rows, config):
     return gates
 
 
+def template_map(root=None):
+    root = root or Path(__file__).parents[3] / "references"
+    result = {}
+    for stage in STAGES:
+        filename = (
+            "dev-assignment.xml.j2"
+            if stage in ("dev", "fix")
+            else f"{stage}-assignment.xml.j2"
+        )
+        path = root / filename
+        if path.is_file():
+            result[stage] = str(path)
+    return result
+
+
 def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates):
     """Own adapter: one cache snapshot, shared parent closes, reads, then returned ATM actions."""
     cache = None
@@ -234,7 +330,9 @@ def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave
             view["blocked"] = [bid for bid in view["blocked"] if bid not in closed]
             if view["bead"]["id"] in closed:
                 view["bead"]["status"] = "closed"
-        tasks = read("atm", "task", "list", "--all", "--json")
+        tasks = read(
+            "atm", "task", "list", "--all", "--team", envelope["team"], "--json"
+        )
         members = read("atm", "members", "--team", envelope["team"], "--json")[
             "members"
         ]
@@ -244,19 +342,7 @@ def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave
             for k in ("name", "alias")
             if m.get(k)
         }
-        templates = {
-            s: str(
-                Path(__file__).parents[3]
-                / "references"
-                / (
-                    "dev-assignment.xml.j2"
-                    if s in ("dev", "fix")
-                    else f"{s}-assignment.xml.j2"
-                )
-            )
-            for s in STAGES
-        }
-        templates = {s: p for s, p in templates.items() if Path(p).is_file()}
+        templates = template_map()
         assignments, held = decide(
             rows, tasks, roles, gather_gates(rows, config), config, templates
         )
