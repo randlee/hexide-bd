@@ -1,0 +1,21 @@
+# Named-function pointers; format copied from atm-bd 4c7594f.
+
+[[pointers]]
+record = "ADR-HXB-0003"
+path_glob = "plugins/hexide-bd/task_start_hook_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"handle\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "5560cafcdb842036e7578562ae28ccee7b382007b9e98ebc89df502fc43eaabd"
+
+[[pointers]]
+record = "ADR-HXB-0003"
+path_glob = "plugins/hexide-bd/task_start_hook_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"run\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "5560cafcdb842036e7578562ae28ccee7b382007b9e98ebc89df502fc43eaabd"

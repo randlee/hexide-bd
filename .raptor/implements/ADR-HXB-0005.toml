@@ -1,0 +1,91 @@
+# Named-function pointers; format copied from atm-bd 4c7594f.
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"_gate\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"_build\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"decide\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"action\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"template_map\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"finish_tick\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"refresh_phase\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"_run\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+language = "python"
+query = "((function_definition name: (identifier) @_name) (#eq? @_name \"run\")) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "b0ae6d49a1ecd87efbdc8f35c7315fd03984650b53e01a0282d516204cefacdd"
