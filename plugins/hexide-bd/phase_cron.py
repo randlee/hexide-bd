@@ -34,7 +34,7 @@ STAGES = {"dev", "fix", "qa", "review", "land"}
 
 
 class Snapshot:
-    """Keep metadata and shared close planning on the same existing cache snapshot."""
+    """Keep metadata and copied close planning on the same existing cache snapshot."""
 
     def __init__(self, native, phase):
         self.native = native
@@ -318,7 +318,7 @@ def template_map(root=None):
 
 
 def run(envelope, cache_factory=Cache.for_phase, read=command, gather_gates=wave_gates):
-    """Own adapter: one cache snapshot, shared parent closes, reads, then returned ATM actions."""
+    """Own adapter: one cache snapshot, copied parent closes, reads, then returned ATM actions."""
     cache = None
     try:
         name = envelope["phase"]

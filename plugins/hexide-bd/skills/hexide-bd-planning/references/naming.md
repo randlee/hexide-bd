@@ -10,7 +10,7 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | Plan branch / worktree | `plan/phase-<x>` / `<repo>-worktrees/plan/phase-<x>`, off trunk | owner |
 | Integration branch / worktree | `integrate/phase-<x>` / `<repo>-worktrees/integrate/phase-<x>`, off trunk or planning's named branch | owner |
 | Hexide plugin | `[plugin] profile = "hexide_bd:PhaseProfile"` | owner (Rand Q35, 15:45) |
-| Phase file | `.atm-bd/phase-<x>.toml`; render with sc-compose from profile's `phase-<x>.toml.j2`; implementation status: `../../../references/scripts-needed.md`; layout below | owner |
+| Phase file | `.atm-bd/phase-<x>.toml`; fields: `../../../references/atm-bd-profile.md`; template pending: `../../../references/scripts-needed.md`; layout below | owner |
 | Phase plan, intent, anchors | `docs/plans/phase-<x>/plan.toml`, `intent.md`, `anchors.json`, `anchors.md`; ids `ANC-nnn` | existing; plan.toml: owner |
 | Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module: `docs/requirements/`, `docs/adr/` | existing |
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
