@@ -34,6 +34,17 @@ def controlled_assignment_preparation(monkeypatch):
     )
 
 
+def install_quality_fixture(tmp_path):
+    config = tmp_path / ".claude/project/atm-bd-orchestration.yaml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text("reviewers_round1: [req-qa, arch-qa]\n")
+    root = tmp_path / ".claude/skills/atm-bd-orchestration"
+    for relative in ("roles/quality-mgr.md", "templates/finding-bead.json.j2"):
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("controlled fixture")
+
+
 def row(
     bid,
     stage="dev",
@@ -137,9 +148,7 @@ def test_qa_dispatch_renders_wave_reviewers(
     import subprocess
     import xml.etree.ElementTree as ET
 
-    path = tmp_path / ".claude/project/atm-bd-orchestration.yaml"
-    path.parent.mkdir(parents=True)
-    path.write_text("reviewers_round1: [req-qa, arch-qa]\n")
+    install_quality_fixture(tmp_path)
     monkeypatch.chdir(tmp_path)
     qa = row(
         "qa",
@@ -157,7 +166,8 @@ def test_qa_dispatch_renders_wave_reviewers(
         status="closed",
     )
     fix["bead"]["dependencies"].append({"type": "related", "depends_on_id": "finding"})
-    finding = row("finding", stage="finding", reviewer="rust-qa", status="closed")
+    finding = row("finding", stage="finding", status="closed")
+    finding["bead"]["metadata"]["reviewer"] = "rust-qa"
     actions, reports = cron.decide(
         [row("root", stage="phase"), qa, fix, finding],
         [],
@@ -192,6 +202,7 @@ def test_qa_dispatch_renders_wave_reviewers(
 
 
 def test_unresolved_fix_finding_reports_instead_of_dispatch(tmp_path, monkeypatch):
+    install_quality_fixture(tmp_path)
     monkeypatch.chdir(tmp_path)
     qa = row(
         "qa",
@@ -216,6 +227,68 @@ def test_unresolved_fix_finding_reports_instead_of_dispatch(tmp_path, monkeypatc
     )
 
 
+@pytest.mark.parametrize(
+    "missing",
+    [
+        ".claude/project/atm-bd-orchestration.yaml",
+        ".claude/skills/atm-bd-orchestration/roles/quality-mgr.md",
+        ".claude/skills/atm-bd-orchestration/templates/finding-bead.json.j2",
+    ],
+)
+def test_missing_quality_install_reports_to_lead(tmp_path, monkeypatch, missing):
+    install_quality_fixture(tmp_path)
+    (tmp_path / missing).unlink()
+    monkeypatch.chdir(tmp_path)
+    qa = row(
+        "qa",
+        stage="qa",
+        agent="qa-agent",
+        wave="1",
+        mode="normal",
+        wave_end_role="quality-wave-review",
+    )
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), qa],
+        [],
+        {"qa-agent": "qa"},
+        {"qa": True},
+        CONFIG,
+        cron.template_map(),
+    )
+    assert actions == []
+    assert (
+        len(reports) == 1
+        and "atm-bd-orchestration quality-mgr not installed" in reports[0]
+    )
+
+
+def test_finding_missing_reviewer_reports_instead_of_dispatch(tmp_path, monkeypatch):
+    install_quality_fixture(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    qa = row(
+        "qa",
+        stage="qa",
+        agent="qa-agent",
+        wave="2",
+        mode="normal",
+        wave_end_role="quality-wave-review",
+    )
+    fix = row("fix", stage="fix", wave="2", status="closed")
+    fix["bead"]["dependencies"].append({"type": "related", "depends_on_id": "finding"})
+    finding = row("finding", stage="other", status="closed")
+
+    actions, reports = cron.decide(
+        [row("root", stage="phase"), qa, fix, finding],
+        [],
+        {"qa-agent": "qa"},
+        {"qa": True},
+        CONFIG,
+        cron.template_map(),
+    )
+    assert actions == []
+    assert len(reports) == 1 and "has no reviewer" in reports[0]
+
+
 def test_full_roster_missing_reports_instead_of_dispatch(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     qa = row(
@@ -235,7 +308,10 @@ def test_full_roster_missing_reports_instead_of_dispatch(tmp_path, monkeypatch):
         cron.template_map(),
     )
     assert actions == []
-    assert len(reports) == 1 and "QA reviewer roster unavailable" in reports[0]
+    assert (
+        len(reports) == 1
+        and "atm-bd-orchestration quality-mgr not installed" in reports[0]
+    )
 
 
 def test_uncapped_capacity_follows_qa_role_not_agent_name():
@@ -269,7 +345,9 @@ def test_plain_qa_dispatches_without_wave_end_fields():
     assert actions[0]["template"] == cron.template_map()["qa"]
 
 
-def test_wave_quality_assignee_must_be_a_qa_role_member():
+def test_wave_quality_assignee_must_be_a_qa_role_member(tmp_path, monkeypatch):
+    install_quality_fixture(tmp_path)
+    monkeypatch.chdir(tmp_path)
     qa = row("qa", stage="qa", agent="dev", wave_end_role="quality-wave-review")
     actions, reports = decide([qa], roles={"dev": "dev", "qa-agent": "qa"})
     assert actions == []
@@ -1291,9 +1369,7 @@ def test_formula_children_inherit_wave_metadata_and_triage_waits(tmp_path, monke
             return {key: render(item) for key, item in value.items()}
         return value
 
-    config_path = tmp_path / ".claude/project/atm-bd-orchestration.yaml"
-    config_path.parent.mkdir(parents=True)
-    config_path.write_text("reviewers_round1: [req-qa, arch-qa]\n")
+    install_quality_fixture(tmp_path)
     monkeypatch.chdir(tmp_path)
     wave_metadata = {
         "phase": "p",
@@ -1453,6 +1529,7 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
         expected = {
             "task_id": bead_id,
             "worktree_path": "/wave",
+            "base_commit": "base",
             "frozen_commit": "frozen",
             "report_bead": "findings",
             "reviewers": [],

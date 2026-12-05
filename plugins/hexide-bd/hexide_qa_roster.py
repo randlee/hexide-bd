@@ -27,6 +27,15 @@ def repo_reviewers(repo: Path):
     return reviewers
 
 
+def quality_installed(repo: Path):
+    root = repo / ".claude/skills/atm-bd-orchestration"
+    return (
+        (root / "roles/quality-mgr.md").is_file()
+        and (root / "templates/finding-bead.json.j2").is_file()
+        and (repo / ".claude/project/atm-bd-orchestration.yaml").is_file()
+    )
+
+
 def parent_id(bead):
     return next(
         (
@@ -65,16 +74,12 @@ def filing_reviewers(by_id, wave, inherited_metadata, qa_id=None):
             for edge in bead.get("dependencies", [])
             if edge.get("type") == "related"
         ]
-        findings = [
-            by_id[ref]
-            for ref in refs
-            if ref in by_id and "stage:finding" in (by_id[ref].get("labels") or [])
-        ]
+        findings = [by_id[ref] for ref in refs if ref in by_id]
         if not findings:
             raise ValueError(f"fix {bid} has no resolvable related finding")
         for finding in findings:
             reviewer = (finding.get("metadata") or {}).get("reviewer")
-            if not reviewer:
+            if not isinstance(reviewer, str) or not reviewer.strip():
                 raise ValueError(f"related finding for fix {bid} has no reviewer")
             reviewers.append(reviewer)
     return reviewers

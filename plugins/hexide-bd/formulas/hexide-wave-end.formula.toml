@@ -45,10 +45,8 @@ required = true
 id = "hexide-wave-review"
 title = "hexide-wave-review"
 description = """
-Assignee: {{reviewer}} (hexide-bd-reviewer).
-Mode: {{mode}}. Reduce (phase's largest crates and targets): {{reduce}}.
-Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
-Report prompt version and lines removable per crate.
+Assignee: {{reviewer}} (hexide-bd-reviewer). Mode: {{mode}}. Reduce: {{reduce}}.
+Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}. Report bead: {{report_bead}}.
 """
 assignee = "{{reviewer}}"
 labels = ["stage:review"]
@@ -63,8 +61,8 @@ report_bead = "{{report_bead}}"
 id = "quality-wave-review"
 title = "quality-wave-review"
 description = """
-Assignee: {{quality}}. Wave: {{wave}}. Mode: {{mode}}. Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
-Pin reviewers to the frozen commit; render assignments and run in background. Screen every finding; file and close ceremony findings with a reason. File findings under {{report_bead}}; pour no fix groups. Per agent run, report findings count, ceremony-dropped count and blastr results.
+Assignee: {{quality}}. Wave: {{wave}}. Mode: {{mode}}.
+Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}. Report bead: {{report_bead}}.
 """
 assignee = "{{quality}}"
 labels = ["stage:qa"]
@@ -81,8 +79,7 @@ id = "hexide-wave-triage"
 title = "hexide-wave-triage"
 description = """
 Assignee: {{architect}} (hexide-bd-architect).
-Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}.
-Consolidate and triage every finding. RBP, ruthless-boundary and service-hardening are adversarial, not record-driven; early findings usually good and hexide-aligned, repeated runs drift into nit-picks; hexide-bd-architect judges each on its merits; never a bead without triage. Reject non-adversarial findings that no record, PRD line or real defect requires, including additions. Never reopen a frozen wave; pour accepted fixes or sprint beads into wave N+1 only. For each fix, run `bd dep add <fix> <finding> -t related`.
+Base commit: {{base_commit}}. Frozen commit: {{frozen_commit}}. Report bead: {{report_bead}}.
 """
 assignee = "{{architect}}"
 labels = ["stage:review"]

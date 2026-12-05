@@ -143,6 +143,14 @@ def _gate(bead, by_id, gates, roles, config, land):
             f"{bid}: wave gate holds: {gates.get(bid, 'facts unavailable')}",
         )
     values = metadata(bid, by_id)
+    if values.get(
+        "wave_end_role"
+    ) == "quality-wave-review" and not qa_roster.quality_installed(
+        Path(config.get("external_repo") or Path.cwd())
+    ):
+        return Report(
+            bid, "lead", bid, "atm-bd-orchestration quality-mgr not installed"
+        )
     missing = [
         key
         for key in ("worktree", "module", "paths", "commands", "base_commit")

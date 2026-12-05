@@ -34,7 +34,7 @@ def test_repository_roster_and_actual_finding_filers(tmp_path):
             "metadata": {"wave": 2, "finding_ref": "RQA-001"},
             "dependencies": [{"type": "related", "depends_on_id": "finding"}],
         },
-        "finding": {"labels": ["stage:finding"], "metadata": {"reviewer": "rust-qa"}},
+        "finding": {"labels": [], "metadata": {"reviewer": "rust-qa"}},
         "other": {
             "labels": ["stage:fix"],
             "metadata": {"wave": 3},
@@ -75,9 +75,36 @@ def test_filers_follow_wave_parent_not_a_shared_wave_number():
         "wave-b": item([]),
         "own": item(["stage:fix"], "wave-a"),
         "other": item(["stage:fix"], "wave-b"),
-        "f1": item(["stage:finding"], reviewer="own-reviewer"),
-        "f2": item(["stage:finding"], reviewer="other-reviewer"),
+        "f1": item([], reviewer="own-reviewer"),
+        "f2": item([], reviewer="other-reviewer"),
     }
     beads["own"]["dependencies"].append({"type": "related", "depends_on_id": "f1"})
     beads["other"]["dependencies"].append({"type": "related", "depends_on_id": "f2"})
     assert filing_reviewers(beads, 2, lambda *_: {}, "qa") == ["own-reviewer"]
+
+
+def test_missing_reviewer_is_rejected():
+    beads = {
+        "fix": {
+            "labels": ["stage:fix"],
+            "metadata": {"wave": 2},
+            "dependencies": [{"type": "related", "depends_on_id": "finding"}],
+        },
+        "finding": {"labels": [], "metadata": {}},
+    }
+    with pytest.raises(ValueError, match="has no reviewer"):
+        filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"])
+
+
+def test_hexide_reviewer_finding_resolves_without_label():
+    beads = {
+        "fix": {
+            "labels": ["stage:fix"],
+            "metadata": {"wave": 2},
+            "dependencies": [{"type": "related", "depends_on_id": "finding"}],
+        },
+        "finding": {"labels": [], "metadata": {"reviewer": "hexide-bd-reviewer"}},
+    }
+    assert filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"]) == [
+        "hexide-bd-reviewer"
+    ]
