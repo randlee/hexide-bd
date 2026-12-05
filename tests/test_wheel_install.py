@@ -139,7 +139,8 @@ assert [f.id for f in profile.validate(NS(plugin={}))] == ['missing-root', 'miss
 assert profile.validate(NS(plugin={'root': 'root', 'lead': 'lead'})) == []
 entry = NS(package='hexide_bd', class_name='PhaseProfile')
 config = NS(plugin=NS(profile=entry, settings={'root': 'root', 'lead': 'lead'}), team='team', phase='p',
-            hooks=[NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
+            hooks=[NS(name=NS(as_str=lambda: 'task.start'), module='hexide_bd.task_start_hook', timeout_ms=2500),
+                   NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
             cron=[NS(module='hexide_bd.phase_cron')])
 assert atm.validate_phase(config) is None
 cli.phase.load = lambda *_: config

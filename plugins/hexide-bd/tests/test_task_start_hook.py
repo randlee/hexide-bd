@@ -79,5 +79,7 @@ def test_terminal_edge(tmp_path, edge):
     if "error" in expected:
         assert result["message"].startswith(expected["error"] + ":")
     if edge["to"] == "refused-owner":
-        assert "Start only your own task" in result["message"]
+        assert expected["remedy"] in result["message"]
+        if case["assignee"] == "none":
+            assert "assigned to unassigned" in result["message"]
     assert all(args[:2] == ("bd", "show") for args in calls)
