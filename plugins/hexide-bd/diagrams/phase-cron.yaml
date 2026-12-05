@@ -104,8 +104,8 @@ outcomes:
   refused-identity: {result: refused, message: "caller.identity is required"}
   stop-false: {result: "stop: false"}
   stop-true: {result: "stop: true"}
-  emitted: {result: pass-through, message: "packed cron-output; no dispatch for closed root"}
+  emitted: {result: pass-through, message: "packed cron-output and any assignments"}
   error: {result: pass-through, message: "cron-output error"}
-  skip: {result: skip}
-  hold: {result: hold, message: "report to lead"}
-  assign: {result: assign, actions: ["atm task assign <assignee> --task-id <bead>"]}
+  skip: {result: skip, next: emit, next_when: "after the pass"}
+  hold: {result: hold, message: "report to lead", next: emit, next_when: "after the pass"}
+  assign: {result: assign, next: emit, next_when: "after the pass", actions: ["atm task assign <assignee> --task-id <bead>"]}

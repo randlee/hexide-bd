@@ -11,7 +11,8 @@ flowchart TD
 {% for d in decisions %}  {{ d.id }}{"{{ d.ask | replace("<", "#lt;") | replace(">", "#gt;") }}"}
 {% endfor %}{% for id, o in outcomes | items %}  {{ id }}["{{ o.result }}{% if o.error %}: {{ o.error }}{% endif %}{% if o.message %}: {{ o.message }}{% endif %}{% if o.actions %}<br/>{{ o.actions | join(' + ') | replace("<", "#lt;") | replace(">", "#gt;") }}{% endif %}"]:::{{ "refused" if o.result == "refused" else ("na" if o.result == "not-applicable" else "ok") }}
 {% endfor %}{% for d in decisions %}{% for e in d.edges %}  {{ d.id }} -->|"{{ e.when | replace("<", "#lt;") | replace(">", "#gt;") }}"| {{ e.to }}
-{% endfor %}{% endfor %}  classDef refused fill:#fde2e1,stroke:#b42318
+{% endfor %}{% endfor %}{% for id, o in outcomes | items %}{% if o.next %}  {{ id }} -->|"{{ o.next_when }}"| {{ o.next }}
+{% endif %}{% endfor %}  classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647
   classDef na fill:#eaecf0,stroke:#475467
 ```

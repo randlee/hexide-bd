@@ -21,7 +21,7 @@ flowchart TD
   assignee{"pour-named assignee available (lead for LAND)?"}
   load{"recipient has room (pour-named assignee; lead for LAND)?"}
   assign["assign<br/>atm task assign #lt;assignee#gt; --task-id #lt;bead#gt;"]:::ok
-  emitted["pass-through: packed cron-output; no dispatch for closed root"]:::ok
+  emitted["pass-through: packed cron-output and any assignments"]:::ok
   error["pass-through: cron-output error"]:::ok
   hold["hold: report to lead"]:::ok
   refused-identity["refused: caller.identity is required"]:::refused
@@ -61,6 +61,9 @@ flowchart TD
   load -->|"2 or more open tasks"| skip
   load -->|"quality-mgr"| assign
   load -->|"fewer than 2"| assign
+  assign -->|"after the pass"| emit
+  hold -->|"after the pass"| emit
+  skip -->|"after the pass"| emit
   classDef refused fill:#fde2e1,stroke:#b42318
   classDef ok fill:#dcfae6,stroke:#067647
   classDef na fill:#eaecf0,stroke:#475467

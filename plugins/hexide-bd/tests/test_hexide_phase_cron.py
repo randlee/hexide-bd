@@ -403,10 +403,54 @@ def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatc
         lambda *args: [] if args[1] == "task" else {"members": []},
         lambda rows, config: {},
     )
+    assert edge_by_id("hook.tick")["to"] == "journal"
     assert edge_by_id("journal.ready")["to"] == "phase"
     assert edge_by_id("emit.packed")["to"] == "emitted"
+    assert all(
+        DIAGRAM["outcomes"][result]["next"] == "emit"
+        for result in ("skip", "hold", "assign")
+    )
     assert calls == ["drain", "sync", ("ack", 3)]
     assert "failure" in reply["cron-output"][0]["body"]
+
+
+@pytest.mark.parametrize(
+    ("status", "fails", "edge_id", "expected"),
+    [
+        ("closed", False, "stop.closed", True),
+        ("open", False, "stop.open", False),
+        ("open", True, "stop.open", False),
+    ],
+)
+def test_stop_edges_follow_root_and_read_failure(
+    tmp_path, monkeypatch, status, fails, edge_id, expected
+):
+    native = NativeCache([row("root", status=status)])
+    if fails:
+
+        def fail(_):
+            raise RuntimeError("controlled read failure")
+
+        native.get = fail
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-p.toml").write_text(
+        'root = "root"\nphase-lead = "lead"\n'
+    )
+    from hexide_cron_cache import Cache
+
+    result = cron.run(
+        {
+            "phase": "p",
+            "team": "t",
+            "hook": "cron.stop",
+            "caller": {"identity": "lead"},
+        },
+        lambda _: Cache("p", native),
+    )
+    assert edge_by_id("hook.stop")["to"] == "stop-check"
+    assert edge_by_id(edge_id)["to"] == ("stop-true" if expected else "stop-false")
+    assert result == {"stop": expected}
 
 
 def test_stop_refuses_pending_closed_root(tmp_path, monkeypatch):
