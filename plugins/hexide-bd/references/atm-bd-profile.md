@@ -4,7 +4,7 @@ Hexide runs as an atm-bd profile beside full orchestration and lite. `atm-bd que
 
 - Keep it understandable to the lead, architect and a person (owner, 30 Nov 2026).
 - State lives only in beads; no file tracks state. Add no config files to manage; discover what software can.
-- Use atm_bd’s shared Q32 assignment cron; legacy lite hook is exempt until hxd-lyl.
+- Use Hexide’s own cron (hxd-jx4).
 
 ## Phase file
 
@@ -57,7 +57,7 @@ Cron and hook functions return lists of ATM commands without executing effects; 
 
 ## Cron
 
-Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)` (REQ-ABD-0030). Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target); review and triage also require restack on the frozen target. Send holds to lead for resolution or escalation to the team oversight agent. Dispatch follows REQ-HXB-0001; dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip; `stage:land` → `Assign` to lead with `references/land-assignment.xml.j2` and vars `task_id, phase, repo, pr_number, branch, commit` only if ready and GitHub CI passes on the current head: top layer for LandStack, integration for LandPhase (REQ-ABL-0031); else skip. LandStack and LandPhase follow `wave-lifecycle.md`. After `assign_pass`, the profile launches any swarm assignee with no running agent.
+Own cron (hxd-jx4): bottom-up close, then the assignment pass. Hold each ready bead until atm_bd's shared git gate passes (branch on origin, worktree exists, clean merge into target); review and triage also require restack on the frozen target. Send holds to lead for resolution or escalation to the team oversight agent. Dispatch follows REQ-HXB-0001; dev/fix → `Assign(template=references/dev-assignment.xml.j2, vars=<bead metadata plus task_id, lead, retry_limit; worktree_path = metadata.worktree>)`, QA → `Report`, subtask → skip; `stage:land` → `Assign` to lead with `references/land-assignment.xml.j2` and vars `task_id, phase, repo, pr_number, branch, commit` only if ready and GitHub CI passes on the current head: top layer for LandStack, integration for LandPhase (REQ-ABL-0031); else skip. LandStack and LandPhase follow `wave-lifecycle.md`. After the pass, the profile launches any swarm assignee with no running agent.
 
 ## Task-close hook
 
@@ -69,9 +69,9 @@ Before closing its last task, an agent files every known issue as a bead for the
 
 | File | Purpose |
 |---|---|
-| `profile.toml` | names the shared cron and close hook for atm-bd cron host |
-| shared Q32 cron | atm-bd assignment pass |
-| close hook | shared validation above |
+| `profile.toml` | names the own cron and close hook for atm-bd cron host |
+| own cron | assignment pass |
+| close hook | own dev/fix hook above |
 | `policy.toml` | loader-required; near-empty |
 | templates | brief-pointer assignment message and loader-required close messages |
 

@@ -21,7 +21,7 @@ In a non-FINAL wave, reviews start when the wave's dev beads are done, and the n
 ```mermaid
 flowchart TD
   pour["Pour dev beads into wave n<br/>(minimal dependency graph; level set at pour)"] --> dev["Cron assigns ready dev beads<br/>agents in parallel, one branch"]
-  dev --> close["Dev commits, closes bead, closes task<br/>(dev/fix close hook, ADR-ABD-0003)"]
+  dev --> close["Dev commits, closes bead, closes task<br/>(own dev/fix close hook)"]
   close --> devdone{"All wave n dev beads closed?"}
   devdone -->|"no"| dev
   devdone -->|"yes"| reviews["Hexide review + quality-mgr review"]

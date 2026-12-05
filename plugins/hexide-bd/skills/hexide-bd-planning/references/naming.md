@@ -32,6 +32,6 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 
 ## Phase file and close hook
 
-Phase-file fields, mode selection and the shared close-hook target: `../../../references/atm-bd-profile.md`. Look up ADR-ABD-0001 and ADR-ABD-0003 through `records.md`.
+Phase-file fields, mode selection and the close-hook target: `../../../references/atm-bd-profile.md`. Look up ADR-ABD-0001 through `records.md`.
 
 Wave freeze, fix-only convergence and fix-to-finding `related` links: ADR-HXB-0001 and `../../../references/parallel-work.md`. Resolve record ids using `records.md`.

@@ -1,9 +1,9 @@
 # What is still to be written
 
-Lite ships its profile, assignment template and legacy close scripts. Skill hook behavior describes ADR-ABD-0003: closed bead + inbox, no parent walk or next assignment. hxd-lyl tracks the legacy hook rebuild.
+Lite ships its profile, assignment template and legacy close scripts. Own close hook: `skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml`. hxd-lyl tracks the legacy hook rebuild.
 - hxd-lyl: legacy dispatch requires crate-feature parent and `hexide-lite` label; it also rejects unpushed commits, missing bead-id/trailer or paths outside `paths`. Until a listed piece exists, perform its step manually, disclose the fallback and ship no placeholder.
 
-- Until atm_bd’s Q32 pass is released, the lead dispatches, checks CI and lands by hand.
+- Hexide has no loadable `PhaseProfile` yet: `atm-bd start` cannot start it. Until it exists, register the phase hooks and, once available, own cron (hxd-jx4) by hand for the phase-file team with repository-root `--cwd`; remove them by hand at phase end. Until the own cron (hxd-jx4) lands, the lead dispatches, checks CI and lands by hand.
 - Wave formula `.beads/formulas/<wave>.formula.toml` unwritten: pour by hand with `branch`, `worktree` and the mandatory review bead (`hexide-sprint-plan-guidelines.md`); set `base_commit` at wave start.
 - atm_bd shared git gate unreleased: lead checks branch on origin, worktree exists, clean merge before dispatch.
 
@@ -16,8 +16,8 @@ Build for named consumers; observe `atm-bd-profile.md` caps.
 | # | Piece | Does | Consumer |
 |---|---|---|---|
 | N1 | `profile.toml`, `policy.toml` | Make Hexide loadable as an atm-bd profile | `atm-bd cron`, `console` |
-| N2 | Shared Q32 assignment pass | Register atm_bd’s shared pass for both modes; see the Q32 record/design | the atm-bd cron host |
-| N3 | Task-close hook | Shared dev/fix design: verify closed bead, clear inbox; no parent walk, next assignment or agent lifecycle | `atm task close` |
+| N2 | Own cron (hxd-jx4) | Assignment pass for both modes | the atm-bd cron host |
+| N3 | Task-close hook | Own hook: `skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml` | `atm task close` |
 | N4 | Launch and stop | Through installed hmux script: start agent by name with pool harness/model, add to roster if absent, check state, stop agent and session | N2, lead |
 | N5 | Harness ratio | Set Claude/Codex ratio location; reuse atm-bd's existing difficulty-to-model table (`plan_contract.py`, `DIFFICULTY_MODELS`) | N4 |
 | N6 | Templates | Assignment and loader-required close messages; LAND template `references/land-assignment.xml.j2` unwritten; lead lands manually until released | N2, N3 |

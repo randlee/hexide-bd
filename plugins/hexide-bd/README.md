@@ -12,7 +12,7 @@ Orchestration for planning and building a phase the Hexide way, on beads (bd) an
 | `hexide-bd` (this one) | the orchestration skills and agents, which need ATM and beads |
 | `atm-bd` | the shared tool and types crate the orchestration runs on |
 
-A document this plugin refers to from `hexide` lands at the same path in the destination repository as it has in `hexide`. The hexide-bd installer or packager pulls it from the `hexide` repository; it is not vendored here. No installer exists yet.
+A document this plugin refers to from `hexide` lands at the same path in the destination repository as it has in `hexide`. The hexide-bd installer or packager pulls it from the `hexide` repository; it is not vendored here. Not yet done.
 
 ## Orchestration skills
 
@@ -30,7 +30,7 @@ A document this plugin refers to from `hexide` lands at the same path in the des
 ## Status: 0.1.0
 
 - Written from the first run, done by hand on 29 Nov 2026, and the owner's statements of that day.
-- Hexide runs on atm-bd as a profile (`references/atm-bd-profile.md`); the swarm profile is unwritten and shared Q32 assignment pass awaits release; legacy lite scripts exist (`references/scripts-needed.md`). No installer.
+- Hexide runs on atm-bd as a profile (`references/atm-bd-profile.md`); the swarm profile is unwritten and own cron (hxd-jx4) is unwritten; legacy lite scripts exist (`references/scripts-needed.md`).
 - Nothing here has been run as written. Wave 0 was run once by hand; wave 1 onward, bead-driven dispatch and the planning loop have not been run.
 - References mark each rule as the owner's, existing convention, or proposal.
 
