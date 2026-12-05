@@ -182,6 +182,17 @@ def test_land_holds_without_passing_current_top_head(land):
     assert ("LAND not built" if land is None else "LAND held") in reports[0]
 
 
+def test_next_wave_dev_assigns_with_red_ci_while_only_land_is_held():
+    red_ci = {"state": "failing", "head": "frozen-wave-n", "top_head": "frozen-wave-n"}
+    actions, reports = decide(
+        [row("wave-n-plus-1-dev", wave="n+1"), row("land", stage="land")],
+        land=red_ci,
+    )
+    assert [action["id"] for action in actions] == ["wave-n-plus-1-dev"]
+    assert actions[0]["to"] == "dev"
+    assert len(reports) == 1 and "LAND held" in reports[0]
+
+
 def test_land_passing_current_top_head_assigns_to_lead_and_counts_lead_tasks():
     land = {
         "state": "passing",
