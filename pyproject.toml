@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hexide-bd-lite"
+version = "0.1.0"
+description = "Hexide BD skills and agents"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+
+[project.entry-points."atm_bd.plugins"]
+hexide-bd-lite = "hexide_bd_assets:ROOT"
+
+[tool.setuptools]
+packages = ["hexide_bd_assets"]
+package-dir = {hexide_bd_assets = "plugins/hexide-bd"}
+
+[tool.setuptools.package-data]
+hexide_bd_assets = ["skills/*/*", "skills/*/references/*", "skills/*/scripts/*", "agents/*", "references/*"]
