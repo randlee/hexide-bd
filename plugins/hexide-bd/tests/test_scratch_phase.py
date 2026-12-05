@@ -1,4 +1,8 @@
-"""Controlled scratch-phase integration; no timer or live ATM daemon is used."""
+"""Controlled scratch-phase integration; no timer or live ATM daemon is used.
+
+Run: <wheel-venv>/bin/python -m pytest -q plugins/hexide-bd/tests/test_scratch_phase.py
+Install local atm-bd and Hexide wheels plus pytest in wheel-venv first.
+"""
 
 import json
 import os
@@ -7,7 +11,13 @@ import sys
 from pathlib import Path
 
 import pytest
-from atm_bd import cli
+
+cli = pytest.importorskip(
+    "atm_bd.cli", reason="install a local atm-bd wheel to run the scratch test"
+)
+pytest.importorskip(
+    "hexide_bd", reason="install the Hexide wheel to run the scratch test"
+)
 from hexide_bd import phase_cron, task_close_hook
 from hexide_bd.hexide_cron_cache import Cache
 
