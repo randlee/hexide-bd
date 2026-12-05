@@ -6,7 +6,7 @@ A dev agent finding a missing lower-module API requests a task; it never edits t
 |---|---|---|
 | 1 | Module B dev | Sends the lead the needed signature, why, and blocked B task; files a request bead for module A in the wave with those fields and a B follow-up bead with the same assignee and an edge to the request |
 | 2 | Architect | Refuses targets not in a lower layer of the layer record |
-| 3 | Module B dev | Finishes and commits independent work; reports partial to the lead, leaving bead and ATM task open (ADR-ABD-0003) |
+| 3 | Module B dev | Finishes and commits independent work; reports partial to the lead, leaving bead and ATM task open |
 | 4 | Architect | Approves (request becomes an A dev bead, running when A is free), answers ("use the existing X"; closes request and readies follow-up), or refuses with reason |
 | 5 | `bd ready` | Orders A's bead before B's follow-up |
 
