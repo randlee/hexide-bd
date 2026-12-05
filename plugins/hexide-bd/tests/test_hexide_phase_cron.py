@@ -168,7 +168,7 @@ def test_missing_task_snapshot_and_closed_phase_do_not_dispatch():
 def test_land_holds_without_passing_current_top_head(land):
     actions, reports = decide([row("land", stage="land", agent="other")], land=land)
     assert actions == []
-    assert "LAND held" in reports[0]
+    assert ("LAND not built" if land is None else "LAND held") in reports[0]
 
 
 def test_land_passing_current_top_head_assigns_to_lead_and_counts_lead_tasks():
@@ -479,3 +479,5 @@ def test_terminal_dispatch_edges_match_the_cron_ssot(edge):
         else "skip"
     )
     assert actual == DIAGRAM["outcomes"][edge["to"]]["result"]
+    if scenario["phase"] == "closed":
+        assert actions == []

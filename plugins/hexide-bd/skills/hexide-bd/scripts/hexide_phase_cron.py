@@ -1,4 +1,4 @@
-"""Hexide-owned phase cron. Copied from atm-bd lite cron; SSOT: site/architecture/hexide-bd-lite/cron.html."""
+"""Hexide phase cron, copied from atm-bd 4385714; SSOT: diagrams/phase-cron.yaml."""
 
 import copy
 import json
@@ -68,6 +68,11 @@ def metadata(bead_id, rows):
 def _gate(bead, by_id, gates, roles, config, land):
     bid = bead.id
     if bead.stage == Stage.LAND:
+        # LAND is not built until arch-ab supplies the authoritative stack-top source.
+        if land is None:
+            return Report(
+                bid, "lead", bid, "LAND not built: awaiting stack-top source (arch-ab)"
+            )
         if (
             not land
             or land.get("state") != "passing"
@@ -117,6 +122,14 @@ def _build(bead, context, by_id, config, templates, land, specs):
         else bead.stage.as_str()
     )
     template = templates.get(stage)
+    if not template and stage in ("qa", "review"):
+        # QA/review are not built until arch-ab supplies the assignment template source.
+        return Report(
+            bead.id,
+            "lead",
+            bead.id,
+            f"{stage} not built: awaiting template source (arch-ab)",
+        )
     if not template:
         return Report(
             bead.id,

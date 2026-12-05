@@ -3,7 +3,8 @@
 Lite ships its profile, assignment template and legacy close scripts. Own close hook: `skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml`. hxd-b5k replaces the legacy hook with the code-adjacent SSOT flow.
 - hxd-b5k: the owned hook routes by stage and `metadata.phase`, verifies typed fix evidence and a local SHA, closed status and inbox counts. The old pushed-commit, subject, trailer and path checks are gone. Typed contract release/install and ATM 1.7.1 runtime checks remain outstanding.
 
-- Hexide has no loadable `PhaseProfile` yet: `atm-bd start` cannot start it. Until it exists, register the phase hooks and, once available, own cron (hxd-jx4) by hand for the phase-file team with repository-root `--cwd`; remove them by hand at phase end. Until the own cron (hxd-jx4) lands, the lead dispatches, checks CI and lands by hand.
+- Hexide has no loadable `PhaseProfile` yet: `atm-bd start` cannot start it. Until it exists, register the phase hooks and own cron (hxd-jx4) by hand for the phase-file team with repository-root `--cwd`; remove them by hand at phase end. The own cron implements dev/fix dispatch and bottom-up parent closure; the lead dispatches QA/review, checks CI and lands by hand.
+- LAND is not built: awaiting the authoritative stack-top source (arch-ab). QA/review dispatch is not built: awaiting the assignment template source (arch-ab). Their runtime paths hold and report to the lead.
 - Wave formula `.beads/formulas/<wave>.formula.toml` unwritten: pour by hand with `branch`, `worktree` and the mandatory review bead (`hexide-sprint-plan-guidelines.md`); set `base_commit` at wave start.
 - atm_bd shared git gate unreleased: lead checks branch on origin, worktree exists, clean merge before dispatch.
 

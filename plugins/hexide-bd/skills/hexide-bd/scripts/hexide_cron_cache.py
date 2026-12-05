@@ -132,8 +132,8 @@ class Cache:
                 "close",
                 {"reason": "all child beads are closed"},
                 {"status": bead.status.as_str(), "assignee": bead.assignee or ""},
-                f"atm-bd-lite-cron:{self.phase}:{bead.id}",
-                "atm-bd-lite-cron",
+                f"hexide-bd-cron:{self.phase}:{bead.id}",
+                "hexide-bd-cron",
             )
             return None
         except Exception as error:  # noqa: BLE001 - translate native cache exceptions.
