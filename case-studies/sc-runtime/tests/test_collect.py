@@ -236,6 +236,42 @@ class CollectorTests(unittest.TestCase):
         self.fixtures["message"]["final"] = False
         self.assertEqual(self.collect()["findings"]["fixed"], 1)
 
+    def test_class_bug_and_named_reviewers_map_to_approved_buckets(self):
+        self.fixtures["beads"] = [
+            {"id": name, "labels": ["wave:0", "class:bug", f"reviewer:{name}"]}
+            for name in ("run-qa", "apyr", "pyr-trace", "runs-independent")
+        ]
+        # Alias and canonical labels on the same finding still count once.
+        self.fixtures["beads"][1]["labels"] += ["class:real-bug", "reviewer:hexide"]
+        counts = self.collect()["findings"]
+        self.assertEqual(counts["quality-mgr"]["real-bug"], 1)
+        self.assertEqual(counts["hexide"]["real-bug"], 3)
+
+    def test_unattributed_findings_are_excluded_even_with_old_labels(self):
+        self.fixtures["beads"].append(
+            {
+                "id": "run-ql2j.2.1",
+                "labels": ["wave:0", "class:spec-gap", "reviewer:pyr-trace"],
+            }
+        )
+        counts = self.collect()["findings"]
+        self.assertEqual(counts["hexide"]["spec-gap"], 0)
+
+    def test_original_wave_and_reviewer_labels_control_attribution(self):
+        beads = [
+            {
+                "id": "run-0m42.8",
+                "labels": ["wave:0", "class:bug", "reviewer:run-qa"],
+                "created_by": "apyr",
+            },
+            {"id": "wave-one", "labels": ["wave:1"]},
+        ]
+        wave0 = collector.finding_counts(beads, 0, False)
+        wave1 = collector.finding_counts(beads, 1, False)
+        self.assertEqual(wave0["quality-mgr"]["real-bug"], 1)
+        self.assertEqual(wave0["hexide"]["real-bug"], 0)
+        self.assertEqual(wave1["quality-mgr"]["real-bug"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

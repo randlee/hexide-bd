@@ -19,6 +19,35 @@ LINT = (
 )
 CLASSES = ("real-bug", "spec-gap", "simplification", "churn")
 REVIEWERS = ("hexide", "quality-mgr")
+REVIEWER_LABELS = {
+    "hexide": {
+        "reviewer:hexide",
+        "reviewer:apyr",
+        "reviewer:pyr-trace",
+        "reviewer:runs-independent",
+    },
+    "quality-mgr": {"reviewer:quality-mgr", "reviewer:run-qa"},
+}
+CLASS_LABELS = {c: {f"class:{c}"} for c in CLASSES}
+CLASS_LABELS["real-bug"].add("class:bug")
+# Arch-ai / pyr: these findings have no derivable found wave, even where
+# older attribution labels remain; do not infer one from the fix or author.
+UNATTRIBUTED_FINDINGS = frozenset(
+    {
+        "run-e0mn.172.42",
+        "run-e0mn.171",
+        "run-e0mn.161.38",
+        "run-e0mn.161.19",
+        "run-jqau",
+        "run-ql2j.2.2",
+        "run-ql2j.2.1",
+        "run-gh3i.107",
+        "run-e0mn.172.39",
+        "run-e0mn.161.44",
+        "run-e0mn.161.42",
+        "run-e0mn.161.32",
+    }
+)
 START, END = "<!-- wave-table:start -->", "<!-- wave-table:end -->"
 
 
@@ -63,7 +92,10 @@ def finding_counts(beads, wave, final):
     findings = {
         b["id"]: b
         for b in beads
-        if any(f"class:{c}" in b.get("labels", []) for c in CLASSES)
+        if b["id"] not in UNATTRIBUTED_FINDINGS
+        and any(
+            labels.intersection(b.get("labels", [])) for labels in CLASS_LABELS.values()
+        )
     }
     wave_beads = [b for b in beads if tagged in b.get("labels", [])]
     if not wave_beads:
@@ -94,8 +126,8 @@ def finding_counts(beads, wave, final):
     counts = {
         reviewer: {
             c: sum(
-                f"reviewer:{reviewer}" in b.get("labels", [])
-                and f"class:{c}" in b["labels"]
+                bool(REVIEWER_LABELS[reviewer].intersection(b.get("labels", [])))
+                and bool(CLASS_LABELS[c].intersection(b["labels"]))
                 for b in current
             )
             for c in CLASSES
