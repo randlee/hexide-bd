@@ -7,12 +7,12 @@ A dev closes with `atm task close <bead> completed ...`; this decides. In order:
      "## Not done" in its notes (partial); for a sha: pushed, subject "<bead>: ", trailer "Bead: <bead>", paths inside
      the crate feature's metadata.paths;
   2. the caller has no unread messages and no pending acks;
-  3. then the caller's next ready hexide-lite bead is assigned in the same reply (task.assign action).
+  3. close the original task and trigger this phase cron to select subsequent work.
 """
 
 TIMEOUT_MS = 2500
 
-import copy, json, re, subprocess, sys, tomllib
+import json, re, subprocess, sys, tomllib
 from pathlib import Path
 
 
@@ -146,55 +146,6 @@ def under_root(bead, root):
     return False
 
 
-def assign_action(envelope, bead, custom):
-    meta, req = meta_of(bead), copy.deepcopy(envelope["request"])
-    values = {
-        "task_id": bead["id"],
-        "worktree_path": meta.get("worktree"),
-        "base_commit": meta.get("base_commit"),
-        "module": meta.get("module"),
-        "paths": ", ".join(meta.get("paths") or []),
-        "commands": meta.get("commands"),
-        "lead": custom["lead"],
-        "retry_limit": custom["retry_limit"],
-    }
-    template = custom["assignment"]
-    for f in (
-        "task_complete",
-        "task_op",
-        "parent_message_id",
-        "thread_mode",
-        "placement",
-        "origin_message_id",
-        "origin_timestamp",
-        "acknowledges_message_id",
-        "activity_observation",
-        "caller_chat_id",
-    ):
-        req.pop(f, None)
-    req.update(
-        caller_identity=custom["lead"],
-        caller_team=envelope["team"],
-        task_id=bead["id"],
-        to={"agent": bead["assignee"], "team": envelope["team"]},
-        requires_ack=False,
-        summary_override=None,
-        classification={"category": None, "tags": [], "content_format": None},
-        message_source={
-            "Template": {
-                "canonical_template_path": str(template),
-                "canonical_template_root": str(template.parent),
-                "raw_file_bytes": list(template.read_bytes()),
-                "input_defaults": {},
-                "var_file_values": values,
-                "explicit_values": {},
-                "environment_values": {},
-            }
-        },
-    )
-    return {"command": "task.assign", "as": custom["lead"], "request": req}
-
-
 def hook(envelope):
     req, custom = envelope.get("request", {}), phase_file(envelope.get("phase"))
     task = req.get("task_id") or req.get("task_complete")
@@ -222,35 +173,18 @@ def hook(envelope):
     try:
         check_bead(bead, caller)
         check_inbox(caller)
-        ready = json.loads(
-            run(
-                "bd",
-                "ready",
-                "-l",
-                "hexide-lite",
-                "--assignee",
-                caller,
-                "-n",
-                "0",
-                "--json",
-            )
-            or "[]"
-        )
-        queued = {
-            t["task_id"]
-            for t in json.loads(
-                run("atm", "task", "list", "--as", caller, "--json") or "[]"
-            )
-        }
-        nxt = next(
-            (b for b in ready if b["id"] != task and b["id"] not in queued), None
-        )  # never assign twice
     except (Refuse, subprocess.TimeoutExpired, ValueError, KeyError) as e:
         return {"result": "refused", "message": str(e)}
-    actions = [{"command": "task.close", "request": req}]
-    if nxt:
-        actions.append(assign_action(envelope, nxt, custom))
-    return {"result": "handled", "atm-action": actions}
+    return {
+        "result": "handled",
+        "atm-action": [
+            {"command": "task.close", "request": req},
+            {
+                "command": "cron.trigger",
+                "request": {"phase": envelope["phase"], "delay_secs": 0},
+            },
+        ],
+    }
 
 
 if __name__ == "__main__":

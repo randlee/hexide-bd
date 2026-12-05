@@ -13,4 +13,4 @@ jobs:
           node-version: 22
       - run: npm ci --prefix .github/mermaid
       - name: Parse every Mermaid diagram in docs
-        run: node .github/mermaid/check.mjs $(git ls-files 'docs/**/*.md' | xargs grep -l '^```mermaid')
+        run: node .github/mermaid/check.mjs $(git ls-files 'docs/**/*.md' 'plugins/**/*.md' | xargs grep -l '^```mermaid')

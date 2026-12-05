@@ -61,7 +61,7 @@ Call shared bottom-up close and atm_bd `assign_pass(cache, tasks, build_assign)`
 
 ## Task-close hook
 
-Shared dev/fix hook (ADR-ABD-0003): check closed status and unread/pending-ack inbox counts; determine applicability from registered cwd and bead stage/metadata phase. Accept triggers the cron; no parent-chain walk, next-bead assignment or agent launch/stop. Lead/cron own dispatch and lifetime. Hexide supplies `verify_dev_evidence`; QA close passes through.
+hexide-bd's own dev/fix hook; SSOT `skills/hexide-bd/scripts/diagrams/dev-fix-close.yaml`. It checks closed status and unread/pending-ack inbox counts; determine applicability from registered cwd and bead stage/metadata phase. Accept triggers the cron; no parent-chain walk, next-bead assignment or agent launch/stop. Lead/cron own dispatch and lifetime. QA close passes through.
 
 Before closing its last task, an agent files every known issue as a bead for the architect. No separate clean-up task.
 
