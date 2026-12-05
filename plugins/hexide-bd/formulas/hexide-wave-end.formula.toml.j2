@@ -1,0 +1,55 @@
+{% if wave | string != wave | int | string or wave | int < 1 %}{{ wave_must_be_a_positive_integer }}{% endif %}
+{% if mode not in ["aggressive", "normal", "conservative"] %}{{ mode_must_be_aggressive_normal_or_conservative }}{% endif %}
+formula = "hexide-wave-end"
+description = "Review and triage a frozen wave before pouring fixes into the next wave."
+version = 2
+type = "workflow"
+
+[[steps]]
+id = "hexide_wave_review"
+title = "hexide-wave-review"
+description = """
+Assignee: {{ reviewer }} (hexide-bd-reviewer). Mode: {{ mode }}. Reduce: {{ reduce }}.
+Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
+"""
+assignee = "{{ reviewer }}"
+labels = ["stage:review"]
+[steps.metadata]
+mode = "{{ mode }}"
+reduce = "{{ reduce }}"
+base_commit = "{{ base_commit }}"
+frozen_commit = "{{ frozen_commit }}"
+report_bead = "{{ report_bead }}"
+
+[[steps]]
+id = "quality_wave_review"
+title = "quality-wave-review"
+description = """
+Assignee: {{ quality }}. Wave: {{ wave }}. Mode: {{ mode }}.
+Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
+"""
+assignee = "{{ quality }}"
+labels = ["stage:qa"]
+[steps.metadata]
+wave_end_role = "quality-wave-review"
+wave = "{{ wave }}"
+mode = "{{ mode }}"
+base_commit = "{{ base_commit }}"
+frozen_commit = "{{ frozen_commit }}"
+report_bead = "{{ report_bead }}"
+
+[[steps]]
+id = "hexide_wave_triage"
+title = "hexide-wave-triage"
+description = """
+Assignee: {{ architect }} (hexide-bd-architect).
+Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
+"""
+assignee = "{{ architect }}"
+labels = ["stage:review"]
+needs = ["hexide_wave_review", "quality_wave_review"]
+[steps.metadata]
+wave_end_role = "triage"
+base_commit = "{{ base_commit }}"
+frozen_commit = "{{ frozen_commit }}"
+report_bead = "{{ report_bead }}"
