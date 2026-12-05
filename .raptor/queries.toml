@@ -1,0 +1,44 @@
+# Proposed record -> [{repo, file, query-text}] wrapper; sitr does not load this file.
+# Raw-query API: sc-agent@31ff423d4a1e00d93301cec6f64602f30ddd91c7:crates/sitr/python/sitr/_sitr.pyi
+# Named-query CLI: sc-agent@31ff423d4a1e00d93301cec6f64602f30ddd91c7:crates/sitr/src/cli.rs
+# No sitr config: sc-agent@31ff423d4a1e00d93301cec6f64602f30ddd91c7:docs/sc-agent-config/adr/ADR-SAG-0020.md
+
+[[REQ-HXB-0001]]
+repo = "github.com/randlee/hexide-bd"
+file = "plugins/hexide-bd/hexide_cron_support.py"
+query-text = '''
+((function_definition name: (identifier) @_name) @implementation
+ (#eq? @_name "assign_pass"))
+'''
+
+[[REQ-HXB-0002]]
+repo = "github.com/randlee/hexide-bd"
+file = "plugins/hexide-bd/task_close_hook.py"
+query-text = '''
+((attribute attribute: (identifier) @_error) @implementation
+ (#eq? @_error "BEAD_NOT_CLOSED"))
+'''
+
+[[REQ-HXB-0003]]
+repo = "github.com/randlee/hexide-bd"
+file = "plugins/hexide-bd/task_close_hook.py"
+query-text = '''
+((attribute attribute: (identifier) @_error) @implementation
+ (#eq? @_error "INBOX_NOT_CLEAR"))
+'''
+
+[[REQ-HXB-0005]]
+repo = "github.com/randlee/hexide-bd"
+file = "plugins/hexide-bd/task_close_hook.py"
+query-text = '''
+((function_definition name: (identifier) @_name) @implementation
+ (#eq? @_name "handle"))
+'''
+
+[[REQ-HXB-0005]]
+repo = "github.com/randlee/hexide-bd"
+file = "plugins/hexide-bd/phase_cron.py"
+query-text = '''
+((function_definition name: (identifier) @_name) @implementation
+ (#eq? @_name "action"))
+'''
