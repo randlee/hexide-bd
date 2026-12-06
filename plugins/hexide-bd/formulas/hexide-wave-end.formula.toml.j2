@@ -33,6 +33,8 @@ assignee = "{{ reviewer }}"
 labels = ["stage:review", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"
+branch = "{{ branch }}"
+prompt = "{{ prompt_dir }}/hexide_wave_review_{{ loop.index }}.xml"
 mode = "{{ mode }}"
 {% if scope %}reduce = ["{{ scope }}"]
 scope = ["{{ scope }}"]
@@ -53,6 +55,8 @@ assignee = "{{ quality }}"
 labels = ["stage:qa", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"
+branch = "{{ branch }}"
+prompt = "{{ prompt_dir }}/quality_wave_review.xml"
 wave_end_role = "quality-wave-review"
 wave = "{{ wave }}"
 mode = "{{ mode }}"
@@ -72,6 +76,8 @@ labels = ["stage:review", "phase-{{ phase }}"]
 needs = [{% for target in scopes %}"hexide_wave_review_{{ loop.index }}", {% endfor %}"quality_wave_review"]
 [steps.metadata]
 phase = "{{ phase }}"
+branch = "{{ branch }}"
+prompt = "{{ prompt_dir }}/hexide_wave_triage.xml"
 wave_end_role = "triage"
 mode = "{{ mode }}"
 base_commit = "{{ base_commit }}"

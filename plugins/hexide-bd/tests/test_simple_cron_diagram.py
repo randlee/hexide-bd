@@ -19,9 +19,16 @@ DIAGRAM = yaml.safe_load((ROOT / "diagrams/cron.yaml").read_text())
 EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
 
 
-def row(id, status=Status.OPEN, parent=None, blockers=(), assignee="dev"):
+def row(
+    id,
+    status=Status.OPEN,
+    parent=None,
+    blockers=(),
+    assignee="dev",
+    prompt="/tmp/assignment.xml",
+):
     return CachedBead(
-        id, id, status, 1, Stage.DEV, assignee, None, parent, None, blockers
+        id, id, status, 1, Stage.DEV, assignee, None, parent, None, blockers, prompt
     )
 
 
@@ -166,3 +173,47 @@ def test_qa_roster_max_three_allows_six_assignments():
     )
     assert len(reply["atm-action"]) == 6
     assert all(a["request"]["to"]["agent"] == "qa" for a in reply["atm-action"])
+
+
+def test_cron_uses_rendered_prompt_from_cached_bead(tmp_path):
+    from hexide_cron_cache import Cache
+
+    prompt = tmp_path / "assignment.xml"
+    prompt.write_text("<atm-task>controlled assignment</atm-task>")
+
+    class Native:
+        def list(self, phase):
+            assert phase == "p"
+            return {
+                "rows": [
+                    {
+                        "bead": {
+                            "id": "work",
+                            "status": "open",
+                            "priority": 1,
+                            "assignee": "dev",
+                            "labels": ["stage:dev"],
+                            "metadata": {"prompt": str(prompt)},
+                        },
+                        "blocked": [],
+                    }
+                ]
+            }
+
+    cached = Cache("p", Native()).list()
+    assert cached[0].prompt == str(prompt)
+    fake = FakeCache(cached)
+
+    def read(*args):
+        return (
+            {"members": [{"name": "dev", "extra": {}}]} if args[1] == "members" else []
+        )
+
+    result = cron.run(
+        {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
+        lambda _: fake,
+        read,
+    )
+    assert result["atm-action"][0]["request"]["message_source"] == {
+        "File": {"path": str(prompt), "message": None}
+    }

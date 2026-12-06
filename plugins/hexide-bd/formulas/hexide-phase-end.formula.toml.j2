@@ -10,6 +10,7 @@ assignee = "{{ phase_lead }}"
 labels = ["stage:land", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/land_stack.xml"
 
 [[steps]]
 id = "create_pr"
@@ -19,6 +20,7 @@ labels = ["stage:land", "phase-{{ phase }}"]
 needs = ["land_stack"]
 [steps.metadata]
 phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/create_pr.xml"
 base = "{{ base | default('develop') }}"
 
 [[steps]]
@@ -29,6 +31,7 @@ labels = ["stage:qa", "phase-{{ phase }}"]
 needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/phase_review.xml"
 
 [[steps]]
 id = "post_mortem"
@@ -38,6 +41,7 @@ labels = ["stage:qa", "phase-{{ phase }}"]
 needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/post_mortem.xml"
 
 [[steps]]
 id = "architect_final_review"
@@ -47,6 +51,7 @@ labels = ["stage:review", "phase-{{ phase }}"]
 needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/architect_final_review.xml"
 
 [[steps]]
 id = "fixes_re_review"
@@ -56,6 +61,7 @@ labels = ["stage:qa", "phase-{{ phase }}"]
 needs = ["phase_review", "post_mortem", "architect_final_review"]
 [steps.metadata]
 phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/fixes_re_review.xml"
 
 [[steps]]
 id = "complete_pr"
@@ -65,6 +71,7 @@ labels = ["stage:land", "phase-{{ phase }}"]
 needs = ["fixes_re_review"]
 [steps.metadata]
 phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/complete_pr.xml"
 base = "{{ base | default('develop') }}"
 
 [[steps]]
@@ -75,3 +82,4 @@ labels = ["stage:land", "phase-{{ phase }}"]
 needs = ["complete_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/stop_phase.xml"

@@ -26,6 +26,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
         "worktree_path": "/work",
         "base_commit": "base",
         "frozen_commit": "frozen",
+        "branch": "wave/1",
         "report_bead": "qa-1",
     }
     varfile = tmp_path / "vars.json"

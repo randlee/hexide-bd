@@ -146,6 +146,7 @@ def test_quality_assignment_files_findings_and_supplies_hook_report(tmp_path):
                 "worktree_path": "/wave",
                 "base_commit": "base",
                 "frozen_commit": "sha",
+                "branch": "wave/1",
                 "report_bead": "qa-1",
                 "reviewers": [],
                 "phase_lead": "lead",

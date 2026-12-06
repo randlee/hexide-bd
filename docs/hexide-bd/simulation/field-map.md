@@ -17,6 +17,7 @@ The controlled simulation is `plugins/hexide-bd/tests/test_phase_simulation.py`.
 | members[].extra.max_tasks | ATM roster (controlled input; unset is 1) | cron cap, multiplied by two |
 | QA findings list / finding id | simulated QA close report | QA close reads each finding bead |
 | QA finding stage and parent | QA/reviewer filing instructions | QA close requires a stage:finding child of the QA bead |
+| metadata.prompt | Wave, wave-end and phase-end formulas name the plan-rendered per-bead assignment | Cache and cron return it as the ATM task.assign File source |
 | fix evidence SHA | simulated dev close report | dev/fix close verifies the commit exists |
 | inbox unread / pending_ack | ATM list (controlled input) | completed dev/fix and QA close |
 | branch, worktree, base_commit | wave formula | carried in work metadata; the simple cron and hooks do not read them |

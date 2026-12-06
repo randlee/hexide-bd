@@ -204,7 +204,7 @@ beads = {
     'finding': {'labels': [], 'metadata': {'reviewer': 'hexide-bd-reviewer'}},
 }
 reviewers = filing_reviewers(beads, 2, lambda bid, data: data[bid]['metadata'])
-Path(sys.argv[1]).write_text(json.dumps({'task_id': 'qa', 'worktree_path': '/wave', 'base_commit': 'base', 'frozen_commit': 'frozen', 'report_bead': 'findings', 'phase_lead': 'lead', 'reviewers': reviewers}))
+Path(sys.argv[1]).write_text(json.dumps({'task_id': 'qa', 'worktree_path': '/wave', 'base_commit': 'base', 'frozen_commit': 'frozen', 'branch': 'wave/1', 'report_bead': 'findings', 'phase_lead': 'lead', 'reviewers': reviewers}))
 """,
                 str(variables),
             ],

@@ -80,7 +80,7 @@ def run(envelope, cache_factory=Cache.for_phase, read=command):
                 to={"agent": agent, "team": envelope["team"]}, task_id=bead.id
             )
             request.update(requires_ack=False, dry_run=False, nudge_mode="deferred")
-            request.update(message_source={"Inline": ""})
+            request["message_source"] = {"File": {"path": bead.prompt, "message": None}}
             actions.append({"command": "task.assign", "as": caller, "request": request})
             open_tasks.append(
                 {"task_id": bead.id, "assignee": agent, "state": "assigned"}

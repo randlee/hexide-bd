@@ -95,6 +95,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             replace(
                 row(id, parent=parent, blockers=blockers, assignee=agent),
                 stage=Stage.parse(stage),
+                prompt=source["metadata"]["prompt"] if source else None,
             )
         )
         records[id] = {
@@ -111,6 +112,16 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             ident, agent = (
                 action["request"]["task_id"],
                 action["request"]["to"]["agent"],
+            )
+            source = action["request"]["message_source"]
+            assert source == {
+                "File": {"path": records[ident]["metadata"]["prompt"], "message": None}
+            }
+            assert (
+                Path(source["File"]["path"])
+                .read_text()
+                .lstrip()
+                .startswith("<atm-task")
             )
             for hook, caller in ((Hook.TASK_ASSIGN, "lead"), (Hook.TASK_START, agent)):
                 payload = request()
@@ -166,8 +177,50 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
         ]
         return reply
 
+    prompt_dir = root / "prompts" / "wave1"
+    prompt_dir.mkdir(parents=True)
+
+    def render_prompt(name, ident, path, branch):
+        values = {
+            "task_id": ident,
+            "phase": "bo",
+            "phase_lead": "lead",
+            "worktree_path": "/wave",
+            "base_commit": SHA,
+            "branch": branch,
+            "module": "example",
+            "paths": "src",
+            "commands": "test",
+            "retry_limit": "1",
+            "report_bead": "quality_wave_review",
+            "reviewers": [],
+            "mode": "normal",
+            "reduce": [],
+        }
+        varfile = root / "prompt-vars.json"
+        varfile.write_text(json.dumps(values))
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            [
+                "sc-compose",
+                "render",
+                "--strict",
+                "--file",
+                str(ROOT / "references" / (name + ".xml.j2")),
+                "--var-file",
+                str(varfile),
+                "--output",
+                str(path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
     variables = {
         "phase": "bo",
+        "prompt_dir": str(prompt_dir),
         "wave": "1",
         "branch": "wave/1",
         "worktree": "/tmp/work",
@@ -190,6 +243,8 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
     end_vars = {
         "mode": "normal",
         "phase": "bo",
+        "branch": "wave/1",
+        "prompt_dir": str(prompt_dir),
         "wave": "1",
         "quality": "qa",
         "reduce": [],
@@ -250,6 +305,17 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             blockers=blockers,
             source=step,
         )
+    for ident, step in steps.items():
+        render_prompt("dev-assignment", ident, step["metadata"]["prompt"], "wave/1")
+    for ident, step in end_steps.items():
+        template = (
+            "quality-wave-review-assignment"
+            if ident == "quality_wave_review"
+            else "architect-triage-assignment"
+            if ident == "hexide_wave_triage"
+            else "review-assignment"
+        )
+        render_prompt(template, ident, step["metadata"]["prompt"], "wave/1")
     cli.start("bo", cwd=root)
     assert any(
         command[:3] == ["atm", "cron", "start"] and str(scripts / "cron.py") in command
@@ -268,20 +334,36 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
     variables.update(
         wave="2",
         branch="wave/2",
+        prompt_dir=str(root / "prompts" / "wave2"),
         work=[
             {
                 "id": "fix_1",
                 "title": "fix",
                 "description": "fix finding-1",
                 "assignee": dev_agent,
-            }
+                "stage": "fix",
+            },
+            {
+                "id": "done_child",
+                "title": "work",
+                "description": "work",
+                "assignee": dev_agent,
+            },
         ],
     )
     _, fix_steps = pour("hexide-wave", variables)
     add("sprint-2", "phase", "arch", blockers=("fix_1",), wave="wave:2")
     for ident, step in fix_steps.items():
-        add(ident, "dev", step["assignee"], wave="wave:2", source=step)
-    add("done-child", "dev", dev_agent, parent="sprint-2", wave="wave:2")
+        stage = "fix" if "stage:fix" in step["labels"] else "dev"
+        add(
+            ident,
+            stage,
+            step["assignee"],
+            parent="sprint-2" if ident == "done_child" else None,
+            wave="wave:2",
+            source=step,
+        )
+        render_prompt("dev-assignment", ident, step["metadata"]["prompt"], "wave/2")
     for _ in range(6):
         tick({"findings": []})
         if all(
