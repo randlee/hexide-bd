@@ -1,0 +1,18 @@
+# Rand's locked design. Changes to these paths need rand-lee's approval (branch protection
+# requires code-owner review). Agents act as randlee and cannot approve.
+# To change the approving account, edit this file (itself rand-lee-owned).
+/.github/CODEOWNERS                              @rand-lee
+/.github/workflows/                              @rand-lee
+/plugins/hexide-bd/diagrams/                     @rand-lee
+/site/design/                                    @rand-lee
+/scripts/sync-design-pages.py                    @rand-lee
+/scripts/sync-diagram-adrs.py                    @rand-lee
+/plugins/hexide-bd/task_close_hook.py            @rand-lee
+/plugins/hexide-bd/task_close_hook_impl.py       @rand-lee
+/plugins/hexide-bd/task_start_hook.py            @rand-lee
+/plugins/hexide-bd/task_start_hook_impl.py       @rand-lee
+/plugins/hexide-bd/phase_cron.py                 @rand-lee
+/plugins/hexide-bd/phase_cron_impl.py            @rand-lee
+/plugins/hexide-bd/hexide_hook_io.py             @rand-lee
+/plugins/hexide-bd/tests/test_hexide_close_dispatch.py  @rand-lee
+/docs/hexide-bd/adr/ADR-HXB-0004.md              @rand-lee
