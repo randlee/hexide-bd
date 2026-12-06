@@ -110,7 +110,7 @@ def test_profile_inherits_framework_defaults():
         assert getattr(profile.PhaseProfile, name) is getattr(CoreProfile, name)
 
 
-@pytest.mark.parametrize("hook", ["close", "start"])
+@pytest.mark.parametrize("hook", ["close", "start", "assign"])
 def test_installed_hook_launcher_uses_recorded_python_and_preserves_request(
     tmp_path, hook
 ):
@@ -120,7 +120,7 @@ def test_installed_hook_launcher_uses_recorded_python_and_preserves_request(
     package = tmp_path / "hexide_bd"
     package.mkdir()
     (package / "__init__.py").write_text("")
-    (package / f"task_{hook}_hook.py").write_text(
+    (package / f"task_{'start' if hook == 'assign' else hook}_hook.py").write_text(
         "import sys\nprint(sys.stdin.read(), end='')\n"
     )
     config = tmp_path / ".atm-bd"
@@ -139,7 +139,7 @@ def test_installed_hook_launcher_uses_recorded_python_and_preserves_request(
     assert result.stdout == '{"request":"controlled"}'
 
 
-@pytest.mark.parametrize("hook", ["close", "start"])
+@pytest.mark.parametrize("hook", ["close", "start", "assign"])
 def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
     import sys
 
@@ -161,7 +161,7 @@ def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
 def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
     scripts = tmp_path / ".claude/skills/hexide-bd-lite/scripts"
     scripts.mkdir(parents=True)
-    for hook in ("close", "start"):
+    for hook in ("close", "assign", "start"):
         (scripts / f"task.{hook}.py").touch()
     ctx = SimpleNamespace(
         config=SimpleNamespace(phase="p"),
@@ -171,6 +171,7 @@ def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
     commands = profile.PhaseProfile().start(ctx)
     assert [command[2:4] for command in commands] == [
         ["register", "task.close"],
+        ["register", "task.assign"],
         ["register", "task.start"],
     ]
     assert all("cron" not in command for command in commands)
