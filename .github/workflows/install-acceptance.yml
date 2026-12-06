@@ -1,0 +1,61 @@
+name: clean-install-acceptance
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    env:
+      MARKETPLACE_SHA: 578d50bc97b6ef3f68f6bcf901ad2041883b12b0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: randlee/atm-bd
+          ref: 17c0844332b10f92e28f68be27261ff76d3fc1f4
+          path: .ci-atm-bd
+      - uses: actions/checkout@v4
+        with:
+          repository: randlee/synaptic-canvas
+          ref: 578d50bc97b6ef3f68f6bcf901ad2041883b12b0
+          path: .ci-marketplace
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: astral-sh/setup-uv@v6
+      - name: Build both packages locally and prepare dependency wheels
+        shell: bash
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/install-wheels" .ci-atm-bd/crates/atm-bd-types
+          uv build --wheel --out-dir "$RUNNER_TEMP/install-wheels" .
+          core_wheels=("$RUNNER_TEMP"/install-wheels/atm_bd-*.whl)
+          test "${#core_wheels[@]}" -eq 1
+          python -m pip wheel --wheel-dir "$RUNNER_TEMP/install-wheels" "${core_wheels[0]}"
+      - name: Fresh venv, offline install, scratch repository and private HOME
+        shell: bash
+        run: |
+          core_wheels=("$RUNNER_TEMP"/install-wheels/atm_bd-*.whl)
+          profile_wheels=("$RUNNER_TEMP"/install-wheels/hexide_bd_lite-*.whl)
+          test "${#core_wheels[@]}" -eq 1
+          test "${#profile_wheels[@]}" -eq 1
+          python scripts/ci/accept-clean-install.py \
+            --root "$RUNNER_TEMP/install-acceptance" \
+            --atm-bd-wheel "${core_wheels[0]}" \
+            --hexide-wheel "${profile_wheels[0]}" \
+            --wheelhouse "$RUNNER_TEMP/install-wheels" \
+            --marketplace-checkout "$GITHUB_WORKSPACE/.ci-marketplace" \
+            --marketplace-ref "$MARKETPLACE_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean-install-result
+          path: |
+            ${{ runner.temp }}/install-acceptance/result.json
+            ${{ runner.temp }}/install-acceptance/atm-commands.jsonl
+          if-no-files-found: warn
