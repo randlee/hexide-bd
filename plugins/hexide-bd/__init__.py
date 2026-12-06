@@ -1,22 +1,7 @@
-from pathlib import Path
+"""Hexide phase profile."""
 
-ROOT = Path(__file__).parent
+from atm_bd.profile import CoreProfile
 
 
-class PhaseProfile:
-    def validate(self, ctx):
-        from atm_bd_types import Finding
-
-        return [
-            Finding(f"missing-{name}", True)
-            for name, value in (
-                ("root", ctx.plugin.get("root")),
-                ("phase-lead", ctx.config.phase_lead),
-            )
-            if not isinstance(value, str) or not value.strip()
-        ]
-
-    def start(self, ctx):
-        pass
-
-    stop = start
+class PhaseProfile(CoreProfile):
+    """Use the framework defaults for install and phase lifecycle."""

@@ -11,11 +11,11 @@ dependencies = ["atm-bd>=0.25.0", "PyYAML>=6"]
 license = {text = "MIT"}
 
 [project.entry-points."atm_bd.plugins"]
-hexide-bd-lite = "hexide_bd:ROOT"
+hexide-bd-lite = "hexide_bd:PhaseProfile"
 
 [tool.setuptools]
 packages = ["hexide_bd"]
 package-dir = {hexide_bd = "plugins/hexide-bd"}
 
 [tool.setuptools.package-data]
-hexide_bd = ["profile.toml", "roles.toml", "roles/*", "skills/*/*", "skills/*/references/*", "skills/*/scripts/*", "diagrams/*", "agents/*", "references/*", "formulas/*", "session/*"]
+hexide_bd = ["assets/profile.toml", "assets/roles.toml", "assets/roles/*", "assets/skills/*/*", "assets/skills/*/references/*", "assets/skills/*/scripts/*", "assets/diagrams/*", "assets/agents/*", "assets/references/*", "assets/formulas/*", "assets/session/*"]

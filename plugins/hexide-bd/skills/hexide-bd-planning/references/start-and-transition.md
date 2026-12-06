@@ -28,7 +28,7 @@ Swarm record changes merge to trunk first, then cherry-pick to stack top. Never 
 
 ## What the tools read on the trunk
 
-The phase file (`.atm-bd/phase-<x>.toml`, naming the hexide plugin class in `[plugin] profile`), intent, anchors, records, and integration branch. The plan lives in beads. Nothing else from planning lands on trunk.
+The phase file (`.atm-bd/phase-<x>.toml`, naming `hexide-bd-lite` in `[plugin] profile`), intent, anchors, records, and integration branch. The plan lives in beads. Nothing else from planning lands on trunk.
 
 Implementation status and manual fallbacks: `../../../references/scripts-needed.md`.
 

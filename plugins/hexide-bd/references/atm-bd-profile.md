@@ -8,7 +8,7 @@ The `hexide_bd:PhaseProfile` plugin registers Hexide’s own hooks through `atm-
 
 ## Phase file
 
-The phase file contains `phase`, `team` (one team), `phase-lead` (a roster member), optional `integration_branch`, `[[hooks]]`, `cron = []`, optional `external_repo`, and `[plugin]` with `profile = "<package>:<Class>"` and plugin-specific keys. Hexide uses `hexide_bd:PhaseProfile` (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
+The phase file contains `phase`, `team` (one team), `phase-lead` (a roster member), optional `integration_branch`, optional `external_repo`, and `[plugin]` with `profile = "hexide-bd-lite"` and plugin-specific keys. Hook scripts come from the installed profile (ADR-ABD-0001). Select lite or swarm staffing; discover waves, modules and the DAG from beads.
 
 Render `phase.toml.j2` with sc-compose into `.atm-bd/phase-<x>.toml`.
 
@@ -67,7 +67,7 @@ Before closing its last task, an agent files every known issue as a bead for the
 
 | File | Purpose |
 |---|---|
-| Phase TOML | names the Hexide profile and hooks, with an empty cron list |
+| Phase TOML | names the installed Hexide profile; hooks come from the profile and no cron is listed |
 | `task_start_hook.py` | own assignee check on task start |
 | `task_close_hook.py` | own dev/fix hook |
 | `references/*-assignment.xml.j2` | assignment templates |

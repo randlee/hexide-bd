@@ -78,7 +78,7 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
     assert asset_inventory
     with zipfile.ZipFile(wheel) as archive:
         for relative, content in asset_inventory.items():
-            assert archive.read(f"hexide_bd/{relative.as_posix()}") == content
+            assert archive.read(f"hexide_bd/assets/{relative.as_posix()}") == content
         for relative in (
             "hexide_identity.py",
             "atm_bd_bootstrap.py",
@@ -90,8 +90,6 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             "hexide_assignment_store.py",
             "hexide_prepare_assignment.py",
             "task_start_hook.py",
-            "diagrams/task-start.yaml",
-            "diagrams/task-start.md",
         ):
             assert (
                 archive.read(f"hexide_bd/{relative}")

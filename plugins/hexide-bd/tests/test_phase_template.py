@@ -80,21 +80,8 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         main_repo=tmp_path,
     )
     assert profile.PhaseProfile().validate(context) == []
-    assert config.plugin.profile.package == "hexide_bd"
-    assert config.plugin.profile.class_name == "PhaseProfile"
-    assert data["hooks"] == [
-        {
-            "name": "task.start",
-            "module": "hexide_bd.task_start_hook",
-            "timeout_ms": 2500,
-        },
-        {
-            "name": "task.close",
-            "module": "hexide_bd.task_close_hook",
-            "timeout_ms": 2500,
-        },
-    ]
-    assert data["cron"] == []
+    assert config.plugin.profile == "hexide-bd-lite"
+    assert "hooks" not in data and "cron" not in data
     assert config.plugin.settings == {
         "root": values["root"],
         "reduce": values.get("reduce", []),
@@ -106,18 +93,21 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     assert ("external_repo" in data) == (external_repo is not None)
 
 
-def test_profile_uses_framework_phase_lead():
-    root = {"root": "project-phase"}
-    assert (
-        profile.PhaseProfile().validate(
-            SimpleNamespace(plugin=root, config=SimpleNamespace(phase_lead="lead"))
-        )
-        == []
-    )
-    findings = profile.PhaseProfile().validate(
-        SimpleNamespace(plugin=root, config=SimpleNamespace(phase_lead=" "))
-    )
-    assert [finding.id for finding in findings] == ["missing-phase-lead"]
+def test_profile_inherits_framework_defaults():
+    from atm_bd.profile import CoreProfile
+
+    assert isinstance(profile.PhaseProfile(), CoreProfile)
+    for name in (
+        "install",
+        "start",
+        "stop",
+        "validate",
+        "cron",
+        "queues",
+        "console",
+        "session_context",
+    ):
+        assert getattr(profile.PhaseProfile, name) is getattr(CoreProfile, name)
 
 
 @pytest.mark.parametrize("hook", ["close", "start"])
@@ -166,3 +156,21 @@ def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
     assert "PHASE_CONFIG_INVALID" in result.stderr
     assert "atm-bd install" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
+    scripts = tmp_path / ".claude/skills/hexide-bd-lite/scripts"
+    scripts.mkdir(parents=True)
+    for hook in ("close", "start"):
+        (scripts / f"task.{hook}.py").touch()
+    ctx = SimpleNamespace(
+        config=SimpleNamespace(phase="p"),
+        profile="hexide-bd-lite",
+        beads_repo=tmp_path,
+    )
+    commands = profile.PhaseProfile().start(ctx)
+    assert [command[2:4] for command in commands] == [
+        ["register", "task.close"],
+        ["register", "task.start"],
+    ]
+    assert all("cron" not in command for command in commands)
