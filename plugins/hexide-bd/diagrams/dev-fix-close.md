@@ -6,15 +6,15 @@ Rendered by sc-compose from `dev-fix-close.yaml` with `flow.md.j2`. Do not edit;
 flowchart TD
   start["Typed request, this phase's dev/fix bead"]
   start --> request
-  request["Request parses?"]
+  request["Typed request, this phase's dev/fix bead"]
   outcome["Match task_op.outcome"]
-  verify["Plugin verifies (evidence method: decodes typed git sha)#lt;br/#gt;lite: + stack evidence"]
+  verify["Plugin verifies#lt;br/#gt;lite: + stack evidence"]
   closed["Bead closed?#lt;br/#gt;No: reject, remedy"]
   inbox["Inbox clear?#lt;br/#gt;No: reject, nag"]
   claim["Caller still holds claim?#lt;br/#gt;Yes: reject, set bead open"]
-  accept["Accept<br/>close the task + atm cron trigger --phase #lt;x#gt;"]
-  accept_kept["Accept: Assignee kept; lead may reassign<br/>close the task + atm cron trigger --phase #lt;x#gt;"]
-  invalid["refused: REQUEST_INVALID: report to the lead"]
+  accept["Accept<br/>close + cron.trigger"]
+  accept_kept["Accept: Assignee kept<br/>close + cron.trigger"]
+  invalid["refused: REQUEST_INVALID: report to lead"]
   request -->|"no"| invalid
   request -->|"yes"| outcome
   outcome -->|"completed"| verify

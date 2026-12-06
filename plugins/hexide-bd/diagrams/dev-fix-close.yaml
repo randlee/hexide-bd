@@ -10,7 +10,7 @@ start: request
 
 decisions:
   - id: request
-    ask: "Request parses?"
+    ask: "Typed request, this phase's dev/fix bead"
     edges:
       - {id: request.malformed, when: "no", to: invalid}
       - {id: request.valid, when: "yes", to: outcome}
@@ -20,7 +20,7 @@ decisions:
       - {id: outcome.completed, when: "completed", to: verify}
       - {id: outcome.refused-cancelled, when: "refused #124; cancelled", to: claim}
   - id: verify
-    ask: "Plugin verifies (evidence method: decodes typed git sha)<br/>lite: + stack evidence"
+    ask: "Plugin verifies<br/>lite: + stack evidence"
     edges:
       - {id: verify.next, when: " ", to: closed}
   - id: closed
@@ -37,6 +37,6 @@ decisions:
       - {id: claim.next, when: " ", to: accept-kept}
 
 outcomes:
-  invalid: {result: refused, error: REQUEST_INVALID, message: "report to the lead"}
-  accept: {result: Accept, actions: ["close the task", "atm cron trigger --phase <x>"]}
-  accept-kept: {result: Accept, message: "Assignee kept; lead may reassign", actions: ["close the task", "atm cron trigger --phase <x>"]}
+  invalid: {result: refused, error: REQUEST_INVALID, message: "report to lead"}
+  accept: {result: Accept, actions: ["close", "cron.trigger"]}
+  accept-kept: {result: Accept, message: "Assignee kept", actions: ["close", "cron.trigger"]}
