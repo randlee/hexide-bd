@@ -21,8 +21,8 @@ TIMEOUT_MS = 2500
 
 def verify_qa_findings(req, bead, cwd, runner=subprocess.run):
     report = req.close_report or ""
-    block = re.search(r"```(?:json)?\s*(.*?)\s*```", report, re.DOTALL)
-    data = json.loads(block.group(1)) if block else {}
+    blocks = re.findall(r"```(?:json)?\s*(.*?)\s*```", report, re.DOTALL)
+    data = json.loads(blocks[-1]) if blocks else {}
     missing = []
     for finding in data.get("findings", []):
         finding_id = finding.get("id")

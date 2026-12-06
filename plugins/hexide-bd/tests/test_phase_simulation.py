@@ -114,9 +114,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
                 action["request"]["to"]["agent"],
             )
             source = action["request"]["message_source"]
-            assert source == {
-                "File": {"path": records[ident]["metadata"]["prompt"], "message": None}
-            }
+            assert source == {"File": {"path": records[ident]["metadata"]["prompt"]}}
             assert (
                 Path(source["File"]["path"])
                 .read_text()

@@ -342,3 +342,35 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     else:
         assert reply["result"] == "refused"
         assert reply["message"].startswith("FINDINGS_NOT_POURED:")
+
+
+def test_qa_uses_final_findings_fence_after_earlier_non_json_fence(tmp_path):
+    phase = tmp_path / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    phase.write_text('external_repo = "."\n')
+    payload = envelope(BASELINE)
+    payload["request"]["message_source"] = {
+        "Inline": 'Earlier output:\n```bash\necho checked\n```\nFinal:\n```json\n{"findings":[]}\n```'
+    }
+    qa_bead = {
+        "id": "bo-3",
+        "status": "closed",
+        "assignee": "dev",
+        "labels": ["stage:qa"],
+        "metadata": {"phase": "bo"},
+    }
+
+    def runner(args, **kwargs):
+        data = (
+            [qa_bead]
+            if args[:2] == ("bd", "show")
+            else {"bucket_counts": {"unread": 0, "pending_ack": 0}}
+        )
+        return subprocess.CompletedProcess(args, 0, json.dumps(data), "")
+
+    reply = json.loads(close.run(json.dumps(payload), tmp_path, runner))
+    assert reply["result"] == "handled"
+    assert [action["command"] for action in reply["atm-action"]] == [
+        "task.close",
+        "cron.trigger",
+    ]

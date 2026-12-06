@@ -215,5 +215,48 @@ def test_cron_uses_rendered_prompt_from_cached_bead(tmp_path):
         read,
     )
     assert result["atm-action"][0]["request"]["message_source"] == {
-        "File": {"path": str(prompt), "message": None}
+        "File": {"path": str(prompt)}
+    }
+
+
+def test_cron_uses_bead_description_when_no_prompt():
+    from hexide_cron_cache import Cache
+
+    class Native:
+        def list(self, phase):
+            assert phase == "p"
+            return {
+                "rows": [
+                    {
+                        "bead": {
+                            "id": "work",
+                            "status": "open",
+                            "priority": 1,
+                            "assignee": "dev",
+                            "description": "Implement the requested change",
+                            "labels": ["stage:dev"],
+                            "metadata": {},
+                        },
+                        "blocked": [],
+                    }
+                ]
+            }
+
+    cached = Cache("p", Native()).list()
+    assert cached[0].prompt is None
+    assert cached[0].description == "Implement the requested change"
+    fake = FakeCache(cached)
+
+    def read(*args):
+        return (
+            {"members": [{"name": "dev", "extra": {}}]} if args[1] == "members" else []
+        )
+
+    result = cron.run(
+        {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
+        lambda _: fake,
+        read,
+    )
+    assert result["atm-action"][0]["request"]["message_source"] == {
+        "Inline": "Implement the requested change"
     }

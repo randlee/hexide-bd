@@ -22,7 +22,7 @@ def _stage(labels):
 @dataclass(frozen=True)
 class CachedBead:
     id: str
-    title: str
+    description: str
     status: Status
     priority: int
     stage: Stage
@@ -146,7 +146,7 @@ class Cache:
                 metadata = row.get("metadata") or {}
                 bead = CachedBead(
                     bead_id,
-                    str(row.get("title") or ""),
+                    str(row.get("description") or ""),
                     status,
                     priority,
                     stage,
