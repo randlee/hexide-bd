@@ -317,3 +317,48 @@ def test_expected_asset_inventory_ignores_a_controlled_render_log(tmp_path):
     log.parent.mkdir(parents=True)
     log.write_text('{"message":"controlled render log"}\n')
     assert expected_assets(tmp_path) == expected
+
+
+def test_runtime_asset_lookups_from_installed_wheel(tmp_path, wheel):
+    atm_wheel = os.environ.get("ATM_BD_WHEEL")
+    if not atm_wheel:
+        pytest.skip("set ATM_BD_WHEEL to a compatible local framework wheel")
+    venv = tmp_path / "venv"
+    subprocess.run(
+        ["uv", "venv", "--offline", "--python", sys.executable, str(venv)], check=True
+    )
+    python = venv / "bin/python"
+    subprocess.run(
+        ["uv", "pip", "install", "--offline", "--python", str(python), atm_wheel],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--offline",
+            "--no-deps",
+            "--python",
+            str(python),
+            str(wheel),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            str(python),
+            "-c",
+            """
+from hexide_bd import phase_cron_impl, review_impl
+assert (review_impl.ROOT / 'agents/hexide-bd-reviewer.md').is_file()
+assert (review_impl.ROOT / 'agents/hexide-bd-reviewer-aggressive.md').is_file()
+assert (review_impl.ROOT / 'references/hexide-review-run-prompt.txt').is_file()
+templates = phase_cron_impl.template_map()
+assert {'dev', 'fix', 'qa', 'review', 'land'} <= templates.keys()
+""",
+        ],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONNOUSERSITE": "1"},
+        check=True,
+    )

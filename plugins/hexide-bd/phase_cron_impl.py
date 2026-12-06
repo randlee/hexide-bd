@@ -339,7 +339,7 @@ def command(*args):
 
 
 def template_map(root=None):
-    root = root or Path(__file__).parent / "references"
+    root = root or Path(__file__).parent / "assets" / "references"
     result = {}
     for stage in STAGES | {"architect-triage", "quality-wave-review"}:
         filename = (
