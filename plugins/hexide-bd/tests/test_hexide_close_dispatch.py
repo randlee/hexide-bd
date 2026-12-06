@@ -139,12 +139,12 @@ def execute(
         (
             "outcome.refused-cancelled",
             {"request": "refused", "bead": "open"},
-            "pass-through",
+            "handled",
         ),
         ("verify.next", {}, "handled"),
         ("closed.next", {}, "handled"),
         ("inbox.next", {}, "handled"),
-        ("claim.next", {"request": "cancelled", "bead": "open"}, "pass-through"),
+        ("claim.next", {"request": "cancelled", "bead": "open"}, "handled"),
     ],
 )
 def test_diagram_edges(tmp_path, edge_id, overrides, expected):
@@ -156,8 +156,11 @@ def test_diagram_edges(tmp_path, edge_id, overrides, expected):
             "task.close",
             "cron.trigger",
         ]
-        assert any(call[0] == "git" for call in calls)
-        assert sum(call[:2] == ("atm", "list") for call in calls) == 2
+        if overrides.get("request", "completed") == "completed":
+            assert any(call[0] == "git" for call in calls)
+            assert sum(call[:2] == ("atm", "list") for call in calls) == 2
+        else:
+            assert not any(call[0] == "git" for call in calls)
     else:
         assert "atm-action" not in reply
         assert not any(call[0] == "git" for call in calls)
@@ -230,7 +233,12 @@ def test_cancelled_claim_warning(tmp_path, status, assignee):
         tmp_path, {"request": "cancelled", "bead": status, "claim": assignee}
     )
     claimed = status in ("in_progress", "hooked") and assignee == "caller"
-    assert reply["result"] == ("refused" if claimed else "pass-through")
+    assert reply["result"] == ("refused" if claimed else "handled")
+    if not claimed:
+        assert [action["command"] for action in reply["atm-action"]] == [
+            "task.close",
+            "cron.trigger",
+        ]
     if claimed:
         assert reply["message"].startswith("BEAD_STILL_CLAIMED:")
 

@@ -43,12 +43,14 @@ def handle(req, envelope, cwd, io=subprocess.run):
     ):
         return Reply.not_applicable()
     config = tomllib.loads(path.read_text())
+    actions = [types.HookAction.close_original(req)]
+    actions.append(types.HookAction.cron_trigger(name))
     outcome = envelope["request"]["task_op"]["outcome"]
     if outcome in ("refused", "cancelled"):
         claimed = bead.get("status") in ("in_progress", "hooked")
         if claimed and bead.get("assignee") == req.caller:
             return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
-        return Reply.pass_through()
+        return Reply.handled(actions)
     refusal = verify_dev_evidence(req, bead, cwd / config.get("external_repo", "."), io)
     if refusal is not None:
         return refusal
@@ -62,9 +64,7 @@ def handle(req, envelope, cwd, io=subprocess.run):
     if counts != [0, 0]:
         context = dict(unread=str(counts[0]), pending_ack=str(counts[1]))
         return Refusal(E.INBOX_NOT_CLEAR, **context)
-    return Reply.handled(
-        [types.HookAction.close_original(req), types.HookAction.cron_trigger(name)]
-    )
+    return Reply.handled(actions)
 
 
 def run(stdin=None, cwd=None, runner=subprocess.run):
