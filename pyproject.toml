@@ -7,7 +7,7 @@ name = "hexide-bd-lite"
 version = "0.1.0"
 description = "Hexide BD skills and agents"
 requires-python = ">=3.11"
-dependencies = ["atm-bd>=0.24.0", "PyYAML>=6"]
+dependencies = ["atm-bd>=0.25.0", "PyYAML>=6"]
 license = {text = "MIT"}
 
 [project.entry-points."atm_bd.plugins"]
@@ -18,4 +18,4 @@ packages = ["hexide_bd"]
 package-dir = {hexide_bd = "plugins/hexide-bd"}
 
 [tool.setuptools.package-data]
-hexide_bd = ["skills/*/*", "skills/*/references/*", "skills/*/scripts/*", "diagrams/*", "agents/*", "references/*", "formulas/*", "session/*"]
+hexide_bd = ["profile.toml", "roles.toml", "roles/*", "skills/*/*", "skills/*/references/*", "skills/*/scripts/*", "diagrams/*", "agents/*", "references/*", "formulas/*", "session/*"]

@@ -21,6 +21,7 @@ defaults:
 phase = {{ phase | tojson }}
 team = {{ team | tojson }}
 phase-lead = {{ phase_lead | tojson }}
+cron = []
 {% if integration_branch %}
 integration_branch = {{ integration_branch | tojson }}
 {% endif %}
@@ -37,12 +38,6 @@ timeout_ms = 2500
 name = "task.close"
 module = "hexide_bd.task_close_hook"
 timeout_ms = 2500
-
-[[cron]]
-name = "hexide-dispatch"
-expression = "*/30 * * * * *"
-module = "hexide_bd.phase_cron"
-stop = {{ ("atm cron end --phase " ~ phase) | tojson }}
 
 [plugin]
 profile = "hexide_bd:PhaseProfile"

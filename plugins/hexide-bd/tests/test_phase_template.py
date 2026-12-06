@@ -94,14 +94,7 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
             "timeout_ms": 2500,
         },
     ]
-    assert data["cron"] == [
-        {
-            "name": "hexide-dispatch",
-            "expression": "*/30 * * * * *",
-            "module": "hexide_bd.phase_cron",
-            "stop": "atm cron end --phase template-test",
-        }
-    ]
+    assert data["cron"] == []
     assert config.plugin.settings == {
         "root": values["root"],
         "reduce": values.get("reduce", []),
