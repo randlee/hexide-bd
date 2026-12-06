@@ -25,7 +25,6 @@ def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path
     for script in ("sync-diagram-adrs.py", "sync-design-pages.py"):
         shutil.copy2(ROOT / "scripts" / script, tmp_path / "scripts")
     shutil.copytree(ROOT / "site/design", tmp_path / "site/design")
-    shutil.copy2(ROOT / "scripts/sync-design-pages.py", tmp_path / "scripts")
     target = records / "ADR-HXB-0003.md"
     original = target.read_bytes()
     assert b"flowchart TD" in original
