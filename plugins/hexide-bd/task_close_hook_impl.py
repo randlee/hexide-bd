@@ -10,10 +10,10 @@ import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 if __package__:
-    from .hexide_hook_io import BeadNotFound, read, warn
+    from .hexide_hook_io import BeadNotFound, read
     from .hexide_identity import caller_identity
 else:
-    from hexide_hook_io import BeadNotFound, read, warn
+    from hexide_hook_io import BeadNotFound, read
     from hexide_identity import caller_identity
 
 TIMEOUT_MS = 2500
@@ -54,7 +54,7 @@ def handle(req, envelope, cwd, io=subprocess.run):
     refusal = verify_dev_evidence(req, bead, cwd / config.get("external_repo", "."), io)
     if refusal is not None:
         return refusal
-    if bead.get("status") != "closed":
+    if bead.get("status") != "closed" and bead.get("assignee") == req.caller:
         return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
     caller = f"{req.caller}@{envelope['team']}"
     counts = read("atm", "list", caller, "--json", "--limit", "1", cwd=cwd, runner=io)[
@@ -85,9 +85,7 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
         reply = Reply.not_applicable()
     except Exception as error:
         failure = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
-        with caller_identity(req.caller):
-            warn(stdin, failure, types.Hook.TASK_CLOSE, cwd or Path.cwd(), runner)
-        reply = Reply.pass_through()
+        reply = Reply.refused(failure)
     return reply.to_json(types.Hook.TASK_CLOSE)
 
 

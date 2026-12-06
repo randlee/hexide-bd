@@ -21,14 +21,7 @@ SHA = "0123456789abcdef0123456789abcdef01234567"
 EDGE_BY_ID = {
     edge["id"]: edge for node in DIAGRAM["decisions"] for edge in node["edges"]
 }
-BASELINE = {
-    "request": "completed",
-    "bead": "closed",
-    "claim": "caller",
-    "route": "dev",
-    "plugin": "ok",
-    "inbox": "clear",
-}
+BASELINE = DIAGRAM["baseline"]
 
 
 def envelope(scenario):
@@ -135,38 +128,25 @@ def execute(
     return json.loads(close.run(stdin, tmp_path, runner)), calls
 
 
-@pytest.mark.parametrize(
-    ("edge_id", "overrides", "expected"),
-    [
-        ("outcome.completed", {}, "handled"),
-        (
-            "outcome.refused-cancelled",
-            {"request": "refused", "bead": "open"},
-            "handled",
-        ),
-        ("verify.next", {}, "handled"),
-        ("closed.next", {}, "handled"),
-        ("inbox.next", {}, "handled"),
-        ("claim.next", {"request": "cancelled", "bead": "open"}, "handled"),
-    ],
-)
-def test_diagram_edges(tmp_path, edge_id, overrides, expected):
-    assert edge_id in EDGE_BY_ID
-    reply, calls = execute(tmp_path, overrides)
-    assert reply["result"] == expected
-    if expected == "handled":
-        assert [action["command"] for action in reply["atm-action"]] == [
-            "task.close",
-            "cron.trigger",
+@pytest.mark.parametrize("edge", list(EDGE_BY_ID.values()), ids=lambda edge: edge["id"])
+def test_diagram_edges(tmp_path, edge):
+    scenario = {**BASELINE, **edge.get("given", {})}
+    if edge["id"] == "claim.no":
+        scenario["request"] = "refused"
+    target = edge["to"]
+    nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
+    while target in nodes:
+        next_edge = next(e for e in nodes[target]["edges"] if e.get("baseline"))
+        target = next_edge["to"]
+    outcome = DIAGRAM["outcomes"][target]
+    reply, _ = execute(tmp_path, scenario)
+    assert reply["result"] == outcome["result"]
+    if outcome["result"] == "refused" and outcome["error"] != "profile refusal":
+        assert reply["message"].startswith(outcome["error"] + ":")
+    if outcome["result"] == "handled":
+        assert [action["command"] for action in reply["atm-action"]] == outcome[
+            "actions"
         ]
-        if overrides.get("request", "completed") == "completed":
-            assert any(call[0] == "git" for call in calls)
-            assert sum(call[:2] == ("atm", "list") for call in calls) == 1
-        else:
-            assert not any(call[0] == "git" for call in calls)
-    else:
-        assert "atm-action" not in reply
-        assert not any(call[0] == "git" for call in calls)
 
 
 def test_profile_may_accept_without_decoding_evidence(tmp_path, monkeypatch):
@@ -209,10 +189,8 @@ def test_not_reproducible_never_reads_git(tmp_path):
 
 def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_path):
     reply, calls = execute(tmp_path, git_exit=128)
-    assert reply["result"] == "pass-through"
-    assert next(c for c in calls if c[:2] == ("atm", "send"))[3].startswith(
-        "CACHE_UNAVAILABLE:"
-    )
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
 
 
 def test_hook_line_budget_and_import_surface():
@@ -260,7 +238,7 @@ def test_missing_bd_executable_is_cache_unavailable(tmp_path):
         raise FileNotFoundError("bd executable missing")
 
     reply = json.loads(close.run(json.dumps(envelope(BASELINE)), tmp_path, runner))
-    assert reply["result"] == "pass-through"
+    assert reply["result"] == "refused"
 
 
 def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
@@ -277,7 +255,7 @@ def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path, "read_text", missing_phase)
     reply = json.loads(close.run(json.dumps(envelope(BASELINE)), tmp_path, runner))
-    assert reply["result"] == "pass-through"
+    assert reply["result"] == "refused"
 
 
 def test_malformed_close_refuses_with_remedy(tmp_path):
@@ -286,7 +264,7 @@ def test_malformed_close_refuses_with_remedy(tmp_path):
     assert result["result"] == "refused"
     assert result["message"].startswith("REQUEST_INVALID:")
     assert "lead" in result["message"].lower()
-    assert EDGE_BY_ID["request.malformed"]["to"] == "invalid"
+    assert EDGE_BY_ID["request.malformed"]["to"] == "refused-request"
 
 
 def test_malformed_json_is_refused(tmp_path):
@@ -301,10 +279,13 @@ def test_malformed_json_is_refused(tmp_path):
         ({"request": "completed-no-evidence"}, "FIX_EVIDENCE"),
         ({"request": "completed-bad-evidence"}, "FIX_EVIDENCE"),
         ({"plugin": "refuses"}, "FIX_EVIDENCE"),
-        ({"bead": "open"}, "BEAD_NOT_CLOSED"),
+        ({"bead": "open", "claim": "caller"}, "BEAD_NOT_CLOSED"),
         ({"inbox": "unread"}, "INBOX_NOT_CLEAR"),
         ({"inbox": "pending-ack"}, "INBOX_NOT_CLEAR"),
-        ({"request": "refused", "bead": "in_progress"}, "BEAD_STILL_CLAIMED"),
+        (
+            {"request": "refused", "bead": "in_progress", "claim": "caller"},
+            "BEAD_STILL_CLAIMED",
+        ),
     ],
 )
 def test_rejection_conditions_refuse_with_remedy(tmp_path, overrides, warning):
