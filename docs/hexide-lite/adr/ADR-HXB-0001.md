@@ -1,7 +1,7 @@
 # Decision: hexide wave loop and its convergence criterion
 
 **Status:** Proposed  
-**Version:** 0.3.0  
+**Version:** 0.3.1  
 **Created:** 2026-12-02  
 **Last Updated:** 2026-12-05  
 **Owner:** Rand Lee  
@@ -39,8 +39,9 @@ Each wave executes and then freezes; its findings are fixed in the next wave.
 
 **Key Principles:**
 
-- A wave executes, then freezes: no further commits go to it. quality-mgr and the Hexide reviewer review the frozen head. QA drops ceremony findings; every non-ceremony finding is poured as a bead, and hexide-arch triages the findings.
-- Every accepted finding's fix is poured into wave n+1: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead (Rand 18:42, 3 Dec).
+- A wave executes, then freezes: no further commits go to it. Hexide runs full QA once per wave; quality-mgr and the Hexide reviewer review the frozen head. Before closing its QA task, quality-mgr files every finding as a bead and reports each finding's code (for example RBP-003), bead id and blocking yes/no. QA declines ceremony findings; hexide-arch triages the findings.
+- Triage pours every accepted wave n finding's fix into wave n+1 beside its sprints, not before the whole wave: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead (Rand 18:42, 3 Dec).
+- Triage gives a blocking fix a blocks dependency to each sprint it blocks: the sprint depends on the fix. A non-blocking fix has no blocking edge; it has only a related link to its finding. Unaffected wave n+1 sprints remain parallel to the fixes.
 - The cron has no wave filter: it dispatches any ready bead that passes the gate. At wave N freeze, cut and dispatch wave N+1 from the frozen head without waiting for wave-N review closure or CI; red wave-N CI becomes a wave-N+1 bead.
 - The next wave is poured while the current one runs, and new work drops into it.
 - The lead, with hexide-arch, labels the last planned wave FINAL; there is no fixed round count. FINAL takes new work; its findings open a fix-only wave, reviewed conservatively and repeated until a review accepts no findings; then the stack lands.
@@ -117,3 +118,5 @@ Source quotes (Rand Lee, relayed by arch-ai, 2 Dec 2026):
 - 19:31 (arch-ai message 01M8X1VBHWM8VBHE3M5V8K2P2A, quoted; recorded in rulings-1120.md 19:31 in other words): "what matters is finding quality: real bugs should drop over time, and churn QA turns up must be squashed by hexide review/hexide-arch triage."
 
 Amendment (5 Dec 2026, arch-ab 09:55; Rand 09:40, hxd-ajm.25): QA drops ceremony findings before pouring; every non-ceremony finding becomes a bead. The cron dispatches ready, gate-passing beads without a wave filter.
+
+Amendment (Rand 5 Dec 2026, direct to hex-lead; recorded on hxd-ajm.62, implemented by hxd-ajm.64): full QA runs once per wave. Before QA closes, quality-mgr files each finding with code, bead id and blocking yes/no. Triage pours wave n fixes beside wave n+1 sprints, adds a blocks edge only to the sprint(s) a blocking fix blocks, and gives a non-blocking fix only a related finding link.

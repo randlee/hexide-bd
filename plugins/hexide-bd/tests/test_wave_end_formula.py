@@ -194,8 +194,12 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         text=True,
         check=True,
     )
-    assert "Create every reviewer removal finding bead" in rendered.stdout
-    assert "Use the reviewer's existing finding beads" not in rendered.stdout
+    assert "File every removal finding (kept/obsolete included)" in rendered.stdout
+    assert "Use existing reviewer beads" not in rendered.stdout
+    assert "Full QA once per wave" in rendered.stdout
+    assert "before QA closes: code, bead id, blocking yes/no" in rendered.stdout
+    assert "bd dep add <sprint> <fix> -t blocks" in rendered.stdout
+    assert "non-blocking fixes: `related` only" in rendered.stdout
     assert steps["quality_wave_review"]["assignee"] == "quality-mgr"
     assert steps["quality_wave_review"]["labels"] == ["stage:qa"]
     assert steps["hexide_wave_triage"]["assignee"] == "arch"
