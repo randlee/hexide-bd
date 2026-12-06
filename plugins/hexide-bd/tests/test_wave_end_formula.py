@@ -28,7 +28,8 @@ if args[0] == "cook":
     data = tomllib.loads(pathlib.Path(args[1]).read_text())
     print(json.dumps(data))
 elif args[0] == "show":
-    print(json.dumps([{"id": "phase-1"}]))
+    requested = args[args.index("--") + 1:] if "--" in args else args[1:]
+    print(json.dumps([{"id": ident} for ident in requested if ident in ("phase-1", "dev-1", "dev-2", "work")]))
 elif args[0] == "where":
     print(json.dumps({"path": str(pathlib.Path.cwd() / ".beads")}))
 else:
@@ -38,7 +39,7 @@ else:
     return tmp_path, fake
 
 
-def preview(repo, name, variables, *, parent=None):
+def preview(repo, name, variables, *, parent=None, extra_relations=None):
     from atm_bd import compose, relations
 
     root, fake = repo
@@ -49,7 +50,9 @@ def preview(repo, name, variables, *, parent=None):
         "compose_variables": variables,
         "bead_variables": {},
         "bd_executable": str(fake),
-        "relations": relations(root / f"formulas/{name}.relations.json", variables),
+        "relations": extra_relations
+        if extra_relations is not None
+        else relations(root / f"formulas/{name}.relations.json", variables),
     }
     operation = "pour"
     if parent:
@@ -469,3 +472,53 @@ def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
         "hexide_wave_review_1",
         "quality_wave_review",
     ]
+
+
+@pytest.mark.parametrize(
+    "mode,reduce", [("normal", []), ("aggressive", ["core", "api"])]
+)
+def test_plan_time_reviews_and_qa_depend_on_every_dev(repo, mode, reduce):
+    from atm_bd import relations
+
+    variables = {
+        "phase": "p9",
+        "mode": mode,
+        "wave": "1",
+        "quality": "qa",
+        "reduce": reduce,
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "reviewer": "reviewer",
+        "architect": "architect",
+        "report_bead": "findings",
+    }
+    _, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    dev_ids = ["dev-1", "dev-2"]
+    targets = [
+        "quality_wave_review",
+        *[name for name in steps if name.startswith("hexide_wave_review_")],
+    ]
+    sidecar = repo[0] / "formulas/hexide-wave-end.relations.json"
+    actual = [
+        relation
+        for target in targets
+        for relation in relations(
+            sidecar, {"dev_beads": dev_ids, "review_step": target}
+        )
+    ]
+    expected = {
+        ("step:" + target, "bead:" + dev, "blocks")
+        for target in targets
+        for dev in dev_ids
+    }
+    assert {(r["from"], r["to"], r["type"]) for r in actual} == expected
+    graph, _ = preview(
+        repo, "hexide-wave-end", variables, parent="phase-1", extra_relations=actual
+    )
+    edges = {(e["from"], e["to"], e["type"]) for e in graph["edges"]}
+    assert {
+        (f"phase-1.wave_end-{target}", dev, "blocks")
+        for target in targets
+        for dev in dev_ids
+    } <= edges
+    assert steps["hexide_wave_triage"]["needs"] == [*targets[1:], "quality_wave_review"]

@@ -154,8 +154,6 @@ def test_phase_pours_assigns_and_closes(repo):
     add("phase-1", "phase", "arch")
     for ident, step in steps.items():
         add(ident, "dev", step["assignee"], parent="phase-1", source=step)
-    tick()
-    assert "work" in closed
     end_vars = {
         "mode": "normal",
         "phase": "bo",
@@ -169,6 +167,23 @@ def test_phase_pours_assigns_and_closes(repo):
         "report_bead": "quality_wave_review",
     }
     _, end_steps = pour("hexide-wave-end", end_vars, parent="phase-1")
+    from atm_bd import relations
+
+    targets = [
+        "quality_wave_review",
+        *[name for name in end_steps if name.startswith("hexide_wave_review_")],
+    ]
+    sidecar = repo[0] / "formulas/hexide-wave-end.relations.json"
+    edges = [
+        relation
+        for target in targets
+        for relation in relations(
+            sidecar, {"dev_beads": list(steps), "review_step": target}
+        )
+    ]
+    graph, _ = preview(
+        repo, "hexide-wave-end", end_vars, parent="phase-1", extra_relations=edges
+    )
     records["finding-1"] = {
         "id": "finding-1",
         "labels": ["stage:finding"],
@@ -188,7 +203,12 @@ def test_phase_pours_assigns_and_closes(repo):
     assert records["declined-finding"]["status"] == "closed"
     assert records["declined-finding"]["close_reason"]
     for ident, step in end_steps.items():
-        blockers = tuple(step.get("needs", []))
+        prefix = "phase-1.wave_end-"
+        blockers = tuple(
+            edge["to"].removeprefix(prefix)
+            for edge in graph["edges"]
+            if edge["from"] == prefix + ident and edge["type"] == "blocks"
+        )
         add(
             ident,
             "qa" if ident == "quality_wave_review" else "review",
@@ -197,6 +217,9 @@ def test_phase_pours_assigns_and_closes(repo):
             blockers=blockers,
             source=step,
         )
+    tick()
+    assert "work" in closed
+    assert not (set(targets) & set(assigned))
     tick({"findings": [{"id": "finding-1"}, {"id": "declined-finding"}]})
     tick({"findings": [{"id": "finding-1"}, {"id": "declined-finding"}]})
     variables.update(
