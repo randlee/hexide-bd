@@ -33,4 +33,4 @@ decisions:
 
 outcomes:
   accept: {result: Accept, actions: ["close the task", "atm cron trigger --phase <x>"]}
-  accept-kept: {result: Accept, message: "Assignee kept; lead may reassign"}
+  accept-kept: {result: Accept, message: "Assignee kept; lead may reassign", actions: ["close the task", "atm cron trigger --phase <x>"]}

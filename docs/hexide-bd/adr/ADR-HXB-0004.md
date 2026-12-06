@@ -30,7 +30,7 @@ flowchart TD
   inbox["Inbox clear?#lt;br/#gt;No: reject, nag"]
   claim["Caller still holds claim?#lt;br/#gt;Yes: reject, set bead open"]
   accept["Accept<br/>close the task + atm cron trigger --phase #lt;x#gt;"]
-  accept_kept["Accept: Assignee kept; lead may reassign"]
+  accept_kept["Accept: Assignee kept; lead may reassign<br/>close the task + atm cron trigger --phase #lt;x#gt;"]
   outcome -->|"completed"| verify
   outcome -->|"refused | cancelled"| claim
   verify -->|" "| closed
