@@ -70,7 +70,8 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
         assert [a["command"] for a in reply["atm-action"]] == outcome["actions"]
 
 
-def test_findings_are_checked_before_bead_closed(tmp_path, monkeypatch):
+@pytest.mark.parametrize("status", ["closed", "open"])
+def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, status):
     original = harness.envelope
 
     def envelope(values):
@@ -92,5 +93,5 @@ def test_findings_are_checked_before_bead_closed(tmp_path, monkeypatch):
     monkeypatch.setattr(harness, "envelope", envelope)
     monkeypatch.setattr(harness, "close", qa)
     monkeypatch.setattr(qa, "read", read)
-    reply, _ = execute(tmp_path, {"bead": "open", "claim": "caller"}, stage="qa")
+    reply, _ = execute(tmp_path, {"bead": status, "claim": "caller"}, stage="qa")
     assert reply["message"].startswith("FINDINGS_NOT_POURED:")

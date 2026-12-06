@@ -22,9 +22,4 @@ The controlled simulation is `plugins/hexide-bd/tests/test_phase_simulation.py`.
 | branch, worktree, base_commit | wave formula | carried in work metadata; the simple cron and hooks do not read them |
 | wave, mode, frozen_commit, report_bead | wave-end formula | review and triage context; the simple cron and hooks do not read them |
 
-Known gaps, not patched by the simulation:
-
-- `quality-wave-review-assignment.xml.j2` references `finding-bead.json.j2`, which is not present in this repository. The simulation seeds a finding with the instructed parent and stage; it does not demonstrate a shipped finding-pour implementation.
-- There is no shipped post-mortem writer or checker for either rejection reasons or verifying a fix SHA is an ancestor of the landed branch. The simulation does not assert that audit or the requested negative not-landed case; a test-only implementation would not prove the product performs it.
-- The simulation does not yet cover all requested phase-start, multi-module, request/decision/subtask, retry, red CI, finding disposition, fix verification, landing and re-review situations. A passing test is not evidence of those paths.
-- The draft QA diagram has no ADR yet. ADR-HXB-0003/0004/0005 were regenerated but not judged: judge-jev 0.12.6 rejects the newer Raptor index. The legacy extractor crashed in its Python binding.
+Tracked gaps: hxd-mn0, hxd-bpk, hxd-s7i, hxd-ecg (related to hxd-rbs).

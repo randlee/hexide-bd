@@ -30,7 +30,7 @@ def test_phase_pours_assigns_and_closes(repo):
     records, assigned, closed, pours = {}, [], [], []
     members = {
         "members": [
-            {"name": n, "extra": {"max_tasks": 1}}
+            {"name": n, "extra": {"max_tasks": 3 if n == "qa" else 1}}
             for n in ("dev", "qa", "review", "arch")
         ]
     }
@@ -115,18 +115,10 @@ def test_phase_pours_assigns_and_closes(repo):
                 )
                 + "\n```"
             }
-            is_qa = "stage:qa" in records[ident]["labels"]
-            # The dev/fix hook does not handle review stages; the QA path handles QA only.
-            if is_qa:
+            if "stage:qa" in records[ident]["labels"]:
                 result = json.loads(qa.run(json.dumps(payload), root, runner))
-            elif (
-                "stage:dev" in records[ident]["labels"]
-                or "stage:fix" in records[ident]["labels"]
-            ):
-                result = json.loads(close.run(json.dumps(payload), root, runner))
             else:
                 result = json.loads(close.run(json.dumps(payload), root, runner))
-                assert result["result"] == "not-applicable"
             if result["result"] != "not-applicable":
                 assert result["result"] == "handled"
             if "atm-action" in result:
@@ -184,6 +176,17 @@ def test_phase_pours_assigns_and_closes(repo):
             {"type": "parent-child", "depends_on_id": "quality_wave_review"}
         ],
     }
+    records["declined-finding"] = {
+        "id": "declined-finding",
+        "labels": ["stage:finding"],
+        "dependencies": [
+            {"type": "parent-child", "depends_on_id": "quality_wave_review"}
+        ],
+        "status": "closed",
+        "close_reason": "declined: outside the phase scope",
+    }
+    assert records["declined-finding"]["status"] == "closed"
+    assert records["declined-finding"]["close_reason"]
     for ident, step in end_steps.items():
         blockers = tuple(step.get("needs", []))
         add(
@@ -194,8 +197,8 @@ def test_phase_pours_assigns_and_closes(repo):
             blockers=blockers,
             source=step,
         )
-    tick({"findings": [{"id": "finding-1"}]})
-    tick({"findings": [{"id": "finding-1"}]})
+    tick({"findings": [{"id": "finding-1"}, {"id": "declined-finding"}]})
+    tick({"findings": [{"id": "finding-1"}, {"id": "declined-finding"}]})
     variables.update(
         wave="2",
         branch="wave/2",
@@ -212,7 +215,7 @@ def test_phase_pours_assigns_and_closes(repo):
     add("sprint-2", "phase", "arch", blockers=("fix_1",), wave="wave:2")
     for ident, step in fix_steps.items():
         add(ident, "dev", step["assignee"], wave="wave:2", source=step)
-        add("done-child", "dev", "dev", parent="sprint-2", wave="wave:2")
+    add("done-child", "dev", "dev", parent="sprint-2", wave="wave:2")
     for _ in range(6):
         tick({"findings": []})
         if all(

@@ -147,3 +147,20 @@ def test_scratch_phase_completes_in_controlled_ticks():
             break
     assert completed == ["work-0", "work-1", "work-2"]
     assert cache.closes == ["sprint"]
+
+
+def test_qa_roster_max_three_allows_six_assignments():
+    cache = FakeCache([row(f"qa-{i}", assignee="qa") for i in range(8)])
+
+    def read(*args):
+        if args[1] == "members":
+            return {"members": [{"name": "qa", "extra": {"max_tasks": 3}}]}
+        return []
+
+    reply = cron.run(
+        {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
+        lambda _: cache,
+        read,
+    )
+    assert len(reply["atm-action"]) == 6
+    assert all(a["request"]["to"]["agent"] == "qa" for a in reply["atm-action"])
