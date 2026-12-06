@@ -32,5 +32,5 @@ decisions:
       - {id: claim.next, when: " ", to: accept-kept}
 
 outcomes:
-  accept: {result: Accept, actions: ["after atm-core 1.6.7+: adds cron.trigger"]}
+  accept: {result: Accept, actions: ["close the task", "atm cron trigger --phase <x>"]}
   accept-kept: {result: Accept, message: "Assignee kept; lead may reassign"}
