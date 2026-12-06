@@ -26,7 +26,7 @@ def test_missing_interpreter_fails_open_for_hooks_and_reports_cron(
     assert json.loads(out) == {"result": "not-applicable"}
     assert "atm-bd install" in err
     with pytest.raises(SystemExit) as exc:
-        bootstrap.launch("phase_cron_impl.py", hook=False)
+        bootstrap.launch("simple_cron.py", hook=False)
     assert exc.value.code == 1
     out, err = capsys.readouterr()
     assert not out and "atm-bd install" in err
@@ -60,9 +60,7 @@ def test_recorded_interpreter_is_used_for_implementation_and_arguments(
     ]
 
 
-@pytest.mark.parametrize(
-    "entry", ["task_start_hook.py", "task_close_hook.py", "phase_cron.py"]
-)
+@pytest.mark.parametrize("entry", ["task_start_hook.py", "task_close_hook.py"])
 def test_entrypoint_runs_with_recorded_python_from_cleared_env(tmp_path, entry):
     record = tmp_path / ".atm-bd/python"
     record.parent.mkdir()
@@ -86,9 +84,7 @@ def test_entrypoint_runs_with_recorded_python_from_cleared_env(tmp_path, entry):
         assert "REQUEST_INVALID:" in result.stderr
 
 
-@pytest.mark.parametrize(
-    "entry", ["task_start_hook.py", "task_close_hook.py", "phase_cron.py"]
-)
+@pytest.mark.parametrize("entry", ["task_start_hook.py", "task_close_hook.py"])
 def test_launcher_works_with_old_system_python(tmp_path, entry):
     system_python = Path("/usr/bin/python3")
     if not system_python.exists():
@@ -116,3 +112,38 @@ def test_launcher_works_with_old_system_python(tmp_path, entry):
     assert json.loads(result.stdout)["result"] == (
         "refused" if entry == "task_close_hook.py" else "pass-through"
     )
+
+
+def test_installed_cron_uses_recorded_python(tmp_path, monkeypatch):
+    import runpy
+
+    interpreter_file = tmp_path / ".atm-bd/python"
+    interpreter_file.parent.mkdir()
+    interpreter_file.write_text(str(Path(sys.executable).absolute()) + "\n")
+    monkeypatch.chdir(tmp_path)
+    calls = []
+
+    class ExecCalled(Exception):
+        pass
+
+    def execv(path, args):
+        calls.append((path, args))
+        raise ExecCalled
+
+    monkeypatch.setattr(os, "execv", execv)
+    with pytest.raises(ExecCalled):
+        runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
+    interpreter = str(Path(sys.executable).absolute())
+    assert calls == [(interpreter, [interpreter, "-m", "hexide_bd.simple_cron"])]
+
+
+def test_installed_cron_without_recorded_python_fails_open(
+    tmp_path, monkeypatch, capsys
+):
+    import runpy
+
+    monkeypatch.chdir(tmp_path)
+    runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
+    out, err = capsys.readouterr()
+    assert json.loads(out) == {"result": "pass-through"}
+    assert "atm-bd install" in err

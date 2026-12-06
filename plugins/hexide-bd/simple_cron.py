@@ -5,9 +5,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from atm_bd_types import Refusal, Status
-from hexide_cron_cache import Cache
+
+if __package__:
+    from .hexide_cron_cache import Cache
+else:
+    from hexide_cron_cache import Cache
 
 
 def command(*args):

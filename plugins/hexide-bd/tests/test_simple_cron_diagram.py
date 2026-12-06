@@ -1,6 +1,7 @@
 """Drive each cron diagram edge with a controlled cache and ATM roster."""
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,8 @@ import yaml
 from atm_bd_types import Stage, Status
 
 ROOT = Path(__file__).parents[1]
-spec = importlib.util.spec_from_file_location("simple_cron", ROOT / "scripts/cron.py")
+sys.path.insert(0, str(ROOT))
+spec = importlib.util.spec_from_file_location("simple_cron", ROOT / "simple_cron.py")
 cron = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cron)
 from hexide_cron_cache import CachedBead
