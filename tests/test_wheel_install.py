@@ -1,5 +1,6 @@
 """Exercise the published asset contract with a locally built atm-bd wheel."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -166,6 +167,18 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
     (cache / "bd_cache_rs.py").write_text('__version__ = "0.2.0"\n')
     subprocess.run(install, env=env, check=True)
+    for hook in ("close", "start"):
+        script = repo / ".claude/skills/hexide-bd-lite/scripts" / f"task.{hook}.py"
+        result = subprocess.run(
+            [str(python), str(script), f"task.{hook}"],
+            input="{}",
+            cwd=repo,
+            env=env,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        assert json.loads(result.stdout)["result"] == "pass-through"
     reviewer = repo / ".claude/agents/hexide-bd-reviewer.md"
     assert (
         reviewer.read_bytes() == (ASSETS / "agents/hexide-bd-reviewer.md").read_bytes()
