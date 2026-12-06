@@ -8,6 +8,7 @@ flowchart TD
   start --> request
   request["typed task start request?"]
   bead["bead exists and can be read?"]
+  phase["bead belongs to this phase?"]
   route["belongs to this phase and has a stage?"]
   assignee["bead assignee equals the authenticated caller?"]
   accept["pass-through"]
@@ -19,8 +20,9 @@ flowchart TD
   request -->|"yes"| bead
   bead -->|"not found"| not_applicable
   bead -->|"read fails"| warn_read
-  bead -->|"yes"| route
-  route -->|"other phase"| not_applicable
+  bead -->|"yes"| phase
+  phase -->|"other phase"| not_applicable
+  phase -->|"this phase"| route
   route -->|"no phase file"| not_applicable
   route -->|"no stage"| not_applicable
   route -->|"yes"| assignee

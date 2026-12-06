@@ -10,7 +10,9 @@ END = b"\n<!-- END GENERATED MERMAID -->"
 
 
 def sync(variables: Path, markdown: Path, adr_root: Path, check: bool = False) -> None:
-    record_id = json.loads(variables.read_text())["adr"]
+    record_id = json.loads(variables.read_text()).get("adr")
+    if not record_id:
+        return
     target = adr_root / f"{record_id}.md"
     diagrams = re.findall(rb"```mermaid\n.*?\n```", markdown.read_bytes(), re.S)
     if len(diagrams) != 1:

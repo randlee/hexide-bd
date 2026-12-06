@@ -1,0 +1,97 @@
+"""Exercise the draft QA close diagram with controlled hook inputs."""
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+from test_hexide_close_dispatch import execute
+import test_hexide_close_dispatch as harness
+
+ROOT = Path(__file__).parents[1]
+spec = importlib.util.spec_from_file_location(
+    "qa_close", ROOT / "task_qa_close_hook_impl.py"
+)
+qa = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(qa)
+DIAGRAM = yaml.safe_load((ROOT / "diagrams/qa-close.yaml").read_text())
+EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
+
+
+@pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
+def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
+    scenario = {**DIAGRAM["baseline"], **edge.get("given", {})}
+    if edge["id"] == "claim.no":
+        scenario["request"] = "refused"
+    finding = {"code": "RBP-003", "id": "p-1", "blocking": True}
+    findings = [] if scenario["findings"] == "none" else [finding]
+    original = harness.envelope
+
+    def envelope(values):
+        request = original(values)
+        request["request"]["message_source"] = {
+            "Inline": "```json\n" + json.dumps({"findings": findings}) + "\n```"
+        }
+        return request
+
+    real_read = qa.read
+
+    def read(*args, **kwargs):
+        if args[:3] == ("bd", "show", "p-1"):
+            parent = "bo-3" if scenario["findings"] == "poured" else "other"
+            return [
+                {
+                    "id": "p-1",
+                    "labels": ["stage:finding"],
+                    "dependencies": [{"type": "parent-child", "depends_on_id": parent}],
+                }
+            ]
+        result = real_read(*args, **kwargs)
+        if args[:2] == ("bd", "show"):
+            result[0]["metadata"]["wave"] = "1"
+        return result
+
+    monkeypatch.setattr(qa, "read", read)
+    monkeypatch.setattr(harness, "envelope", envelope)
+    monkeypatch.setattr(harness, "close", qa)
+    stage = "dev" if scenario["route"] == "dev-fix" else "qa"
+    reply, _ = execute(tmp_path, scenario, stage=stage)
+    target = edge["to"]
+    nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
+    while target in nodes:
+        target = next(e for e in nodes[target]["edges"] if e.get("baseline"))["to"]
+    outcome = DIAGRAM["outcomes"][target]
+    assert reply["result"] == outcome["result"]
+    if outcome["result"] == "refused":
+        assert reply["message"].startswith(outcome["error"] + ":")
+    if outcome["result"] == "handled":
+        assert [a["command"] for a in reply["atm-action"]] == outcome["actions"]
+
+
+@pytest.mark.parametrize("status", ["closed", "open"])
+def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, status):
+    original = harness.envelope
+
+    def envelope(values):
+        payload = original(values)
+        payload["request"]["message_source"] = {
+            "Inline": '```json\n{"findings":[{"id":"missing"}]}\n```'
+        }
+        return payload
+
+    real_read = qa.read
+
+    def read(*args, **kwargs):
+        if args[:3] == ("bd", "show", "missing"):
+            raise qa.BeadNotFound()
+        result = real_read(*args, **kwargs)
+        result[0]["metadata"]["wave"] = "1"
+        return result
+
+    monkeypatch.setattr(harness, "envelope", envelope)
+    monkeypatch.setattr(harness, "close", qa)
+    monkeypatch.setattr(qa, "read", read)
+    reply, _ = execute(tmp_path, {"bead": status, "claim": "caller"}, stage="qa")
+    assert reply["message"].startswith("FINDINGS_NOT_POURED:")

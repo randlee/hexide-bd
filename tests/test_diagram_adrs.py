@@ -22,7 +22,9 @@ def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path
     records = tmp_path / "docs/hexide-bd/adr"
     shutil.copytree(ROOT / "docs/hexide-bd/adr", records)
     (tmp_path / "scripts").mkdir()
-    shutil.copy2(ROOT / "scripts/sync-diagram-adrs.py", tmp_path / "scripts")
+    for script in ("sync-diagram-adrs.py", "sync-design-pages.py"):
+        shutil.copy2(ROOT / "scripts" / script, tmp_path / "scripts")
+    shutil.copytree(ROOT / "site/design", tmp_path / "site/design")
     target = records / "ADR-HXB-0003.md"
     original = target.read_bytes()
     assert b"flowchart TD" in original
@@ -55,7 +57,7 @@ def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path
     for name, rid in [
         ("task-start", "ADR-HXB-0003"),
         ("dev-fix-close", "ADR-HXB-0004"),
-        ("phase-cron", "ADR-HXB-0005"),
+        ("cron", "ADR-HXB-0005"),
     ]:
         rendered = (
             (diagrams / f"{name}.md")

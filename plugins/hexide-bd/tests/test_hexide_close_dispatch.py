@@ -21,12 +21,7 @@ SHA = "0123456789abcdef0123456789abcdef01234567"
 EDGE_BY_ID = {
     edge["id"]: edge for node in DIAGRAM["decisions"] for edge in node["edges"]
 }
-EDGES = [
-    edge
-    for node in DIAGRAM["decisions"]
-    for edge in node["edges"]
-    if edge["to"] in DIAGRAM["outcomes"]
-]
+BASELINE = DIAGRAM["baseline"]
 
 
 def envelope(scenario):
@@ -71,7 +66,7 @@ def execute(
     git_exit=0,
     phase_exists=True,
 ):
-    scenario = {**DIAGRAM["baseline"], **(overrides or {})}
+    scenario = {**BASELINE, **(overrides or {})}
     bead = {
         "id": "bo-3",
         "status": scenario["bead"],
@@ -115,11 +110,14 @@ def execute(
         elif args[0] == "git":
             code = {"refuses": 1, "git-fails": 128}.get(scenario["plugin"], git_exit)
         else:
-            count = int(
-                ("--unread" in args and scenario["inbox"] == "unread")
-                or ("--pending-ack" in args and scenario["inbox"] == "pending-ack")
+            stdout = json.dumps(
+                {
+                    "bucket_counts": {
+                        "unread": int(scenario["inbox"] == "unread"),
+                        "pending_ack": int(scenario["inbox"] == "pending-ack"),
+                    }
+                }
             )
-            stdout = json.dumps({"count": count})
             if scenario["inbox"] == "read-fails":
                 code, stderr = 1, "mailbox unavailable"
         return subprocess.CompletedProcess(args, code, stdout, stderr)
@@ -130,29 +128,37 @@ def execute(
     return json.loads(close.run(stdin, tmp_path, runner)), calls
 
 
-@pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
-def test_terminal_edges_match_the_diagram(tmp_path, edge, monkeypatch):
-    monkeypatch.setenv("ATM_IDENTITY", "previous")
-    reply, calls = execute(tmp_path, edge.get("given"))
-    expected = DIAGRAM["outcomes"][edge["to"]]
-    assert reply["result"] == expected["result"]
-    if "error" in expected:
-        error = expected["error"].split()[0]
-        if error == "plugin":
-            error = "FIX_EVIDENCE"
-        sent = [call for call in calls if call[:2] == ("atm", "send")]
-        if edge["id"] == "request.malformed":
-            assert not sent
-        else:
-            assert len(sent) == 1 and sent[0][3].startswith(error + ":")
-    if "actions" in expected:
-        assert [action["command"] for action in reply["atm-action"]] == expected[
+@pytest.mark.parametrize("edge", list(EDGE_BY_ID.values()), ids=lambda edge: edge["id"])
+def test_diagram_edges(tmp_path, edge):
+    scenario = {**BASELINE, **edge.get("given", {})}
+    if edge["id"] == "claim.no":
+        scenario["request"] = "refused"
+    target = edge["to"]
+    nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
+    while target in nodes:
+        next_edge = next(e for e in nodes[target]["edges"] if e.get("baseline"))
+        target = next_edge["to"]
+    outcome = DIAGRAM["outcomes"][target]
+    reply, _ = execute(tmp_path, scenario)
+    assert reply["result"] == outcome["result"]
+    if outcome["result"] == "refused" and outcome["error"] != "profile refusal":
+        assert reply["message"].startswith(outcome["error"] + ":")
+    if outcome["result"] == "handled":
+        assert [action["command"] for action in reply["atm-action"]] == outcome[
             "actions"
         ]
-        assert reply["atm-action"][1] == {
-            "command": "cron.trigger",
-            "request": {"phase": "bo", "delay_secs": 0},
-        }
+
+
+def test_profile_may_accept_without_decoding_evidence(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        close,
+        "verify_dev_evidence",
+        lambda req, bead, cwd, runner: calls.append(bead["id"]),
+    )
+    reply, _ = execute(tmp_path, {"request": "completed-no-evidence"})
+    assert reply["result"] == "handled"
+    assert calls == ["bo-3"]
 
 
 @pytest.mark.parametrize("metadata_phase", [None, "other", "../bo", "/bo"])
@@ -171,8 +177,7 @@ def test_completed_close_has_no_owner_gate_and_uses_only_the_typed_sha(tmp_path,
     reply, calls = execute(tmp_path, {"claim": "other"}, stage=stage)
     assert reply["result"] == "handled"
     assert ("git", "rev-parse", "--verify", "--quiet", f"{SHA}^{{commit}}") in calls
-    assert ("atm", "list", "dev@t", "--unread", "--json") in calls
-    assert ("atm", "list", "dev@t", "--pending-ack", "--json") in calls
+    assert ("atm", "list", "dev@t", "--json", "--limit", "1") in calls
     assert not any("ready" in call or "task.assign" in call for call in calls)
 
 
@@ -184,10 +189,8 @@ def test_not_reproducible_never_reads_git(tmp_path):
 
 def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_path):
     reply, calls = execute(tmp_path, git_exit=128)
-    assert reply["result"] == "pass-through"
-    assert next(c for c in calls if c[:2] == ("atm", "send"))[3].startswith(
-        "CACHE_UNAVAILABLE:"
-    )
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
 
 
 def test_hook_line_budget_and_import_surface():
@@ -205,39 +208,28 @@ def test_hook_line_budget_and_import_surface():
 
 @pytest.mark.parametrize("status", ["open", "in_progress", "hooked", "closed"])
 @pytest.mark.parametrize("assignee", ["caller", "other", "none"])
-def test_cancelled_edge_releases_or_refuses_the_callers_claim(
-    tmp_path, status, assignee
-):
+def test_cancelled_claim_warning(tmp_path, status, assignee):
+    reply, calls = execute(
+        tmp_path, {"request": "cancelled", "bead": status, "claim": assignee}
+    )
     claimed = status in ("in_progress", "hooked") and assignee == "caller"
-    edge = EDGE_BY_ID["outcome.cancelled"]
-    overrides = {
-        **edge["given"],
-        "bead": status,
-        "claim": assignee,
-    }
-    reply, calls = execute(tmp_path, overrides)
-    target = "warn-claimed" if claimed else "accept-give-back"
-    expected = DIAGRAM["outcomes"][target]
-    assert reply["result"] == expected["result"]
+    assert reply["result"] == ("refused" if claimed else "handled")
+    if not claimed:
+        assert [action["command"] for action in reply["atm-action"]] == [
+            "task.close",
+            "cron.trigger",
+        ]
     if claimed:
-        assert calls[-1][3].startswith(expected["error"].split()[0] + ":")
-    assert "atm-action" not in reply
-    assert calls[0] == ("bd", "show", "bo-3", "--json")
+        assert reply["message"].startswith("BEAD_STILL_CLAIMED:")
 
 
-@pytest.mark.parametrize("stage, phase_exists", [(None, True), ("dev", False)])
-def test_route_other_edge_without_stage_or_phase_file(tmp_path, stage, phase_exists):
-    edge = EDGE_BY_ID["route.other"]
+@pytest.mark.parametrize(
+    "stage,phase_exists",
+    [(None, True), ("dev", False), ("review", True), ("land", True), ("subtask", True)],
+)
+def test_out_of_scope_is_not_applicable(tmp_path, stage, phase_exists):
     reply, calls = execute(tmp_path, stage=stage, phase_exists=phase_exists)
-    assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
-    assert calls == [("bd", "show", "bo-3", "--json")]
-
-
-@pytest.mark.parametrize("stage", ["review", "land", "subtask"])
-def test_route_stage_other_edge_does_not_verify_or_read_inbox(tmp_path, stage):
-    edge = EDGE_BY_ID["route.stage-other"]
-    reply, calls = execute(tmp_path, stage=stage)
-    assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
+    assert reply["result"] == "not-applicable"
     assert calls == [("bd", "show", "bo-3", "--json")]
 
 
@@ -245,10 +237,8 @@ def test_missing_bd_executable_is_cache_unavailable(tmp_path):
     def runner(*args, **kwargs):
         raise FileNotFoundError("bd executable missing")
 
-    reply = json.loads(
-        close.run(json.dumps(envelope(DIAGRAM["baseline"])), tmp_path, runner)
-    )
-    assert reply["result"] == "pass-through"
+    reply = json.loads(close.run(json.dumps(envelope(BASELINE)), tmp_path, runner))
+    assert reply["result"] == "refused"
 
 
 def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
@@ -264,27 +254,123 @@ def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
         raise FileNotFoundError("phase read failed")
 
     monkeypatch.setattr(Path, "read_text", missing_phase)
-    reply = json.loads(
-        close.run(json.dumps(envelope(DIAGRAM["baseline"])), tmp_path, runner)
-    )
-    assert reply["result"] == "pass-through"
+    reply = json.loads(close.run(json.dumps(envelope(BASELINE)), tmp_path, runner))
+    assert reply["result"] == "refused"
 
 
-def test_malformed_close_warns_caller_when_extractable(tmp_path):
-    sent = []
+def test_malformed_close_refuses_with_remedy(tmp_path):
+    payload = {"caller": {"identity": "dev"}, "team": "t"}
+    result = json.loads(close.run(json.dumps(payload), tmp_path))
+    assert result["result"] == "refused"
+    assert result["message"].startswith("REQUEST_INVALID:")
+    assert "lead" in result["message"].lower()
+    assert EDGE_BY_ID["request.malformed"]["to"] == "refused-request"
+
+
+def test_malformed_json_is_refused(tmp_path):
+    result = json.loads(close.run("{", tmp_path))
+    assert result["result"] == "refused"
+    assert result["message"].startswith("REQUEST_INVALID:")
+
+
+@pytest.mark.parametrize(
+    ("overrides", "warning"),
+    [
+        ({"request": "completed-no-evidence"}, "FIX_EVIDENCE"),
+        ({"request": "completed-bad-evidence"}, "FIX_EVIDENCE"),
+        ({"plugin": "refuses"}, "FIX_EVIDENCE"),
+        ({"bead": "open", "claim": "caller"}, "BEAD_NOT_CLOSED"),
+        ({"inbox": "unread"}, "INBOX_NOT_CLEAR"),
+        ({"inbox": "pending-ack"}, "INBOX_NOT_CLEAR"),
+        (
+            {"request": "refused", "bead": "in_progress", "claim": "caller"},
+            "BEAD_STILL_CLAIMED",
+        ),
+    ],
+)
+def test_rejection_conditions_refuse_with_remedy(tmp_path, overrides, warning):
+    reply, _ = execute(tmp_path, overrides)
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith(warning + ":")
+
+
+@pytest.mark.parametrize("poured", [False, True])
+def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
+    phase = tmp_path / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    phase.write_text('external_repo = "."\n')
+    payload = envelope(BASELINE)
+    payload["request"]["message_source"] = {
+        "Inline": '```json\n{"findings":[{"id":"finding-1"}]}\n```'
+    }
+    qa_bead = {
+        "id": "bo-3",
+        "status": "closed",
+        "assignee": "dev",
+        "labels": ["stage:qa"],
+        "metadata": {"phase": "bo"},
+    }
+    finding = {
+        "id": "finding-1",
+        "labels": ["stage:finding"],
+        "dependencies": [{"type": "parent-child", "depends_on_id": "bo-3"}],
+    }
+    calls = []
 
     def runner(args, **kwargs):
-        sent.append(args)
-        return subprocess.CompletedProcess(args, 0, "", "")
+        calls.append(args)
+        if args[:2] == ("bd", "show"):
+            bead = qa_bead if args[2] == "bo-3" else finding if poured else None
+            return subprocess.CompletedProcess(
+                args,
+                0 if bead else 1,
+                json.dumps([bead]) if bead else "",
+                "no issue found",
+            )
+        return subprocess.CompletedProcess(
+            args, 0, json.dumps({"bucket_counts": {"unread": 0, "pending_ack": 0}}), ""
+        )
 
-    payload = {"caller": {"identity": "dev"}, "team": "t"}
-    result = json.loads(close.run(json.dumps(payload), tmp_path, runner))
-    assert result["result"] == "pass-through"
-    assert len(sent) == 1 and sent[0][:3] == ("atm", "send", "dev@t")
-    assert sent[0][3].startswith("REQUEST_INVALID:")
+    reply = json.loads(close.run(json.dumps(payload), tmp_path, runner))
+    assert sum(args[:3] == ("bd", "show", "bo-3") for args in calls) == 1
+    if poured:
+        assert reply["result"] == "handled"
+        assert [a["command"] for a in reply["atm-action"]] == [
+            "task.close",
+            "cron.trigger",
+        ]
+    else:
+        assert reply["result"] == "refused"
+        assert reply["message"].startswith("FINDINGS_NOT_POURED:")
 
 
-def test_malformed_close_without_caller_warns_stderr(tmp_path, capsys):
-    result = json.loads(close.run("{", tmp_path))
-    assert result["result"] == "pass-through"
-    assert "REQUEST_INVALID:" in capsys.readouterr().err
+def test_qa_uses_final_findings_fence_after_earlier_non_json_fence(tmp_path):
+    phase = tmp_path / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    phase.write_text('external_repo = "."\n')
+    payload = envelope(BASELINE)
+    payload["request"]["message_source"] = {
+        "Inline": 'Earlier output:\n```bash\necho checked\n```\nFinal:\n```json\n{"findings":[]}\n```'
+    }
+    qa_bead = {
+        "id": "bo-3",
+        "status": "closed",
+        "assignee": "dev",
+        "labels": ["stage:qa"],
+        "metadata": {"phase": "bo"},
+    }
+
+    def runner(args, **kwargs):
+        data = (
+            [qa_bead]
+            if args[:2] == ("bd", "show")
+            else {"bucket_counts": {"unread": 0, "pending_ack": 0}}
+        )
+        return subprocess.CompletedProcess(args, 0, json.dumps(data), "")
+
+    reply = json.loads(close.run(json.dumps(payload), tmp_path, runner))
+    assert reply["result"] == "handled"
+    assert [action["command"] for action in reply["atm-action"]] == [
+        "task.close",
+        "cron.trigger",
+    ]

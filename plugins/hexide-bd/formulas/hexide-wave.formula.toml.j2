@@ -10,7 +10,7 @@ id = "{{ item.id }}"
 title = "{{ item.title }}"
 description = "{{ item.description }}"
 assignee = "{{ item.assignee }}"
-labels = ["stage:dev", "phase-{{ phase }}"]
+labels = ["stage:{{ item.stage | default('dev') }}", "phase-{{ phase }}"]
 {% if item.needs %}needs = [{% for dep in item.needs %}"{{ dep }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 {% endif %}
 [steps.metadata]
@@ -19,4 +19,5 @@ wave = "{{ wave }}"
 branch = "{{ branch }}"
 worktree = "{{ worktree }}"
 base_commit = "{{ base_commit }}"
+prompt = "{{ prompt_dir }}/{{ item.id }}.xml"
 {% endfor %}
