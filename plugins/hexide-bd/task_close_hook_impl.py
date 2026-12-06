@@ -12,9 +12,11 @@ from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 if __package__:
     from .hexide_hook_io import BeadNotFound, read
     from .hexide_identity import caller_identity
+    from .task_qa_close_hook_impl import handle as qa
 else:
     from hexide_hook_io import BeadNotFound, read
     from hexide_identity import caller_identity
+    from task_qa_close_hook_impl import handle as qa
 
 TIMEOUT_MS = 2500
 
@@ -38,9 +40,10 @@ def handle(req, envelope, cwd, io=subprocess.run):
     if name != req.phase or not isinstance(name, str) or Path(name).name != name:
         return Reply.not_applicable()
     path = cwd / ".atm-bd" / f"phase-{name}.toml"
-    if not path.is_file() or not {"stage:dev", "stage:fix"}.intersection(
-        bead.get("labels") or []
-    ):
+    labels = bead.get("labels") or []
+    if "stage:qa" in labels:
+        return qa(req, envelope, cwd, io, bead)
+    if not path.is_file() or not {"stage:dev", "stage:fix"}.intersection(labels):
         return Reply.not_applicable()
     config = tomllib.loads(path.read_text())
     actions = [types.HookAction.close_original(req)]

@@ -40,8 +40,8 @@ def verify_qa_findings(req, bead, cwd, runner=subprocess.run):
         return Refusal(E.FINDINGS_NOT_POURED, ids=missing, sprint=req.task_id)
 
 
-def handle(req, envelope, cwd, io=subprocess.run):
-    bead = read("bd", "show", req.task_id, "--json", cwd=cwd, runner=io)[0]
+def handle(req, envelope, cwd, io=subprocess.run, bead=None):
+    bead = bead or read("bd", "show", req.task_id, "--json", cwd=cwd, runner=io)[0]
     name = (bead.get("metadata") or {}).get("phase")
     if name != req.phase or not isinstance(name, str) or Path(name).name != name:
         return Reply.not_applicable()

@@ -292,3 +292,53 @@ def test_rejection_conditions_refuse_with_remedy(tmp_path, overrides, warning):
     reply, _ = execute(tmp_path, overrides)
     assert reply["result"] == "refused"
     assert reply["message"].startswith(warning + ":")
+
+
+@pytest.mark.parametrize("poured", [False, True])
+def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
+    phase = tmp_path / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    phase.write_text('external_repo = "."\n')
+    payload = envelope(BASELINE)
+    payload["request"]["message_source"] = {
+        "Inline": '```json\n{"findings":[{"id":"finding-1"}]}\n```'
+    }
+    qa_bead = {
+        "id": "bo-3",
+        "status": "closed",
+        "assignee": "dev",
+        "labels": ["stage:qa"],
+        "metadata": {"phase": "bo"},
+    }
+    finding = {
+        "id": "finding-1",
+        "labels": ["stage:finding"],
+        "dependencies": [{"type": "parent-child", "depends_on_id": "bo-3"}],
+    }
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(args)
+        if args[:2] == ("bd", "show"):
+            bead = qa_bead if args[2] == "bo-3" else finding if poured else None
+            return subprocess.CompletedProcess(
+                args,
+                0 if bead else 1,
+                json.dumps([bead]) if bead else "",
+                "no issue found",
+            )
+        return subprocess.CompletedProcess(
+            args, 0, json.dumps({"bucket_counts": {"unread": 0, "pending_ack": 0}}), ""
+        )
+
+    reply = json.loads(close.run(json.dumps(payload), tmp_path, runner))
+    assert sum(args[:3] == ("bd", "show", "bo-3") for args in calls) == 1
+    if poured:
+        assert reply["result"] == "handled"
+        assert [a["command"] for a in reply["atm-action"]] == [
+            "task.close",
+            "cron.trigger",
+        ]
+    else:
+        assert reply["result"] == "refused"
+        assert reply["message"].startswith("FINDINGS_NOT_POURED:")

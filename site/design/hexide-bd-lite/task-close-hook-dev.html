@@ -78,7 +78,7 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <!-- BEGIN GENERATED RULES dev-fix-close -->
 <ol>
 <li>Not this phase&#x27;s bead (no stage: label, or no phase file) &rarr; <strong>ignore</strong></li>
-<li>A QA bead &rarr; <strong>ignore (the QA close hook handles it)</strong></li>
+<li>A QA bead &rarr; <strong>delegate to the QA close hook</strong></li>
 <li>The request cannot be read &rarr; <strong>reject: report to the lead</strong></li>
 <li>Completed, and the profile&#x27;s evidence check fails &rarr; <strong>reject with the profile&#x27;s remedy</strong></li>
 <li>Completed, the agent is the bead&#x27;s assignee, and the bead is not closed &rarr; <strong>reject: close the bead, then close the task again</strong></li>

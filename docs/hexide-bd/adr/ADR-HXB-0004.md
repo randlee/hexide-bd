@@ -36,6 +36,7 @@ flowchart TD
   accept["handled<br/>task.close + cron.trigger"]
   accept_give_back["handled<br/>task.close + cron.trigger"]
   not_applicable["not-applicable"]
+  qa_delegated["handled<br/>task.close + cron.trigger"]
   refused_claimed["refused: BEAD_STILL_CLAIMED"]
   refused_inbox["refused: INBOX_NOT_CLEAR"]
   refused_not_closed["refused: BEAD_NOT_CLOSED"]
@@ -49,7 +50,7 @@ flowchart TD
   bead -->|"bead"| phase
   phase -->|"no stage: label, or no phase file"| not_applicable
   phase -->|"this phase"| route
-  route -->|"stage:qa"| not_applicable
+  route -->|"stage:qa"| qa_delegated
   route -->|"stage:dev or stage:fix"| outcome
   outcome -->|"completed"| verify
   outcome -->|"refused"| claim
@@ -75,6 +76,7 @@ flowchart TD
   style accept fill:#dcfae6,stroke:#067647
   style accept_give_back fill:#dcfae6,stroke:#067647
   style not_applicable fill:#eaecf0,stroke:#475467
+  style qa_delegated fill:#dcfae6,stroke:#067647
   style refused_claimed fill:#fde2e1,stroke:#b42318
   style refused_inbox fill:#fde2e1,stroke:#b42318
   style refused_not_closed fill:#fde2e1,stroke:#b42318

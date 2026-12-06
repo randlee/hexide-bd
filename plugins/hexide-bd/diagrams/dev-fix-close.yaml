@@ -42,7 +42,7 @@ decisions:
   - id: route
     ask: "this phase's dev/fix bead?"
     edges:
-      - {id: route.qa, rule: [1, "a QA bead", "ignore (the QA close hook handles it)"],  when: "stage:qa", given: {route: qa}, to: not-applicable}
+      - {id: route.qa, rule: [1, "a QA bead", "delegate to the QA close hook"],  when: "stage:qa", given: {route: qa}, to: qa-delegated}
       - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
   - id: outcome
     ask: "task_op.outcome?"
@@ -92,6 +92,7 @@ decisions:
 outcomes:
   refused-request: {result: refused, error: REQUEST_INVALID, when: "stdin does not deserialize", remedy: "report to the lead (hook or atm bug)"}
   not-applicable: {result: not-applicable}
+  qa-delegated: {result: handled, actions: [task.close, cron.trigger], note: "QA hook handles its own decisions"}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
   refused-plugin: {result: refused, error: "profile refusal", when: "completed, the profile's evidence check fails", remedy: "the profile's remedy"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}
