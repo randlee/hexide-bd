@@ -147,3 +147,22 @@ def test_installed_hook_launcher_uses_recorded_python_and_preserves_request(
         check=True,
     )
     assert result.stdout == '{"request":"controlled"}'
+
+
+@pytest.mark.parametrize("hook", ["close", "start"])
+def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
+    import sys
+
+    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        input="{}",
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(result.stdout) == {"result": "not-applicable"}
+    assert "PHASE_CONFIG_INVALID" in result.stderr
+    assert "atm-bd install" in result.stderr
+    assert "Traceback" not in result.stderr
