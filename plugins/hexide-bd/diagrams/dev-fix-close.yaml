@@ -1,97 +1,36 @@
 adr: ADR-HXB-0004
-# task.close, dev/fix beads: the LOCKED design (Rand 14:52, 2 Dec 2026), as data.
-# hexide-bd's OWN task.close hook (MVP #6); this file is its single source of truth (MVP #7).
-# The diagram (flow.md.j2) and the tests read this file. QA close passes through.
-hook: task.close (dev/fix), hexide-bd hook
-records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
+# task.close, dev/fix beads: Rand's design, as data. This file is the spec (source).
+# It renders to the diagram at the top of site/design/hexide-bd-lite/task-close-hook-dev.html
+# (Rand, 2 Dec 14:48). Code follows this file; this file never follows the code.
+# Changes need Rand's approval. 'judge-jev implements' checks the code against it.
+hook: "Typed request, this phase's dev/fix bead"
+records: [REQ-HXB-0002, REQ-HXB-0003]
 
-# What the hook reads. Tests fake each one.
-inputs:
-  request: {values: [completed-fixed, completed-not-reproducible, completed-no-evidence, completed-bad-evidence, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest; evidence via fix_evidence()"}
-  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
-  route: {values: [dev-fix, qa, other-stage, other-phase, no-stage, no-phase-file, bad-config], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml under the registration cwd (abd-fht)"}
-  claim: {values: [caller, other, none], read: "bead assignee for in_progress/hooked, from bd show"}
-  plugin: {values: [ok, refuses, git-fails], read: "fixed sha: git rev-parse --verify in the repo (local verify_dev_evidence; no PhaseProfile callback)"}
-  inbox: {values: [clear, unread, pending-ack, read-fails], read: "atm list <caller>@<team> --json"}
-
-baseline: {request: completed-fixed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
-
-start: request
+start: outcome
 
 decisions:
-  - id: request
-    ask: "stdin deserializes to a typed close request?"
-    edges:
-      - {id: request.malformed, when: "no", given: {request: malformed}, to: warn-request, records: [REQ-ABT-0011]}
-      - {id: request.ok, when: "yes", baseline: true, to: bead}
-  - id: bead
-    ask: "read the bead"
-    edges:
-      - {id: bead.not-a-bead, when: "not a bead in this repo's DB", given: {bead: not-a-bead}, to: not-applicable}
-      - {id: bead.fails, when: "read fails", given: {bead: read-fails}, to: warn-read, records: [REQ-ABL-0006]}
-      - {id: bead.ok, when: "bead", baseline: true, to: route}
-  - id: route
-    ask: "this phase's dev/fix bead?"
-    edges:
-      - {id: route.other, when: "metadata.phase missing, unsafe, or not the request phase", given: {route: other-phase}, to: not-applicable, records: [REQ-ABL-0004]}
-      - {id: route.no-stage, when: "no stage: label", given: {route: no-stage}, to: not-applicable}
-      - {id: route.no-phase-file, when: "no phase file", given: {route: no-phase-file}, to: not-applicable}
-      - {id: route.stage-other, when: "any stage except dev/fix/qa (including review, land and subtask)", given: {route: other-stage}, to: not-applicable}
-      - {id: route.bad-config, when: "phase TOML invalid or unreadable", given: {route: bad-config}, to: warn-read}
-      - {id: route.qa, when: "stage:qa", given: {route: qa}, to: not-applicable}
-      - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
   - id: outcome
-    ask: "task_op.outcome?"
+    ask: "Match task_op.outcome"
     edges:
-      - {id: outcome.refused, when: "refused", given: {request: refused, bead: in_progress, claim: other}, to: claim}
-      - {id: outcome.cancelled, when: "cancelled", given: {request: cancelled, bead: open}, to: claim}
-      - {id: outcome.completed, when: "completed", baseline: true, to: evidence}
-  - id: claim
-    ask: "caller still holds the claim (in_progress or hooked, assignee = caller)?"
-    edges:
-      - {id: claim.caller, when: "yes", given: {request: refused, bead: in_progress, claim: caller}, to: warn-claimed}
-      - {id: claim.hooked, when: "yes, hooked", given: {request: refused, bead: hooked, claim: caller}, to: warn-claimed}
-      - {id: claim.no, when: "no", given: {request: refused, bead: in_progress, claim: other}, to: accept-give-back}
-  - id: evidence
-    ask: "report carries one typed fix evidence block (fixed sha or not_reproducible)?"
-    edges:
-      - {id: evidence.none, when: "no block", given: {request: completed-no-evidence}, to: warn-evidence}
-      - {id: evidence.bad, when: "block doesn't decode", given: {request: completed-bad-evidence}, to: warn-evidence}
-      - {id: evidence.not-reproducible, when: "not_reproducible (valid; skips local sha verification)", given: {request: completed-not-reproducible}, to: verify}
-      - {id: evidence.fixed, when: "fixed sha", baseline: true, to: verify}
+      - {id: outcome.completed, when: "completed", to: verify}
+      - {id: outcome.refused-cancelled, when: "refused | cancelled", to: claim}
   - id: verify
-    ask: "fixed sha exists in the repo (not_reproducible skips)?"
+    ask: "Plugin verifies (evidence method: decodes typed git sha)<br/>lite: + stack evidence"
     edges:
-      - {id: verify.refuses, when: "sha not found", given: {plugin: refuses}, to: warn-sha}
-      - {id: verify.fails, when: "git read fails", given: {plugin: git-fails}, to: warn-read}
-      - {id: verify.ok, when: "sha exists, or not_reproducible skips git", baseline: true, to: closed}
+      - {id: verify.next, when: " ", to: closed}
   - id: closed
-    ask: "bead closed?"
+    ask: "Bead closed?<br/>No: reject, remedy"
     edges:
-      - {id: closed.open, when: "open", given: {bead: open}, to: warn-not-closed, records: [REQ-HXB-0002]}
-      - {id: closed.in-progress, when: "in_progress", given: {bead: in_progress}, to: warn-not-closed, records: [REQ-HXB-0002]}
-      - {id: closed.hooked, when: "hooked", given: {bead: hooked}, to: warn-not-closed, records: [REQ-HXB-0002]}
-      - {id: closed.blocked, when: "blocked", given: {bead: blocked}, to: warn-not-closed, records: [REQ-HXB-0002]}
-      - {id: closed.deferred, when: "deferred", given: {bead: deferred}, to: warn-not-closed, records: [REQ-HXB-0002]}
-      - {id: closed.pinned, when: "pinned", given: {bead: pinned}, to: warn-not-closed, records: [REQ-HXB-0002]}
-      - {id: closed.yes, when: "closed", baseline: true, to: inbox}
+      - {id: closed.next, when: " ", to: inbox}
   - id: inbox
-    ask: "caller's inbox clear?"
+    ask: "Inbox clear?<br/>No: reject, nag"
     edges:
-      - {id: inbox.fails, when: "read fails", given: {inbox: read-fails}, to: warn-read, records: [REQ-ABL-0006]}
-      - {id: inbox.unread, when: "unread", given: {inbox: unread}, to: warn-inbox, records: [REQ-HXB-0003]}
-      - {id: inbox.pending, when: "pending ack", given: {inbox: pending-ack}, to: warn-inbox, records: [REQ-HXB-0003]}
-      - {id: inbox.clear, when: "clear", baseline: true, to: accept}
+      - {id: inbox.next, when: " ", to: accept}
+  - id: claim
+    ask: "Caller still holds claim?<br/>Yes: reject, set bead open"
+    edges:
+      - {id: claim.next, when: " ", to: accept-kept}
 
-# No next-bead assign; after atm-core 1.6.7 accept becomes handled [task.close, cron.trigger].
 outcomes:
-  warn-request: {result: pass-through, error: REQUEST_INVALID}
-  not-applicable: {result: not-applicable}
-  warn-read: {result: pass-through, error: CACHE_UNAVAILABLE}  # also any unexpected exception
-  warn-claimed: {result: pass-through, error: BEAD_STILL_CLAIMED, remedy: "bd update <id> --status open"}
-  accept-give-back: {result: pass-through}
-  warn-evidence: {result: pass-through, error: FIX_EVIDENCE}
-  warn-sha: {result: pass-through, error: FIX_EVIDENCE}
-  warn-not-closed: {result: pass-through, error: BEAD_NOT_CLOSED}
-  warn-inbox: {result: pass-through, error: INBOX_NOT_CLEAR}
-  accept: {result: handled, actions: ["task.close", "cron.trigger"]}  # Rand 4 Dec 14:27: cron assigns next
+  accept: {result: Accept, actions: ["after atm-core 1.6.7+: adds cron.trigger"]}
+  accept-kept: {result: Accept, message: "Assignee kept; lead may reassign"}
