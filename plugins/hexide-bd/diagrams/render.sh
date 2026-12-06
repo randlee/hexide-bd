@@ -12,3 +12,4 @@ for y in *.yaml; do
   python3 ../../../scripts/sync-diagram-adrs.py --vars ".$n.vars.json" --markdown "$n.md" --adr-root ../../../docs/hexide-bd/adr
   rm -f ".$n.vars.json"
 done
+python3 ../../../scripts/sync-design-pages.py

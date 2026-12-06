@@ -18,7 +18,7 @@ decisions:
     ask: "Match task_op.outcome"
     edges:
       - {id: outcome.completed, when: "completed", to: verify}
-      - {id: outcome.refused-cancelled, when: "refused or cancelled", to: claim}
+      - {id: outcome.refused-cancelled, when: "refused #124; cancelled", to: claim}
   - id: verify
     ask: "Plugin verifies (evidence method: decodes typed git sha)<br/>lite: + stack evidence"
     edges:

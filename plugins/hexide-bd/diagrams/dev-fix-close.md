@@ -18,7 +18,7 @@ flowchart TD
   request -->|"no"| invalid
   request -->|"yes"| outcome
   outcome -->|"completed"| verify
-  outcome -->|"refused or cancelled"| claim
+  outcome -->|"refused #124; cancelled"| claim
   verify -->|" "| closed
   closed -->|" "| inbox
   inbox -->|" "| accept
