@@ -48,12 +48,9 @@ def launch(path, *, model="sonnet", runner=subprocess.run):
             if crate not in scopes:
                 scopes = [*scopes, crate]
     else:
-        missing_records = [
-            key for key in ("layer_record", "records_root") if not inputs.get(key)
-        ]
-        if missing_records:
+        if not inputs.get("records_root"):
             raise RecordsMissing(
-                f"RECORDS.MISSING: supply {', '.join(missing_records)} and retry the review."
+                "RECORDS.MISSING: supply records_root and retry the review."
             )
         if not isinstance(inputs["scope"], dict):
             inputs["scope"] = {"kind": "slice", "modules": scopes}

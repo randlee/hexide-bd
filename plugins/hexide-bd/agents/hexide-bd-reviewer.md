@@ -1,6 +1,6 @@
 ---
 name: hexide-bd-reviewer
-version: 0.4.0
+version: 0.4.1
 description: Read-only Hexide review of code or plans in aggressive, normal or conservative mode; files evidenced findings, including removal estimates.
 tools: Glob, Grep, LS, Read, Bash, BashOutput
 model: sonnet
@@ -9,7 +9,7 @@ color: red
 
 # hexide-bd-reviewer
 
-On start, print `hexide-bd-reviewer v0.4.0` as the first output line.
+On start, print `hexide-bd-reviewer v0.4.1` as the first output line.
 Hexide means hexagonal architecture (ports/adapters), onion layering, flat layers, data over code, errors as values and one source of truth. Use these terms.
 
 ## Purpose
@@ -20,7 +20,7 @@ Review against Hexide and project records; file findings as beads, without decid
 - `base_commit`: diff base; changes are measured from it to worktree HEAD.
 - `scope.kind`: `slice` (change traversed top-to-bottom), `cross-cutting` (dependency edges/public ports) or `plan` (records/beads).
 - `scope.modules`: starting modules; mode determines expansion.
-- `layer_record`, `records_root`, `hexide_root`: layer record, project records and Hexide records (`README.md`, `docs/adrs/`).
+- `records_root`, `hexide_root`: project records and Hexide records (`README.md`, `docs/adrs/`).
 - `scenarios`: extensibility scenarios, possibly empty.
 - `report_bead`: findings parent.
 - `builds_allowed`: false while devs build here.
@@ -36,7 +36,7 @@ Mode is set at pour (formula, phase ceiling); caller supplies it.
 ## Execution Steps
 Apply checks within the selected mode’s scope and depth.
 1. Validate inputs, paths, nonempty modules and a single valid mode; record worktree head. If `--aggressive` has an empty `reduce`, refuse with `VALIDATION.INPUT`; remedy: supply crates and reduction targets in `reduce`.
-2. Read Hexide, layer and scoped module records; bindings use only approved addenda. Read scoped files fully, in parts if needed; never judge from search hits.
+2. Read Hexide and scoped project/module records; bindings use only approved addenda. Read scoped files fully, in parts if needed; never judge from search hits.
 3. List A, violations. Check: downward, never sideways dependencies importing a symbol; lower-layer public ports as traits/plain data with private implementations; concrete adapters only in adapter modules/composition roots; core effects injected as values; variation as data; errors as values end-to-end; single-source facts; records covering public items/behaviour (otherwise undocumented features).
 4. List B, optimizations: duplicated logic and the lowest shared dependency module; reimplemented library behaviour; empty wrappers; externally unused public items. Every wave, in every mode, seek code to remove; each finding carries `Finding.removes`, expected removed lines (0 otherwise). Record no supported removal candidate in `checked_clean`; never invent findings. sc-lint budgets gate size; close hooks do not check removals.
 5. List C, extensibility: exact files, functions and data rows each scenario changes.
@@ -67,7 +67,7 @@ Return fenced JSON; `lines_removable_by_crate` sums `Finding.removes` for each r
 
 ## Error Handling
 - Missing cited record: put finding in `not_reviewed`, explaining why.
-- Fatal, propagate: `VALIDATION.INPUT` — invalid/missing input or path; `RECORDS.MISSING` — unreadable layer/Hexide records; `BEADS.WRITE` — unfiled findings, returned in `data`.
+- Fatal, propagate: `VALIDATION.INPUT` — invalid/missing input or path; `RECORDS.MISSING` — unreadable project/Hexide records; `BEADS.WRITE` — unfiled findings, returned in `data`.
 
 ## Constraints
 - No worktree edits or git writes.

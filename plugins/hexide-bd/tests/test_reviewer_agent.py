@@ -10,7 +10,7 @@ def test_review_methods_preserve_their_sources():
     normal = (root / "agents/hexide-bd-reviewer.md").read_bytes()
     assert (
         hashlib.sha256(normal).hexdigest()
-        == "ae64c19683aad767027d331fd913307fc7e1c9d3486fe9610e0ad3da8aaffd87"
+        == "0f2b7201fae915d4cb57a5c0035d7eaa0a30b000fa55c9d64d3d51b50e4d61b3"
     )
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     original = aggressive.replace(
@@ -105,6 +105,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
     assert task.findtext("agent") == "agents/hexide-bd-reviewer.md"
     assert task.find("launcher").get("model") == "sonnet"
     assert inputs["revision"] == "pinned" and inputs["base_commit"] == "base"
+    assert "layer_record" not in inputs
     assert inputs["scope"] == ["crates/core"] and inputs["consumers"] == ["/consumer"]
     assert inputs["budgets"] is None and inputs["builds_allowed"] is False
     assert task.findtext("output-path") == (
@@ -152,7 +153,6 @@ def rendered_assignment(tmp_path, **updates):
         "repository_name": "sc-runtime",
         "consumer_name": "sc-agent",
         "reduce": ["crates/core"],
-        "layer_record": "/layer.md",
         "records_root": "/records",
     }
     inputs.update(updates)
@@ -185,6 +185,8 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     assert agent["model"] == "sonnet"
     user_prompt = json.JSONDecoder().raw_decode(args[-1].split("verbatim: ", 1)[1])[0]
     if mode != "aggressive":
+        assert "layer_record" not in json.loads(user_prompt)
+        assert json.loads(user_prompt)["records_root"] == "/records"
         assert json.loads(user_prompt)["scope"] == {
             "kind": "slice",
             "modules": ["crates/core"],
@@ -291,12 +293,13 @@ def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
     assert "used by none" in request
 
 
-@pytest.mark.parametrize("key", ["layer_record", "records_root"])
-def test_normal_missing_records_refused_before_launch(tmp_path, key):
+@pytest.mark.parametrize("key", ["records_root"])
+@pytest.mark.parametrize("mode", ["normal", "conservative"])
+def test_normal_missing_records_refused_before_launch(tmp_path, key, mode):
     launcher = load_launcher()
     with pytest.raises(launcher.RecordsMissing) as failure:
         launcher.launch(
-            rendered_assignment(tmp_path, mode="normal", **{key: ""}),
+            rendered_assignment(tmp_path, mode=mode, **{key: ""}),
             runner=lambda *a, **k: pytest.fail("blank records launched"),
         )
     assert failure.value.code == "RECORDS.MISSING"
