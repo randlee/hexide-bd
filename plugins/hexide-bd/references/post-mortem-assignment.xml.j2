@@ -1,0 +1,20 @@
+---
+name: hexide-phase-post-mortem
+version: 0.1.0
+description: Quality-mgr phase post-mortem
+format: xml
+required_variables:
+  - task_id
+  - phase
+  - phase_lead
+  - integration_branch
+---
+<atm-task id="{{ task_id }}" mode="post-mortem">
+  <phase><![CDATA[{{ phase | string | cdata_escape }}]]></phase>
+  <steps>
+    <step id="a"><![CDATA[`bd update {{ task_id | string | cdata_escape }} --claim`, then `atm task start {{ task_id | string | cdata_escape }}`.]]></step>
+    <step id="b"><![CDATA[As quality-mgr, perform the phase's one post-mortem using `references/post-mortem.md`. Pin `{{ integration_branch | string | cdata_escape }}` and inventory every phase finding, including closed and nested findings. Delegate disjoint findings to fast agents and reconcile every result against the full inventory.]]></step>
+    <step id="c"><![CDATA[For every finding verify its related fix SHA landed at the pinned integration head and check source or a focused test, or verify its closed rejection reason. Report one line per finding: `finding id | fix SHA | landed yes/no`, or `finding id | rejected | reason`. Include total, pinned SHA and unresolved IDs. Do not report completion with unresolved findings.]]></step>
+    <step id="d"><![CDATA[Read and acknowledge the inbox. When every finding is accounted for, `bd close {{ task_id | string | cdata_escape }}`, then `atm task close {{ task_id | string | cdata_escape }} completed --stdin` with the report to {{ phase_lead | string | cdata_escape }}. Otherwise leave the bead open and close the task refused with the unresolved report.]]></step>
+  </steps>
+</atm-task>

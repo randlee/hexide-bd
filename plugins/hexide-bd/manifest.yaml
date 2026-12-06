@@ -32,6 +32,9 @@ artifacts:
     - references/review-assignment.xml.j2
     - references/architect-triage-assignment.xml.j2
     - references/land-assignment.xml.j2
+    - references/post-mortem.md
+    - references/post-mortem-assignment.xml.j2
+    - references/architect-final-review-assignment.xml.j2
     - references/dev-bead.md
     - references/hexide-sprint-plan-guidelines.md
     - references/installation-and-troubleshooting.md
