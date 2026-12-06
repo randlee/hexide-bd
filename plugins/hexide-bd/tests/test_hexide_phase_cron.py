@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 SCRIPT = Path(__file__).parents[1] / "phase_cron_impl.py"
 sys.path.insert(0, str(SCRIPT.parent))
@@ -647,7 +648,6 @@ def test_review_stage_is_decoded_and_prepared(tmp_path, monkeypatch):
     )
     assert ready == [{"id": "review", "to": "reviewer"}] and errors == []
     assert recorded == [(tmp_path, "review", "root")]
-    assert edge_by_id("prepare.ready")["to"] == "emit"
 
 
 def test_prepare_routes_review_through_shared_preparation(monkeypatch):
@@ -670,8 +670,6 @@ def test_prepare_routes_review_through_shared_preparation(monkeypatch):
     from atm_bd_types import Stage
 
     assert Stage.REVIEW in calls[1][4]
-    assert edge_by_id("prepare.ready")["to"] == "emit"
-    assert edge_by_id("prepare.refused")["to"] == "emit"
 
 
 def test_output_packing_preserves_unicode_and_bounds():
@@ -707,7 +705,6 @@ def test_output_too_large_fails_before_escalations_acknowledged(tmp_path, monkey
         lambda _: Cache("p", native),
         lambda *args: [] if args[1] == "task" else {"members": []},
     )
-    assert edge_by_id("emit.overflow")["to"] == "error"
     assert not acknowledged
     assert "at most 32" in reply["cron-output"][0]["body"]
 
@@ -735,7 +732,6 @@ def test_journal_failure_uses_diagram_error_edge(tmp_path, monkeypatch):
         },
         lambda _: Cache("p", native),
     )
-    assert edge_by_id("journal.failed")["to"] == "error"
     assert "controlled drain failure" in reply["cron-output"][0]["body"]
     assert native.calls == [] and native.released
 
@@ -765,13 +761,6 @@ def test_journal_drains_before_sync_and_reports_escalations(tmp_path, monkeypatc
         lambda _: Cache("p", native),
         lambda *args: [] if args[1] == "task" else {"members": []},
     )
-    assert edge_by_id("hook.tick")["to"] == "journal"
-    assert edge_by_id("journal.ready")["to"] == "phase"
-    assert edge_by_id("emit.packed")["to"] == "emitted"
-    assert all(
-        DIAGRAM["outcomes"][result]["next"] == "prepare"
-        for result in ("skip", "hold", "assign")
-    )
     assert calls == ["drain", "sync", ("ack", 3)]
     assert "failure" in reply["cron-output"][0]["body"]
 
@@ -791,7 +780,6 @@ def test_stop_never_stops_when_root_is_closed_and_no_work_pending(
         lambda _: pytest.fail("cron.stop must not open the cache"),
     )
     assert native.rows[0]["bead"]["status"] == "closed"
-    assert edge_by_id("hook.stop")["to"] == "stop-false"
     assert result == {"stop": False}
 
 
@@ -983,70 +971,6 @@ def test_production_cron_uses_only_public_atm_bd_factories_and_obeys_budget():
                         0
                     ].value.startswith("atm_bd.")
                     assert not node.args[0].value.startswith("atm_bd_types._")
-
-
-import yaml
-
-DIAGRAM = yaml.safe_load((SCRIPT.parent / "diagrams/phase-cron.yaml").read_text())
-TERMINAL_EDGES = [
-    edge
-    for node in DIAGRAM["decisions"]
-    for edge in node["edges"]
-    if edge["to"] in DIAGRAM["outcomes"] and not edge.get("adapter")
-]
-
-
-def edge_by_id(edge_id):
-    return next(
-        edge
-        for node in DIAGRAM["decisions"]
-        for edge in node["edges"]
-        if edge["id"] == edge_id
-    )
-
-
-@pytest.mark.parametrize("edge", TERMINAL_EDGES, ids=lambda edge: edge["id"])
-def test_terminal_dispatch_edges_match_the_cron_ssot(tmp_path, monkeypatch, edge):
-    scenario = {**DIAGRAM["baseline"], **edge.get("given", {})}
-    if scenario["caller"] == "missing":
-        reply = cron.run({"phase": "p", "team": "t", "hook": "cron.tick"})
-        assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
-        return
-    if scenario["phase"] in ("closed", "unreadable"):
-        rows = [row("root", status="closed")] if scenario["phase"] == "closed" else []
-        native, reads, reply = run(tmp_path, monkeypatch, rows)
-        assert reply["result"] == DIAGRAM["outcomes"][edge["to"]]["result"]
-        assert reply.get("atm-action", []) == []
-        assert reads == [] and native.released
-        if scenario["phase"] == "unreadable":
-            assert reply["cron-output"][0]["kind"] == "error"
-        return
-    agent = "quality-mgr" if scenario["load"] == "uncapped" else "dev"
-    if scenario["assignee"] == "unavailable":
-        agent = "absent"
-    candidate = row("work", stage=scenario["stage"], agent=agent)
-    if scenario["metadata"] == "missing":
-        candidate["bead"]["metadata"].pop("commands")
-    tasks = []
-    if scenario["task"] == "open":
-        tasks.append({"task_id": "work", "assignee": agent, "state": "active"})
-    if scenario["load"] == "2-or-more":
-        tasks.extend(
-            {"task_id": f"existing-{n}", "assignee": agent, "state": "active"}
-            for n in range(2)
-        )
-    rows = [row("root", stage="phase", status=scenario["phase"]), candidate]
-    actions, reports = cron.decide(
-        rows,
-        tasks,
-        {"dev": "dev", "quality-mgr": "qa", "lead": "lead"},
-        CONFIG,
-        TEMPLATES,
-    )
-    actual = "assign" if actions else "hold" if reports else "skip"
-    assert actual == DIAGRAM["outcomes"][edge["to"]]["result"]
-    if scenario["phase"] == "closed":
-        assert actions == []
 
 
 @pytest.mark.parametrize(

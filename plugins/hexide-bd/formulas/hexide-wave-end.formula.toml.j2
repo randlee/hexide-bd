@@ -30,8 +30,9 @@ Assignee: {{ reviewer }} (hexide-bd-reviewer). Mode: {{ mode }}.
 Base commit: {{ base_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ reviewer }}"
-labels = ["stage:review"]
+labels = ["stage:review", "phase-{{ phase }}"]
 [steps.metadata]
+phase = "{{ phase }}"
 mode = "{{ mode }}"
 {% if scope %}reduce = ["{{ scope }}"]
 scope = ["{{ scope }}"]
@@ -49,8 +50,9 @@ Assignee: {{ quality }}. Wave: {{ wave }}. Mode: {{ mode }}.
 Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ quality }}"
-labels = ["stage:qa"]
+labels = ["stage:qa", "phase-{{ phase }}"]
 [steps.metadata]
+phase = "{{ phase }}"
 wave_end_role = "quality-wave-review"
 wave = "{{ wave }}"
 mode = "{{ mode }}"
@@ -66,9 +68,10 @@ Assignee: {{ architect }} (hexide-bd-architect).
 Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ architect }}"
-labels = ["stage:review"]
+labels = ["stage:review", "phase-{{ phase }}"]
 needs = [{% for target in scopes %}"hexide_wave_review_{{ loop.index }}", {% endfor %}"quality_wave_review"]
 [steps.metadata]
+phase = "{{ phase }}"
 wave_end_role = "triage"
 mode = "{{ mode }}"
 base_commit = "{{ base_commit }}"

@@ -69,7 +69,10 @@ def test_diagram_edges_match_cron(edge):
         if scenario["load"] == "at-cap"
         else []
     )
-    cache = FakeCache(rows, fail=scenario["cache"] == "read-fails")
+    cache = FakeCache(
+        [] if scenario["phase"] == "other" else rows,
+        fail=scenario["cache"] == "read-fails",
+    )
 
     def read(*args):
         return (
@@ -84,7 +87,7 @@ def test_diagram_edges_match_cron(edge):
         read,
     )
     assignments = [a["request"]["task_id"] for a in reply.get("atm-action", [])]
-    if edge["id"] == "cache.fails":
+    if edge["id"] in ("cache.fails", "phase.other"):
         assert reply == {"result": "pass-through"} and not cache.closes
     elif edge["id"] == "parent.empty":
         assert cache.closes == ["parent"]

@@ -8,6 +8,7 @@ flowchart TD
   start --> request
   request["stdin deserializes to a typed close request?"]
   bead["read the bead"]
+  phase["bead belongs to this phase?"]
   route["this phase's dev/fix bead?"]
   outcome["task_op.outcome?"]
   verify["profile verify_dev_evidence passes?"]
@@ -27,8 +28,9 @@ flowchart TD
   request -->|"yes"| bead
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
-  bead -->|"bead"| route
-  route -->|"no stage: label, or no phase file"| not_applicable
+  bead -->|"bead"| phase
+  phase -->|"no stage: label, or no phase file"| not_applicable
+  phase -->|"this phase"| route
   route -->|"stage:qa"| not_applicable
   route -->|"stage:dev or stage:fix"| outcome
   outcome -->|"completed"| verify

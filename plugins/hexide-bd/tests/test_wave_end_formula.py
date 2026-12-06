@@ -42,6 +42,7 @@ def preview(repo, name, variables, *, parent=None):
     from atm_bd import compose, relations
 
     root, fake = repo
+    variables = {"phase": "p9", **variables}
     request = {
         "template": f"formulas/{name}.formula.toml.j2",
         "formula_name": name,
@@ -146,8 +147,9 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     }
     assert steps["hexide_wave_review_1"]["title"] == "hexide-wave-review crates/core"
     assert steps["hexide_wave_review_1"]["assignee"] == "senary"
-    assert steps["hexide_wave_review_1"]["labels"] == ["stage:review"]
+    assert steps["hexide_wave_review_1"]["labels"] == ["stage:review", "phase-p9"]
     common = {
+        "phase": "p9",
         "base_commit": "abc123",
         "frozen_commit": "def456",
         "report_bead": "findings",
@@ -197,7 +199,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert "Create every reviewer removal finding bead" in rendered.stdout
     assert "Use the reviewer's existing finding beads" not in rendered.stdout
     assert steps["quality_wave_review"]["assignee"] == "quality-mgr"
-    assert steps["quality_wave_review"]["labels"] == ["stage:qa"]
+    assert steps["quality_wave_review"]["labels"] == ["stage:qa", "phase-p9"]
     assert steps["hexide_wave_triage"]["assignee"] == "arch"
     assert steps["hexide_wave_triage"]["needs"] == [
         "hexide_wave_review_1",

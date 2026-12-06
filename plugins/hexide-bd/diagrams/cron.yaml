@@ -1,3 +1,4 @@
+adr: ADR-HXB-0005
 # cron, hexide-bd-lite. DRAFT for Rand's sign-off. Rand 5 Dec, verbatim (the source; rules quote it):
 #   "Yes: Your cron page" (cron-design.html, shared base)
 #   "Change cap: 2x max open (review with an-lead). (dev max open=1, qa/sanity 3). 2x is 2 & 6"
@@ -9,11 +10,12 @@ records: [ADR-HXB-0001]
 
 inputs:
   cache: {values: [ok, read-fails], read: "one bd-cache list() per tick; no live bd"}
+  phase: {values: [ours, other], read: "cache list scoped to the phase"}
   parent: {values: [no-child, empty, open-child, blocked], read: "children and blockers in the cache, counting closes this tick"}
   ready: {values: [ready, not-ready], read: "open, every blocker closed, no open ATM task"}
   load: {values: [under, at-cap], read: "assignee's ASSIGNED + ACTIVE ATM tasks vs 2x its max open: atm members --json, members[].extra.max_tasks (unset = 1)"}
 
-baseline: {cache: ok, parent: no-child, ready: ready, load: under}
+baseline: {cache: ok, phase: ours, parent: no-child, ready: ready, load: under}
 
 start: cache
 
@@ -23,7 +25,12 @@ decisions:
     page: {title: "Read bd cache once", sub: "Fails: end the tick, no report"}
     edges:
       - {id: cache.fails, when: "fails", given: {cache: read-fails}, to: done}
-      - {id: cache.ok, when: "ok", baseline: true, to: parent}
+      - {id: cache.ok, when: "ok", baseline: true, to: phase}
+  - id: phase
+    ask: "bead belongs to this phase?"
+    edges:
+      - {id: phase.other, when: "other phase", given: {phase: other}, to: done}
+      - {id: phase.owned, when: "this phase", baseline: true, to: parent}
   - id: parent
     ask: "parent with no open child and no open blocker?"
     page: {title: "Close pass", sub: "no open child, no open blocker"}

@@ -57,7 +57,7 @@ def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path
     for name, rid in [
         ("task-start", "ADR-HXB-0003"),
         ("dev-fix-close", "ADR-HXB-0004"),
-        ("phase-cron", "ADR-HXB-0005"),
+        ("cron", "ADR-HXB-0005"),
     ]:
         rendered = (
             (diagrams / f"{name}.md")

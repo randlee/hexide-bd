@@ -33,11 +33,15 @@ decisions:
     edges:
       - {id: bead.not-a-bead, when: "not a bead in this repo's DB", given: {bead: not-a-bead}, to: not-applicable}
       - {id: bead.fails, when: "read fails", given: {bead: read-fails}, to: refused-read}
-      - {id: bead.ok, when: "bead", baseline: true, to: route}
+      - {id: bead.ok, when: "bead", baseline: true, to: phase}
+  - id: phase
+    ask: "bead belongs to this phase?"
+    edges:
+      - {id: route.other, rule: [1, "not this phase's bead (no stage: label, or no phase file)", "ignore"],  when: "no stage: label, or no phase file", given: {route: other-phase}, to: not-applicable}
+      - {id: phase.owned, when: "this phase", baseline: true, to: route}
   - id: route
     ask: "this phase's dev/fix bead?"
     edges:
-      - {id: route.other, rule: [1, "not this phase's bead (no stage: label, or no phase file)", "ignore"],  when: "no stage: label, or no phase file", given: {route: other-phase}, to: not-applicable}
       - {id: route.qa, rule: [1, "a QA bead", "ignore (the QA close hook handles it)"],  when: "stage:qa", given: {route: qa}, to: not-applicable}
       - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
   - id: outcome

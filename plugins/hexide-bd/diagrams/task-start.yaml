@@ -19,11 +19,15 @@ decisions:
     edges:
       - {id: bead.missing, when: "not found", given: {bead: missing}, to: not-applicable}
       - {id: bead.failed, when: "read fails", given: {bead: read-fails}, to: warn-read}
-      - {id: bead.present, when: "yes", baseline: true, to: route}
+      - {id: bead.present, when: "yes", baseline: true, to: phase}
+  - id: phase
+    ask: "bead belongs to this phase?"
+    edges:
+      - {id: route.other, when: "other phase", given: {route: other-phase}, to: not-applicable}
+      - {id: phase.owned, when: "this phase", baseline: true, to: route}
   - id: route
     ask: "belongs to this phase and has a stage?"
     edges:
-      - {id: route.other, when: "other phase", given: {route: other-phase}, to: not-applicable}
       - {id: route.missing-file, when: "no phase file", given: {route: no-phase-file}, to: not-applicable}
       - {id: route.no-stage, when: "no stage", given: {route: no-stage}, to: not-applicable}
       - {id: route.owned, when: "yes", baseline: true, to: assignee}
