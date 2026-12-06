@@ -158,6 +158,22 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
         "--repo",
         str(repo),
     ]
+    failed = subprocess.run(
+        [
+            str(venv / "bin" / "atm-bd"),
+            "install",
+            "missing-profile",
+            "--repo",
+            str(repo),
+        ],
+        env=env,
+        text=True,
+        capture_output=True,
+    )
+    assert failed.returncode != 0
+    assert "unknown plugin" in failed.stderr
+    assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
+    assert list(home.iterdir()) == []
     subprocess.run(install, env=env, check=True)
     for hook in ("close", "start"):
         script = repo / ".claude/skills/hexide-bd-lite/scripts" / f"task.{hook}.py"
