@@ -19,15 +19,17 @@ else:
 TIMEOUT_MS = 2500
 
 
-def verify_dev_evidence(evidence, repo, runner):
+def verify_dev_evidence(req, bead, cwd, runner=subprocess.run):
+    evidence = req.fix_evidence()
+    if isinstance(evidence, Refusal):
+        return evidence
     if evidence.sha:
         cmd = ["git", "rev-parse", "--verify", "--quiet", f"{evidence.sha}^{{commit}}"]
-        result = runner(cmd, cwd=repo, capture_output=True, text=True, timeout=2)
+        result = runner(cmd, cwd=cwd, capture_output=True, text=True, timeout=2)
         if result.returncode == 1:
             return Refusal(E.FIX_EVIDENCE, cause="fixed sha is absent")
         if result.returncode:
             raise RuntimeError(result.stderr or "git read failed")
-    return None
 
 
 def handle(req, envelope, cwd, io=subprocess.run):
@@ -47,10 +49,7 @@ def handle(req, envelope, cwd, io=subprocess.run):
         if claimed and bead.get("assignee") == req.caller:
             return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
         return Reply.pass_through()
-    evidence = req.fix_evidence()
-    if isinstance(evidence, Refusal):
-        return evidence
-    refusal = verify_dev_evidence(evidence, cwd / config.get("external_repo", "."), io)
+    refusal = verify_dev_evidence(req, bead, cwd / config.get("external_repo", "."), io)
     if refusal is not None:
         return refusal
     if bead.get("status") != "closed":
@@ -84,8 +83,7 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
         with caller_identity(req.caller):
             reply = handle(req, json.loads(stdin), root, runner)
             if isinstance(reply, Refusal):
-                warn(stdin, reply, types.Hook.TASK_CLOSE, root, runner)
-                reply = Reply.pass_through()
+                reply = Reply.refused(reply)
     except BeadNotFound:
         reply = Reply.not_applicable()
     except Exception as error:
