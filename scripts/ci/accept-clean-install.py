@@ -160,7 +160,13 @@ print('[]' if args[:2] == ['cron','list'] else '{}')
         )
         asset_root = Path(
             test.run(
-                [python, "-c", "import hexide_bd; print(hexide_bd.ROOT)"], repo
+                [
+                    python,
+                    "-c",
+                    "from pathlib import Path; import hexide_bd; "
+                    "print(Path(hexide_bd.__file__).parent / 'assets')",
+                ],
+                repo,
             ).strip()
         )
         import tomllib
