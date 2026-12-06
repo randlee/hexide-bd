@@ -356,6 +356,19 @@ assert (review_impl.ROOT / 'agents/hexide-bd-reviewer-aggressive.md').is_file()
 assert (review_impl.ROOT / 'references/hexide-review-run-prompt.txt').is_file()
 templates = phase_cron_impl.template_map()
 assert {'dev', 'fix', 'qa', 'review', 'land'} <= templates.keys()
+import json
+import subprocess
+import xml.etree.ElementTree as ET
+from pathlib import Path
+for mode in ('normal', 'aggressive'):
+    inputs = {'hexide_root': '/hexide', 'worktree_path': '/source', 'revision': 'abc', 'scope': ['crates/core'], 'repository_name': 'repo', 'reduce': ['core'], 'records_root': '/records', 'mode': mode}
+    task = ET.Element('atm-task')
+    ET.SubElement(task, 'launcher', model='sonnet')
+    ET.SubElement(task, 'inputs').text = json.dumps(inputs)
+    ET.SubElement(task, 'output-path').text = '/tmp/review.json'
+    assignment = Path('assignment.xml')
+    ET.ElementTree(task).write(assignment)
+    assert review_impl.launch(assignment, runner=lambda args, **kwargs: subprocess.CompletedProcess(args, 0, '{}', '')) == '{}'
 """,
         ],
         cwd=tmp_path,
