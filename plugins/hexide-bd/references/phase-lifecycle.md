@@ -4,7 +4,7 @@ Owner: Rand (5 Dec 2026). Applies to hexide-bd-lite and hexide-bd-swarm alike. T
 
 ## Plan
 
-1. **Plan:** `hexide-bd-planning` writes the anchors, records, modules and wave beads.
+1. **Plan:** `hexide-bd-planning` writes the anchors, records, modules and wave beads. The plan pours a bead for every review and triage below: each wave's wave-end review and architect triage, the phase-end review, the post-mortem and the architect final review.
 2. **Plan hardening:** QA reviews and validates the plan until its checks pass.
 3. **Merge:** the plan docs merge to `develop`.
 
