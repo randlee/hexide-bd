@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install local wheels in a fresh venv/repo/HOME; verify assets without starting cron."""
+"""Install local wheels in a fresh venv/repo/HOME; verify installed assets and recorded start registrations."""
 
 import argparse
 import hashlib
@@ -91,6 +91,8 @@ def main():
         "GIT_CONFIG_VALUE_0": "https://github.com/randlee/synaptic-canvas.git",
         "GIT_ALLOW_PROTOCOL": "file",
         "ATM_ACCEPTANCE_LOG": str(root / "atm-commands.jsonl"),
+        "ATM_ACCEPTANCE_PHASE": str(root / "acceptance-phase"),
+        "ATM_IDENTITY": "acceptance-lead",
     }
     recorder = shims / "record.py"
     recorder.write_text("""import json,os,sys
@@ -98,16 +100,21 @@ from pathlib import Path
 args=sys.argv[1:]
 with Path(os.environ['ATM_ACCEPTANCE_LOG']).open('a') as stream:
     stream.write(json.dumps(args)+'\\n')
-if args[:2] in (['cron','start'],['cron','register'],['hook','register']):
+if Path(os.environ['ATM_ACCEPTANCE_PHASE']).read_text() == 'install' and args[:2] in (['cron','start'],['cron','register'],['hook','register']):
     print('Acceptance forbids registering runtime work during install',file=sys.stderr)
     sys.exit(91)
-print('[]' if args[:2] == ['cron','list'] else '{}')
+print(json.dumps({'members':[{'name':'acceptance-lead','agent_type':'lead'}]}) if args[:1] == ['members'] else '[]' if args[:2] in (['cron','list'],['hook','list']) else '{}')
 """)
     atm = shims / "atm"
     atm.write_text(
         f'#!/bin/sh\nexec {shlex.quote(str(python))} {shlex.quote(str(recorder))} "$@"\n'
     )
     atm.chmod(0o755)
+    stage = root / "acceptance-phase"
+    stage.write_text("install")
+    bd = shims / "bd"
+    bd.write_text("#!/bin/sh\nprintf '[]\\n'\n")
+    bd.chmod(0o755)
     test = Acceptance(root, env)
     try:
         test.report["inputs"] = {
@@ -210,7 +217,7 @@ print('[]' if args[:2] == ['cron','list'] else '{}')
                     f"{harness} skill {skill}",
                     target.is_file() and target.read_bytes() == source.read_bytes(),
                 )
-            for hook in ("task.close.py", "task.start.py"):
+            for hook in ("task.close.py", "task.assign.py", "task.start.py"):
                 relative = Path("skills/hexide-bd-lite/scripts") / hook
                 target = destination / relative
                 test.check(
@@ -264,6 +271,26 @@ print('[]' if args[:2] == ['cron','list'] else '{}')
                 for call in calls
             ),
         )
+        phase_file = repo / ".atm-bd" / "phase-acceptance.toml"
+        phase_file.write_text(
+            'phase = "acceptance"\nteam = "acceptance-team"\n'
+            'phase-lead = "acceptance-lead"\n\n[plugin]\n'
+            'profile = "hexide-bd-lite"\nroot = "acceptance-root"\n'
+        )
+        stage.write_text("start")
+        test.run([python.parent / "atm-bd", "start", "acceptance"], repo)
+        start_calls = [json.loads(line) for line in log.read_text().splitlines()][
+            len(calls) :
+        ]
+        test.report["start_atm_commands"] = start_calls
+        registered = {
+            call[2]
+            for call in start_calls
+            if call[:2] == ["hook", "register"] and len(call) > 2
+        }
+        for hook in ("task.close", "task.assign", "task.start"):
+            test.check(f"start registered {hook}", hook in registered)
+        test.report["start_cron_policy"] = "unasserted; awaiting owner ruling"
         failed = [check["name"] for check in test.report["checks"] if not check["pass"]]
         test.report["success"] = not failed
         if failed:
