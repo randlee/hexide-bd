@@ -40,7 +40,7 @@ Complete one dev bead in one module while other agents work in other modules of 
 9. File every known issue as a bead for the architect. Read and acknowledge every inbox message.
 10. When complete, close bead with commit id, then `atm task close`. Close refuses open beads, unread inbox messages or pending acks; resolve named blockers and retry.
 
-After closing, wait for lead/cron dispatch or shutdown.
+After closing, wait for the lead to assign further work or direct shutdown.
 
 ## Output Format
 

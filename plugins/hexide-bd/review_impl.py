@@ -6,7 +6,7 @@ from pathlib import Path
 
 from atm_bd_types import ErrorId, Refusal
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent / "assets"
 
 
 class ReviewFailure(ValueError):
