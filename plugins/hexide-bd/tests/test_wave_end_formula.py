@@ -39,7 +39,9 @@ else:
     return tmp_path, fake
 
 
-def preview(repo, name, variables, *, parent=None, extra_relations=None):
+def preview(
+    repo, name, variables, *, parent=None, extra_relations=None, ref="wave_end"
+):
     from atm_bd import compose, relations
 
     root, fake = repo
@@ -57,9 +59,9 @@ def preview(repo, name, variables, *, parent=None, extra_relations=None):
     operation = "pour"
     if parent:
         operation = "attach"
-        request.update(parent=parent, ref="wave_end")
+        request.update(parent=parent, ref=ref)
     graph = compose(operation, request, root, preview=True)
-    stem = f"{parent}.wave_end.{name}" if parent else name
+    stem = f"{parent}.{ref}.{name}" if parent else name
     rendered = tomllib.loads((root / f".atm-bd/pour/{stem}.formula.toml").read_text())
     return graph, {step["id"]: step for step in rendered["steps"]}
 
@@ -522,3 +524,88 @@ def test_plan_time_reviews_and_qa_depend_on_every_dev(repo, mode, reduce):
         for dev in dev_ids
     } <= edges
     assert steps["hexide_wave_triage"]["needs"] == [*targets[1:], "quality_wave_review"]
+
+
+def test_plan_time_wave_end_allows_unknown_frozen_commit(repo):
+    variables = {
+        "phase": "p9",
+        "mode": "normal",
+        "wave": "1",
+        "quality": "qa",
+        "reduce": [],
+        "base_commit": "base",
+        "reviewer": "reviewer",
+        "architect": "architect",
+        "report_bead": "findings",
+    }
+    _, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    assert all(step["metadata"]["frozen_commit"] == "" for step in steps.values())
+
+
+def test_wave_formula_preserves_fix_stage(repo):
+    variables = {
+        "phase": "p9",
+        "wave": "2",
+        "branch": "wave/2",
+        "worktree": "/work",
+        "base_commit": "base",
+        "work": [
+            {
+                "id": "fix",
+                "title": "fix",
+                "description": "fix",
+                "assignee": "dev",
+                "stage": "fix",
+            },
+            {"id": "dev", "title": "dev", "description": "dev", "assignee": "dev"},
+        ],
+    }
+    _, steps = preview(repo, "hexide-wave", variables)
+    assert steps["fix"]["labels"] == ["stage:fix", "phase-p9"]
+    assert steps["dev"]["labels"] == ["stage:dev", "phase-p9"]
+
+
+def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
+    variables = {
+        "phase": "p9",
+        "phase_lead": "lead",
+        "quality": "qa",
+        "architect": "architect",
+        "final_wave_beads": ["dev-1"],
+    }
+    graph, steps = preview(
+        repo, "hexide-phase-end", variables, parent="phase-1", ref="phase_end"
+    )
+    owners = {
+        "land_stack": "lead",
+        "create_pr": "lead",
+        "phase_review": "qa",
+        "post_mortem": "qa",
+        "architect_final_review": "architect",
+        "fixes_re_review": "qa",
+        "complete_pr": "lead",
+        "stop_phase": "lead",
+    }
+    assert set(steps) == set(owners)
+    assert {name: step["assignee"] for name, step in steps.items()} == owners
+    assert all(
+        step["metadata"]["phase"] == "p9" and "phase-p9" in step["labels"]
+        for step in steps.values()
+    )
+    needs = {
+        "create_pr": ["land_stack"],
+        "phase_review": ["create_pr"],
+        "post_mortem": ["create_pr"],
+        "architect_final_review": ["create_pr"],
+        "fixes_re_review": ["phase_review", "post_mortem", "architect_final_review"],
+        "complete_pr": ["fixes_re_review"],
+        "stop_phase": ["complete_pr"],
+    }
+    assert {name: step.get("needs", []) for name, step in steps.items()} == {
+        name: needs.get(name, []) for name in owners
+    }
+    assert len([name for name in steps if name == "post_mortem"]) == 1
+    assert ("phase-1.phase_end-land_stack", "dev-1", "blocks") in {
+        (e["from"], e["to"], e["type"]) for e in graph["edges"]
+    }
+    assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)

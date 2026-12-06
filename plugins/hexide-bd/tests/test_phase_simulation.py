@@ -3,6 +3,10 @@
 import importlib.util
 import json
 import subprocess
+import shutil
+from types import SimpleNamespace
+
+import pytest
 from dataclasses import replace
 from pathlib import Path
 
@@ -22,16 +26,38 @@ spec.loader.exec_module(ownership)
 SHA = "0123456789abcdef0123456789abcdef01234567"
 
 
-def test_phase_pours_assigns_and_closes(repo):
+@pytest.mark.parametrize("mode", ["lite", "swarm"])
+def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
     root, _ = repo
     (root / ".atm-bd").mkdir(exist_ok=True)
     (root / ".atm-bd/phase-bo.toml").write_text('external_repo = "."\n')
+    from atm_bd import cli
+    from test_phase_template import profile
+
+    scripts = root / ".claude/skills/hexide-bd-lite/scripts"
+    shutil.copytree(ROOT / "skills/hexide-bd-lite/scripts", scripts)
+    config = SimpleNamespace(phase="bo", team="t", phase_lead="lead")
+    context = SimpleNamespace(config=config, beads_repo=root, profile="hexide-bd-lite")
+    loaded = SimpleNamespace(profile=profile.PhaseProfile(), context=context)
+    lifecycle = []
+    monkeypatch.setenv("ATM_IDENTITY", "lead")
+    monkeypatch.setattr(cli, "_config", lambda *_: (config, root))
+    monkeypatch.setattr(cli, "_load_profile", lambda *_: loaded)
+    monkeypatch.setattr(cli, "_preflight", lambda *_, **__: None)
+    monkeypatch.setattr(cli, "_record_installed_python", lambda *_: None)
+    monkeypatch.setattr(cli, "_run", lambda commands, *_: lifecycle.extend(commands))
+    monkeypatch.setattr(cli.phase, "load_identity_for_stop", lambda *_: ("bo", "t"))
+    monkeypatch.setattr(cli.phase, "load", lambda *_, **__: config)
+    monkeypatch.setattr(
+        cli.atm, "disable_phase", lambda *args: lifecycle.append(["disable", *args[:2]])
+    )
+    dev_agent = "dev" if mode == "lite" else "swarm-dev"
     cache = FakeCache([])
     records, assigned, closed, pours = {}, [], [], []
     members = {
         "members": [
             {"name": n, "extra": {"max_tasks": 3 if n == "qa" else 1}}
-            for n in ("dev", "qa", "review", "arch")
+            for n in (dev_agent, "qa", "review", "arch")
         ]
     }
     cron_envelope = {"phase": "bo", "team": "t", "caller": {"identity": "lead"}}
@@ -147,11 +173,18 @@ def test_phase_pours_assigns_and_closes(repo):
         "worktree": "/tmp/work",
         "base_commit": SHA,
         "work": [
-            {"id": "work", "title": "work", "description": "work", "assignee": "dev"}
+            {
+                "id": "work",
+                "title": "work",
+                "description": "work",
+                "assignee": dev_agent,
+            }
         ],
     }
     _, steps = pour("hexide-wave", variables)
     add("phase-1", "phase", "arch")
+    cache.rows[-1] = replace(cache.rows[-1], status=Status.IN_PROGRESS)
+    records["phase-1"]["status"] = "in_progress"
     for ident, step in steps.items():
         add(ident, "dev", step["assignee"], parent="phase-1", source=step)
     end_vars = {
@@ -217,6 +250,16 @@ def test_phase_pours_assigns_and_closes(repo):
             blockers=blockers,
             source=step,
         )
+    cli.start("bo", cwd=root)
+    assert any(
+        command[:3] == ["atm", "cron", "start"] and str(scripts / "cron.py") in command
+        for command in lifecycle
+    )
+    assert {
+        command[3]
+        for command in lifecycle
+        if command[:3] == ["atm", "hook", "register"]
+    } == {"task.close", "task.assign", "task.start"}
     tick()
     assert "work" in closed
     assert not (set(targets) & set(assigned))
@@ -230,7 +273,7 @@ def test_phase_pours_assigns_and_closes(repo):
                 "id": "fix_1",
                 "title": "fix",
                 "description": "fix finding-1",
-                "assignee": "dev",
+                "assignee": dev_agent,
             }
         ],
     )
@@ -238,7 +281,7 @@ def test_phase_pours_assigns_and_closes(repo):
     add("sprint-2", "phase", "arch", blockers=("fix_1",), wave="wave:2")
     for ident, step in fix_steps.items():
         add(ident, "dev", step["assignee"], wave="wave:2", source=step)
-    add("done-child", "dev", "dev", parent="sprint-2", wave="wave:2")
+    add("done-child", "dev", dev_agent, parent="sprint-2", wave="wave:2")
     for _ in range(6):
         tick({"findings": []})
         if all(
@@ -250,3 +293,6 @@ def test_phase_pours_assigns_and_closes(repo):
     assert all(
         records[x]["status"] == "closed" for x in ("phase-1", "sprint-2", "fix_1")
     )
+
+    cli.stop("bo", cwd=root)
+    assert lifecycle[-1] == ["disable", "t", "bo"]
