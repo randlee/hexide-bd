@@ -118,3 +118,32 @@ def test_profile_uses_framework_phase_lead():
         SimpleNamespace(plugin=root, config=SimpleNamespace(phase_lead=" "))
     )
     assert [finding.id for finding in findings] == ["missing-phase-lead"]
+
+
+@pytest.mark.parametrize("hook", ["close", "start"])
+def test_installed_hook_launcher_uses_recorded_python_and_preserves_request(
+    tmp_path, hook
+):
+    import os
+    import sys
+
+    package = tmp_path / "hexide_bd"
+    package.mkdir()
+    (package / "__init__.py").write_text("")
+    (package / f"task_{hook}_hook.py").write_text(
+        "import sys\nprint(sys.stdin.read(), end='')\n"
+    )
+    config = tmp_path / ".atm-bd"
+    config.mkdir()
+    (config / "python").write_text(sys.executable)
+    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
+    result = subprocess.run(
+        [sys.executable, str(script), f"task.{hook}"],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        input='{"request":"controlled"}',
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout == '{"request":"controlled"}'
