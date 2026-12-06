@@ -117,11 +117,14 @@ def execute(
         elif args[0] == "git":
             code = {"refuses": 1, "git-fails": 128}.get(scenario["plugin"], git_exit)
         else:
-            count = int(
-                ("--unread" in args and scenario["inbox"] == "unread")
-                or ("--pending-ack" in args and scenario["inbox"] == "pending-ack")
+            stdout = json.dumps(
+                {
+                    "bucket_counts": {
+                        "unread": int(scenario["inbox"] == "unread"),
+                        "pending_ack": int(scenario["inbox"] == "pending-ack"),
+                    }
+                }
             )
-            stdout = json.dumps({"count": count})
             if scenario["inbox"] == "read-fails":
                 code, stderr = 1, "mailbox unavailable"
         return subprocess.CompletedProcess(args, code, stdout, stderr)
@@ -158,7 +161,7 @@ def test_diagram_edges(tmp_path, edge_id, overrides, expected):
         ]
         if overrides.get("request", "completed") == "completed":
             assert any(call[0] == "git" for call in calls)
-            assert sum(call[:2] == ("atm", "list") for call in calls) == 2
+            assert sum(call[:2] == ("atm", "list") for call in calls) == 1
         else:
             assert not any(call[0] == "git" for call in calls)
     else:
@@ -194,8 +197,7 @@ def test_completed_close_has_no_owner_gate_and_uses_only_the_typed_sha(tmp_path,
     reply, calls = execute(tmp_path, {"claim": "other"}, stage=stage)
     assert reply["result"] == "handled"
     assert ("git", "rev-parse", "--verify", "--quiet", f"{SHA}^{{commit}}") in calls
-    assert ("atm", "list", "dev@t", "--unread", "--json") in calls
-    assert ("atm", "list", "dev@t", "--pending-ack", "--json") in calls
+    assert ("atm", "list", "dev@t", "--json", "--limit", "1") in calls
     assert not any("ready" in call or "task.assign" in call for call in calls)
 
 
@@ -278,24 +280,19 @@ def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
     assert reply["result"] == "pass-through"
 
 
-def test_malformed_close_warns_caller_when_extractable(tmp_path):
-    sent = []
-
-    def runner(args, **kwargs):
-        sent.append(args)
-        return subprocess.CompletedProcess(args, 0, "", "")
-
+def test_malformed_close_refuses_with_remedy(tmp_path):
     payload = {"caller": {"identity": "dev"}, "team": "t"}
-    result = json.loads(close.run(json.dumps(payload), tmp_path, runner))
-    assert result["result"] == "pass-through"
-    assert len(sent) == 1 and sent[0][:3] == ("atm", "send", "dev@t")
-    assert sent[0][3].startswith("REQUEST_INVALID:")
+    result = json.loads(close.run(json.dumps(payload), tmp_path))
+    assert result["result"] == "refused"
+    assert result["message"].startswith("REQUEST_INVALID:")
+    assert "lead" in result["message"].lower()
+    assert EDGE_BY_ID["request.malformed"]["to"] == "invalid"
 
 
-def test_malformed_close_without_caller_warns_stderr(tmp_path, capsys):
+def test_malformed_json_is_refused(tmp_path):
     result = json.loads(close.run("{", tmp_path))
-    assert result["result"] == "pass-through"
-    assert "REQUEST_INVALID:" in capsys.readouterr().err
+    assert result["result"] == "refused"
+    assert result["message"].startswith("REQUEST_INVALID:")
 
 
 @pytest.mark.parametrize(

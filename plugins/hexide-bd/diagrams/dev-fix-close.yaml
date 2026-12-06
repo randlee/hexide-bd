@@ -6,14 +6,19 @@ adr: ADR-HXB-0004
 hook: "Typed request, this phase's dev/fix bead"
 records: [REQ-HXB-0002, REQ-HXB-0003]
 
-start: outcome
+start: request
 
 decisions:
+  - id: request
+    ask: "Request parses?"
+    edges:
+      - {id: request.malformed, when: "no", to: invalid}
+      - {id: request.valid, when: "yes", to: outcome}
   - id: outcome
     ask: "Match task_op.outcome"
     edges:
       - {id: outcome.completed, when: "completed", to: verify}
-      - {id: outcome.refused-cancelled, when: "refused | cancelled", to: claim}
+      - {id: outcome.refused-cancelled, when: "refused or cancelled", to: claim}
   - id: verify
     ask: "Plugin verifies (evidence method: decodes typed git sha)<br/>lite: + stack evidence"
     edges:
@@ -32,5 +37,6 @@ decisions:
       - {id: claim.next, when: " ", to: accept-kept}
 
 outcomes:
+  invalid: {result: refused, error: REQUEST_INVALID, message: "report to the lead"}
   accept: {result: Accept, actions: ["close the task", "atm cron trigger --phase <x>"]}
   accept-kept: {result: Accept, message: "Assignee kept; lead may reassign", actions: ["close the task", "atm cron trigger --phase <x>"]}

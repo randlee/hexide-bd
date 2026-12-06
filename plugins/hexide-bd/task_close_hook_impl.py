@@ -57,13 +57,12 @@ def handle(req, envelope, cwd, io=subprocess.run):
     if bead.get("status") != "closed":
         return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
     caller = f"{req.caller}@{envelope['team']}"
-    counts = [
-        read("atm", "list", caller, selector, "--json", cwd=cwd, runner=io)["count"]
-        for selector in ("--unread", "--pending-ack")
+    counts = read("atm", "list", caller, "--json", "--limit", "1", cwd=cwd, runner=io)[
+        "bucket_counts"
     ]
-    if counts != [0, 0]:
-        context = dict(unread=str(counts[0]), pending_ack=str(counts[1]))
-        return Refusal(E.INBOX_NOT_CLEAR, **context)
+    unread, pending = counts["unread"], counts["pending_ack"]
+    if unread != 0 or pending != 0:
+        return Refusal(E.INBOX_NOT_CLEAR, unread=str(unread), pending_ack=str(pending))
     return Reply.handled(actions)
 
 
@@ -72,12 +71,10 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
         stdin = sys.stdin.read() if stdin is None else stdin
         req = types.HookRequest.parse(stdin)
         if isinstance(req, Refusal):
-            warn(stdin, req, types.Hook.TASK_CLOSE, cwd or Path.cwd(), runner)
-            return Reply.pass_through().to_json(types.Hook.TASK_CLOSE)
+            return Reply.refused(req).to_json(types.Hook.TASK_CLOSE)
     except Exception as error:
         failure = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
-        warn(stdin, failure, types.Hook.TASK_CLOSE, cwd or Path.cwd(), runner)
-        return Reply.pass_through().to_json(types.Hook.TASK_CLOSE)
+        return Reply.refused(failure).to_json(types.Hook.TASK_CLOSE)
     try:
         root = (cwd or Path.cwd()).resolve()
         with caller_identity(req.caller):
