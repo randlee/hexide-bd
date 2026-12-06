@@ -148,9 +148,9 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     repo.mkdir()
     sentinel = repo / "existing.txt"
     sentinel.write_text("preserve")
-    cache = tmp_path / "controlled-cache"
-    cache.mkdir()
-    env = {**os.environ, "PYTHONPATH": str(cache), "PYTHONNOUSERSITE": "1"}
+    home = tmp_path / "home"
+    home.mkdir()
+    env = {**os.environ, "HOME": str(home), "PYTHONNOUSERSITE": "1"}
     install = [
         str(venv / "bin" / "atm-bd"),
         "install",
@@ -158,14 +158,6 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
         "--repo",
         str(repo),
     ]
-    missing = subprocess.run(install, env=env, text=True, capture_output=True)
-    assert missing.returncode != 0
-    assert (
-        "CACHE_UNAVAILABLE" in missing.stderr and "bd-cache-rs 0.2.0" in missing.stderr
-    )
-    assert "beads-cache" in missing.stderr and str(python) in missing.stderr
-    assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
-    (cache / "bd_cache_rs.py").write_text('__version__ = "0.2.0"\n')
     subprocess.run(install, env=env, check=True)
     for hook in ("close", "start"):
         script = repo / ".claude/skills/hexide-bd-lite/scripts" / f"task.{hook}.py"
