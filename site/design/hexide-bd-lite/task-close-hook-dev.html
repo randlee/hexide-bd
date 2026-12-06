@@ -49,7 +49,7 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <ul>
 <li>Rulings through Rand 2 Dec 2026, 14:42 PT. Nothing is built from this page until Rand locks it.</li>
 <li>Open: the shape of atm-bd-lite's stack evidence; whether <code>not_reproducible</code> is still valid completion evidence.</li>
-<li>When atm-core 1.6.7+ ships, the accept paths add <code>atm cron trigger --phase &lt;x&gt;</code> (as a <code>cron.trigger</code> action), which kicks assignment of <code>bd ready</code> work. Until then, the hook does not assign the next bead.</li>
+<li>Requires atm 1.7.1. Both paths that close the task add <code>atm cron trigger --phase &lt;x&gt;</code> (as a <code>cron.trigger</code> action), which kicks assignment of <code>bd ready</code> work. The hook does not assign the next bead.</li>
 </ul>
 </section>
 
@@ -78,7 +78,7 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <g class="n-cor"><rect x="380" y="256" width="260" height="56" rx="8" stroke-width="0.5"/><text x="510" y="274" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">Caller still holds claim?</text><text x="510" y="294" text-anchor="middle" dominant-baseline="central" font-size="12">Yes: reject, set bead open</text></g>
 <line class="ln" x1="510" y1="312" x2="510" y2="336" marker-end="url(#ah)"/>
 <g class="n-teal"><rect x="380" y="338" width="260" height="56" rx="8" stroke-width="0.5"/><text x="510" y="356" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">Accept</text><text x="510" y="376" text-anchor="middle" dominant-baseline="central" font-size="12">Assignee kept; lead may reassign</text></g>
-<g class="n-gry"><rect x="380" y="430" width="260" height="56" rx="8" stroke-width="0.5"/><text x="510" y="448" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">After atm-core 1.6.7+</text><text x="510" y="468" text-anchor="middle" dominant-baseline="central" font-size="12">Accept adds cron.trigger</text></g>
+<g class="n-gry"><rect x="380" y="430" width="260" height="56" rx="8" stroke-width="0.5"/><text x="510" y="448" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">atm 1.7.1</text><text x="510" y="468" text-anchor="middle" dominant-baseline="central" font-size="12">Both accepts add cron.trigger</text></g>
 </svg>
 <p class="sub" style="margin:8px 0 0">Not shown: a request that fails to parse is refused (<code>REQUEST_INVALID</code>); a task that is not this phase's dev/fix bead is <code>not-applicable</code>; a QA bead goes to the QA close page.</p>
 </section>
@@ -143,7 +143,7 @@ class PhaseProfile(Protocol):
 // not this hook's task: the next phase's hook, or the normal command, runs
 { "result": "not-applicable" }
 
-// accept after atm-core 1.6.7+: close, then kick the phase's cron
+// accept (atm 1.7.1): close, then kick the phase's cron
 { "result": "handled", "atm-action": [
     { "command": "task.close",   "request": { "...": "the original request body" } },
     { "command": "cron.trigger", "request": { "phase": "bw", "delay_secs": 10 } }
@@ -189,7 +189,7 @@ class PhaseProfile(Protocol):
 <ul>
 <li><strong>Scope.</strong> Hooks are registered per (team, phase, hook) and fire for every task of the team. The hook is applicable only if the task id is a bead in the database of its registration cwd, the bead has a <code>stage:</code> label, and the bead's metadata <code>phase</code> has a phase file in <code>.atm-bd/</code>. Otherwise: <code>not-applicable</code>.</li>
 <li><strong>Ownership</strong> is checked by <code>task.assign</code> and <code>task.start</code> (bead assignee equals the caller's BEADS_AGENT), never at close.</li>
-<li><strong>Next work.</strong> The hook does not assign the next bead. After atm-core 1.6.7+, the accept paths return <code>cron.trigger</code> and the phase's cron assigns <code>bd ready</code> work.</li>
+<li><strong>Next work.</strong> The hook does not assign the next bead. With atm 1.7.1, both accept paths return <code>cron.trigger</code> and the phase's cron assigns <code>bd ready</code> work.</li>
 <li><strong>Lenient off the happy path.</strong> A refused or cancelled close usually means a wrong assignment (still blocked, wrong dev, task revoked) or a real prerequisite not done yet. The lead handles those; the hook only makes sure the bead is back to open.</li>
 <li><strong>Keeping this page true.</strong> The flow file is the only source. CI builds this page, one test per edge, and one Jev question per edge from it, and fails when the code's match arms, the tests, or this page drift from the file.</li>
 </ul>
