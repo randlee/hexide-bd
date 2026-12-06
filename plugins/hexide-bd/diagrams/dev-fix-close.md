@@ -1,29 +1,64 @@
-# Typed request, this phase's dev/fix bead: flow
+# task.close (dev/fix): flow
 
 Rendered by sc-compose from `dev-fix-close.yaml` with `flow.md.j2`. Do not edit; edit the data file and re-render.
 
 ```mermaid
 flowchart TD
-  start["Typed request, this phase's dev/fix bead"]
+  start["task.close (dev/fix)"]
   start --> request
-  request["Typed request, this phase's dev/fix bead"]
-  outcome["Match task_op.outcome"]
-  verify["Plugin verifies#lt;br/#gt;lite: + stack evidence"]
-  closed["Bead closed?#lt;br/#gt;No: reject, remedy"]
-  inbox["Inbox clear?#lt;br/#gt;No: reject, nag"]
-  claim["Caller still holds claim?#lt;br/#gt;Yes: reject, set bead open"]
-  accept["Accept<br/>close + cron.trigger"]
-  accept_kept["Accept: Assignee kept<br/>close + cron.trigger"]
-  invalid["refused: REQUEST_INVALID: report to lead"]
-  request -->|"no"| invalid
-  request -->|"yes"| outcome
+  request["stdin deserializes to a typed close request?"]
+  bead["read the bead"]
+  route["this phase's dev/fix bead?"]
+  outcome["task_op.outcome?"]
+  verify["profile verify_dev_evidence passes?"]
+  closed["bead closed? (only the assignee is rejected; Rand 5 Dec)"]
+  inbox["caller's inbox clear?"]
+  claim["caller still holds the claim (in_progress or hooked, assignee = caller)?"]
+  accept["handled<br/>task.close + cron.trigger"]
+  accept_give_back["handled<br/>task.close + cron.trigger"]
+  not_applicable["not-applicable"]
+  refused_claimed["refused: BEAD_STILL_CLAIMED"]
+  refused_inbox["refused: INBOX_NOT_CLEAR"]
+  refused_not_closed["refused: BEAD_NOT_CLOSED"]
+  refused_plugin["refused: profile refusal"]
+  refused_read["refused: CACHE_UNAVAILABLE"]
+  refused_request["refused: REQUEST_INVALID"]
+  request -->|"no"| refused_request
+  request -->|"yes"| bead
+  bead -->|"not a bead in this repo's DB"| not_applicable
+  bead -->|"read fails"| refused_read
+  bead -->|"bead"| route
+  route -->|"no stage: label, or no phase file"| not_applicable
+  route -->|"stage:qa"| not_applicable
+  route -->|"stage:dev or stage:fix"| outcome
   outcome -->|"completed"| verify
-  outcome -->|"refused #124; cancelled"| claim
-  verify -->|" "| closed
-  closed -->|" "| inbox
-  inbox -->|" "| accept
-  claim -->|" "| accept_kept
+  outcome -->|"refused"| claim
+  outcome -->|"cancelled"| claim
+  verify -->|"refusal"| refused_plugin
+  verify -->|"none"| closed
+  closed -->|"open, caller is assignee"| refused_not_closed
+  closed -->|"in_progress, caller is assignee"| refused_not_closed
+  closed -->|"hooked, caller is assignee"| refused_not_closed
+  closed -->|"blocked, caller is assignee"| refused_not_closed
+  closed -->|"deferred, caller is assignee"| refused_not_closed
+  closed -->|"pinned, caller is assignee"| refused_not_closed
+  closed -->|"not closed, caller is not assignee"| inbox
+  closed -->|"closed"| inbox
+  inbox -->|"read fails"| refused_read
+  inbox -->|"unread"| refused_inbox
+  inbox -->|"pending ack"| refused_inbox
+  inbox -->|"clear"| accept
+  claim -->|"yes, in_progress"| refused_claimed
+  claim -->|"yes, hooked"| refused_claimed
+  claim -->|"no: someone else holds it"| accept_give_back
+  claim -->|"no"| accept_give_back
   style accept fill:#dcfae6,stroke:#067647
-  style accept_kept fill:#dcfae6,stroke:#067647
-  style invalid fill:#fde2e1,stroke:#b42318
+  style accept_give_back fill:#dcfae6,stroke:#067647
+  style not_applicable fill:#eaecf0,stroke:#475467
+  style refused_claimed fill:#fde2e1,stroke:#b42318
+  style refused_inbox fill:#fde2e1,stroke:#b42318
+  style refused_not_closed fill:#fde2e1,stroke:#b42318
+  style refused_plugin fill:#fde2e1,stroke:#b42318
+  style refused_read fill:#fde2e1,stroke:#b42318
+  style refused_request fill:#fde2e1,stroke:#b42318
 ```

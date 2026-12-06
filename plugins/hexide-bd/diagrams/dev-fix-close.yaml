@@ -1,42 +1,97 @@
 adr: ADR-HXB-0004
-# task.close, dev/fix beads: Rand's design, as data. This file is the spec (source).
-# It renders to the diagram at the top of site/design/hexide-bd-lite/task-close-hook-dev.html
-# (Rand, 2 Dec 14:48). Code follows this file; this file never follows the code.
-# Changes need Rand's approval. 'judge-jev implements' checks the code against it.
-hook: "Typed request, this phase's dev/fix bead"
-records: [REQ-HXB-0002, REQ-HXB-0003]
+# task.close, dev/fix beads: Rand's design as data (spec as code). Locked 2 Dec 14:52 (892a11e),
+# with Rand's 5 Dec rulings applied. This file is the spec. The design page
+# (site/design/hexide-bd-lite/task-close-hook-dev.html) diagram and tables, the ADR diagram and
+# the per-edge tests are all generated from it. Code follows this file; never the reverse.
+# Changes need Rand's approval.
+hook: task.close (dev/fix)
+records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
+
+# What the hook reads. Tests fake each one; every value is used by some edge.
+inputs:
+  request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
+  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
+  route: {values: [dev-fix, qa, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
+  claim: {values: [caller, other, none], read: "bead assignee = caller?, from the bead read"}
+  plugin: {values: [ok, refuses], read: "profile verify_dev_evidence(req, bead, cwd); it decodes any evidence it needs (Rand 5 Dec)"}
+  inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts (Rand 5 Dec)"}
+
+baseline: {request: completed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
 
 start: request
 
+# page: the box on the design page's diagram (title, sub). Decisions without page fold into the header.
 decisions:
   - id: request
-    ask: "Typed request, this phase's dev/fix bead"
+    ask: "stdin deserializes to a typed close request?"
+    page: {title: "Typed request, this phase's dev/fix bead", sub: "No: reject, report to lead"}
     edges:
-      - {id: request.malformed, when: "no", to: invalid}
-      - {id: request.valid, when: "yes", to: outcome}
+      - {id: request.malformed, rule: [2, "the request cannot be read", "reject: report to the lead"],  when: "no", given: {request: malformed}, to: refused-request}
+      - {id: request.ok, when: "yes", baseline: true, to: bead}
+  - id: bead
+    ask: "read the bead"
+    edges:
+      - {id: bead.not-a-bead, when: "not a bead in this repo's DB", given: {bead: not-a-bead}, to: not-applicable}
+      - {id: bead.fails, when: "read fails", given: {bead: read-fails}, to: refused-read}
+      - {id: bead.ok, when: "bead", baseline: true, to: route}
+  - id: route
+    ask: "this phase's dev/fix bead?"
+    edges:
+      - {id: route.other, rule: [1, "not this phase's bead (no stage: label, or no phase file)", "ignore"],  when: "no stage: label, or no phase file", given: {route: other-phase}, to: not-applicable}
+      - {id: route.qa, rule: [1, "a QA bead", "ignore (the QA close hook handles it)"],  when: "stage:qa", given: {route: qa}, to: not-applicable}
+      - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
   - id: outcome
-    ask: "Match task_op.outcome"
+    ask: "task_op.outcome?"
+    page: {title: "Match task_op.outcome"}
     edges:
-      - {id: outcome.completed, when: "completed", to: verify}
-      - {id: outcome.refused-cancelled, when: "refused #124; cancelled", to: claim}
+      - {id: outcome.completed, when: "completed", baseline: true, to: verify}
+      - {id: outcome.refused, when: "refused", given: {request: refused}, to: claim}
+      - {id: outcome.cancelled, when: "cancelled", given: {request: cancelled}, to: claim}
   - id: verify
-    ask: "Plugin verifies<br/>lite: + stack evidence"
+    ask: "profile verify_dev_evidence passes?"
+    page: {title: "Plugin verifies", sub: "lite: + stack evidence"}
     edges:
-      - {id: verify.next, when: " ", to: closed}
+      - {id: verify.refuses, rule: [3, "completed, and the profile's evidence check fails", "reject with the profile's remedy"],  when: "refusal", given: {plugin: refuses}, to: refused-plugin}
+      - {id: verify.ok, when: "none", baseline: true, to: closed}
   - id: closed
-    ask: "Bead closed?<br/>No: reject, remedy"
+    ask: "bead closed? (only the assignee is rejected; Rand 5 Dec)"
+    page: {title: "Bead closed?", sub: "No, and caller is assignee: reject, remedy"}
     edges:
-      - {id: closed.next, when: " ", to: inbox}
+      - {id: closed.open, rule: [4, "completed, the agent is the bead's assignee, and the bead is not closed", "reject: close the bead, then close the task again"],  when: "open, caller is assignee", given: {bead: open, claim: caller}, to: refused-not-closed}
+      - {id: closed.in-progress, when: "in_progress, caller is assignee", given: {bead: in_progress, claim: caller}, to: refused-not-closed}
+      - {id: closed.hooked, when: "hooked, caller is assignee", given: {bead: hooked, claim: caller}, to: refused-not-closed}
+      - {id: closed.blocked, when: "blocked, caller is assignee", given: {bead: blocked, claim: caller}, to: refused-not-closed}
+      - {id: closed.deferred, when: "deferred, caller is assignee", given: {bead: deferred, claim: caller}, to: refused-not-closed}
+      - {id: closed.pinned, when: "pinned, caller is assignee", given: {bead: pinned, claim: caller}, to: refused-not-closed}
+      - {id: closed.not-owner, when: "not closed, caller is not assignee", given: {bead: open, claim: other}, to: inbox}
+      - {id: closed.yes, when: "closed", baseline: true, to: inbox}
   - id: inbox
-    ask: "Inbox clear?<br/>No: reject, nag"
+    ask: "caller's inbox clear?"
+    page: {title: "Inbox clear?", sub: "No: reject, nag"}
     edges:
-      - {id: inbox.next, when: " ", to: accept}
+      - {id: inbox.fails, when: "read fails", given: {inbox: read-fails}, to: refused-read}
+      - {id: inbox.unread, rule: [5, "completed, and the agent has unread messages or pending acks", "reject: read and ack your inbox, then close again"],  when: "unread", given: {inbox: unread}, to: refused-inbox}
+      - {id: inbox.pending, when: "pending ack", given: {inbox: pending-ack}, to: refused-inbox}
+      - {id: inbox.clear, rule: [6, "completed, otherwise", "close the task + atm cron trigger"],  when: "clear", baseline: true, to: accept}
   - id: claim
-    ask: "Caller still holds claim?<br/>Yes: reject, set bead open"
+    ask: "caller still holds the claim (in_progress or hooked, assignee = caller)?"
+    page: {title: "Caller still holds claim?", sub: "Yes: reject, set bead open"}
     edges:
-      - {id: claim.next, when: " ", to: accept-kept}
+      - {id: claim.in-progress, rule: [7, "refused or cancelled, the agent is the assignee, and the bead is still in_progress or hooked", "reject: set the bead open, then close again"],  when: "yes, in_progress", given: {request: refused, bead: in_progress, claim: caller}, to: refused-claimed}
+      - {id: claim.hooked, when: "yes, hooked", given: {request: refused, bead: hooked, claim: caller}, to: refused-claimed}
+      - {id: claim.other, when: "no: someone else holds it", given: {request: refused, bead: in_progress, claim: other}, to: accept-give-back}
+      - {id: claim.no, rule: [8, "refused or cancelled, otherwise", "close the task + atm cron trigger"],  when: "no", baseline: true, to: accept-give-back}
 
+# Rand 5 Dec: a close is never blocked by bd state the agent does not control. If the agent controls
+# the bead it must close it (completed) or open it (refused/cancelled).
+# A task closes only after bd state changed; a reject means the caller still holds bd state (Rand 5 Dec).
 outcomes:
-  invalid: {result: refused, error: REQUEST_INVALID, message: "report to lead"}
-  accept: {result: Accept, actions: ["close", "cron.trigger"]}
-  accept-kept: {result: Accept, message: "Assignee kept", actions: ["close", "cron.trigger"]}
+  refused-request: {result: refused, error: REQUEST_INVALID, when: "stdin does not deserialize", remedy: "report to the lead (hook or atm bug)"}
+  not-applicable: {result: not-applicable}
+  refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
+  refused-plugin: {result: refused, error: "profile refusal", when: "completed, the profile's evidence check fails", remedy: "the profile's remedy"}
+  refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}
+  refused-inbox: {result: refused, error: INBOX_NOT_CLEAR, when: "completed, unread messages or pending acks", remedy: "read and ack your inbox, then close again"}
+  refused-claimed: {result: refused, error: BEAD_STILL_CLAIMED, when: "refused/cancelled while the caller still holds the claim", remedy: "bd update <id> --status open, then close again"}
+  accept: {result: handled, page: "Accept", actions: [task.close, cron.trigger]}
+  accept-give-back: {result: handled, page: "Accept", note: "Assignee kept", actions: [task.close, cron.trigger]}

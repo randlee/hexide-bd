@@ -1,0 +1,51 @@
+# cron, hexide-bd-lite. DRAFT for Rand's sign-off. Rand 5 Dec, verbatim (the source; rules quote it):
+#   "Yes: Your cron page" (cron-design.html, shared base)
+#   "Change cap: 2x max open (review with an-lead). (dev max open=1, qa/sanity 3). 2x is 2 & 6"
+#   "The number 2 and 6 come from atm roster"
+#   "Empty parents must not be blocked to close." / "Do not close if it has blockers"
+#   "Why would read fail? Any chance this will spam lead every 30 seconds" -> cron sends no report.
+hook: cron (one tick)
+records: [ADR-HXB-0001]
+
+inputs:
+  cache: {values: [ok, read-fails], read: "one bd-cache list() per tick; no live bd"}
+  parent: {values: [no-child, empty, open-child, blocked], read: "children and blockers in the cache, counting closes this tick"}
+  ready: {values: [ready, not-ready], read: "open, every blocker closed, no open ATM task"}
+  load: {values: [under, at-cap], read: "assignee's ASSIGNED + ACTIVE ATM tasks vs 2x its max open: atm members --json, members[].extra.max_tasks (unset = 1)"}
+
+baseline: {cache: ok, parent: no-child, ready: ready, load: under}
+
+start: cache
+
+decisions:
+  - id: cache
+    ask: "one bd-cache list() succeeds?"
+    page: {title: "Read bd cache once", sub: "Fails: end the tick, no report"}
+    edges:
+      - {id: cache.fails, when: "fails", given: {cache: read-fails}, to: done}
+      - {id: cache.ok, when: "ok", baseline: true, to: parent}
+  - id: parent
+    ask: "parent with no open child and no open blocker?"
+    page: {title: "Close pass", sub: "no open child, no open blocker"}
+    edges:
+      - {id: parent.empty, when: "yes", given: {parent: empty}, to: close, rule: [1, "an empty parent (no open child)", "close it. \"Empty parents must not be blocked to close.\" \"Do not close if it has blockers\""]}
+      - {id: parent.blocked, when: "open blocker", given: {parent: blocked}, to: ready}
+      - {id: parent.busy, when: "open child", given: {parent: open-child}, to: ready}
+      - {id: parent.none, when: "not a parent", baseline: true, to: ready}
+  - id: ready
+    ask: "ready: open, blockers closed, no open ATM task?"
+    page: {title: "Assign pass", sub: "ready beads, by priority"}
+    edges:
+      - {id: ready.no, when: "no", given: {ready: not-ready}, to: done}
+      - {id: ready.yes, when: "yes", baseline: true, to: load}
+  - id: load
+    ask: "assignee under 2x max open (read from atm)?"
+    page: {title: "Under 2x max open?", sub: "max open read from atm"}
+    edges:
+      - {id: load.cap, when: "at cap", given: {load: at-cap}, to: done}
+      - {id: load.under, when: "under", baseline: true, to: assign, rule: [2, "an assignable bead (cron page: open, blockers closed, no open ATM task)", "assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1)"]}
+
+outcomes:
+  close: {result: action, page: "Close parent", actions: [bd.close]}
+  assign: {result: action, page: "Assign", actions: [task.assign]}
+  done: {result: none}
