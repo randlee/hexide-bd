@@ -6,5 +6,9 @@
   "triage_step_b": {
     "words": 121,
     "bytes": 946
+  },
+  "quality_step_c": {
+    "words": 39,
+    "bytes": 315
   }
 }

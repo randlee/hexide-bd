@@ -200,6 +200,26 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert "before QA closes: code, bead id, blocking yes/no" in rendered.stdout
     assert "bd dep add <sprint> <fix> -t blocks" in rendered.stdout
     assert "non-blocking fixes: `related` only" in rendered.stdout
+    context.update(steps["quality_wave_review"]["metadata"], reviewers=["qa"])
+    variables_file.write_text(json.dumps(context))
+    quality_rendered = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(FORMULAS.parent / "references/quality-wave-review-assignment.xml.j2"),
+            "--var-file",
+            str(variables_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "Before closing, file each finding bead" in quality_rendered.stdout
+    assert (
+        "Report each finding: code, bead id, blocking yes/no" in quality_rendered.stdout
+    )
     assert steps["quality_wave_review"]["assignee"] == "quality-mgr"
     assert steps["quality_wave_review"]["labels"] == ["stage:qa"]
     assert steps["hexide_wave_triage"]["assignee"] == "arch"
