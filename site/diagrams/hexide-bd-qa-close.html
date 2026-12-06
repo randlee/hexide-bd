@@ -41,8 +41,8 @@ flowchart TD
   closed -->|"in_progress, caller is assignee"| refused_not_closed
   closed -->|"hooked, caller is assignee"| refused_not_closed
   closed -->|"closed, or caller is not assignee"| inbox
-  findings -->|"findings not poured in same wave"| refused_findings
-  findings -->|"findings poured in same wave"| closed
+  findings -->|"findings not poured as children of this wave&#x27;s QA bead"| refused_findings
+  findings -->|"findings poured as children of this wave&#x27;s QA bead"| closed
   findings -->|"no findings"| closed
   inbox -->|"read fails"| refused_read
   inbox -->|"unread"| refused_inbox

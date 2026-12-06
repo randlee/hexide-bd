@@ -26,7 +26,6 @@ artifacts:
     - references/commits.md
     - references/decisions.md
     - references/dev-assignment.xml.j2
-    - references/qa-assignment.xml.j2
     - references/quality-wave-review-assignment.xml.j2
     - references/hexide-review-run-prompt.txt
     - skills/hexide-bd/scripts/review.py
