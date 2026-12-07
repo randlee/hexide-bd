@@ -147,7 +147,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
                 else {"Inline": "```json\n" + json.dumps({"fixed": SHA}) + "\n```"}
             )
             if "stage:qa" in records[ident]["labels"]:
-                result = json.loads(qa.run(json.dumps(payload), root, runner))
+                result = json.loads(close.run(json.dumps(payload), root, runner))
             else:
                 result = json.loads(close.run(json.dumps(payload), root, runner))
             if result["result"] != "not-applicable":

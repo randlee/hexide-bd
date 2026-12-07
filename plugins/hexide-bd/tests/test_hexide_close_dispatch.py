@@ -156,7 +156,7 @@ def test_diagram_edges(tmp_path, edge):
 def test_profile_may_accept_without_decoding_evidence(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(
-        close,
+        close.dev,
         "verify_dev_evidence",
         lambda req, bead, cwd, runner: calls.append(bead["id"]),
     )
@@ -197,12 +197,14 @@ def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_p
     assert reply["message"].startswith("CACHE_UNAVAILABLE:")
 
 
-def test_hook_line_budget_and_import_surface():
-    source = SCRIPT.read_text()
+@pytest.mark.parametrize("name", [SCRIPT.name, "dev_fix_task_close.py", "qa_task_close.py"])
+def test_hook_line_budget_and_import_surface(name):
+    source = (SCRIPT.parent / name).read_text()
     assert len(source.splitlines()) <= 100
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.ImportFrom):
-            assert node.module != "atm_bd" and not node.module.startswith("atm_bd.")
+            module = node.module or ""
+            assert module != "atm_bd" and not module.startswith("atm_bd.")
         if isinstance(node, ast.Import):
             assert all(
                 alias.name != "atm_bd" and not alias.name.startswith("atm_bd.")

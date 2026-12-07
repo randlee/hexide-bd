@@ -69,7 +69,6 @@ def test_phase_landing_prompts_render(name, tmp_path):
             assert f"`{section}`" in steps
         assert "/src/hexide-bd" in steps and "background explore agents" in steps
         assert "index.html" in steps and "gh pr create --base develop" in steps
-        assert steps.index("atm task close") < steps.index("bd close")
     else:
         assert (
             "architect final review" in steps

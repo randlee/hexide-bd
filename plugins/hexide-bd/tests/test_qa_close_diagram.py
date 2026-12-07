@@ -1,21 +1,17 @@
 """Exercise the draft QA close diagram with controlled hook inputs."""
 
-import importlib.util
 import json
 from pathlib import Path
 
 import pytest
+from atm_bd_types import HookReply as Reply
 import yaml
 
 from test_hexide_close_dispatch import execute
 import test_hexide_close_dispatch as harness
 
 ROOT = Path(__file__).parents[1]
-spec = importlib.util.spec_from_file_location(
-    "qa_close", ROOT / "task_qa_close_hook_impl.py"
-)
-qa = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(qa)
+qa = harness.close.qa
 DIAGRAM = yaml.safe_load((ROOT / "diagrams/qa-close.yaml").read_text())
 EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
 
@@ -53,8 +49,10 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
 
     monkeypatch.setattr(qa, "read", read)
     monkeypatch.setattr(harness, "envelope", envelope)
-    monkeypatch.setattr(harness, "close", qa)
     stage = "dev" if scenario["route"] == "dev-fix" else "qa"
+    if stage == "dev":  # the single match sends dev/fix beads to dev_fix_task_close
+        monkeypatch.setattr(qa, "handle", lambda *a: pytest.fail("QA close ran"))
+        monkeypatch.setattr(harness.close.dev, "handle", lambda *a: Reply.not_applicable())
     reply, _ = execute(tmp_path, scenario, stage=stage)
     target = edge["to"]
     nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
@@ -87,7 +85,6 @@ def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, stat
         return result
 
     monkeypatch.setattr(harness, "envelope", envelope)
-    monkeypatch.setattr(harness, "close", qa)
     monkeypatch.setattr(qa, "read", read)
     reply, _ = execute(tmp_path, {"bead": status, "claim": "caller"}, stage="qa")
     assert reply["message"].startswith("FINDINGS_NOT_POURED:")
