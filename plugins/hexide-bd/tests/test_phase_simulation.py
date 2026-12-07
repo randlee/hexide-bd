@@ -155,7 +155,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
                     }
                 }
                 if "stage:qa" in records[ident]["labels"]
-                else {"Template": {"explicit_values": {"evidence": {"fixed": SHA}}}}
+                else {"Template": {"explicit_values": {"fixed": SHA}}}
             )
             if "stage:qa" in records[ident]["labels"]:
                 result = json.loads(close.run(json.dumps(payload), root, runner))

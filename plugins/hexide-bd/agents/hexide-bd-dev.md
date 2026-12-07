@@ -44,7 +44,7 @@ After closing, wait for the lead to assign further work or direct shutdown.
 
 ## Output Format
 
-Close the task with the assignment's fenced `atm task close … --template references/dev-close.md.j2 --vars` command.
+Close the task with the assignment's fenced `atm task close … --template references/dev-fixed.md.j2 --vars` command.
 
 ## Error Handling
 

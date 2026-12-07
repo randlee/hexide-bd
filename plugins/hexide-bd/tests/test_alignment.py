@@ -1,7 +1,7 @@
 """Compile every prompt, skill and agent against the templates and hooks.
 
-Each fenced `atm task assign|open|close` command must name an existing .j2
-template and give --vars JSON holding the template's required_variables. A
+Each fenced `atm task assign|open|close` command must name a .j2 template that
+`sc-compose validate --check-render --strict` accepts with the command's --vars. A
 close whose template a hook reads must pass that hook's check. Free-text
 messages (`--stdin`, an unfenced command with arguments) fail.
 """
@@ -9,11 +9,11 @@ messages (`--stdin`, an unfenced command with arguments) fail.
 import json
 import re
 import shlex
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-import yaml
 
 from test_hexide_close_dispatch import close
 
@@ -45,8 +45,21 @@ def commands():
                 )
 
 
-def frontmatter(path):
-    return yaml.safe_load(path.read_text().split("---")[1])
+def compose(template, values, tmp_path):
+    var_file = tmp_path / "vars.json"
+    var_file.write_text(json.dumps(values))
+    cmd = [
+        "sc-compose",
+        "validate",
+        "--file",
+        str(template),
+        "--var-file",
+        str(var_file),
+    ]
+    out = subprocess.run(
+        cmd + ["--check-render", "--strict", "--json"], capture_output=True, text=True
+    )
+    return json.loads(out.stdout)
 
 
 def parse(command):
@@ -71,11 +84,16 @@ def runner(cmd, **_):
     return SimpleNamespace(returncode=0, stdout="", stderr="")
 
 
+def dev(values):
+    return close.dev.verify_dev_evidence(
+        SimpleNamespace(task_id="T"), envelope(values), ROOT, runner
+    )
+
+
 HOOK_READS = {
-    "dev-close": lambda v: close.dev.verify_dev_evidence(
-        SimpleNamespace(task_id="T"), envelope(v), ROOT, runner
-    ),
-    "qa-close": lambda v: close.qa.verify_qa_findings(
+    "dev-fixed.md.j2": dev,
+    "dev-not-reproducible.md.j2": dev,
+    "qa-close.md.j2": lambda v: close.qa.verify_qa_findings(
         SimpleNamespace(task_id="T"), envelope(v), ROOT, runner
     ),
 }
@@ -87,22 +105,18 @@ def test_every_source_is_scanned():
 
 
 @pytest.mark.parametrize("path,command", commands())
-def test_fenced_command_compiles(path, command):
+def test_fenced_command_compiles(path, command, tmp_path):
     template, values = parse(command)
-    assert template.is_file(), f"{path.name}: no template {template}"
-    meta = frontmatter(template)
-    missing = set(meta.get("required_variables", [])) - set(values)
-    assert not missing, f"{path.name}: vars miss {missing}"
-    check = HOOK_READS.get((meta.get("metadata") or {}).get("type"))
+    result = compose(template, values, tmp_path)
+    codes = [d["code"] for d in result["diagnostics"] if d["severity"] == "error"]
+    assert result["payload"].get("valid"), f"{path.name}: {template.name} {codes}"
+    check = HOOK_READS.get(template.name)
     if check:
         assert check(values) is None, f"{path.name}: hook refuses {values}"
 
 
 def test_each_hook_template_is_used():
-    used = {
-        frontmatter(parse(c)[0]).get("metadata", {}).get("type")
-        for _, c in (p.values for p in commands())
-    }
+    used = {parse(p.values[1])[0].name for p in commands()}
     assert set(HOOK_READS) <= used
 
 

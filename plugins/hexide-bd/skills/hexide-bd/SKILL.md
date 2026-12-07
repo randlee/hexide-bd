@@ -80,10 +80,10 @@ Swarm roster lifecycle is unbuilt; the lead starts/stops roster devs by hand. Li
 
 | When | Agent | Input | Returns |
 |---|---|---|---|
-| ready dev bead | `hexide-bd-dev` as `<level>-<short>-<prefix>` | bead ID as ATM task ID | `dev-close.md.j2` vars: evidence |
+| ready dev bead | `hexide-bd-dev` as `<level>-<short>-<prefix>` | bead ID as ATM task ID | `dev-fixed.md.j2` or `dev-not-reproducible.md.j2` vars |
 | every wave | `hexide-bd-reviewer` | worktree, scope, report bead, mode, base_commit, reduce | JSON: finding beads, counts |
 | after mvp-done | `hexide-bd-simplify` | worktree, one module, report bead | JSON: proposal beads, lines removable |
-| leftover fix | `hexide-bd-dev` | fix bead in module | `dev-close.md.j2` vars: evidence |
+| leftover fix | `hexide-bd-dev` | fix bead in module | `dev-fixed.md.j2` or `dev-not-reproducible.md.j2` vars |
 
 Coordinate builds/tests one at a time per worktree. Own worktrees are allowed at greater processor cost.
 

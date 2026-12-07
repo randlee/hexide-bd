@@ -1,7 +1,7 @@
 ---
 name: hexide-bd-dev
 version: 0.1.1
-description: hexide-bd dev assignment. One bead per assignment in the wave; a module may have several beads, with parallel work coordinated into the wave's main worktree; the dev commits only its module and closes the bead, then the task; the dev closes the task with the dev-close template.
+description: hexide-bd dev assignment. One bead per assignment in the wave; a module may have several beads, with parallel work coordinated into the wave's main worktree; the dev commits only its module and closes the bead, then the task; the dev closes the task with the dev-fixed or dev-not-reproducible template.
 format: xml
 required_variables:
   - task_id
@@ -34,8 +34,12 @@ defaults:
     <step id="h"><![CDATA[Read and acknowledge every inbox message.]]></step>
     <step id="i"><![CDATA[Close bead, then task. Fixed: `bd close {{ task_id | string | cdata_escape }} --reason "fixed at <full sha>"`. Not reproducible: `bd close {{ task_id | string | cdata_escape }} --reason "not_reproducible: <test or file:line>"`. Partial: leave bead and task open. Completed: then
 ```
-atm task close {{ task_id | string | cdata_escape }} completed --template plugins/hexide-bd/references/dev-close.md.j2 --vars '{"evidence":{"fixed":"<full sha>"}}'
+atm task close {{ task_id | string | cdata_escape }} completed --template plugins/hexide-bd/references/dev-fixed.md.j2 --vars '{"fixed":"<full sha>"}'
 ```
-or `{"evidence":{"not_reproducible":"<test or file:line>"}}`. atm rejects vars that do not match the template. Fix refusals; retry.]]></step>
+Not reproducible:
+```
+atm task close {{ task_id | string | cdata_escape }} completed --template plugins/hexide-bd/references/dev-not-reproducible.md.j2 --vars '{"not_reproducible":"<test or file:line>"}'
+```
+ atm rejects vars that do not match the template. Fix refusals; retry.]]></step>
   </steps>
 </atm-task>

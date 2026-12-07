@@ -27,7 +27,8 @@ artifacts:
     - references/decisions.md
     - references/dev-assignment.xml.j2
     - references/quality-wave-review-assignment.xml.j2
-    - references/dev-close.md.j2
+    - references/dev-fixed.md.j2
+    - references/dev-not-reproducible.md.j2
     - references/qa-close.md.j2
     - references/report-close.md.j2
     - references/hexide-review-run-prompt.txt

@@ -26,13 +26,13 @@ BASELINE = DIAGRAM["baseline"]
 
 def envelope(scenario):
     kind = scenario["request"]
-    values = {"evidence": {"fixed": SHA}}
+    values = {"fixed": SHA}
     if kind == "completed-not-reproducible":
-        values = {"evidence": {"not_reproducible": "controlled test"}}
+        values = {"not_reproducible": "controlled test"}
     if kind == "completed-no-evidence":
         values = {}
     if kind == "completed-bad-evidence":
-        values = {"evidence": {"fixed": 7}}
+        values = {"fixed": 7}
     if scenario.get("route") == "qa":
         values = {"findings": []}
     return {
