@@ -549,6 +549,9 @@ def run_simulation(repo, tmp_path, monkeypatch):
             tracker.row(kind, var)["template_needs"].add(name)
         for var in values:
             tracker.row(kind, var)["prompt"] = True
+            tracker.row(kind, var)["template_needs"].add(
+                name
+            )  # the template renders it
         done = render(path, values)
         if done.returncode:
             gone = missing_vars(done.stderr)
