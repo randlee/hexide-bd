@@ -26,9 +26,21 @@ def row(
     blockers=(),
     assignee="dev",
     prompt="/tmp/assignment.xml",
+    issue_type="task",
 ):
     return CachedBead(
-        id, id, status, 1, Stage.DEV, assignee, None, parent, None, blockers, prompt
+        id,
+        id,
+        status,
+        1,
+        Stage.DEV,
+        assignee,
+        None,
+        parent,
+        None,
+        blockers,
+        prompt,
+        issue_type,
     )
 
 
@@ -62,6 +74,8 @@ def test_diagram_edges_match_cron(edge):
                 "parent",
                 Status.IN_PROGRESS,
                 blockers=("blocker",) if parent == "blocked" else (),
+                assignee=None,
+                issue_type="task" if parent == "not-closable" else "epic",
             ),
             row(
                 "child",
@@ -100,7 +114,7 @@ def test_diagram_edges_match_cron(edge):
         assert reply == {"result": "pass-through"} and not cache.closes
     elif edge["id"] == "parent.empty":
         assert cache.closes == ["parent"]
-    elif edge["id"] in ("parent.blocked", "parent.busy"):
+    elif edge["id"] in ("parent.blocked", "parent.busy", "parent.not-closable"):
         assert not cache.closes
     elif edge["id"] in ("ready.no", "load.cap"):
         assert "work" not in assignments
@@ -131,7 +145,7 @@ def test_scratch_phase_completes_in_controlled_ticks():
     from dataclasses import replace
 
     rows = [
-        row("sprint", Status.IN_PROGRESS),
+        row("sprint", Status.IN_PROGRESS, assignee=None, issue_type="epic"),
         *[row(f"work-{i}", parent="sprint") for i in range(3)],
     ]
     cache = FakeCache(rows)

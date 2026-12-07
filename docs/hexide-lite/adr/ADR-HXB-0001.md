@@ -41,9 +41,9 @@ Each wave executes and then freezes; its findings are fixed in the next wave.
 
 - A wave executes, then freezes: no further commits go to it. quality-mgr and the Hexide reviewer review the frozen head. QA drops ceremony findings; every non-ceremony finding is poured as a bead, and hexide-arch triages the findings.
 - Every accepted finding's fix is poured into wave n+1: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead (Rand 18:42, 3 Dec).
-- The cron has no wave filter: it dispatches any ready bead that passes the gate. At wave N freeze, cut and dispatch wave N+1 from the frozen head without waiting for wave-N review closure or CI; red wave-N CI becomes a wave-N+1 bead.
+- At wave N freeze, cut and dispatch wave N+1 from the frozen head without waiting for wave-N review closure or CI; red wave-N CI becomes a wave-N+1 bead.
 - The next wave is poured while the current one runs, and new work drops into it.
-- The lead, with hexide-arch, labels the last planned wave FINAL; there is no fixed round count. FINAL takes new work; its findings open a fix-only wave, reviewed conservatively and repeated until a review accepts no findings; then the stack lands.
+- The lead, with hexide-arch, labels the last planned wave FINAL; there is no fixed round count. Each wave merges forward to the next wave at wave end. The final wave has no next wave: before land it verifies the stack is mergeable after all fixes are QA approved and CI is green (Rand 7 Dec: "Merge forward to next wave at wave end.  Final wave has no next wave , final wave verifies stack mergeable after all fixes qa approved and ci green before land.").
 - Each fix references its finding and each finding its fix, through a bd `related` dependency between the fix bead and the finding bead (`bd dep add <fix> <finding> -t related`). It does not block: only `blocks` edges gate `bd ready`.
 - At phase end, the quality-mgr post-mortem accounts for every finding and confirms it done (standard quality-mgr).
 - Convergence criterion: real-bug findings per wave fall wave over wave; churn findings are declined at triage; code size falls toward a baseline that cannot easily be optimised further. No numeric threshold is set.

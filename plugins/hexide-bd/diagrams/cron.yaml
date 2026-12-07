@@ -11,7 +11,7 @@ records: [ADR-HXB-0001]
 inputs:
   cache: {values: [ok, read-fails], read: "one bd-cache list() per tick; no live bd"}
   phase: {values: [ours, other], read: "cache list scoped to the phase"}
-  parent: {values: [no-child, empty, open-child, blocked], read: "children and blockers in the cache, counting closes this tick"}
+  parent: {values: [no-child, empty, open-child, blocked, not-closable], read: "children and blockers in the cache, counting closes this tick; closable = bd type in the installed profile close_types and no assignee"}
   ready: {values: [ready, not-ready], read: "open, every blocker closed, no open ATM task"}
   load: {values: [under, at-cap], read: "assignee's ASSIGNED + ACTIVE ATM tasks vs 2x its max open: atm members --json, members[].extra.max_tasks (unset = 1)"}
 
@@ -32,10 +32,11 @@ decisions:
       - {id: phase.other, when: "other phase", given: {phase: other}, to: done}
       - {id: phase.owned, when: "this phase", baseline: true, to: parent}
   - id: parent
-    ask: "parent with no open child and no open blocker?"
+    ask: "closable parent (profile close_types, no assignee) with no open child and no open blocker?"
     page: {title: "Close pass", sub: "no open child, no open blocker"}
     edges:
-      - {id: parent.empty, when: "yes", given: {parent: empty}, to: close, rule: [1, "an empty parent (no open child)", "close it. \"Empty parents must not be blocked to close.\" \"Do not close if it has blockers\""]}
+      - {id: parent.empty, when: "yes", given: {parent: empty}, to: close, rule: [1, "an empty parent (no open child)", "close it only if its bd type is in the installed profile close_types and it has no assignee. \"Empty parents must not be blocked to close.\" \"Do not close if it has blockers\" \"cron auto closes only bd types from list (defined in installed profile, not repo editable) which have NO assignee.\""]}
+      - {id: parent.not-closable, when: "type not in close_types, or assigned", given: {parent: not-closable}, to: ready}
       - {id: parent.blocked, when: "open blocker", given: {parent: blocked}, to: ready}
       - {id: parent.busy, when: "open child", given: {parent: open-child}, to: ready}
       - {id: parent.none, when: "not a parent", baseline: true, to: ready}

@@ -32,6 +32,7 @@ class CachedBead:
     checked_bead: str | None
     open_blockers: tuple[str, ...]
     prompt: str | None = None
+    issue_type: str | None = None
 
 
 class Cache:
@@ -117,6 +118,7 @@ class Cache:
                     metadata.get("checked_bead"),
                     tuple(view["blocked"]),
                     metadata.get("prompt"),
+                    row.get("issue_type"),
                 )
                 if bead_id in beads:
                     raise ValueError(f"duplicate cached bead {bead_id}")

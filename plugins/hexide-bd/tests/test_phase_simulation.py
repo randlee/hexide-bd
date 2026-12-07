@@ -93,7 +93,13 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
     def add(id, stage, agent, parent=None, blockers=(), wave="wave:1", source=None):
         cache.rows.append(
             replace(
-                row(id, parent=parent, blockers=blockers, assignee=agent),
+                row(
+                    id,
+                    parent=parent,
+                    blockers=blockers,
+                    assignee=None if stage == "phase" else agent,
+                    issue_type="epic" if stage == "phase" else "task",
+                ),
                 stage=Stage.parse(stage),
                 prompt=source["metadata"]["prompt"] if source else None,
             )
