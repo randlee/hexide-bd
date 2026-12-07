@@ -1,9 +1,19 @@
 """Copy one rendered Mermaid block into its YAML-selected ADR's generated region."""
 
 import argparse
+import importlib.util
 import json
 import re
 from pathlib import Path
+
+
+def pages():
+    path = Path(__file__).with_name("sync-design-pages.py")
+    spec = importlib.util.spec_from_file_location("sync_design_pages", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
 
 BEGIN = b"<!-- BEGIN GENERATED MERMAID -->\n"
 END = b"\n<!-- END GENERATED MERMAID -->"
@@ -14,7 +24,13 @@ def sync(variables: Path, markdown: Path, adr_root: Path, check: bool = False) -
     if not record_id:
         return
     target = adr_root / f"{record_id}.md"
-    diagrams = re.findall(rb"```mermaid\n.*?\n```", markdown.read_bytes(), re.S)
+    spec = json.loads(variables.read_text())
+    if any(
+        "page" in d for d in spec.get("decisions", [])
+    ):  # the ADR shows the page diagram
+        diagrams = [pages().mermaid(spec).encode()]
+    else:
+        diagrams = re.findall(rb"```mermaid\n.*?\n```", markdown.read_bytes(), re.S)
     if len(diagrams) != 1:
         raise ValueError(f"{markdown}: expected one generated Mermaid block")
     original = target.read_bytes()

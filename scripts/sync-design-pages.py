@@ -81,29 +81,33 @@ def errors(d):
     return "\n".join(rows + ["</table>"])
 
 
-def diagram(d):
+def layout(d):
+    """Walk the spec's page boxes: (boxes, lines, links); links join box indexes."""
     dec = {x["id"]: x for x in d["decisions"]}
-    out, boxes, lines = d["outcomes"], [], []
+    out, boxes, lines, links = d["outcomes"], [], [], []
 
     def nxt(node):  # skip decisions that are not on the page, along their baseline edge
         while node in dec and "page" not in dec[node]:
             node = next(e for e in dec[node]["edges"] if e.get("baseline"))["to"]
         return node
 
-    def box(x, y, title, sub, cls):
+    def box(x, y, title, sub, cls, parent):
+        if parent is not None:
+            links.append((parent, len(boxes)))
         boxes.append((x, y, title, sub, cls))
         return y + H
 
-    def chain(node, x, y, cls):
+    def chain(node, x, y, cls, parent=None):
         node = nxt(node)
         if node in out:
             o = out[node]
             sub = "; ".join(
                 filter(None, [o.get("note"), " + ".join(o.get("actions", []))])
             )
-            return box(x, y, o.get("page", o["result"]), sub, "n-teal")
+            return box(x, y, o.get("page", o["result"]), sub, "n-teal", parent)
         page = dec[node]["page"]
-        y = box(x, y, page["title"], page.get("sub", ""), cls)
+        y = box(x, y, page["title"], page.get("sub", ""), cls, parent)
+        me = len(boxes) - 1
         forward = [
             e
             for e in dec[node]["edges"]
@@ -114,7 +118,7 @@ def diagram(d):
             targets.setdefault(nxt(e["to"]), []).append(e["when"])
         if len(targets) == 1:
             lines.append((x, y, x, y + GAP))
-            return chain(next(iter(targets)), x, y + GAP, cls)
+            return chain(next(iter(targets)), x, y + GAP, cls, me)
         cols = [
             x - (len(targets) - 1) * (W + 40) / 2 + i * (W + 40)
             for i in range(len(targets))
@@ -123,12 +127,31 @@ def diagram(d):
             targets.items(), cols, ("n-pur", "n-cor", "n-amb")
         ):
             lines.append((x, y, cx, y + GAP))
-            ey = box(cx, y + GAP, " | ".join(whens), "", c)
+            ey = box(cx, y + GAP, " | ".join(whens), "", c, me)
             lines.append((cx, ey, cx, ey + GAP))
-            chain(to, cx, ey + GAP, c)
+            chain(to, cx, ey + GAP, c, len(boxes) - 1)
         return y
 
     chain(d["start"], 0, 20, "n-gry")
+    return boxes, lines, links
+
+
+def mermaid(d):
+    """The page diagram as Mermaid, for the ADR."""
+    boxes, _, links = layout(d)
+
+    def esc(t):
+        return t.replace('"', "#quot;").replace("<", "#lt;").replace(">", "#gt;")
+
+    rows = ["```mermaid", "flowchart TD"]
+    for i, (_, _, t, s, _) in enumerate(boxes):
+        rows.append(f'  b{i}["{esc(t)}' + (f"<br/>{esc(s)}" if s else "") + '"]')
+    rows += [f"  b{a} --> b{b}" for a, b in links]
+    return "\n".join(rows + ["```"])
+
+
+def diagram(d):
+    boxes, lines, _ = layout(d)
     left = min(b[0] for b in boxes) - W / 2 - 20
     boxes = [(x - left, *rest) for x, *rest in boxes]
     lines = [(a - left, b, c - left, e) for a, b, c, e in lines]
@@ -174,20 +197,21 @@ def rules(d):
 
 PARTS = {"DIAGRAM": diagram, "RULES": rules}
 
-for spec in (ROOT / "plugins/hexide-bd/diagrams").glob("*.yaml"):
-    for page in (ROOT / "site/design").rglob("*.html"):
-        text = new = page.read_text()
-        for part, make in PARTS.items():
-            pat = re.compile(
-                rf"(<!-- BEGIN GENERATED {part} {spec.stem} -->\n).*?(<!-- END GENERATED -->)",
-                re.DOTALL,
-            )
-            if pat.search(new):
-                made = make(yaml.safe_load(spec.read_text()))
-                new = pat.sub(
-                    lambda m, made=made: m.group(1) + made + "\n" + m.group(2), new
+if __name__ == "__main__":
+    for spec in (ROOT / "plugins/hexide-bd/diagrams").glob("*.yaml"):
+        for page in (ROOT / "site/design").rglob("*.html"):
+            text = new = page.read_text()
+            for part, make in PARTS.items():
+                pat = re.compile(
+                    rf"(<!-- BEGIN GENERATED {part} {spec.stem} -->\n).*?(<!-- END GENERATED -->)",
+                    re.DOTALL,
                 )
-        if new != text:
-            if "--check" in sys.argv:
-                sys.exit(f"{page} is out of date with {spec.name}; run render.sh")
-            page.write_text(new)
+                if pat.search(new):
+                    made = make(yaml.safe_load(spec.read_text()))
+                    new = pat.sub(
+                        lambda m, made=made: m.group(1) + made + "\n" + m.group(2), new
+                    )
+            if new != text:
+                if "--check" in sys.argv:
+                    sys.exit(f"{page} is out of date with {spec.name}; run render.sh")
+                page.write_text(new)
