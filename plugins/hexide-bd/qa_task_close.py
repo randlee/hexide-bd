@@ -16,7 +16,8 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run):
     values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
     findings = values.get("findings")
     if not isinstance(findings, list) or not all(
-        isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"] for f in findings
+        isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"]
+        for f in findings
     ):
         return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
     missing = []

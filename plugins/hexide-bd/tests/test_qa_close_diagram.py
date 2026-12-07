@@ -27,7 +27,16 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
 
     def envelope(values):
         request = original(values)
-        request["request"]["message_source"] = {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": [{"id": f["id"]} for f in findings]}, "environment_values": {}}}
+        request["request"]["message_source"] = {
+            "Template": {
+                "canonical_template_path": "qa-close.j2",
+                "canonical_template_root": ".",
+                "raw_file_bytes": [],
+                "var_file_values": {},
+                "explicit_values": {"findings": [{"id": f["id"]} for f in findings]},
+                "environment_values": {},
+            }
+        }
         return request
 
     real_read = qa.read
@@ -52,7 +61,9 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
     stage = "dev" if scenario["route"] == "dev-fix" else "qa"
     if stage == "dev":  # the single match sends dev/fix beads to dev_fix_task_close
         monkeypatch.setattr(qa, "handle", lambda *a: pytest.fail("QA close ran"))
-        monkeypatch.setattr(harness.close.dev, "handle", lambda *a: Reply.not_applicable())
+        monkeypatch.setattr(
+            harness.close.dev, "handle", lambda *a: Reply.not_applicable()
+        )
     reply, _ = execute(tmp_path, scenario, stage=stage)
     target = edge["to"]
     nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
@@ -72,7 +83,16 @@ def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, stat
 
     def envelope(values):
         payload = original(values)
-        payload["request"]["message_source"] = {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": [{"id": "p-missing"}]}, "environment_values": {}}}
+        payload["request"]["message_source"] = {
+            "Template": {
+                "canonical_template_path": "qa-close.j2",
+                "canonical_template_root": ".",
+                "raw_file_bytes": [],
+                "var_file_values": {},
+                "explicit_values": {"findings": [{"id": "p-missing"}]},
+                "environment_values": {},
+            }
+        }
         return payload
 
     real_read = qa.read

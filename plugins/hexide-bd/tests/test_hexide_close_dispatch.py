@@ -47,7 +47,16 @@ def envelope(scenario):
             "caller_team": "t",
             "to": None,
             "message_source": (
-                {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": []}, "environment_values": {}}}
+                {
+                    "Template": {
+                        "canonical_template_path": "qa-close.j2",
+                        "canonical_template_root": ".",
+                        "raw_file_bytes": [],
+                        "var_file_values": {},
+                        "explicit_values": {"findings": []},
+                        "environment_values": {},
+                    }
+                }
                 if scenario.get("route") == "qa"
                 else {"Inline": report}
             ),
@@ -197,7 +206,9 @@ def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_p
     assert reply["message"].startswith("CACHE_UNAVAILABLE:")
 
 
-@pytest.mark.parametrize("name", [SCRIPT.name, "dev_fix_task_close.py", "qa_task_close.py"])
+@pytest.mark.parametrize(
+    "name", [SCRIPT.name, "dev_fix_task_close.py", "qa_task_close.py"]
+)
 def test_hook_line_budget_and_import_surface(name):
     source = (SCRIPT.parent / name).read_text()
     assert len(source.splitlines()) <= 100
@@ -306,7 +317,16 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     phase.parent.mkdir()
     phase.write_text('external_repo = "."\n')
     payload = envelope(BASELINE)
-    payload["request"]["message_source"] = {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": [{"id": "finding-1"}]}, "environment_values": {}}}
+    payload["request"]["message_source"] = {
+        "Template": {
+            "canonical_template_path": "qa-close.j2",
+            "canonical_template_root": ".",
+            "raw_file_bytes": [],
+            "var_file_values": {},
+            "explicit_values": {"findings": [{"id": "finding-1"}]},
+            "environment_values": {},
+        }
+    }
     qa_bead = {
         "id": "bo-3",
         "status": "closed",
@@ -346,4 +366,3 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     else:
         assert reply["result"] == "refused"
         assert reply["message"].startswith("FINDINGS_NOT_POURED:")
-

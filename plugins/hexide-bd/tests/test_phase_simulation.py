@@ -142,7 +142,18 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             payload["caller"]["identity"] = agent
             payload["request"].update(task_id=ident, caller_identity=agent)
             payload["request"]["message_source"] = (
-                {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": (findings_for or {"findings": []})["findings"]}, "environment_values": {}}}
+                {
+                    "Template": {
+                        "canonical_template_path": "qa-close.j2",
+                        "canonical_template_root": ".",
+                        "raw_file_bytes": [],
+                        "var_file_values": {},
+                        "explicit_values": {
+                            "findings": (findings_for or {"findings": []})["findings"]
+                        },
+                        "environment_values": {},
+                    }
+                }
                 if "stage:qa" in records[ident]["labels"]
                 else {"Inline": "```json\n" + json.dumps({"fixed": SHA}) + "\n```"}
             )

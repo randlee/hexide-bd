@@ -11,7 +11,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-
 def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path):
     if not shutil.which("sc-compose"):
         pytest.skip("sc-compose is required for diagram generation")

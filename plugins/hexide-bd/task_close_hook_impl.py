@@ -29,7 +29,9 @@ def handle(req, envelope, cwd, io=subprocess.run):
     if not (cwd / ".atm-bd" / f"phase-{name}.toml").is_file():
         return Reply.not_applicable()
     labels = bead.get("labels") or []
-    stage = next((s for s in ("stage:qa", "stage:dev", "stage:fix") if s in labels), None)
+    stage = next(
+        (s for s in ("stage:qa", "stage:dev", "stage:fix") if s in labels), None
+    )
     match stage:
         case "stage:qa":
             return qa.handle(req, envelope, cwd, io, bead, name)
