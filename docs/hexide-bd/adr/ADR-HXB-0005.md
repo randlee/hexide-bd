@@ -24,31 +24,39 @@ ADR-HXB-0005 is the one ADR dedicated to the phase cron. Its decision is the Mer
 <!-- BEGIN GENERATED MERMAID -->
 ```mermaid
 flowchart TD
-  start["cron (one tick)"]
-  start --> cache
-  cache["one bd-cache list() succeeds?"]
-  phase["bead belongs to this phase?"]
-  parent["parent with no open child and no open blocker?"]
-  ready["ready: open, blockers closed, no open ATM task?"]
-  load["assignee under 2x max open (read from atm)?"]
-  assign["action<br/>task.assign"]
-  close["action<br/>bd.close"]
-  done["none"]
-  cache -->|"fails"| done
-  cache -->|"ok"| phase
-  phase -->|"other phase"| done
-  phase -->|"this phase"| parent
-  parent -->|"yes"| close
-  parent -->|"open blocker"| ready
-  parent -->|"open child"| ready
-  parent -->|"not a parent"| ready
-  ready -->|"no"| done
-  ready -->|"yes"| load
-  load -->|"at cap"| done
-  load -->|"under"| assign
-  style assign fill:#dcfae6,stroke:#067647
-  style close fill:#dcfae6,stroke:#067647
-  style done fill:#dcfae6,stroke:#067647
+  b0["Read bd cache once<br/>Fails: end the tick, no report"]
+  b1["fails"]
+  b2["none"]
+  b3["ok"]
+  b4["Close pass<br/>no open child, no open blocker"]
+  b5["yes"]
+  b6["Close parent<br/>bd.close"]
+  b7["open blocker | open child | not a parent"]
+  b8["Assign pass<br/>ready beads, by priority"]
+  b9["no"]
+  b10["none"]
+  b11["yes"]
+  b12["Under 2x max open?<br/>max open read from atm"]
+  b13["at cap"]
+  b14["none"]
+  b15["under"]
+  b16["Assign<br/>task.assign"]
+  b0 --> b1
+  b1 --> b2
+  b0 --> b3
+  b3 --> b4
+  b4 --> b5
+  b5 --> b6
+  b4 --> b7
+  b7 --> b8
+  b8 --> b9
+  b9 --> b10
+  b8 --> b11
+  b11 --> b12
+  b12 --> b13
+  b13 --> b14
+  b12 --> b15
+  b15 --> b16
 ```
 <!-- END GENERATED MERMAID -->
 
