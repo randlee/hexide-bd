@@ -78,11 +78,7 @@ def run(envelope, cache_factory=Cache.for_phase, read=command):
             request.update(caller_identity=caller, caller_team=envelope["team"])
             request.update(to=dict(agent=agent, team=team), task_id=bead.id)
             request.update(requires_ack=False, dry_run=False, nudge_mode="deferred")
-            request["message_source"] = (
-                {"File": {"path": bead.prompt}}
-                if bead.prompt
-                else {"Inline": bead.description}
-            )
+            request["message_source"] = {"File": {"path": bead.prompt}}
             actions.append({"command": "task.assign", "as": caller, "request": request})
             open_tasks.append(dict(task_id=bead.id, assignee=agent, state="assigned"))
         if actions:

@@ -1,0 +1,97 @@
+# Decision: QA task.close decision diagram
+
+**Status:** Draft  
+**Version:** 0.1.0  
+**Created:** 2026-12-07  
+**Last Updated:** 2026-12-07  
+**Owner:** Rand Lee  
+**Decision Date:** 2026-12-07  
+
+---
+
+## ADR-HXB-0006: QA task.close decision diagram
+
+**Status:** Draft  
+
+### Context
+How can ADR-HXB-0006 show the QA task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/qa-close.yaml`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `render.sh` produces from that YAML.
+
+Use `plugins/hexide-bd/diagrams/qa-close.yaml` as the single source for the QA task.close diagram. From that source, `render.sh` regenerates the following embedded Mermaid in the Decision of ADR-HXB-0006. The embedded diagram and the renderer’s Mermaid output must match byte for byte.
+
+### Decision
+
+```mermaid
+flowchart TD
+  start["task.close (qa)"]
+  start --> request
+  request["stdin deserializes to a typed close request?"]
+  bead["read the bead"]
+  phase["bead belongs to this phase?"]
+  route["this phase's QA bead?"]
+  outcome["task_op.outcome?"]
+  closed["bead closed? (only the assignee is rejected)"]
+  findings["profile verify_qa_findings passes?"]
+  inbox["caller's inbox clear?"]
+  claim["caller still holds the claim (in_progress or hooked, assignee = caller)?"]
+  accept["handled<br/>task.close + cron.trigger"]
+  accept_give_back["handled<br/>task.close + cron.trigger"]
+  not_applicable["not-applicable"]
+  refused_claimed["refused: BEAD_STILL_CLAIMED"]
+  refused_findings["refused: FINDINGS_NOT_POURED"]
+  refused_inbox["refused: INBOX_NOT_CLEAR"]
+  refused_not_closed["refused: BEAD_NOT_CLOSED"]
+  refused_read["refused: CACHE_UNAVAILABLE"]
+  refused_request["refused: REQUEST_INVALID"]
+  request -->|"no"| refused_request
+  request -->|"yes"| bead
+  bead -->|"not a bead in this repo's DB"| not_applicable
+  bead -->|"read fails"| refused_read
+  bead -->|"bead"| phase
+  phase -->|"not this phase's bead"| not_applicable
+  phase -->|"this phase"| route
+  route -->|"stage:dev or stage:fix"| not_applicable
+  route -->|"stage:qa"| outcome
+  outcome -->|"completed"| findings
+  outcome -->|"refused"| claim
+  outcome -->|"cancelled"| claim
+  closed -->|"open, caller is assignee"| refused_not_closed
+  closed -->|"in_progress, caller is assignee"| refused_not_closed
+  closed -->|"hooked, caller is assignee"| refused_not_closed
+  closed -->|"closed, or caller is not assignee"| inbox
+  findings -->|"findings not poured as children of this wave's QA bead"| refused_findings
+  findings -->|"findings poured as children of this wave's QA bead"| closed
+  findings -->|"no findings"| closed
+  inbox -->|"read fails"| refused_read
+  inbox -->|"unread"| refused_inbox
+  inbox -->|"pending ack"| refused_inbox
+  inbox -->|"clear"| accept
+  claim -->|"yes, in_progress"| refused_claimed
+  claim -->|"yes, hooked"| refused_claimed
+  claim -->|"no"| accept_give_back
+  style accept fill:#dcfae6,stroke:#067647
+  style accept_give_back fill:#dcfae6,stroke:#067647
+  style not_applicable fill:#eaecf0,stroke:#475467
+  style refused_claimed fill:#fde2e1,stroke:#b42318
+  style refused_findings fill:#fde2e1,stroke:#b42318
+  style refused_inbox fill:#fde2e1,stroke:#b42318
+  style refused_not_closed fill:#fde2e1,stroke:#b42318
+  style refused_read fill:#fde2e1,stroke:#b42318
+  style refused_request fill:#fde2e1,stroke:#b42318
+```
+
+### Rationale
+Rendering the diagram from the YAML avoids keeping a second copy up to date by hand.
+
+### Consequences
+**Positive:**
+- CI detects any difference between the generated and embedded Mermaid.
+
+**Negative:**
+- CI must obtain the renderer’s Mermaid output to perform the comparison.
+
+### Alternatives Considered
+#### Alternative 1: Compare the diagrams visually
+**Description:**
+Check whether the embedded and generated diagrams look the same.
+**Why Rejected:**
+Two diagrams can look the same while their Mermaid differs by a byte.

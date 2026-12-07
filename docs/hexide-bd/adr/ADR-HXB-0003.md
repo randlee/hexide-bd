@@ -17,11 +17,10 @@
 
 How can `ADR-HXB-0003` carry the `task.start` decision without introducing a second source for the diagram? The single source must be `plugins/hexide-bd/diagrams/task-start.yaml` in its version after `hxd-ajm.50`. CI must verify byte-for-byte equality between the Mermaid embedded in the ADR and the Mermaid in `plugins/hexide-bd/diagrams/task-start.md`.
 
-### Decision
-
 Record the `task.start` hook in its own `raptor`-template ADR, `ADR-HXB-0003`. From `plugins/hexide-bd/diagrams/task-start.yaml`, `render.sh` generates the diagram in `plugins/hexide-bd/diagrams/task-start.md` and regenerates the same Mermaid embedded here as the Decision.
 
-<!-- BEGIN GENERATED MERMAID -->
+### Decision
+
 ```mermaid
 flowchart TD
   start["task.start, hexide-bd hook"]
@@ -55,7 +54,6 @@ flowchart TD
   style warn_read fill:#dcfae6,stroke:#067647
   style warn_request fill:#dcfae6,stroke:#067647
 ```
-<!-- END GENERATED MERMAID -->
 
 ### Rationale
 

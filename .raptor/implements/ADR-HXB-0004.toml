@@ -1,31 +1,21 @@
-# Named-function pointers; format copied from atm-bd 4c7594f.
+# Whole-file pointers: the gate judges every line of the entry match and this hook against its diagram.
 
 [[pointers]]
 record = "ADR-HXB-0004"
 path_glob = "plugins/hexide-bd/task_close_hook_impl.py"
 language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"verify_dev_evidence\")) @impl"
+query = "(module) @impl"
 capture = "impl"
 expect = "exactly_one"
 kind = "implementation"
-verified_record_hash = "91108572dc1198950ba28a1d665bd471be30cc8be7efa4147d58d1461ec1a64c"
+verified_record_hash = "3f8cb68a62e3643e3d483d256abcfc62c98847a29bb7d98f14a898854e78c19e"
 
 [[pointers]]
 record = "ADR-HXB-0004"
-path_glob = "plugins/hexide-bd/task_close_hook_impl.py"
+path_glob = "plugins/hexide-bd/dev_fix_task_close.py"
 language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"handle\")) @impl"
+query = "(module) @impl"
 capture = "impl"
 expect = "exactly_one"
 kind = "implementation"
-verified_record_hash = "91108572dc1198950ba28a1d665bd471be30cc8be7efa4147d58d1461ec1a64c"
-
-[[pointers]]
-record = "ADR-HXB-0004"
-path_glob = "plugins/hexide-bd/task_close_hook_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"run\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "91108572dc1198950ba28a1d665bd471be30cc8be7efa4147d58d1461ec1a64c"
+verified_record_hash = "3f8cb68a62e3643e3d483d256abcfc62c98847a29bb7d98f14a898854e78c19e"
