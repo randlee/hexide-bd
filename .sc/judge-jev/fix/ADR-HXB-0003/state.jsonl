@@ -1,4 +1,0 @@
-{"step": "draft-shell", "source_task": "hxd-ajm.8.5", "diagram": "task-start", "waiting_for": "post-.50 Mermaid"}
-{"step": "post-50-base", "commit": "4b5f965", "note": "No accepted record yet; embed final generated Mermaid before measuring."}
-{"step": "selected", "candidate": 3, "lowest": 0.96, "waiting_for": ["tenets-confirmation", "corrected-.50-head"]}
-{"step": "accepted", "candidate": 3, "sha256": "02ab7702f9e75d97c57decd23d07a627b0e3f21a8daaf0bb28422d9d464e2522", "lowest": 0.96, "post50": "6353487"}
