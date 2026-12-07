@@ -13,7 +13,7 @@ inputs:
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [dev-fix, qa, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "bead assignee = caller?, from the bead read"}
-  plugin: {values: [ok, refuses], read: "profile verify_dev_evidence(req, bead, cwd); it decodes any evidence it needs (Rand 5 Dec)"}
+  plugin: {values: [ok, refuses], read: "profile verify_dev_evidence(req, envelope, cwd): exactly one of the close template vars fixed | not_reproducible (Rand 7 Dec)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts (Rand 5 Dec)"}
 
 baseline: {request: completed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}

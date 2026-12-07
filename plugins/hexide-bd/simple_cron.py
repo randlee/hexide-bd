@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 from atm_bd_types import Refusal, Status
@@ -41,8 +42,17 @@ def run(envelope, cache_factory=Cache.for_phase, read=command):
             for name in (m.get("name"), m.get("alias"))
             if name
         }
+        profile = tomllib.loads(
+            (Path(__file__).parent / "assets/profile.toml").read_text()
+        )
         by_id = {b.id: b for b in beads}
-        parents = {b.parent_id for b in beads if b.parent_id in by_id}
+        parents = {
+            b.parent_id
+            for b in beads
+            if b.parent_id in by_id
+            and by_id[b.parent_id].issue_type in profile["close_types"]
+            and not by_id[b.parent_id].assignee
+        }
         closed = {b.id for b in beads if b.status == Status.CLOSED}
         attempted = set()
         while True:
