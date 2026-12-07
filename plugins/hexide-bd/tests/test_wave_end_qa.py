@@ -127,3 +127,54 @@ def test_nonfinding_related_beads_do_not_hold_or_enter_roster():
     assert filing_reviewers(beads, 2, lambda bid, data: data[bid]["metadata"]) == [
         "hexide-bd-reviewer"
     ]
+
+
+def test_quality_assignment_files_findings_and_supplies_hook_report(tmp_path):
+    import json
+    import shutil
+    import subprocess
+    import xml.etree.ElementTree as ET
+
+    composer = shutil.which("sc-compose")
+    if composer is None:
+        pytest.skip("sc-compose is required")
+    variables = tmp_path / "vars.json"
+    variables.write_text(
+        json.dumps(
+            {
+                "task_id": "qa-1",
+                "worktree_path": "/wave",
+                "base_commit": "base",
+                "frozen_commit": "sha",
+                "branch": "wave/1",
+                "report_bead": "qa-1",
+                "reviewers": [],
+                "phase_lead": "lead",
+            }
+        )
+    )
+    output = subprocess.run(
+        [
+            composer,
+            "render",
+            "--strict",
+            "--file",
+            str(ROOT / "references/quality-wave-review-assignment.xml.j2"),
+            "--var-file",
+            str(variables),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    task = ET.fromstring(output)
+    filing = task.findtext("steps/step[@id='c']")
+    close = task.findtext("steps/step[@id='d']")
+    assert "bd create" in filing and "--parent qa-1 -l stage:finding" in filing
+    assert "finding-bead.json.j2" not in filing
+    assert '"reviewer"' in filing and '"finding_ref"' in filing
+    assert "fixed <sha>" in filing and "declined: <reason>" in filing
+    assert '"findings":[{"id":' in close and '"findings":[]' in close
+    triage = (ROOT / "references/architect-triage-assignment.xml.j2").read_text()
+    assert "bd dep add <fix> <finding> -t related" in triage
+    assert "bd dep add <sprint> <fix>" in triage

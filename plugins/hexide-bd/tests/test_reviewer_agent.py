@@ -74,6 +74,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
         "worktree_path": "/wave",
         "base_commit": "base",
         "frozen_commit": "pinned",
+        "branch": "wave/1",
         "phase_lead": "lead",
         "mode": "aggressive",
         "reduce": ["core:20"],
@@ -104,7 +105,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
     inputs = json.loads(task.findtext("inputs"))
     assert task.findtext("agent") == "agents/hexide-bd-reviewer.md"
     assert task.find("launcher").get("model") == "sonnet"
-    assert inputs["revision"] == "pinned" and inputs["base_commit"] == "base"
+    assert inputs["revision"] == "origin/wave/1" and inputs["base_commit"] == "base"
     assert "layer_record" not in inputs
     assert inputs["scope"] == ["crates/core"] and inputs["consumers"] == ["/consumer"]
     assert inputs["budgets"] is None and inputs["builds_allowed"] is False
