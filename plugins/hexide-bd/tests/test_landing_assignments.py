@@ -13,7 +13,12 @@ ROOT = Path(__file__).parents[1]
 
 @pytest.mark.parametrize(
     "name",
-    ["land-assignment", "post-mortem-assignment", "architect-final-review-assignment"],
+    [
+        "land-assignment",
+        "post-mortem-assignment",
+        "architect-final-review-assignment",
+        "architect-post-mortem-assignment",
+    ],
 )
 def test_phase_landing_prompts_render(name, tmp_path):
     if not shutil.which("sc-compose"):
@@ -28,6 +33,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
         "frozen_commit": "frozen",
         "branch": "wave/1",
         "report_bead": "qa-1",
+        "hexide_bd_repo": "/src/hexide-bd",
     }
     varfile = tmp_path / "vars.json"
     varfile.write_text(json.dumps(values))
@@ -52,10 +58,18 @@ def test_phase_landing_prompts_render(name, tmp_path):
         assert "gh stack merge" in steps and "gh pr create --base" in steps
         assert "gh pr merge" in steps and "--match-head-commit" in steps
         assert "atm-bd stop --phase" in steps
+        assert "hexide-report-render.sh hexide-wave-<n>-report.html" in steps
+        assert "gh pr create --base develop" in steps and "pr_url=" in steps
     elif name == "post-mortem-assignment":
         assert "quality-mgr" in steps and "fast agents" in steps
         assert "every phase finding" in steps and "fix SHA" in steps
         assert "rejection reason" in steps and "unresolved" in steps
+    elif name == "architect-post-mortem-assignment":
+        for section in ("went_sideways", "helped", "real_issues", "recommendations"):
+            assert f"`{section}`" in steps
+        assert "/src/hexide-bd" in steps and "background explore agents" in steps
+        assert "index.html" in steps and "gh pr create --base develop" in steps
+        assert steps.index("atm task close") < steps.index("bd close")
     else:
         assert (
             "architect final review" in steps
