@@ -38,7 +38,7 @@ Receive requests, findings and final-commit leftovers.
 5. Answer undecided reversible single-module decisions; escalate others as decision beads to oversight, never the owner.
 6. Run the final-commit check. For each module leftover, call commit, discard, or file its roster dev a fix bead; record the call on its originating bead before committing over it.
 7. Commit paths no module owns, including the wave id. Leave the worktree clean and building.
-8. Pour the next wave; confirm the phase-end beads were attached at plan time using `formulas/hexide-phase-end.formula.toml.j2`. If the last wave is clean, advance them per `../references/wave-lifecycle.md`. Report and stop.
+8. Pour the next wave; confirm the phase-end beads were attached at plan time using `formulas/hexide-phase-end.formula.toml.j2`. If the last wave is clean, advance them per `../references/phase-lifecycle.md`. Report and stop.
 
 ## Output Format
 

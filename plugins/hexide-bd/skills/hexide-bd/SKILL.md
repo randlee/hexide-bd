@@ -48,7 +48,7 @@ Architects restart each wave, reading only files and beads.
 
 ## Wave Lifecycle
 
-Bead briefs, dispatch and landing: `../../references/wave-lifecycle.md`; phase start/end: `../hexide-bd-planning/references/start-and-transition.md`; release status: `../../references/scripts-needed.md`.
+Bead briefs: `../../references/dev-bead.md`; phase steps and landing: `../../references/phase-lifecycle.md`; phase start/end: `../hexide-bd-planning/references/start-and-transition.md`; release status: `../../references/scripts-needed.md`.
 
 1. **Plan.** Prepare single-module dev briefs (`../../references/dev-bead.md`), within/between-module edges, a Hexide report bead and QA beads blocked by dev beads; modules may have several ordered beads.
 2. **Wave start.** Pour with sc-compose via `atm_bd.compose("pour", ...)` from `.beads/formulas/`, including `branch = scratch/phase-<x>-<wave>` and `worktree`; Pour during the current wave (Q25). At freeze, cut and dispatch wave N+1 from the frozen head. "Yes, there should be a single coordinated final merge forward at freeze of wave-n to wave n+1. Hexide bd in general should encourage keeping all devs working, multiple merge forward can occur, but final must occur on freeze. Waves should be /sc-gh-stacked (on github) or stacked equivalently if not." (Rand) Freeze does not wait on CI; red wave-N CI becomes a wave-N+1 bead. At start the lead uses `/sc-git-worktree` to create a `/sc-gh-stack` layer on the pushed stack top, sets `base_commit`, and pushes the wave branch before dispatch. Open and link its PR after dev. Create worktrees in touched repositories; parallel worktrees follow `../../references/parallel-work.md` rule 9.
@@ -59,7 +59,7 @@ At plan time preview `atm_bd.compose("attach", ...)` with `hexide-wave-end.formu
 6. **Architect.** "hexide-bd phase-lead must alert the hexide-bd-architect when limit is hit" (Rand; limit: the crate's `sc-lint.toml` budget). After reviews, triage every finding per ADR-HXB-0001 and `../../agents/hexide-bd-architect.md`; rule on requests and answer/escalate decision beads (`../../references/decisions.md`). Carry the phase-wide removal table from `../../references/removal-accounting.md.j2` across waves and include it in the phase-end report; retain landed/kept/obsolete/pending dispositions and their evidence.
 7. **Next wave.** "devs keep working, critical review catches up w/ them. having dev sitting around while review and triage is a big waste of time." (Rand) Wave N+1 is dispatched at N's freeze (step 2); N's triage only adds fix beads to it. Next wave gets a fresh architect.
 
-Declare **mvp-done** when QA fixes are verified; run Hexide and `hexide-bd-simplify` loops with QA spot checks and end-to-end tests. Then follow phase landing in `../../references/wave-lifecycle.md`.
+Declare **mvp-done** when QA fixes are verified; run Hexide and `hexide-bd-simplify` loops with QA spot checks and end-to-end tests. Then follow phase landing in `../../references/phase-lifecycle.md`.
 
 ## Reports
 
@@ -99,5 +99,3 @@ At wave end, send lead the JSON in `../../agents/hexide-bd-architect.md`.
 - No per-task QA or separate sanity agent: bead-ID commit and close-hook checks evidence bead closure.
 - State lives in beads; no file tracks state.
 - No owner questions during waves. Decisions are beads.
-
-Implementation status/manual fallbacks: `../../references/scripts-needed.md`.

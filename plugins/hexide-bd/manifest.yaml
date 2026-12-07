@@ -48,7 +48,6 @@ artifacts:
     - references/qa-and-review.md
     - references/requests.md
     - references/scripts-needed.md
-    - references/wave-lifecycle.md
   agents:
     - agents/registry.yaml
     - agents/hexide-bd-architect.md
