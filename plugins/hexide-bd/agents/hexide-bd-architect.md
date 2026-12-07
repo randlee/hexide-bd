@@ -56,7 +56,7 @@ Send the lead an end-of-wave status message containing fenced JSON:
     "requests": {"approved": 0, "answered": 0, "refused": 0},
     "leftovers": [{"bead": "<id>", "path": "...", "call": "commit | discard | fix", "fix_bead": "<id or null>"}],
     "decisions": {"answered": ["<id>"], "escalated": ["<id>"]},
-    "next_wave": {"wave": 2, "dev_beads": 0, "qa_beads": 0},
+    "next_wave": {"wave": 2, "fix_beads_added": 0},
     "mvp_done": false
   },
   "error": null
