@@ -1,0 +1,11 @@
+languages = ["rust"]
+
+[roles]
+lead = "roles/lead.md"
+phase-lead = "roles/lead.md"
+dev = "roles/dev.md"
+qa = "roles/qa.md"
+architect = "roles/architect.md"
+planner = "roles/planner.md"
+reviewer = "roles/reviewer.md"
+simplify = "roles/simplify.md"

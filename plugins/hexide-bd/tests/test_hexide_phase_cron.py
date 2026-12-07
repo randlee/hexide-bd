@@ -1062,7 +1062,7 @@ def test_assignment_template_map_and_render(stage, tmp_path):
         pytest.skip("sc-compose is required to render assignment templates")
     references = SCRIPT.parent / "references"
     template = Path(cron.template_map()[stage])
-    assert template == references / f"{stage}-assignment.xml.j2"
+    assert template.resolve() == (references / f"{stage}-assignment.xml.j2").resolve()
     vars_file = tmp_path / "vars.json"
     vars_file.write_text(
         json.dumps({"reviewers": ["req-qa", "arch-qa"], "report_bead": "findings"})
@@ -1356,7 +1356,7 @@ def test_ready_review_work_assigns_pour_reviewer_through_the_copied_template(
     ]
     [action] = reply["atm-action"]
     template = SCRIPT.parent / "references" / f"{stage}-assignment.xml.j2"
-    assert Path(cron.template_map()[stage]) == template
+    assert Path(cron.template_map()[stage]).resolve() == template.resolve()
     assert action["command"] == "task.assign" and action["as"] == "lead"
     request = action["request"]
     assert request["task_id"] == bead_id

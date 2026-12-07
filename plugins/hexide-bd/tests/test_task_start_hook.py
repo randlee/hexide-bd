@@ -139,3 +139,37 @@ def test_malformed_request_without_caller_warns_stderr(tmp_path, capsys):
     result = json.loads(hook.run("{", tmp_path))
     assert result["result"] == "pass-through"
     assert "REQUEST_INVALID:" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "owner, target, warn",
+    [("dev", "dev", False), ("other", "dev", True), (None, "dev", True)],
+)
+def test_assign_compares_bead_owner_to_target_not_caller(tmp_path, owner, target, warn):
+    phase = tmp_path / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    phase.write_text('phase = "bo"\n')
+    payload = request()
+    payload["hook"] = "task.assign"
+    payload["caller"]["identity"] = "lead"
+    payload["request"]["caller_identity"] = "lead"
+    payload["request"]["to"] = {"agent": target, "team": "t"}
+    bead = {
+        "id": "bo-3",
+        "labels": ["stage:dev"],
+        "metadata": {"phase": "bo"},
+        "assignee": owner,
+    }
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(args)
+        result = json.dumps([bead]) if args[:2] == ("bd", "show") else ""
+        return subprocess.CompletedProcess(args, 0, result, "")
+
+    result = json.loads(
+        hook.run(json.dumps(payload), tmp_path, runner, hook.types.Hook.TASK_ASSIGN)
+    )
+    assert result["result"] == "pass-through"
+    assert bool([call for call in calls if call[:2] == ("atm", "send")]) is warn
+    assert all(call[:2] in (("bd", "show"), ("atm", "send")) for call in calls)

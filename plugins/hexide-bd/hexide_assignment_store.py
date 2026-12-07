@@ -26,6 +26,14 @@ class CacheStore:
         self.cache = cache
         self.phase = phase
         self.cache_error = import_module("bd_cache_rs").CacheError
+        self.errors = (
+            self.cache_error,
+            KeyError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+        )
 
     def _view(self, bead_id: str):
         return self.cache.get(bead_id)["row"]
@@ -85,14 +93,7 @@ class CacheStore:
         try:
             self.cache.refresh(bead_ids, 20)
             return None
-        except (
-            self.cache_error,
-            KeyError,
-            TypeError,
-            ValueError,
-            OSError,
-            RuntimeError,
-        ) as exc:
+        except self.errors as exc:
             return _refusal(exc, self.phase)
 
     def show(self, bead_id: str | None):
@@ -106,14 +107,7 @@ class CacheStore:
                 view = self._view(bead_id)
             views = self._views(self.phase)
             return self._convert(view, self._blocks_index(views))
-        except (
-            self.cache_error,
-            KeyError,
-            TypeError,
-            ValueError,
-            OSError,
-            RuntimeError,
-        ) as exc:
+        except self.errors as exc:
             return _refusal(exc, self.phase, bead_id)
 
     def update(self, patch, actor: str):
@@ -132,12 +126,5 @@ class CacheStore:
                 actor,
             )
             return None
-        except (
-            self.cache_error,
-            KeyError,
-            TypeError,
-            ValueError,
-            OSError,
-            RuntimeError,
-        ) as exc:
+        except self.errors as exc:
             return _refusal(exc, self.phase, patch.bead_id)

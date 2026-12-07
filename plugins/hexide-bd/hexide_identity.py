@@ -1,5 +1,3 @@
-"""Bind ATM child commands to the identity carried by the hook request."""
-
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
