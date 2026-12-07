@@ -33,7 +33,7 @@ Complete one dev bead in one module while other agents work in other modules of 
 2. Read named records and existing module code; if records are on a records stack branch, use `git show <records-branch>:<path>`. Copy existing working repository code for a task; change only what the bead changes.
 3. Perform tasks in order; edit only module paths.
 4. Use bead signatures; add only stated public items. If unbuildable as written, make the smallest compiling change; record under `brief_problems`.
-5. For missing lower-module functionality: send the lead the signature, reason and blocked task and file a request bead for that module in the wave with those fields. Never edit or work around the lower module. Finish independent work. If partial, report unfinished tasks to lead; leave bead and ATM task open.
+5. For missing lower-module functionality: file a request bead for that module in the wave with those fields. Never edit or work around the lower module. Finish independent work. If partial, leave bead and ATM task open.
 6. If build fails solely because another module is mid-edit, wait and retry. Never fix another module.
 7. In a fresh worktree, run the repo’s setup before tests. Use `python3`, not `python`. Run bead commands; all must pass.
 8. Commit only module paths in one commit: first line `<bead id>: <bead title>`, trailer `Bead: <bead id>`.

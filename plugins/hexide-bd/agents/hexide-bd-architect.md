@@ -43,25 +43,7 @@ Receive requests, findings and final-commit leftovers.
 
 ## Output Format
 
-Send the lead an end-of-wave status message containing fenced JSON:
-
-```json
-{
-  "success": true,
-  "data": {
-    "phase": "<x>",
-    "wave": 1,
-    "final_commit": "<commit id>",
-    "worktree_clean": true,
-    "requests": {"approved": 0, "answered": 0, "refused": 0},
-    "leftovers": [{"bead": "<id>", "path": "...", "call": "commit | discard | fix", "fix_bead": "<id or null>"}],
-    "decisions": {"answered": ["<id>"], "escalated": ["<id>"]},
-    "next_wave": {"wave": 2, "fix_beads_added": 0},
-    "mvp_done": false
-  },
-  "error": null
-}
-```
+Close the task with the assignment's fenced `atm task close … --template references/report-close.md.j2 --vars` command.
 
 ## Error Handling
 
