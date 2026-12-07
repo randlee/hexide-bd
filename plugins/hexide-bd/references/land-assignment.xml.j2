@@ -6,6 +6,8 @@ format: xml
 required_variables:
   - task_id
   - worktree_path
+defaults:
+  assigned_by: ""
 ---
 <atm-task id="{{ task_id }}" mode="hexide-bd-land">
   <worktree><![CDATA[{{ worktree_path | string | cdata_escape }}]]></worktree>

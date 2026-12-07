@@ -8,6 +8,8 @@ required_variables:
   - phase
   - phase_lead
   - integration_branch
+defaults:
+  assigned_by: ""
 ---
 <atm-task id="{{ task_id }}" mode="post-mortem">
   <phase><![CDATA[{{ phase | string | cdata_escape }}]]></phase>

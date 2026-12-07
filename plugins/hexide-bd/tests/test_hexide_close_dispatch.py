@@ -205,7 +205,8 @@ def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_p
 
 
 @pytest.mark.parametrize(
-    "name", [SCRIPT.name, "dev_fix_task_close.py", "qa_task_close.py"]
+    "name",
+    [SCRIPT.name, "dev_fix_task_close.py", "qa_task_close.py", "simple_cron.py"],
 )
 def test_hook_line_budget_and_import_surface(name):
     source = (SCRIPT.parent / name).read_text()

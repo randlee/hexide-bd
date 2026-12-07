@@ -34,11 +34,14 @@ labels = ["stage:review", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
-prompt = "{{ prompt_dir }}/hexide_wave_review_{{ loop.index }}.xml"
+template = "references/review-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
+phase_lead = "{{ phase_lead }}"
 report = "wave-{{ wave }}/hexide_wave_review_{{ loop.index }}.json"
 mode = "{{ mode }}"
 {% if scope %}reduce = ["{{ scope }}"]
 scope = ["{{ scope }}"]
+{% else %}reduce = [{% for target in targets %}"{{ target }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 {% endif %}
 base_commit = "{{ base_commit }}"
 frozen_commit = "{{ frozen_commit | default('') }}"
@@ -57,7 +60,10 @@ labels = ["stage:qa", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
-prompt = "{{ prompt_dir }}/quality_wave_review.xml"
+template = "references/quality-wave-review-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
+phase_lead = "{{ phase_lead }}"
+reviewers = []
 report = "wave-{{ wave }}/quality_wave_review.json"
 wave_end_role = "quality-wave-review"
 wave = "{{ wave }}"
@@ -79,7 +85,9 @@ needs = [{% for target in scopes %}"hexide_wave_review_{{ loop.index }}", {% end
 [steps.metadata]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
-prompt = "{{ prompt_dir }}/hexide_wave_triage.xml"
+template = "references/architect-triage-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
+phase_lead = "{{ phase_lead }}"
 report = "wave-{{ wave }}/architect.json"
 report_requires = ["triage", "overages", "limit_changes", "summary"]
 wave_end_role = "triage"
@@ -100,6 +108,7 @@ needs = ["hexide_wave_triage"]
 [steps.metadata]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
-prompt = "{{ prompt_dir }}/hexide_wave_report.xml"
+template = "references/land-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
 wave = "{{ wave }}"
 report_pr = [{% for target in scopes %}"wave-{{ wave }}/hexide_wave_review_{{ loop.index }}.json", {% endfor %}"wave-{{ wave }}/quality_wave_review.json", "wave-{{ wave }}/architect.json", "hexide-wave-{{ wave }}-report.html"]
