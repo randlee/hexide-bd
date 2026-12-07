@@ -1,7 +1,7 @@
 """Compile every prompt, skill and agent against the templates and hooks.
 
 Each fenced `atm task assign|open|close` command must name a .j2 template that
-`atm compose` (atm's own sc-compose render) accepts with the command's --vars. A
+`sc-compose validate --check-render --strict` accepts with the command's --vars. A
 close whose template a hook reads must pass that hook's check. Free-text
 messages (`--stdin`, an unfenced command with arguments) fail.
 """
@@ -45,9 +45,21 @@ def commands():
                 )
 
 
-def compose(template, values):
-    cmd = ["atm", "compose", "--template", str(template), "--vars", "-", "--json"]
-    return subprocess.run(cmd, input=json.dumps(values), capture_output=True, text=True)
+def compose(template, values, tmp_path):
+    var_file = tmp_path / "vars.json"
+    var_file.write_text(json.dumps(values))
+    cmd = [
+        "sc-compose",
+        "validate",
+        "--file",
+        str(template),
+        "--var-file",
+        str(var_file),
+    ]
+    out = subprocess.run(
+        cmd + ["--check-render", "--strict", "--json"], capture_output=True, text=True
+    )
+    return json.loads(out.stdout)
 
 
 def parse(command):
@@ -93,10 +105,11 @@ def test_every_source_is_scanned():
 
 
 @pytest.mark.parametrize("path,command", commands())
-def test_fenced_command_compiles(path, command):
+def test_fenced_command_compiles(path, command, tmp_path):
     template, values = parse(command)
-    result = compose(template, values)
-    assert result.returncode == 0, f"{path.name}: {result.stderr}"
+    result = compose(template, values, tmp_path)
+    codes = [d["code"] for d in result["diagnostics"] if d["severity"] == "error"]
+    assert result["payload"].get("valid"), f"{path.name}: {template.name} {codes}"
     check = HOOK_READS.get(template.name)
     if check:
         assert check(values) is None, f"{path.name}: hook refuses {values}"

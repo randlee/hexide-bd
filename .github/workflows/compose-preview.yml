@@ -21,7 +21,6 @@ jobs:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
       - run: cargo install sc-compose --version 1.9.0 --locked
-      - run: cargo install agent-team-mail --version 1.7.2 --locked
       - run: sc-compose --version
       - run: uv run --no-project --with pytest --with ./.ci-atm-bd/crates/atm-bd-types python -c "from atm_bd import compose, relations"
       - run: uv run --no-project --with pytest --with pyyaml --with ./.ci-atm-bd/crates/atm-bd-types pytest plugins/hexide-bd/tests/test_wave_end_formula.py plugins/hexide-bd/tests/test_removal_accounting.py tests/test_diagram_adrs.py plugins/hexide-bd/tests/test_alignment.py -q
