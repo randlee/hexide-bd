@@ -11,7 +11,8 @@ assignee = "{{ phase_lead }}"
 labels = ["stage:land", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/land_stack.xml"
+template = "references/land-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
 
 [[steps]]
 id = "create_pr"
@@ -21,7 +22,8 @@ labels = ["stage:land", "phase-{{ phase }}"]
 needs = ["land_stack"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/create_pr.xml"
+template = "references/land-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
 base = "{{ base | default('develop') }}"
 
 [[steps]]
@@ -32,7 +34,13 @@ labels = ["stage:qa", "phase-{{ phase }}"]
 needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/phase_review.xml"
+template = "references/quality-wave-review-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
+base_commit = "{{ base_commit | default('') }}"
+branch = "{{ integration_branch | default('') }}"
+report_bead = "{{ report_bead | default('') }}"
+reviewers = []
+phase_lead = "{{ phase_lead }}"
 
 [[steps]]
 id = "post_mortem"
@@ -42,7 +50,9 @@ labels = ["stage:qa", "phase-{{ phase }}"]
 needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/post_mortem.xml"
+template = "references/post-mortem-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+integration_branch = "{{ integration_branch | default('') }}"
 
 [[steps]]
 id = "architect_final_review"
@@ -52,7 +62,12 @@ labels = ["stage:review", "phase-{{ phase }}"]
 needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/architect_final_review.xml"
+template = "references/architect-final-review-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
+base_commit = "{{ base_commit | default('') }}"
+branch = "{{ integration_branch | default('') }}"
+report_bead = "{{ report_bead | default('') }}"
+phase_lead = "{{ phase_lead }}"
 
 [[steps]]
 id = "fixes_re_review"
@@ -62,7 +77,13 @@ labels = ["stage:qa", "phase-{{ phase }}"]
 needs = ["phase_review", "post_mortem", "architect_final_review"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/fixes_re_review.xml"
+template = "references/quality-wave-review-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
+base_commit = "{{ base_commit | default('') }}"
+branch = "{{ integration_branch | default('') }}"
+report_bead = "{{ report_bead | default('') }}"
+reviewers = []
+phase_lead = "{{ phase_lead }}"
 
 [[steps]]
 id = "hexide_post_mortem"
@@ -72,7 +93,9 @@ labels = ["stage:review", "phase-{{ phase }}"]
 needs = ["phase_review", "post_mortem", "architect_final_review"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/hexide_post_mortem.xml"
+template = "references/architect-post-mortem-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+hexide_bd_repo = "{{ hexide_bd_repo | default('') }}"
 report = "post-mortem.json"
 report_requires = ["post_mortem", "summary"]
 report_files = [{% for m in range(1, waves | int + 1) %}"wave-{{ m }}/architect.json"{% if not loop.last %}, {% endif %}{% endfor %}]
@@ -86,7 +109,8 @@ labels = ["stage:land", "phase-{{ phase }}"]
 needs = ["fixes_re_review", "hexide_post_mortem"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/complete_pr.xml"
+template = "references/land-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"
 base = "{{ base | default('develop') }}"
 
 [[steps]]
@@ -97,4 +121,5 @@ labels = ["stage:land", "phase-{{ phase }}"]
 needs = ["complete_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
-prompt = "{{ prompt_dir }}/stop_phase.xml"
+template = "references/land-assignment.xml.j2"
+worktree_path = "{{ worktree | default('') }}"

@@ -4,6 +4,7 @@ adr: ADR-HXB-0005
 #   "Change cap: 2x max open (review with an-lead). (dev max open=1, qa/sanity 3). 2x is 2 & 6"
 #   "The number 2 and 6 come from atm roster"
 #   "Empty parents must not be blocked to close." / "Do not close if it has blockers"
+#   "When cron assigns task? Yes, use template." (Rand 7 Dec; assigned_by audit var, empty for agent/manual)
 #   "Why would read fail? Any chance this will spam lead every 30 seconds" -> cron sends no report.
 hook: cron (one tick)
 records: [ADR-HXB-0001]
@@ -51,7 +52,7 @@ decisions:
     page: {title: "Under 2x max open?", sub: "max open read from atm"}
     edges:
       - {id: load.cap, when: "at cap", given: {load: at-cap}, to: done}
-      - {id: load.under, when: "under", baseline: true, to: assign, rule: [2, "an assignable bead (cron page: open, blockers closed, no open ATM task)", "assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1)"]}
+      - {id: load.under, when: "under", baseline: true, to: assign, rule: [2, "an assignable bead (cron page: open, blockers closed, no open ATM task)", "assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1), with its poured template (metadata template) and vars assigned_by = hexide-bd-lite.cron. \"When cron assigns task? Yes, use template.\""]}
 
 outcomes:
   close: {result: action, page: "Close parent", actions: [bd.close]}

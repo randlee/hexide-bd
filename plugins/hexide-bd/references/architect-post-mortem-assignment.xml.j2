@@ -8,6 +8,8 @@ required_variables:
   - phase
   - phase_lead
   - hexide_bd_repo
+defaults:
+  assigned_by: ""
 ---
 <atm-task id="{{ task_id }}" mode="hexide-post-mortem">
   <reports><![CDATA[<repo>-worktrees/hexide-report/phase-{{ phase | string | cdata_escape }}/<report_dir>/phase-{{ phase | string | cdata_escape }}/ (skills/hexide-bd/SKILL.md, Reports)]]></reports>

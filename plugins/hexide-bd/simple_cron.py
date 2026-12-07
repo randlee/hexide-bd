@@ -13,6 +13,10 @@ if __package__:
 else:
     from hexide_cron_cache import Cache
 
+ROOT = Path(__file__).parent / "assets"
+AUDIT = "hexide-bd-lite.cron"
+OPEN = ("assigned", "active")
+
 
 def command(*args):
     result = subprocess.run(args, capture_output=True, text=True, timeout=2.5)
@@ -25,62 +29,46 @@ def run(envelope, cache_factory=Cache.for_phase, read=command):
     cache = None
     try:
         cache = cache_factory(envelope["phase"])
-        if isinstance(cache, Refusal):
-            return {"result": "pass-through"}
-        beads = cache.list()
+        beads = cache if isinstance(cache, Refusal) else cache.list()
         if isinstance(beads, Refusal):
             return {"result": "pass-through"}
         team = envelope["team"]
         tasks = read("atm", "task", "list", "--all", "--team", team, "--json")
         members = read("atm", "members", "--team", team, "--json")["members"]
-        open_tasks = [
-            t for t in tasks if t.get("state", "").lower() in ("assigned", "active")
-        ]
+        open_tasks = [t for t in tasks if t.get("state", "").lower() in OPEN]
         caps = {
             name: 2 * m.get("extra", {}).get("max_tasks", 1)
             for m in members
             for name in (m.get("name"), m.get("alias"))
             if name
         }
-        profile = tomllib.loads(
-            (Path(__file__).parent / "assets/profile.toml").read_text()
-        )
+        types = tomllib.loads((ROOT / "profile.toml").read_text())["close_types"]
         by_id = {b.id: b for b in beads}
-        parents = {
-            b.parent_id
-            for b in beads
-            if b.parent_id in by_id
-            and by_id[b.parent_id].issue_type in profile["close_types"]
-            and not by_id[b.parent_id].assignee
-        }
+        owners = [p for b in beads if (p := by_id.get(b.parent_id))]
+        parents = {p.id for p in owners if p.issue_type in types and not p.assignee}
         closed = {b.id for b in beads if b.status == Status.CLOSED}
         attempted = set()
-        while True:
-            ready = [
-                b
-                for b in beads
-                if b.id in parents
-                and b.id not in closed | attempted
-                and all(c.id in closed for c in beads if c.parent_id == b.id)
-                and all(blocker in closed for blocker in b.open_blockers)
-            ]
-            if not ready:
-                break
+        while ready := [
+            b
+            for b in beads
+            if b.id in parents
+            and b.id not in closed | attempted
+            and all(c.id in closed for c in beads if c.parent_id == b.id)
+            and all(blocker in closed for blocker in b.open_blockers)
+        ]:
             for bead in sorted(ready, key=lambda b: b.id):
                 attempted.add(bead.id)
                 if not isinstance(cache.close(bead), Refusal):
                     closed.add(bead.id)
         actions = []
         for bead in sorted(beads, key=lambda b: (b.priority, b.id)):
-            if bead.status != Status.OPEN or bead.id in closed or not bead.assignee:
-                continue
-            if any(b not in closed for b in bead.open_blockers):
-                continue
-            if any(t.get("task_id") == bead.id for t in open_tasks):
-                continue
-            agent = bead.assignee
-            if sum(t.get("assignee") == agent for t in open_tasks) >= caps.get(
-                agent, 2
+            if not (agent := bead.assignee) or (
+                bead.status != Status.OPEN
+                or bead.id in closed
+                or any(b not in closed for b in bead.open_blockers)
+                or any(t.get("task_id") == bead.id for t in open_tasks)
+                or sum(t.get("assignee") == agent for t in open_tasks)
+                >= caps.get(agent, 2)
             ):
                 continue
             caller = envelope["caller"]["identity"]
@@ -88,7 +76,12 @@ def run(envelope, cache_factory=Cache.for_phase, read=command):
             request.update(caller_identity=caller, caller_team=envelope["team"])
             request.update(to=dict(agent=agent, team=team), task_id=bead.id)
             request.update(requires_ack=False, dry_run=False, nudge_mode="deferred")
-            request["message_source"] = {"File": {"path": bead.prompt}}
+            path, values = ROOT / bead.template, {**bead.metadata, "task_id": bead.id}
+            source = dict(canonical_template_path=str(path), input_defaults={})
+            source.update(canonical_template_root=str(ROOT), var_file_values={})
+            source.update(raw_file_bytes=list(path.read_bytes()), environment_values={})
+            source["explicit_values"] = {**values, "assigned_by": AUDIT}
+            request["message_source"] = {"Template": source}
             actions.append({"command": "task.assign", "as": caller, "request": request})
             open_tasks.append(dict(task_id=bead.id, assignee=agent, state="assigned"))
         if actions:

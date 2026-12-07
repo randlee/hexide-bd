@@ -1,6 +1,8 @@
 """Drive each cron diagram edge with a controlled cache and ATM roster."""
 
 import importlib.util
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,7 +27,7 @@ def row(
     parent=None,
     blockers=(),
     assignee="dev",
-    prompt="/tmp/assignment.xml",
+    template="references/dev-assignment.xml.j2",
     issue_type="task",
 ):
     return CachedBead(
@@ -39,7 +41,7 @@ def row(
         parent,
         None,
         blockers,
-        prompt,
+        template,
         issue_type,
     )
 
@@ -75,7 +77,7 @@ def test_diagram_edges_match_cron(edge):
                 Status.IN_PROGRESS,
                 blockers=("blocker",) if parent == "blocked" else (),
                 assignee=None,
-                issue_type="task" if parent == "not-closable" else "epic",
+                issue_type="bug" if parent == "not-closable" else "epic",
             ),
             row(
                 "child",
@@ -189,34 +191,28 @@ def test_qa_roster_max_three_allows_six_assignments():
     assert all(a["request"]["to"]["agent"] == "qa" for a in reply["atm-action"])
 
 
-def test_cron_uses_rendered_prompt_from_cached_bead(tmp_path):
+def test_cron_assigns_through_pour_template(tmp_path):
     from hexide_cron_cache import Cache
 
-    prompt = tmp_path / "assignment.xml"
-    prompt.write_text("<atm-task>controlled assignment</atm-task>")
+    metadata = {
+        "template": "references/dev-assignment.xml.j2",
+        "worktree_path": "/wave",
+        "base_commit": "abc",
+        "module": "m",
+        "paths": "src",
+        "commands": "test",
+        "phase_lead": "lead",
+        "retry_limit": "1",
+    }
 
     class Native:
         def list(self, phase):
             assert phase == "p"
-            return {
-                "rows": [
-                    {
-                        "bead": {
-                            "id": "work",
-                            "status": "open",
-                            "priority": 1,
-                            "assignee": "dev",
-                            "labels": ["stage:dev"],
-                            "metadata": {"prompt": str(prompt)},
-                        },
-                        "blocked": [],
-                    }
-                ]
-            }
+            bead = {"id": "work", "status": "open", "priority": 1, "assignee": "dev"}
+            bead.update(labels=["stage:dev"], metadata=metadata)
+            return {"rows": [{"bead": bead, "blocked": []}]}
 
-    cached = Cache("p", Native()).list()
-    assert cached[0].prompt == str(prompt)
-    fake = FakeCache(cached)
+    fake = FakeCache(Cache("p", Native()).list())
 
     def read(*args):
         return (
@@ -228,9 +224,18 @@ def test_cron_uses_rendered_prompt_from_cached_bead(tmp_path):
         lambda _: fake,
         read,
     )
-    assert result["atm-action"][0]["request"]["message_source"] == {
-        "File": {"path": str(prompt)}
-    }
+    source = result["atm-action"][0]["request"]["message_source"]["Template"]
+    template = Path(source["canonical_template_path"])
+    assert template == ROOT / "assets" / metadata["template"]
+    assert bytes(source["raw_file_bytes"]) == template.read_bytes()
+    values = source["explicit_values"]
+    assert values["assigned_by"] == "hexide-bd-lite.cron"
+    assert values["task_id"] == "work"
+    var_file = tmp_path / "vars.json"
+    var_file.write_text(json.dumps(values))
+    check = ["sc-compose", "validate", "--file", str(template), "--var-file"]
+    check += [str(var_file), "--check-render", "--strict"]
+    assert subprocess.run(check, capture_output=True).returncode == 0
 
 
 def test_cron_never_sends_description_as_prompt():
@@ -257,7 +262,7 @@ def test_cron_never_sends_description_as_prompt():
             }
 
     cached = Cache("p", Native()).list()
-    assert cached[0].prompt is None
+    assert cached[0].template is None
     assert cached[0].description == "Implement the requested change"
     fake = FakeCache(cached)
 
@@ -271,6 +276,4 @@ def test_cron_never_sends_description_as_prompt():
         lambda _: fake,
         read,
     )
-    assert result["atm-action"][0]["request"]["message_source"] == {
-        "File": {"path": None}
-    }
+    assert result == {"result": "pass-through"}

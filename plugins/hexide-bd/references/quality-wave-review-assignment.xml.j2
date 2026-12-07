@@ -11,6 +11,8 @@ required_variables:
   - report_bead
   - reviewers
   - phase_lead
+defaults:
+  assigned_by: ""
 ---
 <atm-task id="{{ task_id }}" mode="quality-wave-review">
   <worktree><![CDATA[{{ worktree_path | string | cdata_escape }}]]></worktree>

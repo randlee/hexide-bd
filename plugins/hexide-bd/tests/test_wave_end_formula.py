@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+ROOT = Path(__file__).parents[1]
+
 
 FORMULAS = Path(__file__).parents[1] / "formulas"
 
@@ -39,6 +41,24 @@ else:
     return tmp_path, fake
 
 
+def assert_compiles(steps):
+    """Each poured bead's template renders with its own metadata (sc-compose)."""
+    import subprocess
+    import tempfile
+
+    for name, step in steps.items():
+        values = {**step["metadata"], "task_id": name}
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
+            json.dump(values, var_file)
+            var_file.flush()
+            check = ["sc-compose", "validate", "--file"]
+            check += [str(ROOT / values["template"]), "--var-file", var_file.name]
+            result = subprocess.run(
+                check + ["--check-render", "--strict"], capture_output=True, text=True
+            )
+        assert result.returncode == 0, f"{name}: {result.stdout}{result.stderr}"
+
+
 def preview(
     repo, name, variables, *, parent=None, extra_relations=None, ref="wave_end"
 ):
@@ -48,7 +68,6 @@ def preview(
     variables = {
         "phase": "p9",
         "branch": "wave/1",
-        "prompt_dir": "/prompts",
         "phase_lead": "lead",
         **variables,
     }
@@ -98,14 +117,8 @@ def test_wave_preview_has_independent_work(repo):
     assert {n["step"] for n in graph["nodes"] if n["step"]} == {"one", "two"}
     assert steps["one"]["assignee"] == "dev1"
     assert steps["one"]["labels"] == ["stage:dev", "phase-p9"]
-    assert steps["one"]["metadata"] == {
-        "phase": "p9",
-        "wave": "1",
-        "branch": "wave/1",
-        "worktree": "/tmp/work",
-        "base_commit": "abc123",
-        "prompt": "/prompts/one.xml",
-    }
+    assert steps["one"]["metadata"]["template"] == "references/dev-assignment.xml.j2"
+    assert_compiles(steps)
     assert not any(e["type"] == "blocks" for e in graph["edges"])
 
 
@@ -168,30 +181,22 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         "frozen_commit": "def456",
         "report_bead": "findings",
     }
-    assert steps["hexide_wave_review_1"]["metadata"] == {
-        **common,
-        "prompt": "/prompts/hexide_wave_review_1.xml",
-        "report": "wave-1/hexide_wave_review_1.json",
-        "mode": "aggressive",
-        "reduce": ["crates/core"],
-        "scope": ["crates/core"],
-    }
-    assert steps["quality_wave_review"]["metadata"] == {
-        **common,
-        "prompt": "/prompts/quality_wave_review.xml",
-        "report": "wave-1/quality_wave_review.json",
-        "wave_end_role": "quality-wave-review",
-        "wave": "1",
-        "mode": "aggressive",
-    }
-    assert steps["hexide_wave_triage"]["metadata"] == {
-        **common,
-        "prompt": "/prompts/hexide_wave_triage.xml",
-        "report": "wave-1/architect.json",
-        "report_requires": ["triage", "overages", "limit_changes", "summary"],
-        "wave_end_role": "triage",
-        "mode": "aggressive",
-    }
+    review = steps["hexide_wave_review_1"]["metadata"]
+    assert common.items() <= review.items()
+    assert review["template"] == "references/review-assignment.xml.j2"
+    assert review["reduce"] == review["scope"] == ["crates/core"]
+    quality = steps["quality_wave_review"]["metadata"]
+    assert quality["template"] == "references/quality-wave-review-assignment.xml.j2"
+    assert quality["wave_end_role"] == "quality-wave-review"
+    triage = steps["hexide_wave_triage"]["metadata"]
+    assert triage["template"] == "references/architect-triage-assignment.xml.j2"
+    assert triage["report_requires"] == [
+        "triage",
+        "overages",
+        "limit_changes",
+        "summary",
+    ]
+    assert_compiles(steps)
     import subprocess
 
     context = {
@@ -501,7 +506,10 @@ def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
     metadata = reviews[0]["metadata"]
     inherited = mode != "aggressive" or not reduce
     if inherited:
-        assert "scope" not in metadata and "reduce" not in metadata
+        assert "scope" not in metadata
+        assert metadata["reduce"] == (
+            [reduce] if isinstance(reduce, str) and reduce else list(reduce or [])
+        )
     else:
         assert metadata["scope"] == metadata["reduce"] == ["crates/core"]
     assert steps["hexide_wave_triage"]["needs"] == [
@@ -599,7 +607,7 @@ def test_wave_formula_preserves_fix_stage(repo):
         ],
     }
     _, steps = preview(repo, "hexide-wave", variables)
-    assert steps["fix"]["metadata"]["prompt"] == "/prompts/fix.xml"
+    assert steps["fix"]["metadata"]["template"] == "references/dev-assignment.xml.j2"
     assert steps["fix"]["labels"] == ["stage:fix", "phase-p9"]
     assert steps["dev"]["labels"] == ["stage:dev", "phase-p9"]
 
@@ -651,27 +659,8 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         "wave-1/architect.json",
         "wave-2/architect.json",
     ]
-    assert all(
-        step["metadata"]["prompt"] == f"/prompts/{name}.xml"
-        for name, step in steps.items()
-    )
+    assert_compiles(steps)
     assert ("phase-1.phase_end-land_stack", "dev-1", "blocks") in {
         (e["from"], e["to"], e["type"]) for e in graph["edges"]
     }
     assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)
-
-
-def test_prompt_directory_round_trips_toml_escaping(repo):
-    variables = {
-        "phase": "p9",
-        "wave": "1",
-        "branch": "wave/1",
-        "worktree": "/work",
-        "base_commit": "base",
-        "prompt_dir": '/tmp/a"b\\folder',
-        "work": [
-            {"id": "dev", "title": "dev", "description": "dev", "assignee": "dev"}
-        ],
-    }
-    _, steps = preview(repo, "hexide-wave", variables)
-    assert steps["dev"]["metadata"]["prompt"] == '/tmp/a"b\\folder/dev.xml'

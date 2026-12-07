@@ -1,7 +1,7 @@
 """Cache adapter copied from atm-bd 4385714; reads the snapshot refreshed by the cron."""
 
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -31,8 +31,9 @@ class CachedBead:
     parent_id: str | None
     checked_bead: str | None
     open_blockers: tuple[str, ...]
-    prompt: str | None = None
+    template: str | None = None
     issue_type: str | None = None
+    metadata: dict = field(default_factory=dict)
 
 
 class Cache:
@@ -117,8 +118,9 @@ class Cache:
                     parent,
                     metadata.get("checked_bead"),
                     tuple(view["blocked"]),
-                    metadata.get("prompt"),
+                    metadata.get("template"),
                     row.get("issue_type"),
+                    metadata,
                 )
                 if bead_id in beads:
                     raise ValueError(f"duplicate cached bead {bead_id}")

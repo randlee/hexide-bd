@@ -85,7 +85,7 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <!-- BEGIN GENERATED RULES cron -->
 <ol>
 <li>An empty parent (no open child) &rarr; <strong>close it only if its bd type is in the installed profile close_types and it has no assignee. &quot;Empty parents must not be blocked to close.&quot; &quot;Do not close if it has blockers&quot; &quot;cron auto closes only bd types from list (defined in installed profile, not repo editable) which have NO assignee.&quot;</strong></li>
-<li>An assignable bead (cron page: open, blockers closed, no open ATM task) &rarr; <strong>assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1)</strong></li>
+<li>An assignable bead (cron page: open, blockers closed, no open ATM task) &rarr; <strong>assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1), with its poured template (metadata template) and vars assigned_by = hexide-bd-lite.cron. &quot;When cron assigns task? Yes, use template.&quot;</strong></li>
 </ol>
 <!-- END GENERATED -->
 <p>The cron never stops itself. It ends only at <code>atm-bd stop --phase &lt;x&gt;</code>, the last step of the phase-ending process.</p>
