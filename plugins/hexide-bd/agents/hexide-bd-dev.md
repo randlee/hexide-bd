@@ -44,27 +44,7 @@ After closing, wait for the lead to assign further work or direct shutdown.
 
 ## Output Format
 
-Send this same fenced-JSON report as ATM close message (`atm task close <id> completed --stdin`). `requests` holds request bead ids and the requests sent to the lead. Follow it with the assignment's fix-evidence block.
-
-```json
-{
-  "success": true,
-  "canceled": false,
-  "aborted_by": null,
-  "data": {
-    "bead": "<id>",
-    "status": "complete | partial",
-    "commit": "<commit id>",
-    "commands": [{"command": "...", "passed": true}],
-    "requests": ["<request bead id>"],
-    "issues": ["<issue bead id>"],
-    "brief_problems": [{"item": "...", "problem": "...", "did": "..."}],
-    "not_done": [{"task": "...", "why": "..."}]
-  },
-  "error": null,
-  "metadata": {"duration_ms": 0, "tool_calls": 0, "retry_count": 0}
-}
-```
+Close the task with the assignment's fenced `atm task close … --template references/dev-close.md.j2 --vars` command.
 
 ## Error Handling
 
