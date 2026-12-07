@@ -1,4 +1,4 @@
-"""QA close flow (diagrams/qa-close.yaml), pending design approval."""
+"""QA close flow (diagrams/qa-close.yaml, locked 7 Dec 2026)."""
 
 import json
 import subprocess
