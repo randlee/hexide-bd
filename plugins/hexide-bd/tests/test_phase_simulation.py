@@ -106,10 +106,6 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             "metadata": source["metadata"] if source else {"phase": "bo"},
         }
 
-    def verdict(data):
-        found = [dict(f, blocking=True) for f in data["findings"]]
-        return {"verdict": "FINDINGS" if found else "PASS", "sha": SHA, "findings": found}
-
     def tick(findings_for=None):
         reply = cron.run(cron_envelope, lambda _: cache, read_atm)
         for action in reply.get("atm-action", []):
@@ -145,15 +141,11 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             payload = envelope({"request": "completed"})
             payload["caller"]["identity"] = agent
             payload["request"].update(task_id=ident, caller_identity=agent)
-            payload["request"]["message_source"] = {
-                "Inline": "```json\n"
-                + json.dumps(
-                    verdict(findings_for or {"findings": []})
-                    if "stage:qa" in records[ident]["labels"]
-                    else {"fixed": SHA}
-                )
-                + "\n```"
-            }
+            payload["request"]["message_source"] = (
+                {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": (findings_for or {"findings": []})["findings"]}, "environment_values": {}}}
+                if "stage:qa" in records[ident]["labels"]
+                else {"Inline": "```json\n" + json.dumps({"fixed": SHA}) + "\n```"}
+            )
             if "stage:qa" in records[ident]["labels"]:
                 result = json.loads(qa.run(json.dumps(payload), root, runner))
             else:

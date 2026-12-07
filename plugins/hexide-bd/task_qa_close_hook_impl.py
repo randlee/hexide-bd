@@ -18,15 +18,16 @@ else:
 TIMEOUT_MS = 2500
 
 
-def verify_qa_findings(req, bead, cwd, runner=subprocess.run):
-    verdict = req.qa_findings()
-    if isinstance(verdict, Refusal):
-        if not isinstance(req.qa_pass(), Refusal):
-            return None
-        return Refusal(E.FINDINGS_NOT_POURED, ids=[], sprint=req.task_id)
+def verify_qa_findings(req, envelope, cwd, runner=subprocess.run):
+    source = envelope["request"]["message_source"].get("Template") or {}
+    values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
+    findings = values.get("findings")
+    if not isinstance(findings, list) or not all(
+        isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"] for f in findings
+    ):
+        return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
     missing = []
-    for finding in verdict.findings:
-        finding_id = str(finding.id)
+    for finding_id in (f["id"] for f in findings):
         try:
             record = read("bd", "show", finding_id, "--json", cwd=cwd, runner=runner)[0]
         except BeadNotFound:
@@ -57,7 +58,7 @@ def handle(req, envelope, cwd, io=subprocess.run, bead=None):
         if claimed and bead.get("assignee") == req.caller:
             return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
         return Reply.handled(actions)
-    refusal = verify_qa_findings(req, bead, cwd, io)
+    refusal = verify_qa_findings(req, envelope, cwd, io)
     if refusal is not None:
         return refusal
     if bead.get("status") != "closed" and bead.get("assignee") == req.caller:

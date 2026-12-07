@@ -31,9 +31,7 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
 
     def envelope(values):
         request = original(values)
-        request["request"]["message_source"] = {
-            "Inline": "```json\n" + json.dumps({"verdict": "FINDINGS" if findings else "PASS", "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "findings": [{"id": f["id"], "blocking": f["blocking"]} for f in findings]}) + "\n```"
-        }
+        request["request"]["message_source"] = {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": [{"id": f["id"]} for f in findings]}, "environment_values": {}}}
         return request
 
     real_read = qa.read
@@ -76,9 +74,7 @@ def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, stat
 
     def envelope(values):
         payload = original(values)
-        payload["request"]["message_source"] = {
-            "Inline": '```json\n{"verdict":"FINDINGS","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","findings":[{"id":"p-missing","blocking":true}]}\n```'
-        }
+        payload["request"]["message_source"] = {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": [{"id": "p-missing"}]}, "environment_values": {}}}
         return payload
 
     real_read = qa.read
@@ -95,3 +91,22 @@ def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, stat
     monkeypatch.setattr(qa, "read", read)
     reply, _ = execute(tmp_path, {"bead": status, "claim": "caller"}, stage="qa")
     assert reply["message"].startswith("FINDINGS_NOT_POURED:")
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        {"Inline": "no template"},
+        {"Template": {"explicit_values": {"findings": "x"}}},
+        {"Template": {"explicit_values": {"findings": [{"id": ""}]}}},
+        {"Template": {"explicit_values": {"findings": [{"code": "RBP-1"}]}}},
+    ],
+)
+def test_qa_close_rejects_invalid_findings_schema(source):
+    from atm_bd_types import Refusal
+
+    class Req:
+        task_id = "bo-3"
+
+    refusal = qa.verify_qa_findings(Req(), {"request": {"message_source": source}}, ".")
+    assert isinstance(refusal, Refusal) and "REQUEST_INVALID" in repr(refusal)

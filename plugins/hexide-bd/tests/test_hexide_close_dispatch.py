@@ -33,8 +33,6 @@ def envelope(scenario):
         report = "no evidence"
     if kind == "completed-bad-evidence":
         report = '```json\n{"fixed": 7}\n```'
-    if scenario.get("route") == "qa":
-        report = f'```json\n{{"verdict":"PASS","sha":"{SHA}"}}\n```'
     return {
         "schema_version": "1.0.0",
         "hook": "task.close",
@@ -48,7 +46,11 @@ def envelope(scenario):
             "caller_identity": "dev",
             "caller_team": "t",
             "to": None,
-            "message_source": {"Inline": report},
+            "message_source": (
+                {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": []}, "environment_values": {}}}
+                if scenario.get("route") == "qa"
+                else {"Inline": report}
+            ),
             "requires_ack": False,
             "task_id": "bo-3",
             "task_op": {
@@ -302,9 +304,7 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     phase.parent.mkdir()
     phase.write_text('external_repo = "."\n')
     payload = envelope(BASELINE)
-    payload["request"]["message_source"] = {
-        "Inline": '```json\n{"verdict":"FINDINGS","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","findings":[{"id":"finding-1","blocking":true}]}\n```'
-    }
+    payload["request"]["message_source"] = {"Template": {"canonical_template_path": "qa-close.j2", "canonical_template_root": ".", "raw_file_bytes": [], "var_file_values": {}, "explicit_values": {"findings": [{"id": "finding-1"}]}, "environment_values": {}}}
     qa_bead = {
         "id": "bo-3",
         "status": "closed",

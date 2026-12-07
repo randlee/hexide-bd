@@ -1,6 +1,5 @@
 """Exercise YAML-to-ADR regeneration and reject a stale embedded diagram."""
 
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -8,17 +7,9 @@ import sys
 from pathlib import Path
 
 import pytest
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
-
-def sync_pages():
-    path = ROOT / "scripts/sync-design-pages.py"
-    spec = importlib.util.spec_from_file_location("sync_design_pages", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path):
@@ -64,18 +55,13 @@ def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path
     )
     assert target.read_bytes() == original
     subprocess.run(check, capture_output=True, text=True, check=True, timeout=1800)
-    pages = sync_pages()
     for name, rid in [
         ("task-start", "ADR-HXB-0003"),
         ("dev-fix-close", "ADR-HXB-0004"),
         ("cron", "ADR-HXB-0005"),
+        ("qa-close", "ADR-HXB-0006"),
     ]:
-        spec = yaml.safe_load((diagrams / f"{name}.yaml").read_text())
-        source = (
-            pages.mermaid(spec).encode()  # the ADR shows the page diagram
-            if any("page" in d for d in spec["decisions"])
-            else (diagrams / f"{name}.md").read_bytes()
-        )
+        source = (diagrams / f"{name}.md").read_bytes()  # the full flow diagram
         rendered = source.split(b"```mermaid\n", 1)[1].split(b"\n```", 1)[0]
         embedded = (
             (records / f"{rid}.md")
