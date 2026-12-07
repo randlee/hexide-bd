@@ -35,6 +35,11 @@ artifacts:
     - references/post-mortem.md
     - references/post-mortem-assignment.xml.j2
     - references/architect-final-review-assignment.xml.j2
+    - references/architect-post-mortem-assignment.xml.j2
+    - references/hexide-report.schema.json
+    - references/hexide-report-render.sh
+    - references/hexide-wave-report.xhtml.j2
+    - references/hexide-wave-report.html.j2
     - references/dev-bead.md
     - references/hexide-sprint-plan-guidelines.md
     - references/installation-and-troubleshooting.md

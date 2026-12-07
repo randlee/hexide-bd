@@ -1,6 +1,7 @@
+{% if waves | string != waves | int | string or waves | int < 1 %}{{ waves_must_be_a_positive_integer }}{% endif %}
 formula = "hexide-phase-end"
 description = "Phase landing, reviews and stop for {{ phase }}."
-version = 1
+version = 2
 type = "workflow"
 
 [[steps]]
@@ -64,11 +65,25 @@ phase = "{{ phase }}"
 prompt = "{{ prompt_dir }}/fixes_re_review.xml"
 
 [[steps]]
+id = "hexide_post_mortem"
+title = "Hexide post-mortem"
+assignee = "{{ architect }}"
+labels = ["stage:review", "phase-{{ phase }}"]
+needs = ["phase_review", "post_mortem", "architect_final_review"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/hexide_post_mortem.xml"
+report = "post-mortem.json"
+report_requires = ["post_mortem", "summary"]
+report_files = [{% for m in range(1, waves | int + 1) %}"wave-{{ m }}/architect.json"{% if not loop.last %}, {% endif %}{% endfor %}]
+report_pr = ["post-mortem.json", "index.html"]
+
+[[steps]]
 id = "complete_pr"
 title = "Complete PR to base"
 assignee = "{{ phase_lead }}"
 labels = ["stage:land", "phase-{{ phase }}"]
-needs = ["fixes_re_review"]
+needs = ["fixes_re_review", "hexide_post_mortem"]
 [steps.metadata]
 phase = "{{ phase }}"
 prompt = "{{ prompt_dir }}/complete_pr.xml"

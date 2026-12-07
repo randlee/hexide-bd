@@ -49,6 +49,7 @@ def preview(
         "phase": "p9",
         "branch": "wave/1",
         "prompt_dir": "/prompts",
+        "phase_lead": "lead",
         **variables,
     }
     request = {
@@ -155,6 +156,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         "quality_wave_review",
         "hexide_wave_review_1",
         "hexide_wave_triage",
+        "hexide_wave_report",
     }
     assert steps["hexide_wave_review_1"]["title"] == "hexide-wave-review crates/core"
     assert steps["hexide_wave_review_1"]["assignee"] == "senary"
@@ -169,6 +171,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert steps["hexide_wave_review_1"]["metadata"] == {
         **common,
         "prompt": "/prompts/hexide_wave_review_1.xml",
+        "report": "wave-1/hexide_wave_review_1.json",
         "mode": "aggressive",
         "reduce": ["crates/core"],
         "scope": ["crates/core"],
@@ -176,6 +179,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert steps["quality_wave_review"]["metadata"] == {
         **common,
         "prompt": "/prompts/quality_wave_review.xml",
+        "report": "wave-1/quality_wave_review.json",
         "wave_end_role": "quality-wave-review",
         "wave": "1",
         "mode": "aggressive",
@@ -183,6 +187,8 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert steps["hexide_wave_triage"]["metadata"] == {
         **common,
         "prompt": "/prompts/hexide_wave_triage.xml",
+        "report": "wave-1/architect.json",
+        "report_requires": ["triage", "overages", "limit_changes", "summary"],
         "wave_end_role": "triage",
         "mode": "aggressive",
     }
@@ -231,6 +237,18 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         "phase-1.wave_end-quality_wave_review",
         "blocks",
     ) in edges
+    report = steps["hexide_wave_report"]
+    assert report["assignee"] == "lead" and report["needs"] == ["hexide_wave_triage"]
+    assert report["labels"] == ["stage:land", "phase-p9"]
+    assert report["metadata"]["report_pr"] == [
+        "wave-1/hexide_wave_review_1.json",
+        "wave-1/quality_wave_review.json",
+        "wave-1/architect.json",
+        "hexide-wave-1-report.html",
+    ]
+    assert not any(
+        e["to"] == "phase-1.wave_end-hexide_wave_report" for e in graph["edges"]
+    ), "nothing outside wave N's own closure may wait on the report"
 
 
 def test_reviewer_uses_verbatim_aggressive_method():
@@ -555,7 +573,11 @@ def test_plan_time_wave_end_allows_unknown_frozen_commit(repo):
         "report_bead": "findings",
     }
     _, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
-    assert all(step["metadata"]["frozen_commit"] == "" for step in steps.values())
+    assert all(
+        step["metadata"]["frozen_commit"] == ""
+        for name, step in steps.items()
+        if name != "hexide_wave_report"
+    )
 
 
 def test_wave_formula_preserves_fix_stage(repo):
@@ -589,6 +611,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         "quality": "qa",
         "architect": "architect",
         "final_wave_beads": ["dev-1"],
+        "waves": "2",
     }
     graph, steps = preview(
         repo, "hexide-phase-end", variables, parent="phase-1", ref="phase_end"
@@ -600,6 +623,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         "post_mortem": "qa",
         "architect_final_review": "architect",
         "fixes_re_review": "qa",
+        "hexide_post_mortem": "architect",
         "complete_pr": "lead",
         "stop_phase": "lead",
     }
@@ -615,13 +639,18 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         "post_mortem": ["create_pr"],
         "architect_final_review": ["create_pr"],
         "fixes_re_review": ["phase_review", "post_mortem", "architect_final_review"],
-        "complete_pr": ["fixes_re_review"],
+        "hexide_post_mortem": ["phase_review", "post_mortem", "architect_final_review"],
+        "complete_pr": ["fixes_re_review", "hexide_post_mortem"],
         "stop_phase": ["complete_pr"],
     }
     assert {name: step.get("needs", []) for name, step in steps.items()} == {
         name: needs.get(name, []) for name in owners
     }
     assert len([name for name in steps if name == "post_mortem"]) == 1
+    assert steps["hexide_post_mortem"]["metadata"]["report_files"] == [
+        "wave-1/architect.json",
+        "wave-2/architect.json",
+    ]
     assert all(
         step["metadata"]["prompt"] == f"/prompts/{name}.xml"
         for name, step in steps.items()
