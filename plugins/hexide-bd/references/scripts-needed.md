@@ -13,7 +13,7 @@ The wheel ships `hexide_bd:PhaseProfile`, and its own close hook. The close-hook
 |---|---|---|---|
 | L1 | Plan checks | Implement `hexide-bd-planning/references/plan-checks.md` checks | `hexide-bd-planning`, step 4 |
 | L2 | Request helper | Create lower-module request bead, follow-up bead and edge; refuse non-lower target | `hexide-bd-dev`, step 5 |
-| L3 | Final-commit check | Split dirty paths by owner; check build and clean after architect's calls | `hexide-bd-architect`, step 6 |
+| L3 | Final-commit check | Split dirty paths by owner; check build and clean after architect's calls | `hexide-bd-architect`, step 7 |
 | L4 | Build queue | Enforce one build or test at a time per worktree | `hexide-bd-dev` |
 | L5 | Architect start | Launch `hex-arch-<wave>`; on restart point it at in-progress wave | planner, lead |
 
