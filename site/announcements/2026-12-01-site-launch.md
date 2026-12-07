@@ -12,10 +12,6 @@ ATM, and skills that keep the two in step.
 - **Reports** — date-stamped reports from runs and from the teams using the skills
 - **Diagrams** — how work flows between beads, ATM and the agents
 
-## Honest state
-
-No reports or diagrams yet. This page exists so the first one has a home and the
-navigation is not invented around it later.
 
 ## How it is built
 
