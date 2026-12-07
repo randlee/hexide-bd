@@ -33,38 +33,18 @@ Complete one dev bead in one module while other agents work in other modules of 
 2. Read named records and existing module code; if records are on a records stack branch, use `git show <records-branch>:<path>`. Copy existing working repository code for a task; change only what the bead changes.
 3. Perform tasks in order; edit only module paths.
 4. Use bead signatures; add only stated public items. If unbuildable as written, make the smallest compiling change; record under `brief_problems`.
-5. For missing lower-module functionality: send the lead the signature, reason and blocked task and file a request bead for that module in the wave with those fields. Never edit or work around the lower module. Finish independent work. If partial, report unfinished tasks to lead; leave bead and ATM task open.
+5. For missing lower-module functionality: file a request bead for that module in the wave with those fields. Never edit or work around the lower module. Finish independent work. If partial, leave bead and ATM task open.
 6. If build fails solely because another module is mid-edit, wait and retry. Never fix another module.
 7. In a fresh worktree, run the repo’s setup before tests. Use `python3`, not `python`. Run bead commands; all must pass.
 8. Commit only module paths in one commit: first line `<bead id>: <bead title>`, trailer `Bead: <bead id>`.
 9. File every known issue as a bead for the architect. Read and acknowledge every inbox message.
-10. When complete, close bead with commit id, then `atm task close`. Close refuses open beads, unread inbox messages or pending acks; resolve named blockers and retry.
+10. When complete, close bead with commit id, then run the assignment's fenced `atm task close`. Close refuses open beads, unread inbox messages or pending acks; resolve named blockers and retry.
 
 After closing, wait for the lead to assign further work or direct shutdown.
 
 ## Output Format
 
-Send this same fenced-JSON report as ATM close message (`atm task close <id> completed --stdin`). `requests` holds request bead ids and the requests sent to the lead. Follow it with the assignment's fix-evidence block.
-
-```json
-{
-  "success": true,
-  "canceled": false,
-  "aborted_by": null,
-  "data": {
-    "bead": "<id>",
-    "status": "complete | partial",
-    "commit": "<commit id>",
-    "commands": [{"command": "...", "passed": true}],
-    "requests": ["<request bead id>"],
-    "issues": ["<issue bead id>"],
-    "brief_problems": [{"item": "...", "problem": "...", "did": "..."}],
-    "not_done": [{"task": "...", "why": "..."}]
-  },
-  "error": null,
-  "metadata": {"duration_ms": 0, "tool_calls": 0, "retry_count": 0}
-}
-```
+Close the task with the assignment's fenced `atm task close … --template references/dev-fixed.md.j2 --vars` command.
 
 ## Error Handling
 

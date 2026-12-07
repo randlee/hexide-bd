@@ -12,12 +12,17 @@ else:
     from hexide_hook_io import read
 
 
-def verify_dev_evidence(req, bead, cwd, runner=subprocess.run):
-    evidence = req.fix_evidence()
-    if isinstance(evidence, Refusal):
-        return evidence
-    if evidence.sha:
-        cmd = ["git", "rev-parse", "--verify", "--quiet", f"{evidence.sha}^{{commit}}"]
+def verify_dev_evidence(req, envelope, cwd, runner=subprocess.run):
+    source = envelope["request"]["message_source"].get("Template") or {}
+    values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
+    evidence = {k: values[k] for k in ("fixed", "not_reproducible") if k in values}
+    if len(evidence) != 1 or not all(
+        isinstance(v, str) and v for v in evidence.values()
+    ):
+        return Refusal(E.FIX_EVIDENCE, cause="fixed or not_reproducible")
+    ((key, value),) = evidence.items()
+    if key == "fixed":
+        cmd = ["git", "rev-parse", "--verify", "--quiet", f"{value}^{{commit}}"]
         result = runner(cmd, cwd=cwd, capture_output=True, text=True, timeout=2)
         if result.returncode == 1:
             return Refusal(E.FIX_EVIDENCE, cause="fixed sha is absent")
@@ -35,7 +40,9 @@ def handle(req, envelope, cwd, io, bead, name):
             return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
         return Reply.handled(actions)
     config = tomllib.loads((cwd / ".atm-bd" / f"phase-{name}.toml").read_text())
-    refusal = verify_dev_evidence(req, bead, cwd / config.get("external_repo", "."), io)
+    refusal = verify_dev_evidence(
+        req, envelope, cwd / config.get("external_repo", "."), io
+    )
     if refusal is not None:
         return refusal
     if bead.get("status") != "closed" and bead.get("assignee") == req.caller:

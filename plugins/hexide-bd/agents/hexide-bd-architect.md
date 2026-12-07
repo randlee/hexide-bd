@@ -39,29 +39,11 @@ Receive requests, findings and final-commit leftovers.
 6. **Budget overage.** When the lead reports a crate over its `sc-lint.toml` budget, per Rand: "hexide-bd-architect should look at the overage critically. Architect should utilize background explore agents and determine: a) Was the plan followed, b) did the developer over-design against the plan. c) is the developer duplicating code that should be at a different layer. d) did the developer encounter work that was missed in planning. based on the answer to the questions above, hexide-bd-architect must intervene appropriately. If the agent is off course, how far off course, can the agent easily be course corrected. Should an updated plan bead be created and the work restarted by a fresh agent. If unplanned work was missed, the architect should plan the work, either in a new bead or if the agent is nearly done w/ the proper remedy, a message will suffice." And: "if runt is going over budget, review his work and either correct his course, or if there are unforseen items that were missed in planning, we can extend budget" (Rand). "hexide-bd-architect has authority to increase code limit to (optimal design + 10%-20% of budgeted work)." (Rand)
 7. Run the final-commit check. For each module leftover, call commit, discard, or file its roster dev a fix bead; record the call on its originating bead before committing over it.
 8. Commit paths no module owns, including the wave id. Leave the worktree clean and building.
-9. Pour the next wave; confirm the phase-end beads were attached at plan time using `formulas/hexide-phase-end.formula.toml.j2`. If the last wave is clean, advance them per `../references/wave-lifecycle.md`. Report and stop.
+9. Pour the next wave; confirm the phase-end beads were attached at plan time using `formulas/hexide-phase-end.formula.toml.j2`. If the last wave is clean, advance them per `../references/phase-lifecycle.md`. Report and stop.
 
 ## Output Format
 
-Send the lead an end-of-wave status message containing fenced JSON:
-
-```json
-{
-  "success": true,
-  "data": {
-    "phase": "<x>",
-    "wave": 1,
-    "final_commit": "<commit id>",
-    "worktree_clean": true,
-    "requests": {"approved": 0, "answered": 0, "refused": 0},
-    "leftovers": [{"bead": "<id>", "path": "...", "call": "commit | discard | fix", "fix_bead": "<id or null>"}],
-    "decisions": {"answered": ["<id>"], "escalated": ["<id>"]},
-    "next_wave": {"wave": 2, "fix_beads_added": 0},
-    "mvp_done": false
-  },
-  "error": null
-}
-```
+Close the task with the assignment's fenced `atm task close … --template references/report-close.md.j2 --vars` command.
 
 ## Error Handling
 

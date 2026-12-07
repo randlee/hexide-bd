@@ -1,10 +1,9 @@
 # Hexide as an atm-bd profile
 
-The `hexide_bd:PhaseProfile` plugin registers Hexide’s own hooks through `atm-bd start` and `stop`; the phase does not register a cron.
+The `hexide_bd:PhaseProfile` plugin registers Hexide’s own hooks through `atm-bd start` and `stop`.
 
 - Keep it understandable to the lead, architect and a person (owner, 30 Nov 2026).
 - State lives only in beads; no file tracks state. Add no config files to manage; discover what software can.
-- The lead closes finished parents and assigns ready work manually.
 
 ## Phase file
 
@@ -53,13 +52,9 @@ Proposals:
 
 Swarm lifecycle is planned: launch devs for ready work and the architect per wave; stop them when their work ends.
 
-## Manual dispatch
-
-The lead checks `bd ready`, closes parents whose children are closed in bottom-up order, then assigns each ready bead to its pour-named assignee. Use the assignment templates in `wave-lifecycle.md` and the bead ID as the ATM task ID. No cron runs in this phase.
-
 ## Task-close hook
 
-hexide-bd's own dev/fix hook; SSOT `../diagrams/dev-fix-close.yaml`. It verifies typed evidence/local SHA, closed status and inbox counts; applicability is registered cwd plus stage and `metadata.phase`. The hook does not assign the next bead; the lead owns dispatch and lifetime. QA close passes through.
+hexide-bd's own dev/fix hook; SSOT `../diagrams/dev-fix-close.yaml`. It verifies typed evidence/local SHA, closed status and inbox counts; applicability is registered cwd plus stage and `metadata.phase`.
 
 Before closing its last task, an agent files every known issue as a bead for the architect. No separate clean-up task.
 
@@ -67,9 +62,7 @@ Before closing its last task, an agent files every known issue as a bead for the
 
 | File | Purpose |
 |---|---|
-| Phase TOML | names the installed Hexide profile; hooks come from the profile and no cron is listed |
+| Phase TOML | names the installed Hexide profile; hooks and cron come from the profile |
 | `task_start_hook.py` | own assignee check on task start |
 | `task_close_hook.py` | own dev/fix hook |
 | `references/*-assignment.xml.j2` | assignment templates |
-
-Implementation status/manual fallbacks: `scripts-needed.md`.

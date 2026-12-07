@@ -26,13 +26,15 @@ BASELINE = DIAGRAM["baseline"]
 
 def envelope(scenario):
     kind = scenario["request"]
-    report = f'```json\n{{"fixed":"{SHA}"}}\n```'
+    values = {"fixed": SHA}
     if kind == "completed-not-reproducible":
-        report = '```json\n{"not_reproducible":"controlled test"}\n```'
+        values = {"not_reproducible": "controlled test"}
     if kind == "completed-no-evidence":
-        report = "no evidence"
+        values = {}
     if kind == "completed-bad-evidence":
-        report = '```json\n{"fixed": 7}\n```'
+        values = {"fixed": 7}
+    if scenario.get("route") == "qa":
+        values = {"findings": []}
     return {
         "schema_version": "1.0.0",
         "hook": "task.close",
@@ -46,20 +48,16 @@ def envelope(scenario):
             "caller_identity": "dev",
             "caller_team": "t",
             "to": None,
-            "message_source": (
-                {
-                    "Template": {
-                        "canonical_template_path": "qa-close.j2",
-                        "canonical_template_root": ".",
-                        "raw_file_bytes": [],
-                        "var_file_values": {},
-                        "explicit_values": {"findings": []},
-                        "environment_values": {},
-                    }
+            "message_source": {
+                "Template": {
+                    "canonical_template_path": "close.j2",
+                    "canonical_template_root": ".",
+                    "raw_file_bytes": [],
+                    "var_file_values": {},
+                    "explicit_values": values,
+                    "environment_values": {},
                 }
-                if scenario.get("route") == "qa"
-                else {"Inline": report}
-            ),
+            },
             "requires_ack": False,
             "task_id": "bo-3",
             "task_op": {
@@ -167,7 +165,7 @@ def test_profile_may_accept_without_decoding_evidence(tmp_path, monkeypatch):
     monkeypatch.setattr(
         close.dev,
         "verify_dev_evidence",
-        lambda req, bead, cwd, runner: calls.append(bead["id"]),
+        lambda req, envelope, cwd, runner: calls.append(req.task_id),
     )
     reply, _ = execute(tmp_path, {"request": "completed-no-evidence"})
     assert reply["result"] == "handled"

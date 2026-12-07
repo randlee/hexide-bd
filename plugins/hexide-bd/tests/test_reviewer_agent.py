@@ -125,7 +125,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
             "scripts/review.py",
             "bd close",
             "atm task close",
-            "fenced JSON",
+            "--template plugins/hexide-bd/references/report-close.md.j2",
         )
     )
 

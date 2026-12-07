@@ -2,7 +2,6 @@
 
 The wheel ships `hexide_bd:PhaseProfile`, and its own close hook. The close-hook SSOT is `../diagrams/dev-fix-close.yaml`. Start/stop and module paths are in `atm-bd-profile.md`.
 
-- No cron is registered. The lead closes finished parents, assigns ready work, checks CI and lands by hand.
 - LAND requires a recorded stack top and passing CI; the open-beads close gate is pending in atm-bd.
 - Wave formulas ship in `.beads/formulas/`; pour via sc-compose with branch, worktree, base_commit and mandatory review (`hexide-sprint-plan-guidelines.md`).
 - Swarm lifecycle, harness ratio, pool and architect launch/stop remain unbuilt; the lead manages agents manually using the model source in `atm-bd-profile.md`.
