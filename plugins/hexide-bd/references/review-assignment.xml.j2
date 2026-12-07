@@ -34,6 +34,14 @@ defaults:
     <step id="review_scope"><![CDATA[Review all code in the explicitly listed scope {{ scope | tojson | cdata_escape }} at the pinned frozen SHA. In aggressive mode this is the entire crate, or the explicitly listed module when the owner split it; never substitute the wave diff or an earlier review. In the final review report include lines_reviewed_by_crate with actual reviewed production lines and list any unreviewed paths; a removal estimate is not a reviewed-line count.]]></step>
     <step id="b"><![CDATA[Save this assignment message as XML, replace the `inputs.revision` JSON value with the pinned full SHA, and run `python3 skills/hexide-bd/scripts/review.py <assignment.xml>`.]]></step>
     <step id="report"><![CDATA[If `<repo>-worktrees/hexide-report/phase-<x>` is absent, run `git worktree add <repo>-worktrees/hexide-report/phase-<x> --detach origin/develop` from the repository root. Write the hexide-review report panel JSON to the path in this bead's `metadata.report` (`bd show {{ task_id | string | cdata_escape }} --json`) under `<repo>-worktrees/hexide-report/phase-<x>/<report_dir>/phase-<x>/` (skills/hexide-bd/SKILL.md, Reports), matching `references/hexide-report.schema.json`: reviewer, mode, scope, frozen_head (pinned full SHA), crates (sc-lint production lines and limit per reviewed crate), findings (finding bead id, severity, file:line, summary, net_line_delta of the smallest fix) and their summed net_line_delta.]]></step>
-    <step id="c"><![CDATA[Read and acknowledge every inbox message. Only if step b succeeded and the review JSON has `success: true`, `atm task close {{ task_id | string | cdata_escape }} completed --stdin`, stdin: fenced JSON review report with prompt version and lines removable per crate to {{ phase_lead | string | cdata_escape }}. After it is accepted, `bd close {{ task_id | string | cdata_escape }}`. Otherwise leave the bead open; `atm task close {{ task_id | string | cdata_escape }} refused --stdin` with the failure cause.]]></step>
+    <step id="c"><![CDATA[Read and acknowledge every inbox message. Only if step b succeeded and the review JSON has `success: true`, close the task with the review report path:
+```
+atm task close {{ task_id | string | cdata_escape }} completed --template plugins/hexide-bd/references/report-close.md.j2 --vars '{"report":"<review JSON path>"}'
+```
+After it is accepted, `bd close {{ task_id | string | cdata_escape }}`. Otherwise leave the bead open and close the task refused:
+```
+atm task close {{ task_id | string | cdata_escape }} refused --template plugins/hexide-bd/references/report-close.md.j2 --vars '{"report":"<failure cause>"}'
+```
+]]></step>
   </steps>
 </atm-task>

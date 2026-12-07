@@ -38,7 +38,7 @@ Complete one dev bead in one module while other agents work in other modules of 
 7. In a fresh worktree, run the repo’s setup before tests. Use `python3`, not `python`. Run bead commands; all must pass.
 8. Commit only module paths in one commit: first line `<bead id>: <bead title>`, trailer `Bead: <bead id>`.
 9. File every known issue as a bead for the architect. Read and acknowledge every inbox message.
-10. When complete, close bead with commit id, then `atm task close`. Close refuses open beads, unread inbox messages or pending acks; resolve named blockers and retry.
+10. When complete, close bead with commit id, then run the assignment's fenced `atm task close`. Close refuses open beads, unread inbox messages or pending acks; resolve named blockers and retry.
 
 After closing, wait for the lead to assign further work or direct shutdown.
 

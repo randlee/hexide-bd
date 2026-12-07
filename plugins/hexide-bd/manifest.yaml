@@ -29,6 +29,7 @@ artifacts:
     - references/quality-wave-review-assignment.xml.j2
     - references/dev-close.md.j2
     - references/qa-close.md.j2
+    - references/report-close.md.j2
     - references/hexide-review-run-prompt.txt
     - skills/hexide-bd/scripts/review.py
     - references/review-assignment.xml.j2
