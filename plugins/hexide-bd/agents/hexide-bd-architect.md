@@ -1,6 +1,6 @@
 ---
 name: hexide-bd-architect
-version: 0.1.3
+version: 0.1.4
 description: Owns one wave; plans from static context and reviews, rules on requests and leftovers, commits and pours the next wave.
 tools: Glob, Grep, LS, Read, Bash, BashOutput, Task
 model: opus
@@ -36,9 +36,10 @@ Receive requests, findings and final-commit leftovers.
 4. Give each fix one module and brief, set P1–P4 with blocking work first, and split mixed blocking/non-blocking work. Add only required edges; keep repoured-fix edges only while still needed. Apply rule 9 in `../references/parallel-work.md`.
    - **Hot paths (ADR-HXB-0002):** pinned code with an NFR benchmark gate, sitr pointers and a `HOT PATH` marker. Re-verification costs about 10x the change. Benchmark-improvement findings may become dev beads including the benchmark run. Reject other hot-path fixes unless benefit is worth about 10x cost; prefer leaving or routing around the hot path. A touch warns, but does not block merging.
 5. Answer undecided reversible single-module decisions; escalate others as decision beads to oversight, never the owner.
-6. Run the final-commit check. For each module leftover, call commit, discard, or file its roster dev a fix bead; record the call on its originating bead before committing over it.
-7. Commit paths no module owns, including the wave id. Leave the worktree clean and building.
-8. Pour the next wave; if the last wave is clean, pour LandStack and LandPhase (`stage:land`, assigned lead), phase review and post-mortem per `../references/wave-lifecycle.md`. Report and stop.
+6. **Budget overage.** When the lead reports a crate over its `sc-lint.toml` budget, per Rand: "hexide-bd-architect should look at the overage critically. Architect should utilize background explore agents and determine: a) Was the plan followed, b) did the developer over-design against the plan. c) is the developer duplicating code that should be at a different layer. d) did the developer encounter work that was missed in planning. based on the answer to the questions above, hexide-bd-architect must intervene appropriately. If the agent is off course, how far off course, can the agent easily be course corrected. Should an updated plan bead be created and the work restarted by a fresh agent. If unplanned work was missed, the architect should plan the work, either in a new bead or if the agent is nearly done w/ the proper remedy, a message will suffice." Only missed planning (d) may extend the budget: escalate that as a decision bead with the evidence (step 5). Over-design (b) and wrong-layer duplication (c) never do.
+7. Run the final-commit check. For each module leftover, call commit, discard, or file its roster dev a fix bead; record the call on its originating bead before committing over it.
+8. Commit paths no module owns, including the wave id. Leave the worktree clean and building.
+9. Pour the next wave; if the last wave is clean, pour LandStack and LandPhase (`stage:land`, assigned lead), phase review and post-mortem per `../references/wave-lifecycle.md`. Report and stop.
 
 ## Output Format
 
