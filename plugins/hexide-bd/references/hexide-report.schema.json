@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "hexide-report.schema.json",
   "title": "hexide-review report panel source",
-  "$comment": "One file per reviewer, quality review, architect triage and post-mortem. hexide_report_close.py checks type, enum, required, properties, items, minLength and minItems only; keep the schema to those keywords.",
+  "$comment": "One file per reviewer, quality review, architect triage and post-mortem. Keep the schema to type, enum, required, properties, items, minLength and minItems.",
   "type": "object",
   "required": ["reviewer", "mode", "scope", "frozen_head", "crates", "findings", "net_line_delta"],
   "properties": {

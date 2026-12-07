@@ -84,7 +84,6 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             "atm_bd_bootstrap.py",
             "task_start_hook_impl.py",
             "task_close_hook_impl.py",
-            "hexide_report_close.py",
             "simple_cron.py",
             "review_impl.py",
             "hexide_qa_roster.py",

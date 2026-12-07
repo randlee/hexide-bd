@@ -34,8 +34,8 @@ def verify_dev_evidence(req, bead, cwd, runner=subprocess.run):
             raise RuntimeError(result.stderr or "git read failed")
 
 
-def handle(req, envelope, cwd, io=subprocess.run, bead=None):
-    bead = bead or read("bd", "show", req.task_id, "--json", cwd=cwd, runner=io)[0]
+def handle(req, envelope, cwd, io=subprocess.run):
+    bead = read("bd", "show", req.task_id, "--json", cwd=cwd, runner=io)[0]
     name = (bead.get("metadata") or {}).get("phase")
     if name != req.phase or not isinstance(name, str) or Path(name).name != name:
         return Reply.not_applicable()
@@ -69,7 +69,7 @@ def handle(req, envelope, cwd, io=subprocess.run, bead=None):
     return Reply.handled(actions)
 
 
-def run(stdin=None, cwd=None, runner=subprocess.run, handler=None):
+def run(stdin=None, cwd=None, runner=subprocess.run):
     try:
         stdin = sys.stdin.read() if stdin is None else stdin
         req = types.HookRequest.parse(stdin)
@@ -81,7 +81,7 @@ def run(stdin=None, cwd=None, runner=subprocess.run, handler=None):
     try:
         root = (cwd or Path.cwd()).resolve()
         with caller_identity(req.caller):
-            reply = (handler or handle)(req, json.loads(stdin), root, runner)
+            reply = handle(req, json.loads(stdin), root, runner)
             if isinstance(reply, Refusal):
                 reply = Reply.refused(reply)
     except BeadNotFound:

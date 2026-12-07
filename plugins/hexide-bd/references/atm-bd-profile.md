@@ -69,7 +69,7 @@ Before closing its last task, an agent files every known issue as a bead for the
 |---|---|
 | Phase TOML | names the installed Hexide profile; hooks come from the profile and no cron is listed |
 | `task_start_hook.py` | own assignee check on task start |
-| `task_close_hook.py` | own dev/fix hook, entered through `hexide_report_close.py` (report gate, `../skills/hexide-bd/SKILL.md` Reports) |
+| `task_close_hook.py` | own dev/fix hook |
 | `references/*-assignment.xml.j2` | assignment templates |
 
 Implementation status/manual fallbacks: `scripts-needed.md`.

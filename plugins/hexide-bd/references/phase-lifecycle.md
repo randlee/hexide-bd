@@ -28,7 +28,7 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 
 "Declined finding is closed with reason. Findings with fix have reference or edge to fix." (Rand)
 
-Every close goes through the `task.close` hook (`diagrams/dev-fix-close.yaml`; `diagrams/qa-close.yaml`, #134, draft). Accept returns `task.close` + `cron.trigger` (`atm cron trigger --phase <x>`). Rejects reply to the closing agent: BEAD_NOT_CLOSED, INBOX_NOT_CLEAR, BEAD_STILL_CLAIMED; QA close adds FINDINGS_NOT_POURED (#134). Beads with `metadata.report` or `report_pr` first pass `hexide_report_close.py`: the JSON validates against `references/hexide-report.schema.json` and the PR at `pr_url` holds the listed files.
+Every close goes through the `task.close` hook (`diagrams/dev-fix-close.yaml`; `diagrams/qa-close.yaml`, #134, draft). Accept returns `task.close` + `cron.trigger` (`atm cron trigger --phase <x>`). Rejects reply to the closing agent: BEAD_NOT_CLOSED, INBOX_NOT_CLEAR, BEAD_STILL_CLAIMED; QA close adds FINDINGS_NOT_POURED (#134).
 
 ## Land
 

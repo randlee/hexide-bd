@@ -7,4 +7,4 @@ TIMEOUT_MS = 2500
 
 if __name__ == "__main__":
     launch = run_path(str(Path(__file__).with_name("atm_bd_bootstrap.py")))["launch"]
-    launch("hexide_report_close.py", hook=True)
+    launch("task_close_hook_impl.py", hook=True)
