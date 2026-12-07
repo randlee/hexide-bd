@@ -250,6 +250,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
         "frozen_commit": SHA,
         "reviewer": "review",
         "architect": "arch",
+        "phase_lead": "lead",
         "report_bead": "quality_wave_review",
     }
     _, end_steps = pour("hexide-wave-end", end_vars, parent="phase-1")
@@ -297,7 +298,9 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
         )
         add(
             ident,
-            "qa" if ident == "quality_wave_review" else "review",
+            {"quality_wave_review": "qa", "hexide_wave_report": "land"}.get(
+                ident, "review"
+            ),
             step["assignee"],
             parent="phase-1",
             blockers=blockers,
@@ -311,6 +314,8 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             if ident == "quality_wave_review"
             else "architect-triage-assignment"
             if ident == "hexide_wave_triage"
+            else "land-assignment"
+            if ident == "hexide_wave_report"
             else "review-assignment"
         )
         render_prompt(template, ident, step["metadata"]["prompt"], "wave/1")
