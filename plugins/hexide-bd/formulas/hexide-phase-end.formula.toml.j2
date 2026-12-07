@@ -1,0 +1,100 @@
+{% if waves | string != waves | int | string or waves | int < 1 %}{{ waves_must_be_a_positive_integer }}{% endif %}
+formula = "hexide-phase-end"
+description = "Phase landing, reviews and stop for {{ phase }}."
+version = 2
+type = "workflow"
+
+[[steps]]
+id = "land_stack"
+title = "Land stack"
+assignee = "{{ phase_lead }}"
+labels = ["stage:land", "phase-{{ phase }}"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/land_stack.xml"
+
+[[steps]]
+id = "create_pr"
+title = "Open PR to base"
+assignee = "{{ phase_lead }}"
+labels = ["stage:land", "phase-{{ phase }}"]
+needs = ["land_stack"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/create_pr.xml"
+base = "{{ base | default('develop') }}"
+
+[[steps]]
+id = "phase_review"
+title = "Phase-end review"
+assignee = "{{ quality }}"
+labels = ["stage:qa", "phase-{{ phase }}"]
+needs = ["create_pr"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/phase_review.xml"
+
+[[steps]]
+id = "post_mortem"
+title = "Post-mortem"
+assignee = "{{ quality }}"
+labels = ["stage:qa", "phase-{{ phase }}"]
+needs = ["create_pr"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/post_mortem.xml"
+
+[[steps]]
+id = "architect_final_review"
+title = "Architect final review"
+assignee = "{{ architect }}"
+labels = ["stage:review", "phase-{{ phase }}"]
+needs = ["create_pr"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/architect_final_review.xml"
+
+[[steps]]
+id = "fixes_re_review"
+title = "Re-review integration fixes"
+assignee = "{{ quality }}"
+labels = ["stage:qa", "phase-{{ phase }}"]
+needs = ["phase_review", "post_mortem", "architect_final_review"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/fixes_re_review.xml"
+
+[[steps]]
+id = "hexide_post_mortem"
+title = "Hexide post-mortem"
+assignee = "{{ architect }}"
+labels = ["stage:review", "phase-{{ phase }}"]
+needs = ["phase_review", "post_mortem", "architect_final_review"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/hexide_post_mortem.xml"
+report = "post-mortem.json"
+report_requires = ["post_mortem", "summary"]
+report_files = [{% for m in range(1, waves | int + 1) %}"wave-{{ m }}/architect.json"{% if not loop.last %}, {% endif %}{% endfor %}]
+report_pr = ["post-mortem.json", "index.html"]
+
+[[steps]]
+id = "complete_pr"
+title = "Complete PR to base"
+assignee = "{{ phase_lead }}"
+labels = ["stage:land", "phase-{{ phase }}"]
+needs = ["fixes_re_review", "hexide_post_mortem"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/complete_pr.xml"
+base = "{{ base | default('develop') }}"
+
+[[steps]]
+id = "stop_phase"
+title = "Stop phase"
+assignee = "{{ phase_lead }}"
+labels = ["stage:land", "phase-{{ phase }}"]
+needs = ["complete_pr"]
+[steps.metadata]
+phase = "{{ phase }}"
+prompt = "{{ prompt_dir }}/stop_phase.xml"

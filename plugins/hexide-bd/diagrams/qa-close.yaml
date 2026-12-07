@@ -1,0 +1,91 @@
+# task.close, QA beads: Rand's design as data (spec as code), DRAFT for Rand's sign-off.
+# Sources: ADR-HXB-0001 wave rules (Rand 2 Dec 17:43, 3 Dec 22:14); Rand 5 Dec: findings are poured under the QA bead before quality-mgr closes; no findings closes like
+# dev/fix. A finding is not a fix: fixes are poured later (triage, wave n+1). For a blocking finding,
+# the reviewed dev item's blocks edges go on the FIX when it is poured (edge may be removed if minor);
+# that is a fix-pour rule, not checked at QA close. Never block on bd state the agent does not control.
+hook: task.close (qa)
+records: [ADR-HXB-0001]
+
+inputs:
+  request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
+  bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "bd show <task> --json"}
+  route: {values: [qa, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
+  claim: {values: [caller, other, none], read: "bead assignee = caller?"}
+  findings: {values: [none, poured, not-poured], read: "profile verify_qa_findings(req, bead, cwd): findings exist as stage:finding children of this wave's QA bead"}
+  inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts"}
+
+baseline: {request: completed, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
+
+start: request
+
+decisions:
+  - id: request
+    ask: "stdin deserializes to a typed close request?"
+    page: {title: "Typed request, this phase's QA bead", sub: "No: reject, report to lead"}
+    edges:
+      - {id: request.malformed, when: "no", given: {request: malformed}, to: refused-request, rule: [2, "the request cannot be read", "reject: report to the lead"]}
+      - {id: request.ok, when: "yes", baseline: true, to: bead}
+  - id: bead
+    ask: "read the bead"
+    edges:
+      - {id: bead.not-a-bead, when: "not a bead in this repo's DB", given: {bead: not-a-bead}, to: not-applicable}
+      - {id: bead.fails, when: "read fails", given: {bead: read-fails}, to: refused-read}
+      - {id: bead.ok, when: "bead", baseline: true, to: phase}
+  - id: phase
+    ask: "bead belongs to this phase?"
+    edges:
+      - {id: route.other, when: "not this phase's bead", given: {route: other-phase}, to: not-applicable, rule: [1, "not this phase's QA bead", "ignore"]}
+      - {id: phase.owned, when: "this phase", baseline: true, to: route}
+  - id: route
+    ask: "this phase's QA bead?"
+    edges:
+      - {id: route.dev, when: "stage:dev or stage:fix", given: {route: dev-fix}, to: not-applicable, rule: [1, "a dev/fix bead", "ignore (the dev/fix close hook handles it)"]}
+      - {id: route.qa, when: "stage:qa", baseline: true, to: outcome}
+  - id: outcome
+    ask: "task_op.outcome?"
+    page: {title: "Match task_op.outcome"}
+    edges:
+      - {id: outcome.completed, when: "completed", baseline: true, to: findings}
+      - {id: outcome.refused, when: "refused", given: {request: refused}, to: claim}
+      - {id: outcome.cancelled, when: "cancelled", given: {request: cancelled}, to: claim}
+  - id: closed
+    ask: "bead closed? (only the assignee is rejected)"
+    page: {title: "Bead closed?", sub: "No, and caller is assignee: reject"}
+    edges:
+      - {id: closed.open, when: "open, caller is assignee", given: {bead: open, claim: caller}, to: refused-not-closed, rule: [3, "completed, quality-mgr is the bead's assignee, and the bead is not closed", "reject: close the bead, then close the task again"]}
+      - {id: closed.in-progress, when: "in_progress, caller is assignee", given: {bead: in_progress, claim: caller}, to: refused-not-closed}
+      - {id: closed.hooked, when: "hooked, caller is assignee", given: {bead: hooked, claim: caller}, to: refused-not-closed}
+      - {id: closed.yes, when: "closed, or caller is not assignee", baseline: true, to: inbox}
+  - id: findings
+    ask: "profile verify_qa_findings passes?"
+    page: {title: "Findings filed?", sub: "Findings poured in the same wave"}
+    edges:
+      - {id: findings.not-poured, when: "findings not poured as children of this wave's QA bead", given: {findings: not-poured}, to: refused-findings, rule: [4, "completed, and the QA bead's findings are not poured as beads in the same wave (parent is the QA bead)", "reject: pour the findings in this wave, then close again"]}
+      - {id: findings.poured, when: "findings poured as children of this wave's QA bead", given: {findings: poured}, to: closed}
+      - {id: findings.none, when: "no findings", baseline: true, to: closed}
+  - id: inbox
+    ask: "caller's inbox clear?"
+    page: {title: "Inbox clear?", sub: "No: reject, nag"}
+    edges:
+      - {id: inbox.fails, when: "read fails", given: {inbox: read-fails}, to: refused-read}
+      - {id: inbox.unread, when: "unread", given: {inbox: unread}, to: refused-inbox, rule: [6, "completed, and quality-mgr has unread messages or pending acks", "reject: read and ack your inbox, then close again"]}
+      - {id: inbox.pending, when: "pending ack", given: {inbox: pending-ack}, to: refused-inbox}
+      - {id: inbox.clear, when: "clear", baseline: true, to: accept, rule: [7, "completed, otherwise (no findings, or all filed)", "close the task + atm cron trigger"]}
+  - id: claim
+    ask: "caller still holds the claim (in_progress or hooked, assignee = caller)?"
+    page: {title: "Caller still holds claim?", sub: "Yes: reject, set bead open"}
+    edges:
+      - {id: claim.in-progress, when: "yes, in_progress", given: {request: refused, bead: in_progress, claim: caller}, to: refused-claimed, rule: [8, "refused or cancelled, quality-mgr is the assignee, and the bead is still in_progress or hooked", "reject: set the bead open, then close again"]}
+      - {id: claim.hooked, when: "yes, hooked", given: {request: refused, bead: hooked, claim: caller}, to: refused-claimed}
+      - {id: claim.no, when: "no", baseline: true, to: accept-give-back, rule: [9, "refused or cancelled, otherwise", "close the task + atm cron trigger"]}
+
+outcomes:
+  refused-request: {result: refused, error: REQUEST_INVALID, when: "stdin does not deserialize", remedy: "report to the lead (hook or atm bug)"}
+  not-applicable: {result: not-applicable}
+  refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
+  refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}
+  refused-findings: {result: refused, error: FINDINGS_NOT_POURED, when: "QA findings are not poured as children of this wave's QA bead", remedy: "pour the findings in this wave, then close again"}
+  refused-inbox: {result: refused, error: INBOX_NOT_CLEAR, when: "completed, unread messages or pending acks", remedy: "read and ack your inbox, then close again"}
+  refused-claimed: {result: refused, error: BEAD_STILL_CLAIMED, when: "refused/cancelled while the caller still holds the claim", remedy: "bd update <id> --status open, then close again"}
+  accept: {result: handled, page: "Accept", actions: [task.close, cron.trigger]}
+  accept-give-back: {result: handled, page: "Accept", note: "Assignee kept", actions: [task.close, cron.trigger]}

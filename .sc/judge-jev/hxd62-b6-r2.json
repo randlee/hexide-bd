@@ -1,0 +1,124 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": false,
+    "results": [
+      {
+        "record": {
+          "id": "ADR-HXB-0004",
+          "kind": "adr",
+          "source": {
+            "raptor_index": "<outside-root>/hxd62-b6-index.json"
+          }
+        },
+        "tree": {
+          "id": "quality-adr",
+          "sha256": "2ee15b3641c6e3effae3eb7892151a110f0eda740080f83a0a1be9e2cd257fc1",
+          "source": "shipped",
+          "path": ".codex/skills/judge-jev/assets/questions/quality-adr.json"
+        },
+        "definitions": [
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/ADR-HXB-0004",
+            "term": "ADR-HXB-0004",
+            "digest": "d7d06b1a8e371226448a9f21e0d5dc44d78d86f02b1dce70a1e01a4e72d6e7e3"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/CI",
+            "term": "CI",
+            "digest": "9f1dff63bc3389e467d1c97551954446387f00abf030fa507859e9cbb74fa270"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/Mermaid",
+            "term": "Mermaid",
+            "digest": "8fb556f7172f88d089933dd51fec9d746ff24f334b396d82bfa65806efc57b91"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/dev%2Ffix%20task.close",
+            "term": "dev/fix task.close",
+            "digest": "0740a3ae058338a92578a14c978b74aa41e867b249b50fb79b3be83aa6de3921"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/hxd-ajm.50",
+            "term": "hxd-ajm.50",
+            "digest": "4d398ca97efd25789f725f3d5fd538e3889706397488d1ce9f277e52f985ddcc"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fdev-fix-close.yaml",
+            "term": "plugins/hexide-bd/diagrams/dev-fix-close.yaml",
+            "digest": "dffe735c0a6c11fb40db5a1b9653371db6ce993134c15676fa95b77517a79c61"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/render.sh",
+            "term": "render.sh",
+            "digest": "15108ce51ae6e7738c0457053878dc291d0d5fc5da0a2a793c9b25888a8bd700"
+          }
+        ],
+        "verdict": "yes",
+        "path": [
+          "wave-1"
+        ],
+        "waves": [
+          {
+            "node": "wave-1",
+            "request_id": "quality/ADR-HXB-0004/wave-1/r1",
+            "reason": [
+              {
+                "id": "context",
+                "text": "`item.text` is one architecture decision record as JSON. Does its context name the problem and the forces behind the decision?",
+                "choice": "problem and forces",
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "confidence": 0.85,
+                "probabilities": {
+                  "background only": 0.02,
+                  "missing": 0.08,
+                  "problem and forces": 0.9
+                },
+                "runner_up": {
+                  "choice": "missing",
+                  "probability": 0.08,
+                  "criterion": "No context in substance. Fix: add the problem and its forces."
+                }
+              },
+              {
+                "id": "alternatives",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the alternatives considered?",
+                "choice": "named with reasons rejected",
+                "criterion": "Names alternatives and why each was rejected.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "named only": 0.0,
+                  "named with reasons rejected": 1.0,
+                  "none": 0.0
+                },
+                "runner_up": null
+              },
+              {
+                "id": "consequences",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the decision's consequences?",
+                "choice": "positive and negative",
+                "criterion": "Names benefits and costs.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "missing": 0.0,
+                  "positive and negative": 1.0,
+                  "positive only": 0.0
+                },
+                "runner_up": null
+              }
+            ],
+            "next": null,
+            "verdict": "yes",
+            "models": [
+              "jev-1.14.0"
+            ]
+          }
+        ]
+      }
+    ],
+    "log": {
+      "run": "hxd62-b6-r2"
+    }
+  }
+}

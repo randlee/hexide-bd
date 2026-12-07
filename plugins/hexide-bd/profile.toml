@@ -1,0 +1,3 @@
+name = "hexide-bd-lite"
+version = "0.1.0"
+languages = ["rust"]

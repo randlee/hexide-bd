@@ -26,13 +26,20 @@ artifacts:
     - references/commits.md
     - references/decisions.md
     - references/dev-assignment.xml.j2
-    - references/qa-assignment.xml.j2
     - references/quality-wave-review-assignment.xml.j2
     - references/hexide-review-run-prompt.txt
     - skills/hexide-bd/scripts/review.py
     - references/review-assignment.xml.j2
     - references/architect-triage-assignment.xml.j2
     - references/land-assignment.xml.j2
+    - references/post-mortem.md
+    - references/post-mortem-assignment.xml.j2
+    - references/architect-final-review-assignment.xml.j2
+    - references/architect-post-mortem-assignment.xml.j2
+    - references/hexide-report.schema.json
+    - references/hexide-report-render.sh
+    - references/hexide-wave-report.xhtml.j2
+    - references/hexide-wave-report.html.j2
     - references/dev-bead.md
     - references/hexide-sprint-plan-guidelines.md
     - references/installation-and-troubleshooting.md

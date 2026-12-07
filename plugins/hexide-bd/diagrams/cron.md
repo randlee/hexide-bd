@@ -1,0 +1,32 @@
+# cron (one tick): flow
+
+Rendered by sc-compose from `cron.yaml` with `flow.md.j2`. Do not edit; edit the data file and re-render.
+
+```mermaid
+flowchart TD
+  start["cron (one tick)"]
+  start --> cache
+  cache["one bd-cache list() succeeds?"]
+  phase["bead belongs to this phase?"]
+  parent["parent with no open child and no open blocker?"]
+  ready["ready: open, blockers closed, no open ATM task?"]
+  load["assignee under 2x max open (read from atm)?"]
+  assign["action<br/>task.assign"]
+  close["action<br/>bd.close"]
+  done["none"]
+  cache -->|"fails"| done
+  cache -->|"ok"| phase
+  phase -->|"other phase"| done
+  phase -->|"this phase"| parent
+  parent -->|"yes"| close
+  parent -->|"open blocker"| ready
+  parent -->|"open child"| ready
+  parent -->|"not a parent"| ready
+  ready -->|"no"| done
+  ready -->|"yes"| load
+  load -->|"at cap"| done
+  load -->|"under"| assign
+  style assign fill:#dcfae6,stroke:#067647
+  style close fill:#dcfae6,stroke:#067647
+  style done fill:#dcfae6,stroke:#067647
+```

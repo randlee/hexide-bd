@@ -1,5 +1,6 @@
 """Exercise the published asset contract with a locally built atm-bd wheel."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -77,20 +78,18 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
     assert asset_inventory
     with zipfile.ZipFile(wheel) as archive:
         for relative, content in asset_inventory.items():
-            assert archive.read(f"hexide_bd/{relative.as_posix()}") == content
+            assert archive.read(f"hexide_bd/assets/{relative.as_posix()}") == content
         for relative in (
             "hexide_identity.py",
             "atm_bd_bootstrap.py",
             "task_start_hook_impl.py",
             "task_close_hook_impl.py",
-            "phase_cron_impl.py",
+            "simple_cron.py",
             "review_impl.py",
             "hexide_qa_roster.py",
             "hexide_assignment_store.py",
             "hexide_prepare_assignment.py",
             "task_start_hook.py",
-            "diagrams/task-start.yaml",
-            "diagrams/task-start.md",
         ):
             assert (
                 archive.read(f"hexide_bd/{relative}")
@@ -147,9 +146,9 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     repo.mkdir()
     sentinel = repo / "existing.txt"
     sentinel.write_text("preserve")
-    cache = tmp_path / "controlled-cache"
-    cache.mkdir()
-    env = {**os.environ, "PYTHONPATH": str(cache), "PYTHONNOUSERSITE": "1"}
+    home = tmp_path / "home"
+    home.mkdir()
+    env = {**os.environ, "HOME": str(home), "PYTHONNOUSERSITE": "1"}
     install = [
         str(venv / "bin" / "atm-bd"),
         "install",
@@ -157,15 +156,35 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
         "--repo",
         str(repo),
     ]
-    missing = subprocess.run(install, env=env, text=True, capture_output=True)
-    assert missing.returncode != 0
-    assert (
-        "CACHE_UNAVAILABLE" in missing.stderr and "bd-cache-rs 0.2.0" in missing.stderr
+    failed = subprocess.run(
+        [
+            str(venv / "bin" / "atm-bd"),
+            "install",
+            "missing-profile",
+            "--repo",
+            str(repo),
+        ],
+        env=env,
+        text=True,
+        capture_output=True,
     )
-    assert "beads-cache" in missing.stderr and str(python) in missing.stderr
+    assert failed.returncode != 0
+    assert "unknown plugin" in failed.stderr
     assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
-    (cache / "bd_cache_rs.py").write_text('__version__ = "0.2.0"\n')
+    assert list(home.iterdir()) == []
     subprocess.run(install, env=env, check=True)
+    for hook in ("close", "start"):
+        script = repo / ".claude/skills/hexide-bd-lite/scripts" / f"task.{hook}.py"
+        result = subprocess.run(
+            [str(python), str(script), f"task.{hook}"],
+            input="{}",
+            cwd=repo,
+            env=env,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        assert json.loads(result.stdout)["result"] == "pass-through"
     reviewer = repo / ".claude/agents/hexide-bd-reviewer.md"
     assert (
         reviewer.read_bytes() == (ASSETS / "agents/hexide-bd-reviewer.md").read_bytes()
@@ -185,7 +204,7 @@ beads = {
     'finding': {'labels': [], 'metadata': {'reviewer': 'hexide-bd-reviewer'}},
 }
 reviewers = filing_reviewers(beads, 2, lambda bid, data: data[bid]['metadata'])
-Path(sys.argv[1]).write_text(json.dumps({'task_id': 'qa', 'worktree_path': '/wave', 'base_commit': 'base', 'frozen_commit': 'frozen', 'report_bead': 'findings', 'phase_lead': 'lead', 'reviewers': reviewers}))
+Path(sys.argv[1]).write_text(json.dumps({'task_id': 'qa', 'worktree_path': '/wave', 'base_commit': 'base', 'frozen_commit': 'frozen', 'branch': 'wave/1', 'report_bead': 'findings', 'phase_lead': 'lead', 'reviewers': reviewers}))
 """,
                 str(variables),
             ],
@@ -226,51 +245,23 @@ except PackageNotFoundError:
     pass
 else:
     raise AssertionError("separate atm-bd-types distribution must not be installed")
-from atm_bd import atm, cli
-import hexide_bd.phase_cron
-import hexide_bd.task_close_hook
-import hexide_bd.task_start_hook
-
-for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
-    assert atm._module_path(name).is_file()
+from atm_bd.profile import CoreProfile
 from hexide_bd import PhaseProfile
-profile = PhaseProfile()
-assert [f.id for f in profile.validate(NS(plugin={}, config=NS(phase_lead='lead')))] == ['missing-root']
-assert profile.validate(NS(plugin={'root': 'root'}, config=NS(phase_lead='lead'))) == []
-entry = NS(package='hexide_bd', class_name='PhaseProfile')
-config = NS(plugin=NS(profile=entry, settings={'root': 'root'}), team='team', phase='p', phase_lead='lead',
-            hooks=[NS(name=NS(as_str=lambda: 'task.start'), module='hexide_bd.task_start_hook', timeout_ms=2500),
-                   NS(name=NS(as_str=lambda: 'task.close'), module='hexide_bd.task_close_hook', timeout_ms=2500)],
-            cron=[NS(module='hexide_bd.phase_cron')])
+import hexide_bd.simple_cron
 root = Path(sys.argv[1])
-assert atm.validate_phase(config, root) is None
-atm.validate_phase_lead = lambda *_: None
-cli.phase.load = lambda *_, **_kwargs: config
-cli.phase.load_identity_for_stop = lambda *_: ("p", "team")
-cli.phase.main_repo = lambda _config, root: root
-cli._check_installed_version = lambda *_args, **_kwargs: None
-cli._validate_beads = lambda *_: None
-calls = []
-atm.register_phase = lambda *_: calls.append('register')
-atm.disable_phase = lambda *_: calls.append('disable')
-os.environ['ATM_IDENTITY'] = 'other'
-try:
-    cli.start('p', cwd=root)
-except cli.CommandFailure as error:
-    assert 'Run atm-bd start as lead' in str(error)
-else:
-    raise AssertionError('non-lead phase start must be refused')
-assert calls == []
-os.environ['ATM_IDENTITY'] = 'lead'
-cli.start('p', cwd=root)
-assert (root / '.atm-bd/python').read_text().strip() == sys.executable
-for name in ('hexide_bd.task_start_hook', 'hexide_bd.task_close_hook', 'hexide_bd.phase_cron'):
-    result = subprocess.run([sys.executable, str(atm._module_path(name))], cwd=root,
-                            env={'PATH': os.defpath}, input='{}', text=True, capture_output=True, check=True)
-    assert json.loads(result.stdout)['result'] == 'pass-through', (name, result.stdout, result.stderr)
-    assert 'REQUEST_INVALID:' in result.stderr, (name, result.stdout, result.stderr)
-cli.stop('p', cwd=root)
-assert calls == ['register', 'disable']
+profile = PhaseProfile()
+assert isinstance(profile, CoreProfile)
+ctx = NS(config=NS(phase='p'), beads_repo=root, profile='hexide-bd-lite')
+commands = profile.start(ctx)
+cron = root / '.claude/skills/hexide-bd-lite/scripts/cron.py'
+assert cron.is_file()
+assert any(command[:3] == ['atm', 'cron', 'start'] and str(cron) in command for command in commands)
+assert profile.stop(ctx) == []
+(root / '.atm-bd/python').write_text(sys.executable + '\\n')
+result = subprocess.run([sys.executable, str(cron)], cwd=root, env={'PATH': os.defpath},
+                        input='{}', text=True, capture_output=True, check=True)
+assert json.loads(result.stdout)['result'] == 'pass-through'
+
 """,
             str(repo),
         ],
@@ -298,3 +289,59 @@ def test_expected_asset_inventory_ignores_a_controlled_render_log(tmp_path):
     log.parent.mkdir(parents=True)
     log.write_text('{"message":"controlled render log"}\n')
     assert expected_assets(tmp_path) == expected
+
+
+def test_runtime_asset_lookups_from_installed_wheel(tmp_path, wheel):
+    atm_wheel = os.environ.get("ATM_BD_WHEEL")
+    if not atm_wheel:
+        pytest.skip("set ATM_BD_WHEEL to a compatible local framework wheel")
+    venv = tmp_path / "venv"
+    subprocess.run(
+        ["uv", "venv", "--offline", "--python", sys.executable, str(venv)], check=True
+    )
+    python = venv / "bin/python"
+    subprocess.run(
+        ["uv", "pip", "install", "--offline", "--python", str(python), atm_wheel],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--offline",
+            "--no-deps",
+            "--python",
+            str(python),
+            str(wheel),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            str(python),
+            "-c",
+            """
+from hexide_bd import review_impl
+assert (review_impl.ROOT / 'agents/hexide-bd-reviewer.md').is_file()
+assert (review_impl.ROOT / 'agents/hexide-bd-reviewer-aggressive.md').is_file()
+assert (review_impl.ROOT / 'references/hexide-review-run-prompt.txt').is_file()
+import json
+import subprocess
+import xml.etree.ElementTree as ET
+from pathlib import Path
+for mode in ('normal', 'aggressive'):
+    inputs = {'hexide_root': '/hexide', 'worktree_path': '/source', 'revision': 'abc', 'scope': ['crates/core'], 'repository_name': 'repo', 'reduce': ['core'], 'records_root': '/records', 'mode': mode}
+    task = ET.Element('atm-task')
+    ET.SubElement(task, 'launcher', model='sonnet')
+    ET.SubElement(task, 'inputs').text = json.dumps(inputs)
+    ET.SubElement(task, 'output-path').text = '/tmp/review.json'
+    assignment = Path('assignment.xml')
+    ET.ElementTree(task).write(assignment)
+    assert review_impl.launch(assignment, runner=lambda args, **kwargs: subprocess.CompletedProcess(args, 0, '{}', '')) == '{}'
+""",
+        ],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONNOUSERSITE": "1"},
+        check=True,
+    )

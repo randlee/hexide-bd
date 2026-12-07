@@ -18,7 +18,7 @@ else:
 TIMEOUT_MS = 2500
 
 
-def handle(req, cwd, io=subprocess.run):
+def handle(req, cwd, io=subprocess.run, hook=types.Hook.TASK_START):
     bead = read("bd", "show", req.task_id, "--json", cwd=cwd, runner=io)[0]
     name = (bead.get("metadata") or {}).get("phase")
     if name != req.phase or not isinstance(name, str) or Path(name).name != name:
@@ -27,7 +27,8 @@ def handle(req, cwd, io=subprocess.run):
         return Reply.not_applicable()
     if not any(label.startswith("stage:") for label in bead.get("labels") or []):
         return Reply.not_applicable()
-    if bead.get("assignee") != req.caller:
+    target = req.assignee if hook == types.Hook.TASK_ASSIGN else req.caller
+    if not target or bead.get("assignee") != target:
         return Refusal(
             E.TASK_NOT_ASSIGNEE,
             bead=req.task_id,
@@ -36,27 +37,27 @@ def handle(req, cwd, io=subprocess.run):
     return Reply.pass_through()
 
 
-def run(stdin=None, cwd=None, runner=subprocess.run):
+def run(stdin=None, cwd=None, runner=subprocess.run, hook=types.Hook.TASK_START):
     try:
         stdin = sys.stdin.read() if stdin is None else stdin
         req = types.HookRequest.parse(stdin)
         if isinstance(req, Refusal):
-            warn(stdin, req, types.Hook.TASK_START, cwd or Path.cwd(), runner)
-            return Reply.pass_through().to_json(types.Hook.TASK_START)
+            warn(stdin, req, hook, cwd or Path.cwd(), runner)
+            return Reply.pass_through().to_json(hook)
     except Exception as error:
         warn(
             stdin,
             Refusal(E.REQUEST_INVALID, field="request", cause=str(error)),
-            types.Hook.TASK_START,
+            hook,
             cwd or Path.cwd(),
             runner,
         )
-        return Reply.pass_through().to_json(types.Hook.TASK_START)
+        return Reply.pass_through().to_json(hook)
     try:
         with caller_identity(req.caller):
-            reply = handle(req, (cwd or Path.cwd()).resolve(), runner)
+            reply = handle(req, (cwd or Path.cwd()).resolve(), runner, hook)
             if isinstance(reply, Refusal):
-                warn(stdin, reply, types.Hook.TASK_START, cwd or Path.cwd(), runner)
+                warn(stdin, reply, hook, cwd or Path.cwd(), runner)
                 reply = Reply.pass_through()
     except BeadNotFound:
         reply = Reply.not_applicable()
@@ -65,13 +66,18 @@ def run(stdin=None, cwd=None, runner=subprocess.run):
             warn(
                 stdin,
                 Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error)),
-                types.Hook.TASK_START,
+                hook,
                 cwd or Path.cwd(),
                 runner,
             )
         reply = Reply.pass_through()
-    return reply.to_json(types.Hook.TASK_START)
+    return reply.to_json(hook)
 
 
 if __name__ == "__main__":
-    print(run())
+    event = (
+        types.Hook.TASK_ASSIGN
+        if sys.argv[1:] == ["task.assign"]
+        else types.Hook.TASK_START
+    )
+    print(run(hook=event))
