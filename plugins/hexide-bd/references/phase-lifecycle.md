@@ -28,7 +28,7 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 
 "Declined finding is closed with reason. Findings with fix have reference or edge to fix." (Rand)
 
-Every close goes through the `task.close` hook. Its behavior is the diagram in `plugins/hexide-bd/diagrams/dev-fix-close.yaml` and `qa-close.yaml` (ADR-HXB-0004); nothing here restates it.
+Every close goes through the `task.close` hook. Its behavior is the diagram in `plugins/hexide-bd/diagrams/dev-fix-close.yaml` and `qa-close.yaml`, each naming its own ADR; nothing here restates it.
 
 ## Land
 

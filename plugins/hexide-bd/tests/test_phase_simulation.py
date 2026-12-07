@@ -19,7 +19,7 @@ from test_task_start_hook import request
 
 ROOT = Path(__file__).parents[1]
 spec = importlib.util.spec_from_file_location(
-    "ownership_131", ROOT / "tests/fixtures/ownership_hook_131.py"
+    "task_start_hook_impl", ROOT / "task_start_hook_impl.py"
 )
 ownership = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ownership)

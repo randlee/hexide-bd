@@ -88,9 +88,6 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             "qa_task_close.py",
             "simple_cron.py",
             "review_impl.py",
-            "hexide_qa_roster.py",
-            "hexide_assignment_store.py",
-            "hexide_prepare_assignment.py",
             "task_start_hook.py",
         ):
             assert (
@@ -193,24 +190,19 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     )
     if shutil.which("sc-compose"):
         variables = repo / "reviewer-vars.json"
-        subprocess.run(
-            [
-                str(python),
-                "-c",
-                """
-import json, sys
-from pathlib import Path
-from hexide_bd.hexide_qa_roster import filing_reviewers
-beads = {
-    'fix': {'labels': ['stage:fix'], 'metadata': {'wave': 2}, 'dependencies': [{'type': 'related', 'depends_on_id': 'finding'}]},
-    'finding': {'labels': [], 'metadata': {'reviewer': 'hexide-bd-reviewer'}},
-}
-reviewers = filing_reviewers(beads, 2, lambda bid, data: data[bid]['metadata'])
-Path(sys.argv[1]).write_text(json.dumps({'task_id': 'qa', 'worktree_path': '/wave', 'base_commit': 'base', 'frozen_commit': 'frozen', 'branch': 'wave/1', 'report_bead': 'findings', 'phase_lead': 'lead', 'reviewers': reviewers}))
-""",
-                str(variables),
-            ],
-            check=True,
+        variables.write_text(
+            json.dumps(
+                {
+                    "task_id": "qa",
+                    "worktree_path": "/wave",
+                    "base_commit": "base",
+                    "frozen_commit": "frozen",
+                    "branch": "wave/1",
+                    "report_bead": "findings",
+                    "phase_lead": "lead",
+                    "reviewers": ["hexide-bd-reviewer"],
+                }
+            )
         )
         rendered = subprocess.run(
             [

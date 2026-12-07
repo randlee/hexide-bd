@@ -18,8 +18,6 @@ python -m pip install hexide-bd-lite
 atm-bd install hexide-bd-lite
 ```
 
-The wheel depends on `atm-bd>=0.24.0`.
-
 ## Compatibility with atm-bd
 
 [atm-bd](https://github.com/randlee/atm-bd) installs the assets and registers Hexide’s own hook and cron. The phase file `.atm-bd/phase-<x>.toml` selects `hexide_bd:PhaseProfile`, the team and module entry points.
