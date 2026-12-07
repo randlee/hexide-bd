@@ -1,7 +1,6 @@
 """QA close flow (diagrams/qa-close.yaml), pending design approval."""
 
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -20,12 +19,14 @@ TIMEOUT_MS = 2500
 
 
 def verify_qa_findings(req, bead, cwd, runner=subprocess.run):
-    report = req.close_report or ""
-    blocks = re.findall(r"```(?:json)?\s*(.*?)\s*```", report, re.DOTALL)
-    data = json.loads(blocks[-1]) if blocks else {}
+    verdict = req.qa_findings()
+    if isinstance(verdict, Refusal):
+        if not isinstance(req.qa_pass(), Refusal):
+            return None
+        return Refusal(E.FINDINGS_NOT_POURED, ids=[], sprint=req.task_id)
     missing = []
-    for finding in data.get("findings", []):
-        finding_id = finding.get("id")
+    for finding in verdict.findings:
+        finding_id = str(finding.id)
         try:
             record = read("bd", "show", finding_id, "--json", cwd=cwd, runner=runner)[0]
         except BeadNotFound:

@@ -106,6 +106,10 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             "metadata": source["metadata"] if source else {"phase": "bo"},
         }
 
+    def verdict(data):
+        found = [dict(f, blocking=True) for f in data["findings"]]
+        return {"verdict": "FINDINGS" if found else "PASS", "sha": SHA, "findings": found}
+
     def tick(findings_for=None):
         reply = cron.run(cron_envelope, lambda _: cache, read_atm)
         for action in reply.get("atm-action", []):
@@ -144,7 +148,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
             payload["request"]["message_source"] = {
                 "Inline": "```json\n"
                 + json.dumps(
-                    (findings_for or {"findings": []})
+                    verdict(findings_for or {"findings": []})
                     if "stage:qa" in records[ident]["labels"]
                     else {"fixed": SHA}
                 )

@@ -41,9 +41,11 @@ def handle(req, envelope, cwd, io=subprocess.run):
         return Reply.not_applicable()
     path = cwd / ".atm-bd" / f"phase-{name}.toml"
     labels = bead.get("labels") or []
+    if not path.is_file():
+        return Reply.not_applicable()
     if "stage:qa" in labels:
         return qa(req, envelope, cwd, io, bead)
-    if not path.is_file() or not {"stage:dev", "stage:fix"}.intersection(labels):
+    if not {"stage:dev", "stage:fix"}.intersection(labels):
         return Reply.not_applicable()
     config = tomllib.loads(path.read_text())
     actions = [types.HookAction.close_original(req)]

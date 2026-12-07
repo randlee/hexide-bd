@@ -32,7 +32,7 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
     def envelope(values):
         request = original(values)
         request["request"]["message_source"] = {
-            "Inline": "```json\n" + json.dumps({"findings": findings}) + "\n```"
+            "Inline": "```json\n" + json.dumps({"verdict": "FINDINGS" if findings else "PASS", "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "findings": [{"id": f["id"], "blocking": f["blocking"]} for f in findings]}) + "\n```"
         }
         return request
 
@@ -77,7 +77,7 @@ def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, stat
     def envelope(values):
         payload = original(values)
         payload["request"]["message_source"] = {
-            "Inline": '```json\n{"findings":[{"id":"missing"}]}\n```'
+            "Inline": '```json\n{"verdict":"FINDINGS","sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","findings":[{"id":"p-missing","blocking":true}]}\n```'
         }
         return payload
 

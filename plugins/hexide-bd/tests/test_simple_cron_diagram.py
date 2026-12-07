@@ -219,7 +219,7 @@ def test_cron_uses_rendered_prompt_from_cached_bead(tmp_path):
     }
 
 
-def test_cron_uses_bead_description_when_no_prompt():
+def test_cron_never_sends_description_as_prompt():
     from hexide_cron_cache import Cache
 
     class Native:
@@ -258,5 +258,5 @@ def test_cron_uses_bead_description_when_no_prompt():
         read,
     )
     assert result["atm-action"][0]["request"]["message_source"] == {
-        "Inline": "Implement the requested change"
+        "File": {"path": None}
     }

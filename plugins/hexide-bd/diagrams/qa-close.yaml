@@ -1,3 +1,4 @@
+adr: ADR-HXB-0006
 # task.close, QA beads: Rand's design as data (spec as code), DRAFT for Rand's sign-off.
 # Sources: ADR-HXB-0001 wave rules (Rand 2 Dec 17:43, 3 Dec 22:14); Rand 5 Dec: findings are poured under the QA bead before quality-mgr closes; no findings closes like
 # dev/fix. A finding is not a fix: fixes are poured later (triage, wave n+1). For a blocking finding,

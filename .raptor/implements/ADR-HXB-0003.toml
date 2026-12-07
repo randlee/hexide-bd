@@ -1,21 +1,11 @@
-# Named-function pointers; format copied from atm-bd 4c7594f.
+# Whole-file pointer: the gate judges every line of the hook against its diagram.
 
 [[pointers]]
 record = "ADR-HXB-0003"
 path_glob = "plugins/hexide-bd/task_start_hook_impl.py"
 language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"handle\")) @impl"
+query = "(module) @impl"
 capture = "impl"
 expect = "exactly_one"
 kind = "implementation"
-verified_record_hash = "e5dcd790c2cf0527ba54a279f2624daa4b0221154bc30cae10582e2e98d50632"
-
-[[pointers]]
-record = "ADR-HXB-0003"
-path_glob = "plugins/hexide-bd/task_start_hook_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"run\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "e5dcd790c2cf0527ba54a279f2624daa4b0221154bc30cae10582e2e98d50632"
+verified_record_hash = "e840acf97c98e582bd94b03391fe2f0766a1819ccd2630ccbd5cbb4a62feb66d"
