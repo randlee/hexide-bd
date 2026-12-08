@@ -22,7 +22,7 @@ for panel in "$tmp"/panel-*.xhtml; do jq -Rs . "$panel"; done | jq -s . >"$tmp/s
 jq -n --arg title "$title" --arg index "$(basename "$out")" --slurpfile sections "$tmp/sections.json" '
   {title: $title, sections: $sections[0], rows: [foreach inputs as $r (0; . + 1;
     (input_filename | split("/") | if length > 1 then .[-2] else "phase" end) as $wave
-    | {label: "\($wave) \($r.reviewer)", findings: ($r.findings | length), net_line_delta: $r.net_line_delta,
+    | {label: "\($wave) \($r.reviewer)", findings: ($r.findings | length), outcomes: ([$r.findings[] | (.outcome // "open") | split(" ")[0] | rtrimstr(":")] | group_by(.) | map("\(length) \(.[0])") | join(", ")), net_line_delta: $r.net_line_delta,
        over_limit: ([$r.crates[] | select(.lines > .limit) | .crate] | join(", ")),
        href: (if $index == "index.html" and ($wave | startswith("wave-"))
               then "hexide-\($wave)-report.html" else "#panel-\(. | tostring | ("00" + .) | .[-3:])" end)})]}' \
