@@ -36,6 +36,6 @@ A document this plugin refers to from `hexide` lands at the same path in the des
 
 ## Conventions
 
-Written to `docs/claude-code-skills-agents-guidelines.md` (v0.7) of randlee/synaptic-canvas: versioned frontmatter, fenced JSON envelopes, registry with skill constraints, CLI verification as Step 1, named-teammate pattern for the swarm and the architect.
+Written to `docs/claude-code-skills-agents-guidelines.md` (v0.7) of randlee/synaptic-canvas: versioned frontmatter, registry with skill constraints, CLI verification as Step 1, named-teammate pattern for the swarm and the architect.
 
 The project supplies its own QA teammate, requirement, architecture and boundary reviewers, ceremony screen, blast-radius triage, record template and anchoring skill; this plugin names them by role only.

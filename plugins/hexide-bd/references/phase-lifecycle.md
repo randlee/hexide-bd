@@ -20,7 +20,7 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 | # | Step (Rand) | Owner | Formula / prompt | Command / message |
 |---|---|---|---|---|
 | 4 | `atm-bd start --phase <x>` | lead | registers `task.close`, `task.assign` (#131), `task.start` hooks and the skill's `scripts/cron.py` (#134, every minute) | `atm-bd start --phase <x>` |
-| 5a | Dev work | dev | prompt `references/dev-assignment.xml.j2` | cron: `task.assign` to the bead's assignee; dev: `atm task start <id>`, then `atm task close <id> completed` |
+| 5a | Dev work | dev | prompt `references/dev-assignment.xml.j2` | cron: `task.assign` to the bead's assignee; dev: `atm task start <id>`, then the fenced `atm task close` in `dev-assignment.xml.j2` |
 | 5b | Wave-end review | `hexide-bd-reviewer` + quality-mgr | prompts `references/review-assignment.xml.j2`, `references/quality-wave-review-assignment.xml.j2` | cron `task.assign` when the wave's dev beads close |
 | 5c | Triage (pour fix beads) | `hexide-bd-architect` | prompt `references/architect-triage-assignment.xml.j2`; fixes poured with `hexide-wave.formula` into the next wave | cron `task.assign` when both reviews close |
 | 5d | hexide-review report | lead | `hexide_wave_report`: `references/land-assignment.xml.j2`, `references/hexide-report-render.sh`; PR off `develop` into `develop` | cron `task.assign` when triage closes; next-wave dev never waits on it |
@@ -28,7 +28,7 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 
 "Declined finding is closed with reason. Findings with fix have reference or edge to fix." (Rand)
 
-Every close goes through the `task.close` hook (`diagrams/dev-fix-close.yaml`; `diagrams/qa-close.yaml`, #134, draft). Accept returns `task.close` + `cron.trigger` (`atm cron trigger --phase <x>`). Rejects reply to the closing agent: BEAD_NOT_CLOSED, INBOX_NOT_CLEAR, BEAD_STILL_CLAIMED; QA close adds FINDINGS_NOT_POURED (#134).
+Every close goes through the `task.close` hook. Its behavior is the diagram in `plugins/hexide-bd/diagrams/dev-fix-close.yaml` and `qa-close.yaml`, each naming its own ADR; nothing here restates it.
 
 ## Land
 

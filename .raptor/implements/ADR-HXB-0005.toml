@@ -1,91 +1,11 @@
-# Named-function pointers; format copied from atm-bd 4c7594f.
+# Whole-file pointer: the gate judges every line of the hook against its diagram.
 
 [[pointers]]
 record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
+path_glob = "plugins/hexide-bd/simple_cron.py"
 language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"_gate\")) @impl"
+query = "(module) @impl"
 capture = "impl"
 expect = "exactly_one"
 kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
-
-[[pointers]]
-record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"_build\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
-
-[[pointers]]
-record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"decide\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
-
-[[pointers]]
-record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"action\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
-
-[[pointers]]
-record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"template_map\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
-
-[[pointers]]
-record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"finish_tick\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
-
-[[pointers]]
-record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"refresh_phase\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
-
-[[pointers]]
-record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"_run\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
-
-[[pointers]]
-record = "ADR-HXB-0005"
-path_glob = "plugins/hexide-bd/phase_cron_impl.py"
-language = "python"
-query = "((function_definition name: (identifier) @_name) (#eq? @_name \"run\")) @impl"
-capture = "impl"
-expect = "exactly_one"
-kind = "implementation"
-verified_record_hash = "d7f847f6f30436bfd6b3731d6f0c9ebb7d9a6f66035e57800021f0c8abd8aebe"
+verified_record_hash = "fa32a025176da5dac407c27f32e98615d1eba22418d5de318e64812371f43f40"

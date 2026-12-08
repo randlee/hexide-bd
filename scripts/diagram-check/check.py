@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 RAPTOR_SHA = "edbf80f8f7b24dda3edfe1244c65f5ab113a2413"
-RECORDS = ("ADR-HXB-0003", "ADR-HXB-0004", "ADR-HXB-0005")
+RECORDS = ("ADR-HXB-0003", "ADR-HXB-0004", "ADR-HXB-0005", "ADR-HXB-0006")
 
 
 def verdict(envelope, dry_run=False):

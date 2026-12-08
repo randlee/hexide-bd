@@ -8,7 +8,7 @@ flowchart TD
   start --> cache
   cache["one bd-cache list() succeeds?"]
   phase["bead belongs to this phase?"]
-  parent["parent with no open child and no open blocker?"]
+  parent["closable parent (profile close_types, no assignee) with no open child and no open blocker?"]
   ready["ready: open, blockers closed, no open ATM task?"]
   load["assignee under 2x max open (read from atm)?"]
   assign["action<br/>task.assign"]
@@ -19,6 +19,7 @@ flowchart TD
   phase -->|"other phase"| done
   phase -->|"this phase"| parent
   parent -->|"yes"| close
+  parent -->|"type not in close_types, or assigned"| ready
   parent -->|"open blocker"| ready
   parent -->|"open child"| ready
   parent -->|"not a parent"| ready

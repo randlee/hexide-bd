@@ -26,13 +26,15 @@ BASELINE = DIAGRAM["baseline"]
 
 def envelope(scenario):
     kind = scenario["request"]
-    report = f'```json\n{{"fixed":"{SHA}"}}\n```'
+    values = {"fixed": SHA}
     if kind == "completed-not-reproducible":
-        report = '```json\n{"not_reproducible":"controlled test"}\n```'
+        values = {"not_reproducible": "controlled test"}
     if kind == "completed-no-evidence":
-        report = "no evidence"
+        values = {}
     if kind == "completed-bad-evidence":
-        report = '```json\n{"fixed": 7}\n```'
+        values = {"fixed": 7}
+    if scenario.get("route") == "qa":
+        values = {"findings": []}
     return {
         "schema_version": "1.0.0",
         "hook": "task.close",
@@ -46,7 +48,16 @@ def envelope(scenario):
             "caller_identity": "dev",
             "caller_team": "t",
             "to": None,
-            "message_source": {"Inline": report},
+            "message_source": {
+                "Template": {
+                    "canonical_template_path": "close.j2",
+                    "canonical_template_root": ".",
+                    "raw_file_bytes": [],
+                    "var_file_values": {},
+                    "explicit_values": values,
+                    "environment_values": {},
+                }
+            },
             "requires_ack": False,
             "task_id": "bo-3",
             "task_op": {
@@ -152,9 +163,9 @@ def test_diagram_edges(tmp_path, edge):
 def test_profile_may_accept_without_decoding_evidence(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(
-        close,
+        close.dev,
         "verify_dev_evidence",
-        lambda req, bead, cwd, runner: calls.append(bead["id"]),
+        lambda req, envelope, cwd, runner: calls.append(req.task_id),
     )
     reply, _ = execute(tmp_path, {"request": "completed-no-evidence"})
     assert reply["result"] == "handled"
@@ -193,12 +204,17 @@ def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_p
     assert reply["message"].startswith("CACHE_UNAVAILABLE:")
 
 
-def test_hook_line_budget_and_import_surface():
-    source = SCRIPT.read_text()
+@pytest.mark.parametrize(
+    "name",
+    [SCRIPT.name, "dev_fix_task_close.py", "qa_task_close.py", "simple_cron.py"],
+)
+def test_hook_line_budget_and_import_surface(name):
+    source = (SCRIPT.parent / name).read_text()
     assert len(source.splitlines()) <= 100
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.ImportFrom):
-            assert node.module != "atm_bd" and not node.module.startswith("atm_bd.")
+            module = node.module or ""
+            assert module != "atm_bd" and not module.startswith("atm_bd.")
         if isinstance(node, ast.Import):
             assert all(
                 alias.name != "atm_bd" and not alias.name.startswith("atm_bd.")
@@ -301,7 +317,14 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     phase.write_text('external_repo = "."\n')
     payload = envelope(BASELINE)
     payload["request"]["message_source"] = {
-        "Inline": '```json\n{"findings":[{"id":"finding-1"}]}\n```'
+        "Template": {
+            "canonical_template_path": "qa-close.j2",
+            "canonical_template_root": ".",
+            "raw_file_bytes": [],
+            "var_file_values": {},
+            "explicit_values": {"findings": [{"id": "finding-1"}]},
+            "environment_values": {},
+        }
     }
     qa_bead = {
         "id": "bo-3",
@@ -342,35 +365,3 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     else:
         assert reply["result"] == "refused"
         assert reply["message"].startswith("FINDINGS_NOT_POURED:")
-
-
-def test_qa_uses_final_findings_fence_after_earlier_non_json_fence(tmp_path):
-    phase = tmp_path / ".atm-bd/phase-bo.toml"
-    phase.parent.mkdir()
-    phase.write_text('external_repo = "."\n')
-    payload = envelope(BASELINE)
-    payload["request"]["message_source"] = {
-        "Inline": 'Earlier output:\n```bash\necho checked\n```\nFinal:\n```json\n{"findings":[]}\n```'
-    }
-    qa_bead = {
-        "id": "bo-3",
-        "status": "closed",
-        "assignee": "dev",
-        "labels": ["stage:qa"],
-        "metadata": {"phase": "bo"},
-    }
-
-    def runner(args, **kwargs):
-        data = (
-            [qa_bead]
-            if args[:2] == ("bd", "show")
-            else {"bucket_counts": {"unread": 0, "pending_ack": 0}}
-        )
-        return subprocess.CompletedProcess(args, 0, json.dumps(data), "")
-
-    reply = json.loads(close.run(json.dumps(payload), tmp_path, runner))
-    assert reply["result"] == "handled"
-    assert [action["command"] for action in reply["atm-action"]] == [
-        "task.close",
-        "cron.trigger",
-    ]

@@ -86,5 +86,3 @@ Run planners in parallel, at most four. Reviewers run in step 2 after the previo
 - Never edit checks, anchors or records to make a line disappear.
 - Do not analyse without writing: a round changing no file and filing no bead fails; report it and stop.
 - Do not ask the user what a record or anchor already decides.
-
-Implementation status and manual fallbacks: `../../references/scripts-needed.md`.

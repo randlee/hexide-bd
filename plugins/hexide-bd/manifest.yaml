@@ -27,6 +27,10 @@ artifacts:
     - references/decisions.md
     - references/dev-assignment.xml.j2
     - references/quality-wave-review-assignment.xml.j2
+    - references/dev-fixed.md.j2
+    - references/dev-not-reproducible.md.j2
+    - references/qa-close.md.j2
+    - references/report-close.md.j2
     - references/hexide-review-run-prompt.txt
     - skills/hexide-bd/scripts/review.py
     - references/review-assignment.xml.j2
@@ -47,7 +51,6 @@ artifacts:
     - references/qa-and-review.md
     - references/requests.md
     - references/scripts-needed.md
-    - references/wave-lifecycle.md
   agents:
     - agents/registry.yaml
     - agents/hexide-bd-architect.md

@@ -1,37 +1,24 @@
-"""Owned close flow (diagrams/dev-fix-close.yaml); copied from atm-bd 4385714."""
+"""task.close entry: one match on stage selects dev_fix_task_close or qa_task_close."""
 
 import json
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 if __package__:
+    from . import dev_fix_task_close as dev, qa_task_close as qa
     from .hexide_hook_io import BeadNotFound, read
     from .hexide_identity import caller_identity
-    from .task_qa_close_hook_impl import handle as qa
 else:
+    import dev_fix_task_close as dev
+    import qa_task_close as qa
     from hexide_hook_io import BeadNotFound, read
     from hexide_identity import caller_identity
-    from task_qa_close_hook_impl import handle as qa
 
 TIMEOUT_MS = 2500
-
-
-def verify_dev_evidence(req, bead, cwd, runner=subprocess.run):
-    evidence = req.fix_evidence()
-    if isinstance(evidence, Refusal):
-        return evidence
-    if evidence.sha:
-        cmd = ["git", "rev-parse", "--verify", "--quiet", f"{evidence.sha}^{{commit}}"]
-        result = runner(cmd, cwd=cwd, capture_output=True, text=True, timeout=2)
-        if result.returncode == 1:
-            return Refusal(E.FIX_EVIDENCE, cause="fixed sha is absent")
-        if result.returncode:
-            raise RuntimeError(result.stderr or "git read failed")
 
 
 def handle(req, envelope, cwd, io=subprocess.run):
@@ -39,34 +26,19 @@ def handle(req, envelope, cwd, io=subprocess.run):
     name = (bead.get("metadata") or {}).get("phase")
     if name != req.phase or not isinstance(name, str) or Path(name).name != name:
         return Reply.not_applicable()
-    path = cwd / ".atm-bd" / f"phase-{name}.toml"
-    labels = bead.get("labels") or []
-    if "stage:qa" in labels:
-        return qa(req, envelope, cwd, io, bead)
-    if not path.is_file() or not {"stage:dev", "stage:fix"}.intersection(labels):
+    if not (cwd / ".atm-bd" / f"phase-{name}.toml").is_file():
         return Reply.not_applicable()
-    config = tomllib.loads(path.read_text())
-    actions = [types.HookAction.close_original(req)]
-    actions.append(types.HookAction.cron_trigger(name))
-    outcome = envelope["request"]["task_op"]["outcome"]
-    if outcome in ("refused", "cancelled"):
-        claimed = bead.get("status") in ("in_progress", "hooked")
-        if claimed and bead.get("assignee") == req.caller:
-            return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
-        return Reply.handled(actions)
-    refusal = verify_dev_evidence(req, bead, cwd / config.get("external_repo", "."), io)
-    if refusal is not None:
-        return refusal
-    if bead.get("status") != "closed" and bead.get("assignee") == req.caller:
-        return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
-    caller = f"{req.caller}@{envelope['team']}"
-    counts = read("atm", "list", caller, "--json", "--limit", "1", cwd=cwd, runner=io)[
-        "bucket_counts"
-    ]
-    unread, pending = counts["unread"], counts["pending_ack"]
-    if unread != 0 or pending != 0:
-        return Refusal(E.INBOX_NOT_CLEAR, unread=str(unread), pending_ack=str(pending))
-    return Reply.handled(actions)
+    labels = bead.get("labels") or []
+    stage = next(
+        (s for s in ("stage:qa", "stage:dev", "stage:fix") if s in labels), None
+    )
+    match stage:
+        case "stage:qa":
+            return qa.handle(req, envelope, cwd, io, bead, name)
+        case "stage:dev" | "stage:fix":
+            return dev.handle(req, envelope, cwd, io, bead, name)
+        case _:
+            return Reply.not_applicable()
 
 
 def run(stdin=None, cwd=None, runner=subprocess.run):

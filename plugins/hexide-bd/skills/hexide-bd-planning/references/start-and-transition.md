@@ -30,8 +30,6 @@ Swarm record changes merge to trunk first, then cherry-pick to stack top. Never 
 
 The phase file (`.atm-bd/phase-<x>.toml`, naming `hexide-bd-lite` in `[plugin] profile`), intent, anchors, records, and integration branch. The plan lives in beads. Nothing else from planning lands on trunk.
 
-Implementation status and manual fallbacks: `../../../references/scripts-needed.md`.
-
 ## Related documents
 
 Look up ADR-ABD-0001, ADR-ABD-0004, REQ-ABL-0027, REQ-ABD-0001 through REQ-ABD-0004, ADR-HXB-0001 and ADR-HXB-0002 through `records.md`. Graph and wave loop: `../../../references/parallel-work.md`.

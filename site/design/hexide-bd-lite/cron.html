@@ -39,8 +39,6 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 .ln{stroke:var(--muted);stroke-width:1.2;fill:none}
 </style>
 </head>
-<body><h1>task.close hook: QA beads (DRAFT)</h1>
-<p>Spec: <code>plugins/hexide-bd/diagrams/qa-close.yaml</code>. quality-mgr files every finding as a bead before closing. A finding is not a fix. Fixes are poured later, at triage, into the next wave; when a fix is poured for a blocking finding, it gets the reviewed dev item's blocks edges (an edge may be removed later if judged minor). That is checked where fixes are poured, not here.</p>
 <body><main><h1>cron: hexide-bd-lite (DRAFT)</h1>
 <p class="sub">Spec: <code>plugins/hexide-bd/diagrams/cron.yaml</code>, from Rand's cron page (base + hexide-lite delta) and his rulings of 5 Dec. One run per tick, inside 30 s, at most 100 lines.</p>
 <div class="panel"><h2>Flow</h2>
@@ -70,7 +68,7 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <g class="n-cor"><rect x="360" y="184" width="300" height="56" rx="8" stroke-width="0.5"/><text x="510" y="202" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">Close pass</text><text x="510" y="222" text-anchor="middle" dominant-baseline="central" font-size="12">no open child, no open blocker</text></g>
 <g class="n-pur"><rect x="190" y="266" width="300" height="56" rx="8" stroke-width="0.5"/><text x="340" y="294.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">yes</text></g>
 <g class="n-teal"><rect x="190" y="348" width="300" height="56" rx="8" stroke-width="0.5"/><text x="340" y="366" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">Close parent</text><text x="340" y="386" text-anchor="middle" dominant-baseline="central" font-size="12">bd.close</text></g>
-<g class="n-cor"><rect x="530" y="266" width="300" height="56" rx="8" stroke-width="0.5"/><text x="680" y="294.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">open blocker | open child | not a parent</text></g>
+<g class="n-cor"><rect x="530" y="266" width="300" height="56" rx="8" stroke-width="0.5"/><text x="680" y="294.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">type not in close_types, or assigned | open blocker | open child | not a parent</text></g>
 <g class="n-cor"><rect x="530" y="348" width="300" height="56" rx="8" stroke-width="0.5"/><text x="680" y="366" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">Assign pass</text><text x="680" y="386" text-anchor="middle" dominant-baseline="central" font-size="12">ready beads, by priority</text></g>
 <g class="n-pur"><rect x="360" y="430" width="300" height="56" rx="8" stroke-width="0.5"/><text x="510" y="458.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">no</text></g>
 <g class="n-teal"><rect x="360" y="512" width="300" height="56" rx="8" stroke-width="0.5"/><text x="510" y="540.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">none</text></g>
@@ -86,8 +84,8 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <div class="panel"><h2>Rules</h2>
 <!-- BEGIN GENERATED RULES cron -->
 <ol>
-<li>An empty parent (no open child) &rarr; <strong>close it. &quot;Empty parents must not be blocked to close.&quot; &quot;Do not close if it has blockers&quot;</strong></li>
-<li>An assignable bead (cron page: open, blockers closed, no open ATM task) &rarr; <strong>assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1)</strong></li>
+<li>An empty parent (no open child) &rarr; <strong>close it only if its bd type is in the installed profile close_types and it has no assignee. &quot;Empty parents must not be blocked to close.&quot; &quot;Do not close if it has blockers&quot; &quot;cron auto closes only bd types from list (defined in installed profile, not repo editable) which have NO assignee.&quot;</strong></li>
+<li>An assignable bead (cron page: open, blockers closed, no open ATM task) &rarr; <strong>assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1), with its poured template (metadata template) and vars assigned_by = hexide-bd-lite.cron. &quot;When cron assigns task? Yes, use template.&quot;</strong></li>
 </ol>
 <!-- END GENERATED -->
 <p>The cron never stops itself. It ends only at <code>atm-bd stop --phase &lt;x&gt;</code>, the last step of the phase-ending process.</p>

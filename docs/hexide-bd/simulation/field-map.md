@@ -1,6 +1,6 @@
 # Phase simulation field map (work in progress)
 
-The controlled simulation is `plugins/hexide-bd/tests/test_phase_simulation.py`. It renders the shipped wave and wave-end formulas through the existing compose preview harness; it uses a fake bead cache and controlled ATM and git responses. The ownership hook is copied from PR #131 into `tests/fixtures/ownership_hook_131.py`. It does not access a live beads database or daemon. The current run covers one dev item, the wave-end review/QA/triage, one finding, a next-wave fix, phase-scoped hook calls, cron assignment and bottom-up closes. This is not yet the full phase or landing simulation.
+The controlled simulation is `plugins/hexide-bd/tests/test_phase_simulation.py`. It renders the shipped wave and wave-end formulas through the existing compose preview harness; it uses a fake bead cache and controlled ATM and git responses. It does not access a live beads database or daemon. The current run covers one dev item, the wave-end review/QA/triage, one finding, a next-wave fix, phase-scoped hook calls, cron assignment and bottom-up closes. This is not yet the full phase or landing simulation.
 
 | Field | Writer in the exercised source | Reader in the exercised source |
 | --- | --- | --- |

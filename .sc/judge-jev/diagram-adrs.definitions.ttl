@@ -27,14 +27,10 @@
 <urn:judge-jev:attachment:hexide-bd/diagram/hxd-ajm.50/ADR-HXB-0004> a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#ADR-HXB-0004> .
 <urn:judge-jev:attachment:hexide-bd/diagram/hxd-ajm.50/ADR-HXB-0005> a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#ADR-HXB-0005> .
 
-<urn:judge-jev:definition:hexide-bd/diagram/phase%20cron> a jj:Definition ; jj:term "phase cron" ; jj:text "The hexide-bd cron whose diagram describes one tick." ; jj:source "plugins/hexide-bd/diagrams/phase-cron.yaml" ; jj:attachedTo <urn:judge-jev:attachment:hexide-bd/diagram/phase%20cron/ADR-HXB-0005> .
-<urn:judge-jev:attachment:hexide-bd/diagram/phase%20cron/ADR-HXB-0005> a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#ADR-HXB-0005> .
 
 <urn:judge-jev:definition:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fdev-fix-close.yaml> a jj:Definition ; jj:term "plugins/hexide-bd/diagrams/dev-fix-close.yaml" ; jj:text "The single source of the dev/fix task.close hook design." ; jj:source "plugins/hexide-bd/diagrams/dev-fix-close.yaml" ; jj:attachedTo <urn:judge-jev:attachment:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fdev-fix-close.yaml/ADR-HXB-0004> .
 <urn:judge-jev:attachment:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fdev-fix-close.yaml/ADR-HXB-0004> a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#ADR-HXB-0004> .
 
-<urn:judge-jev:definition:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fphase-cron.yaml> a jj:Definition ; jj:term "plugins/hexide-bd/diagrams/phase-cron.yaml" ; jj:text "The phase cron diagram's single source of truth." ; jj:source "plugins/hexide-bd/diagrams/phase-cron.yaml" ; jj:attachedTo <urn:judge-jev:attachment:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fphase-cron.yaml/ADR-HXB-0005> .
-<urn:judge-jev:attachment:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fphase-cron.yaml/ADR-HXB-0005> a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#ADR-HXB-0005> .
 
 <urn:judge-jev:definition:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Ftask-start.md> a jj:Definition ; jj:term "plugins/hexide-bd/diagrams/task-start.md" ; jj:text "The generated Markdown diagram for task.start." ; jj:source "plugins/hexide-bd/diagrams/task-start.md" ; jj:attachedTo <urn:judge-jev:attachment:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Ftask-start.md/ADR-HXB-0003> .
 <urn:judge-jev:attachment:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Ftask-start.md/ADR-HXB-0003> a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#ADR-HXB-0003> .

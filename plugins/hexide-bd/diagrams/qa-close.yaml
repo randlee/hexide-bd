@@ -1,4 +1,6 @@
-# task.close, QA beads: Rand's design as data (spec as code), DRAFT for Rand's sign-off.
+adr: ADR-HXB-0006
+# task.close, QA beads: Rand's design as data (spec as code). Locked 7 Dec 2026 (Rand: "Looks complete, lock qa-close hook").
+# Code follows this file; never the reverse. Changes need Rand's approval.
 # Sources: ADR-HXB-0001 wave rules (Rand 2 Dec 17:43, 3 Dec 22:14); Rand 5 Dec: findings are poured under the QA bead before quality-mgr closes; no findings closes like
 # dev/fix. A finding is not a fix: fixes are poured later (triage, wave n+1). For a blocking finding,
 # the reviewed dev item's blocks edges go on the FIX when it is poured (edge may be removed if minor);
@@ -11,7 +13,7 @@ inputs:
   bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [qa, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "bead assignee = caller?"}
-  findings: {values: [none, poured, not-poured], read: "profile verify_qa_findings(req, bead, cwd): findings exist as stage:finding children of this wave's QA bead"}
+  findings: {values: [none, poured, not-poured], read: "findings[] of {id} from the close's --template/--vars (no parsing; missing or ill-typed: REQUEST_INVALID); each id is a stage:finding child of this wave's QA bead"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts"}
 
 baseline: {request: completed, bead: closed, route: qa, claim: none, findings: none, inbox: clear}

@@ -17,48 +17,39 @@
 
 The phase cron diagram needs a home where readers can find the decision and trust that it matches the source. ADR-HXB-0005 uses the raptor template, and plugins/hexide-bd/diagrams/cron.yaml must reflect the state after hxd-ajm.50. CI must check that the Mermaid embedded in ADR-HXB-0005 is byte-equal to the Mermaid rendered from that file by render.sh.
 
-### Decision
-
 ADR-HXB-0005 is the one ADR dedicated to the phase cron. Its decision is the Mermaid embedded here, which render.sh regenerates from the sole source of the phase cron diagram, plugins/hexide-bd/diagrams/cron.yaml.
 
-<!-- BEGIN GENERATED MERMAID -->
+### Decision
+
 ```mermaid
 flowchart TD
-  b0["Read bd cache once<br/>Fails: end the tick, no report"]
-  b1["fails"]
-  b2["none"]
-  b3["ok"]
-  b4["Close pass<br/>no open child, no open blocker"]
-  b5["yes"]
-  b6["Close parent<br/>bd.close"]
-  b7["open blocker | open child | not a parent"]
-  b8["Assign pass<br/>ready beads, by priority"]
-  b9["no"]
-  b10["none"]
-  b11["yes"]
-  b12["Under 2x max open?<br/>max open read from atm"]
-  b13["at cap"]
-  b14["none"]
-  b15["under"]
-  b16["Assign<br/>task.assign"]
-  b0 --> b1
-  b1 --> b2
-  b0 --> b3
-  b3 --> b4
-  b4 --> b5
-  b5 --> b6
-  b4 --> b7
-  b7 --> b8
-  b8 --> b9
-  b9 --> b10
-  b8 --> b11
-  b11 --> b12
-  b12 --> b13
-  b13 --> b14
-  b12 --> b15
-  b15 --> b16
+  start["cron (one tick)"]
+  start --> cache
+  cache["one bd-cache list() succeeds?"]
+  phase["bead belongs to this phase?"]
+  parent["closable parent (profile close_types, no assignee) with no open child and no open blocker?"]
+  ready["ready: open, blockers closed, no open ATM task?"]
+  load["assignee under 2x max open (read from atm)?"]
+  assign["action<br/>task.assign"]
+  close["action<br/>bd.close"]
+  done["none"]
+  cache -->|"fails"| done
+  cache -->|"ok"| phase
+  phase -->|"other phase"| done
+  phase -->|"this phase"| parent
+  parent -->|"yes"| close
+  parent -->|"type not in close_types, or assigned"| ready
+  parent -->|"open blocker"| ready
+  parent -->|"open child"| ready
+  parent -->|"not a parent"| ready
+  ready -->|"no"| done
+  ready -->|"yes"| load
+  load -->|"at cap"| done
+  load -->|"under"| assign
+  style assign fill:#dcfae6,stroke:#067647
+  style close fill:#dcfae6,stroke:#067647
+  style done fill:#dcfae6,stroke:#067647
 ```
-<!-- END GENERATED MERMAID -->
 
 ### Rationale
 

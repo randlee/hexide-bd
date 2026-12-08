@@ -32,7 +32,8 @@
           "severity": {"type": "string", "enum": ["blocking", "important", "minor"]},
           "location": {"type": "string", "minLength": 1, "description": "file:line"},
           "summary": {"type": "string", "minLength": 1},
-          "net_line_delta": {"type": "integer", "description": "Expected line change of the smallest fix; negative removes"}
+          "net_line_delta": {"type": "integer", "description": "Expected line change of the smallest fix; negative removes"},
+          "outcome": {"type": "string", "minLength": 1, "description": "Where the finding ended: fixed <sha>, declined, duplicate, decision or open"}
         }
       }
     },
