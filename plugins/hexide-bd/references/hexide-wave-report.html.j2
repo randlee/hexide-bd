@@ -44,10 +44,10 @@ defaults:
 {% endif %}
   </header>
   <table>
-    <thead><tr><th scope="col">Panel</th><th scope="col">Findings</th><th scope="col">Outcomes</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
     <tbody>
 {% for row in rows %}
-      <tr><th scope="row">{% if row.href %}<a href="{{ row.href | e }}">{{ row.label | e }}</a>{% else %}{{ row.label | e }}{% endif %}</th><td>{{ row.findings | e }}</td><td>{{ row.outcomes | default("") | e }}</td><td>{{ row.net_line_delta | e }}</td><td>{{ row.over_limit | e }}</td></tr>
+      <tr><th scope="row">{% if row.href %}<a href="{{ row.href | e }}">{{ row.label | e }}</a>{% else %}{{ row.label | e }}{% endif %}</th><td>{{ row.findings | e }}</td>{% for k in ["fixed", "declined", "duplicate", "decision", "open"] %}<td>{{ row.outcome[k] | default(0) | e }}</td>{% endfor %}<td>{{ row.fix_beads if row.fix_beads else "" }}</td><td>{{ row.net_line_delta | e }}</td><td>{{ row.over_limit | e }}</td></tr>
 {% endfor %}
     </tbody>
   </table>
