@@ -1,0 +1,81 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "notes": [],
+    "checked": [
+      {
+        "kind": "Raptor import index",
+        "path": ".sc/judge-jev/pour-model/index.json"
+      },
+      {
+        "kind": "crosscheck questions",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/crosscheck.json"
+      },
+      {
+        "kind": "question set",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/dev.json"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/diag-adr.json"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/diag-nfr.json"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/diag-req.json"
+      },
+      {
+        "kind": "implements questions",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/implements.json"
+      },
+      {
+        "kind": "question set",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/plan.json"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/quality-adr.json"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/quality-adr.ttl"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/quality-nfr.json"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/quality-nfr.ttl"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/quality-req.json"
+      },
+      {
+        "kind": "quality tree",
+        "path": "/Users/randlee/github/hexide-bd-worktrees/pour-model-adr/.codex/skills/judge-jev/assets/questions/quality-req.ttl"
+      },
+      {
+        "kind": "definitions",
+        "path": ".sc/judge-jev/definitions.ttl"
+      },
+      {
+        "kind": "definitions",
+        "path": ".sc/judge-jev/diagram-adrs.definitions.ttl"
+      }
+    ],
+    "counts": {
+      "files": 16,
+      "errors": 0,
+      "warnings": 0
+    }
+  }
+}
