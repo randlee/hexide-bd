@@ -16,7 +16,7 @@ worktree_path = "{{ worktree | default('') }}"
 
 [[steps]]
 id = "create_pr"
-title = "Open PR to base"
+title = "Open phase PR"
 assignee = "{{ phase_lead }}"
 labels = ["stage:land", "phase-{{ phase }}"]
 needs = ["land_stack"]
