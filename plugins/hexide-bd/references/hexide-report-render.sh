@@ -19,8 +19,10 @@ for file in "$@"; do
     --file "$here/hexide-wave-report.xhtml.j2" --var-file "$id.json" --output "$id.xhtml")
 done
 for panel in "$tmp"/panel-*.xhtml; do jq -Rs . "$panel"; done | jq -s . >"$tmp/sections.json"
-jq -n --arg title "$title" --arg index "$(basename "$out")" --slurpfile sections "$tmp/sections.json" '
-  {title: $title, sections: $sections[0], rows: [foreach inputs as $r (0; . + 1;
+phase=null
+[ "$(basename "$out")" = index.html ] && [ -f phase.json ] && phase=$(cat phase.json)
+jq -n --arg title "$title" --arg index "$(basename "$out")" --argjson phase "$phase" --slurpfile sections "$tmp/sections.json" '
+  {title: $title, phase: $phase, sections: $sections[0], rows: [foreach inputs as $r (0; . + 1;
     (input_filename | split("/") | if length > 1 then .[-2] else "phase" end) as $wave
     | {label: "\($wave) \($r.reviewer)", findings: (if ($r.triage // [] | length) > 0 then ($r.triage | length) else ($r.findings | length) end), outcome: ((if ($r.triage // [] | length) > 0 then [$r.triage[] | {fix: "fixed"}[.call] // .call] else [$r.findings[] | (.outcome // "open") | split(" ")[0] | rtrimstr(":")] end) | reduce .[] as $o ({}; .[$o] += 1)), fix_beads: ([$r.triage[]? | .fix_bead // "" | select(. != "")] | unique | length), net_line_delta: $r.net_line_delta,
        over_limit: ([$r.crates[] | select(.lines > .limit) | .crate] | join(", ")),

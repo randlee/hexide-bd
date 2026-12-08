@@ -42,6 +42,7 @@ artifacts:
     - references/architect-post-mortem-assignment.xml.j2
     - references/hexide-report.schema.json
     - references/hexide-report-render.sh
+    - references/hexide-phase-collect.py
     - references/hexide-wave-report.xhtml.j2
     - references/hexide-wave-report.html.j2
     - references/dev-bead.md
