@@ -1,6 +1,6 @@
 ---
 name: quality-workflow
-version: 0.12.6
+version: 0.12.9
 description: Judge whether REQ, NFR and ADR records are well written - the quality command, reading its verdict and answers, and the offline checks validate, doctor and --dry-run.
 ---
 
@@ -37,7 +37,7 @@ A verdict of `yes` can still hold an unclear statement: an answer whose top choi
 
 ## 3. Fix a failing record
 
-Follow `references/fix-strategy.md`; report per SKILL.md.
+Render the working draft and delegate to [req-author](../../../agents/req-author.md), as SKILL.md describes. Only if it returns `blocked`, use `references/fix-strategy.md` on the blocking question. Report per SKILL.md.
 
 ## Definitions
 
