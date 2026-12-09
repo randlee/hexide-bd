@@ -1,0 +1,1768 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": false,
+    "threshold": 0.6,
+    "runs": 3,
+    "pass": false,
+    "judged": 1,
+    "not_judged": [],
+    "records": [
+      {
+        "id": "ADR-HXB-0004",
+        "kind": "adr",
+        "judged": true,
+        "pointers": [
+          {
+            "id": "ptr-2ee346a07a9e45a1",
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "kind": "implementation",
+            "expect": "exactly_one",
+            "path_glob": "plugins/hexide-bd/dev_fix_task_close.py",
+            "language": "python",
+            "query": "(module) @impl",
+            "capture": "impl",
+            "sources": [
+              "plugins/hexide-bd/dev_fix_task_close.py"
+            ]
+          },
+          {
+            "id": "ptr-11865576f17b6006",
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "kind": "implementation",
+            "expect": "exactly_one",
+            "path_glob": "plugins/hexide-bd/task_close_hook_impl.py",
+            "language": "python",
+            "query": "(module) @impl",
+            "capture": "impl",
+            "sources": [
+              "plugins/hexide-bd/task_close_hook_impl.py"
+            ]
+          }
+        ],
+        "statements": 0,
+        "edges": 31,
+        "pass": false,
+        "failed": [
+          "ADR-HXB-0004.m1.e1",
+          "ADR-HXB-0004.m1.e4",
+          "ADR-HXB-0004.m1.e6",
+          "ADR-HXB-0004.m1.e8",
+          "ADR-HXB-0004.m1.e9",
+          "ADR-HXB-0004.m1.e15",
+          "ADR-HXB-0004.m1.e19",
+          "ADR-HXB-0004.m1.e24"
+        ],
+        "borderline": true
+      }
+    ],
+    "failed": [
+      {
+        "id": "ADR-HXB-0004.m1.e1",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 4 (Mermaid block 1, edge 1)",
+        "text": "start --> request",
+        "choice": "yes",
+        "median": 0.42,
+        "borderline": false,
+        "comparable": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e4",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 26 (Mermaid block 1, edge 4)",
+        "text": "bead -->|\"not a bead in this repo's DB\"| not_applicable",
+        "choice": "yes",
+        "median": 0.48,
+        "borderline": false,
+        "comparable": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e6",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 28 (Mermaid block 1, edge 6)",
+        "text": "bead -->|\"bead\"| phase",
+        "choice": "yes",
+        "median": 0.32,
+        "borderline": false,
+        "comparable": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e8",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 30 (Mermaid block 1, edge 8)",
+        "text": "phase -->|\"this phase\"| route",
+        "choice": "yes",
+        "median": 0.52,
+        "borderline": false,
+        "comparable": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e9",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 31 (Mermaid block 1, edge 9)",
+        "text": "route -->|\"stage:qa\"| qa_delegated",
+        "choice": "yes",
+        "median": 0.26,
+        "borderline": false,
+        "comparable": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e15",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 37 (Mermaid block 1, edge 15)",
+        "text": "verify -->|\"none\"| closed",
+        "choice": "yes",
+        "median": 0.48,
+        "borderline": false,
+        "comparable": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e19",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 41 (Mermaid block 1, edge 19)",
+        "text": "closed -->|\"blocked, caller is assignee\"| refused_not_closed",
+        "choice": "yes",
+        "median": 0.44,
+        "borderline": false,
+        "comparable": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e24",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 46 (Mermaid block 1, edge 24)",
+        "text": "inbox -->|\"read fails\"| refused_read",
+        "choice": "yes",
+        "median": 0.26,
+        "borderline": false,
+        "comparable": true
+      }
+    ],
+    "items": [
+      {
+        "id": "ADR-HXB-0004.m1.e1",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 4 (Mermaid block 1, edge 1)",
+        "question": "implements",
+        "text": "start --> request",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.38
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.44
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.42
+          }
+        ],
+        "choice": "yes",
+        "median": 0.42,
+        "borderline": false,
+        "comparable": true,
+        "pass": false
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e2",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 24 (Mermaid block 1, edge 2)",
+        "question": "implements",
+        "text": "request -->|\"no\"| refused_request",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.74
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.78
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.76
+          }
+        ],
+        "choice": "yes",
+        "median": 0.76,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e3",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 25 (Mermaid block 1, edge 3)",
+        "question": "implements",
+        "text": "request -->|\"yes\"| bead",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.72
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.76
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.78
+          }
+        ],
+        "choice": "yes",
+        "median": 0.76,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e4",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 26 (Mermaid block 1, edge 4)",
+        "question": "implements",
+        "text": "bead -->|\"not a bead in this repo's DB\"| not_applicable",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.48
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.36
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.56
+          }
+        ],
+        "choice": "yes",
+        "median": 0.48,
+        "borderline": false,
+        "comparable": true,
+        "pass": false
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e5",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 27 (Mermaid block 1, edge 5)",
+        "question": "implements",
+        "text": "bead -->|\"read fails\"| refused_read",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.64
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.6
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.74
+          }
+        ],
+        "choice": "yes",
+        "median": 0.64,
+        "borderline": true,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e6",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 28 (Mermaid block 1, edge 6)",
+        "question": "implements",
+        "text": "bead -->|\"bead\"| phase",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.32
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.38
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.3
+          }
+        ],
+        "choice": "yes",
+        "median": 0.32,
+        "borderline": false,
+        "comparable": true,
+        "pass": false
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e7",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 29 (Mermaid block 1, edge 7)",
+        "question": "implements",
+        "text": "phase -->|\"no stage: label, or no phase file\"| not_applicable",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.58
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.54
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.56
+          }
+        ],
+        "choice": "yes",
+        "median": 0.56,
+        "borderline": true,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e8",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 30 (Mermaid block 1, edge 8)",
+        "question": "implements",
+        "text": "phase -->|\"this phase\"| route",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.52
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.54
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.42
+          }
+        ],
+        "choice": "yes",
+        "median": 0.52,
+        "borderline": false,
+        "comparable": true,
+        "pass": false
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e9",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 31 (Mermaid block 1, edge 9)",
+        "question": "implements",
+        "text": "route -->|\"stage:qa\"| qa_delegated",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.26
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.12
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.42
+          }
+        ],
+        "choice": "yes",
+        "median": 0.26,
+        "borderline": false,
+        "comparable": true,
+        "pass": false
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e10",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 32 (Mermaid block 1, edge 10)",
+        "question": "implements",
+        "text": "route -->|\"stage:dev or stage:fix\"| outcome",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.74
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.72
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.72
+          }
+        ],
+        "choice": "yes",
+        "median": 0.72,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e11",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 33 (Mermaid block 1, edge 11)",
+        "question": "implements",
+        "text": "outcome -->|\"completed\"| verify",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.84
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.8
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.78
+          }
+        ],
+        "choice": "yes",
+        "median": 0.8,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e12",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 34 (Mermaid block 1, edge 12)",
+        "question": "implements",
+        "text": "outcome -->|\"refused\"| claim",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.86
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.86
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.86
+          }
+        ],
+        "choice": "yes",
+        "median": 0.86,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e13",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 35 (Mermaid block 1, edge 13)",
+        "question": "implements",
+        "text": "outcome -->|\"cancelled\"| claim",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.9
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.88
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.84
+          }
+        ],
+        "choice": "yes",
+        "median": 0.88,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e14",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 36 (Mermaid block 1, edge 14)",
+        "question": "implements",
+        "text": "verify -->|\"refusal\"| refused_plugin",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.66
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.8
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.74
+          }
+        ],
+        "choice": "yes",
+        "median": 0.74,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e15",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 37 (Mermaid block 1, edge 15)",
+        "question": "implements",
+        "text": "verify -->|\"none\"| closed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.46
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.56
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.48
+          }
+        ],
+        "choice": "yes",
+        "median": 0.48,
+        "borderline": false,
+        "comparable": true,
+        "pass": false
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e16",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 38 (Mermaid block 1, edge 16)",
+        "question": "implements",
+        "text": "closed -->|\"open, caller is assignee\"| refused_not_closed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.68
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.74
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.7
+          }
+        ],
+        "choice": "yes",
+        "median": 0.7,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e17",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 39 (Mermaid block 1, edge 17)",
+        "question": "implements",
+        "text": "closed -->|\"in_progress, caller is assignee\"| refused_not_closed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.82
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.7
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.76
+          }
+        ],
+        "choice": "yes",
+        "median": 0.76,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e18",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 40 (Mermaid block 1, edge 18)",
+        "question": "implements",
+        "text": "closed -->|\"hooked, caller is assignee\"| refused_not_closed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.54
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.66
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.64
+          }
+        ],
+        "choice": "yes",
+        "median": 0.64,
+        "borderline": true,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e19",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 41 (Mermaid block 1, edge 19)",
+        "question": "implements",
+        "text": "closed -->|\"blocked, caller is assignee\"| refused_not_closed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.46
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.44
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.38
+          }
+        ],
+        "choice": "yes",
+        "median": 0.44,
+        "borderline": false,
+        "comparable": true,
+        "pass": false
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e20",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 42 (Mermaid block 1, edge 20)",
+        "question": "implements",
+        "text": "closed -->|\"deferred, caller is assignee\"| refused_not_closed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.74
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.66
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.68
+          }
+        ],
+        "choice": "yes",
+        "median": 0.68,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e21",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 43 (Mermaid block 1, edge 21)",
+        "question": "implements",
+        "text": "closed -->|\"pinned, caller is assignee\"| refused_not_closed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.64
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.54
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.66
+          }
+        ],
+        "choice": "yes",
+        "median": 0.64,
+        "borderline": true,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e22",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 44 (Mermaid block 1, edge 22)",
+        "question": "implements",
+        "text": "closed -->|\"not closed, caller is not assignee\"| inbox",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.76
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.78
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.74
+          }
+        ],
+        "choice": "yes",
+        "median": 0.76,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e23",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 45 (Mermaid block 1, edge 23)",
+        "question": "implements",
+        "text": "closed -->|\"closed\"| inbox",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.62
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.62
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.58
+          }
+        ],
+        "choice": "yes",
+        "median": 0.62,
+        "borderline": true,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e24",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 46 (Mermaid block 1, edge 24)",
+        "question": "implements",
+        "text": "inbox -->|\"read fails\"| refused_read",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.08
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.4
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.26
+          }
+        ],
+        "choice": "yes",
+        "median": 0.26,
+        "borderline": false,
+        "comparable": true,
+        "pass": false
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e25",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 47 (Mermaid block 1, edge 25)",
+        "question": "implements",
+        "text": "inbox -->|\"unread\"| refused_inbox",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.68
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.66
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.76
+          }
+        ],
+        "choice": "yes",
+        "median": 0.68,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e26",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 48 (Mermaid block 1, edge 26)",
+        "question": "implements",
+        "text": "inbox -->|\"pending ack\"| refused_inbox",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.86
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.86
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.82
+          }
+        ],
+        "choice": "yes",
+        "median": 0.86,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e27",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 49 (Mermaid block 1, edge 27)",
+        "question": "implements",
+        "text": "inbox -->|\"clear\"| accept",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.6
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.6
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.62
+          }
+        ],
+        "choice": "yes",
+        "median": 0.6,
+        "borderline": true,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e28",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 50 (Mermaid block 1, edge 28)",
+        "question": "implements",
+        "text": "claim -->|\"yes, in_progress\"| refused_claimed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.74
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.82
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.8
+          }
+        ],
+        "choice": "yes",
+        "median": 0.8,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e29",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 51 (Mermaid block 1, edge 29)",
+        "question": "implements",
+        "text": "claim -->|\"yes, hooked\"| refused_claimed",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.9
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.86
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.84
+          }
+        ],
+        "choice": "yes",
+        "median": 0.86,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e30",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 52 (Mermaid block 1, edge 30)",
+        "question": "implements",
+        "text": "claim -->|\"no: someone else holds it\"| accept_give_back",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.66
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.62
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.58
+          }
+        ],
+        "choice": "yes",
+        "median": 0.62,
+        "borderline": true,
+        "comparable": true,
+        "pass": true
+      },
+      {
+        "id": "ADR-HXB-0004.m1.e31",
+        "record": "ADR-HXB-0004",
+        "kind": "edge",
+        "location": "decision.text line 53 (Mermaid block 1, edge 31)",
+        "question": "implements",
+        "text": "claim -->|\"no\"| accept_give_back",
+        "code": [
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-2ee346a07a9e45a1",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/dev_fix_task_close.py",
+            "start_line": 1,
+            "end_line": 58,
+            "start_byte": 0,
+            "end_byte": 2465
+          },
+          {
+            "repo_id": "urn:raptor:repo:hexide-bd",
+            "pointer": "ptr-11865576f17b6006",
+            "kind": "implementation",
+            "path": "plugins/hexide-bd/task_close_hook_impl.py",
+            "start_line": 1,
+            "end_line": 69,
+            "start_byte": 0,
+            "end_byte": 2459
+          }
+        ],
+        "runs": [
+          {
+            "run": 1,
+            "verdict": "yes",
+            "confidence": 0.7
+          },
+          {
+            "run": 2,
+            "verdict": "yes",
+            "confidence": 0.8
+          },
+          {
+            "run": 3,
+            "verdict": "yes",
+            "confidence": 0.66
+          }
+        ],
+        "choice": "yes",
+        "median": 0.7,
+        "borderline": false,
+        "comparable": true,
+        "pass": true
+      }
+    ],
+    "log": {
+      "run": "implements-0004-0.12.12"
+    }
+  }
+}
