@@ -18,4 +18,4 @@ packages = ["hexide_bd"]
 package-dir = {hexide_bd = "plugins/hexide-bd"}
 
 [tool.setuptools.package-data]
-hexide_bd = ["assets/profile.toml", "assets/roles.toml", "assets/roles/*", "assets/skills/*/*", "assets/skills/*/references/*", "assets/skills/*/scripts/*", "assets/diagrams/*", "assets/agents/*", "assets/references/*", "assets/formulas/*", "assets/session/*"]
+hexide_bd = ["assets/profile.toml", "assets/roles.toml", "assets/roles/*", "assets/skills/*/*", "assets/skills/*/references/*", "assets/skills/*/scripts/*", "assets/diagrams/*", "assets/agents/*", "assets/references/*", "assets/formulas/*"]

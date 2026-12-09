@@ -1,2 +1,0 @@
-{profile} phase-{phase} is in progress for {team}. Read {role_file} for your directive.
-After phase review, post-mortem, and landing are complete, run atm-bd stop --phase {phase}
