@@ -47,8 +47,8 @@ def main():
         parser.error(f"Raptor source must be pinned to {RAPTOR_SHA}; got {actual}")
     executable = raptor / "target/debug/raptor"
     lock = json.loads((root / ".sc/judge-jev/install-lock.json").read_text())
-    if lock["version"] != "0.12.6":
-        parser.error("expected installer-owned judge-jev 0.12.6")
+    if lock["version"] != "0.12.12":
+        parser.error("expected installer-owned judge-jev 0.12.12")
     with tempfile.TemporaryDirectory(prefix="hexide-diagram-check-") as temporary:
         database = str(Path(temporary) / "records.db")
         commands = [
