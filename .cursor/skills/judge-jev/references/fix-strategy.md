@@ -1,10 +1,14 @@
 ---
 name: fix-strategy
-version: 0.12.6
+version: 0.12.9
 description: How to fix a REQ, NFR or ADR record that fails Jev or passes below the confidence gate - ask Jev why with the diagnostic tree, pick strategies from the table, run one proposer per strategy in parallel, measure, accept and freeze. Rules, stop conditions, commit and report format.
 ---
 
 # Fix strategy
+
+Keep each record to the requester’s one named concern. Target one or two statements (statement_limit defaults to 2); at the default target of two, three or four require checking each statement against that concern. Honour a caller limit of one and every other explicit ceiling up to four. Move unrelated statements to their own records with owner-supplied IDs. More than four is blocked with a proposed division by concern, without an override. Before acceptance, complete the [cross-record review](crosscheck.md#review-before-acceptance) and resolve every finding.
+
+This is the manual fallback. First delegate to [req-author](../../../agents/req-author.md) as SKILL.md describes. Use this page only when it returns `blocked`, and only on the blocking question.
 
 Jev's answers say what is wrong. Ask Jev why before any edit; never reason about why. A low-confidence answer is unclear wording, not noise.
 

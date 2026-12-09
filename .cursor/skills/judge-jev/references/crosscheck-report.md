@@ -1,6 +1,6 @@
 ---
 name: crosscheck-report
-version: 0.12.6
+version: 0.12.9
 description: The offline crosscheck HTML report and its saved rebuild sources.
 ---
 
