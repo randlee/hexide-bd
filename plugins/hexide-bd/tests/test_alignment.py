@@ -138,6 +138,6 @@ def test_installed_roles_toml_names_existing_files(tmp_path):
     roles = tomllib.loads(
         zipfile.Path(wheel, "hexide_bd/assets/roles.toml").read_text()
     )
-    assert set(roles) == {"roles"} and roles["roles"]
+    assert set(roles) == {"languages", "roles"} and roles["roles"]
     for role, path in roles["roles"].items():
         assert f"hexide_bd/assets/{path}" in names, (role, path)

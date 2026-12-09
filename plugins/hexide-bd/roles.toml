@@ -1,3 +1,5 @@
+languages = ["rust"]
+
 [roles]
 lead = "roles/lead.md"
 phase-lead = "roles/lead.md"
