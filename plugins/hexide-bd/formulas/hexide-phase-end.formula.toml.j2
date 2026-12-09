@@ -1,4 +1,25 @@
-{% if waves | string != waves | int | string or waves | int < 1 %}{{ waves_must_be_a_positive_integer }}{% endif %}
+---
+name: hexide-phase-end
+version: 1.0.0
+description: hexide-phase-end pour
+format: toml
+required_variables: [phase, waves, phase_lead, quality, architect, final_wave_beads]
+defaults:
+  base: "develop"
+  base_commit: ""
+  hexide_bd_repo: ""
+  integration_branch: ""
+  report_bead: ""
+  worktree: ""
+examples:
+  phase: "bo"
+  phase_lead: "lead"
+  quality: "qa"
+  architect: "arch"
+  final_wave_beads: ["dev_1"]
+  waves: ["1", "2"]
+---
+{% if not waves %}{{ "waves must list at least one wave" | int }}{% endif %}
 formula = "hexide-phase-end"
 description = "Phase landing, reviews and stop for {{ phase }}."
 version = 2
@@ -12,7 +33,7 @@ labels = ["stage:land", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
+worktree_path = "{{ worktree }}"
 
 [[steps]]
 id = "create_pr"
@@ -23,8 +44,8 @@ needs = ["land_stack"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
-base = "{{ base | default('develop') }}"
+worktree_path = "{{ worktree }}"
+base = "{{ base }}"
 
 [[steps]]
 id = "phase_review"
@@ -35,24 +56,24 @@ needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/quality-wave-review-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
-base_commit = "{{ base_commit | default('') }}"
-branch = "{{ integration_branch | default('') }}"
-report_bead = "{{ report_bead | default('') }}"
+worktree_path = "{{ worktree }}"
+base_commit = "{{ base_commit }}"
+branch = "{{ integration_branch }}"
+report_bead = "{{ report_bead }}"
 reviewers = []
 phase_lead = "{{ phase_lead }}"
 
 [[steps]]
-id = "post_mortem"
-title = "Post-mortem"
+id = "findings_audit"
+title = "Findings audit"
 assignee = "{{ quality }}"
-labels = ["stage:qa", "phase-{{ phase }}"]
+labels = ["stage:findings-audit", "phase-{{ phase }}"]
 needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
-template = "references/post-mortem-assignment.xml.j2"
+template = "references/findings-audit-assignment.xml.j2"
 phase_lead = "{{ phase_lead }}"
-integration_branch = "{{ integration_branch | default('') }}"
+integration_branch = "{{ integration_branch }}"
 
 [[steps]]
 id = "architect_final_review"
@@ -63,10 +84,10 @@ needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/architect-final-review-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
-base_commit = "{{ base_commit | default('') }}"
-branch = "{{ integration_branch | default('') }}"
-report_bead = "{{ report_bead | default('') }}"
+worktree_path = "{{ worktree }}"
+base_commit = "{{ base_commit }}"
+branch = "{{ integration_branch }}"
+report_bead = "{{ report_bead }}"
 phase_lead = "{{ phase_lead }}"
 
 [[steps]]
@@ -74,44 +95,44 @@ id = "fixes_re_review"
 title = "Re-review integration fixes"
 assignee = "{{ quality }}"
 labels = ["stage:qa", "phase-{{ phase }}"]
-needs = ["phase_review", "post_mortem", "architect_final_review"]
+needs = ["phase_review", "findings_audit", "architect_final_review"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/quality-wave-review-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
-base_commit = "{{ base_commit | default('') }}"
-branch = "{{ integration_branch | default('') }}"
-report_bead = "{{ report_bead | default('') }}"
+worktree_path = "{{ worktree }}"
+base_commit = "{{ base_commit }}"
+branch = "{{ integration_branch }}"
+report_bead = "{{ report_bead }}"
 reviewers = []
 phase_lead = "{{ phase_lead }}"
 
 [[steps]]
-id = "hexide_post_mortem"
-title = "Hexide post-mortem"
+id = "hexide_retrospective"
+title = "Hexide retrospective"
 assignee = "{{ architect }}"
 labels = ["stage:review", "phase-{{ phase }}"]
-needs = ["phase_review", "post_mortem", "architect_final_review"]
+needs = ["phase_review", "findings_audit", "architect_final_review"]
 [steps.metadata]
 phase = "{{ phase }}"
-template = "references/architect-post-mortem-assignment.xml.j2"
+template = "references/hexide-retrospective-assignment.xml.j2"
 phase_lead = "{{ phase_lead }}"
-hexide_bd_repo = "{{ hexide_bd_repo | default('') }}"
-report = "post-mortem.json"
-report_requires = ["post_mortem", "summary"]
-report_files = [{% for m in range(1, waves | int + 1) %}"wave-{{ m }}/architect.json"{% if not loop.last %}, {% endif %}{% endfor %}]
-report_pr = ["post-mortem.json", "index.html"]
+hexide_bd_repo = "{{ hexide_bd_repo }}"
+report = "retrospective.json"
+report_requires = ["retrospective", "summary"]
+report_files = [{% for m in waves %}"wave-{{ m }}/architect.json"{% if not loop.last %}, {% endif %}{% endfor %}]
+report_pr = ["retrospective.json", "index.html"]
 
 [[steps]]
 id = "complete_pr"
 title = "Complete PR to base"
 assignee = "{{ phase_lead }}"
 labels = ["stage:land", "phase-{{ phase }}"]
-needs = ["fixes_re_review", "hexide_post_mortem"]
+needs = ["fixes_re_review", "hexide_retrospective"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
-base = "{{ base | default('develop') }}"
+worktree_path = "{{ worktree }}"
+base = "{{ base }}"
 
 [[steps]]
 id = "stop_phase"
@@ -122,4 +143,4 @@ needs = ["complete_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
+worktree_path = "{{ worktree }}"

@@ -3,6 +3,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NoReturn
 
 from atm_bd_types import ErrorId, Refusal
 
@@ -19,7 +20,7 @@ class RecordsMissing(ReviewFailure):
     code = "RECORDS.MISSING"
 
 
-def refuse(cause=None, *, reason=None):
+def refuse(cause: str = "", *, reason: str = "") -> NoReturn:
     code = ErrorId.ATM_UNAVAILABLE if reason else ErrorId.PHASE_CONFIG_INVALID
     raise ReviewFailure(
         Refusal(code, **({"reason": reason} if reason else {"cause": cause}))
@@ -28,8 +29,9 @@ def refuse(cause=None, *, reason=None):
 
 def launch(path, *, model="sonnet", runner=subprocess.run):
     task = ET.parse(path).getroot()
-    inputs = json.loads(task.findtext("inputs"))
-    if model != "sonnet" or task.find("launcher").get("model") != "sonnet":
+    inputs = json.loads(task.findtext("inputs") or "")
+    launcher = task.find("launcher")
+    if model != "sonnet" or launcher is None or launcher.get("model") != "sonnet":
         refuse("review requires model=sonnet; remove the override")
     aggressive = inputs["mode"] == "aggressive"
     keys = ["scope", "hexide_root", "worktree_path", "revision"]

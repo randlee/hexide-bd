@@ -20,10 +20,10 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | Fix and finder QA | Next-wave children, including fix-only waves; fix blocks QA (ADR-HXB-0001) | proposal |
 | Hexide and quality-mgr review beads | Wave children blocked by that wave's dev beads (ADR-HXB-0001) | proposal |
 | Finding bead | Child of discovering wave (ADR-HXB-0001) | proposal |
-| Phase landing | LandStack → conservative phase review → post-mortem and any integration fixes/re-review → LandPhase; `../../../references/phase-lifecycle.md` | owner |
+| Phase landing | LandStack → conservative phase review → findings audit and any integration fixes/re-review → LandPhase; `../../../references/phase-lifecycle.md` | owner |
 | Report folder `<reports>` | `<repo>-worktrees/hexide-report/phase-<x>/<report_dir>/phase-<x>/`; `report_dir` from `.hexide/config.toml`, default `site/hexide`; `../../hexide-bd/SKILL.md` Reports | owner (Rand 6 Dec) |
 | hexide-review report | `<reports>/hexide-wave-<n>-report.html`: a panel per hexide reviewer, the quality review and the architect, from `<reports>/wave-<n>/<step-id>.json` (`architect.json` for triage); wave-end step `hexide_wave_report` PRs both to `develop` | owner (Rand 6 Dec) |
-| Phase hexide report | `<reports>/index.html`: the architect's critical evaluation of how hexide performed, from `<reports>/post-mortem.json`; phase-end step `hexide_post_mortem` | owner (Rand 6 Dec) |
+| Phase hexide report | `<reports>/index.html`: the architect's critical evaluation of how hexide performed, from `<reports>/retrospective.json`; phase-end step `hexide_retrospective` | owner (Rand 6 Dec) |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, first stack layer on integration branch | as run |
 | Wave branch / worktree / formula | `.beads/formulas/hexide-wave.formula.toml.j2`; sc-compose via `atm_bd.compose("pour", ...)`; `scratch/phase-<x>-<wave>`; `base_commit` = full 40-hex SHA (`git rev-parse HEAD`); one main worktree per wave and touched repo; parallel worktrees per `../../../references/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
 | Wave architect | teammate `hex-arch-<wave>` | owner |

@@ -1,5 +1,27 @@
-{% if wave | string != wave | int | string or wave | int < 1 %}{{ wave_must_be_a_positive_integer }}{% endif %}
-{% if mode not in ["aggressive", "normal", "conservative"] %}{{ mode_must_be_aggressive_normal_or_conservative }}{% endif %}
+---
+name: hexide-wave-end
+version: 1.0.0
+description: hexide-wave-end pour
+format: toml
+required_variables: [phase, wave, branch, mode, quality, reduce, base_commit, reviewer, architect, phase_lead, report_bead]
+defaults:
+  frozen_commit: ""
+  worktree: ""
+examples:
+  mode: "normal"
+  phase: "bo"
+  branch: "wave/1"
+  wave: "1"
+  quality: "qa"
+  reduce: ["a"]
+  base_commit: "abc"
+  frozen_commit: "abc"
+  reviewer: "rev"
+  architect: "arch"
+  phase_lead: "lead"
+  report_bead: "quality_wave_review"
+---
+{% if wave | string != wave | int | string or wave | int < 1 %}{{ "wave must be a positive integer" | int }}{% endif %}
 formula = "hexide-wave-end"
 description = "Review, triage and report a frozen wave; the next wave's devs never wait on it."
 version = 4
@@ -7,7 +29,7 @@ type = "workflow"
 
 {% set targets = [reduce] if reduce is string and reduce else (reduce if reduce else []) %}
 {% set selected %}
-{% if mode == "aggressive" %}
+{% if mode not in ["aggressive", "normal", "conservative"] %}{{ "mode must be aggressive, normal or conservative" | int }}{% elif mode == "aggressive" %}
 {% for target in targets %}
 {% set parts = target | split(":") | list %}
 {% set crate = parts[0] if "/" in parts[0] else "crates/" ~ parts[0] %}
@@ -26,7 +48,7 @@ id = "hexide_wave_review_{{ loop.index }}"
 title = "hexide-wave-review{% if scope %} {{ scope }}{% endif %}"
 description = """
 Assignee: {{ reviewer }} (hexide-bd-reviewer). Mode: {{ mode }}.
-{% if scope %}Review the entire listed scope {{ scope }} at frozen commit {{ frozen_commit | default('') }}, not the wave diff or an earlier review. Report lines reviewed per crate.{% else %}Inherit scope and reduction targets from the phase; preserve the selected mode.{% endif %}
+{% if scope %}Review the entire listed scope {{ scope }} at frozen commit {{ frozen_commit }}, not the wave diff or an earlier review. Report lines reviewed per crate.{% else %}Inherit scope and reduction targets from the phase; preserve the selected mode.{% endif %}
 Base commit: {{ base_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ reviewer }}"
@@ -35,7 +57,7 @@ labels = ["stage:review", "phase-{{ phase }}"]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
 template = "references/review-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
+worktree_path = "{{ worktree }}"
 phase_lead = "{{ phase_lead }}"
 report = "wave-{{ wave }}/hexide_wave_review_{{ loop.index }}.json"
 mode = "{{ mode }}"
@@ -44,7 +66,7 @@ scope = ["{{ scope }}"]
 {% else %}reduce = [{% for target in targets %}"{{ target }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 {% endif %}
 base_commit = "{{ base_commit }}"
-frozen_commit = "{{ frozen_commit | default('') }}"
+frozen_commit = "{{ frozen_commit }}"
 report_bead = "{{ report_bead }}"
 {% endfor %}
 
@@ -53,7 +75,7 @@ id = "quality_wave_review"
 title = "quality-wave-review"
 description = """
 Assignee: {{ quality }}. Wave: {{ wave }}. Mode: {{ mode }}.
-Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit | default('') }}. Report bead: {{ report_bead }}.
+Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ quality }}"
 labels = ["stage:qa", "phase-{{ phase }}"]
@@ -61,7 +83,7 @@ labels = ["stage:qa", "phase-{{ phase }}"]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
 template = "references/quality-wave-review-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
+worktree_path = "{{ worktree }}"
 phase_lead = "{{ phase_lead }}"
 reviewers = []
 report = "wave-{{ wave }}/quality_wave_review.json"
@@ -69,7 +91,7 @@ wave_end_role = "quality-wave-review"
 wave = "{{ wave }}"
 mode = "{{ mode }}"
 base_commit = "{{ base_commit }}"
-frozen_commit = "{{ frozen_commit | default('') }}"
+frozen_commit = "{{ frozen_commit }}"
 report_bead = "{{ report_bead }}"
 
 [[steps]]
@@ -77,7 +99,7 @@ id = "hexide_wave_triage"
 title = "hexide-wave-triage"
 description = """
 Assignee: {{ architect }} (hexide-bd-architect).
-Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit | default('') }}. Report bead: {{ report_bead }}.
+Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ architect }}"
 labels = ["stage:review", "phase-{{ phase }}"]
@@ -86,14 +108,14 @@ needs = [{% for target in scopes %}"hexide_wave_review_{{ loop.index }}", {% end
 phase = "{{ phase }}"
 branch = "{{ branch }}"
 template = "references/architect-triage-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
+worktree_path = "{{ worktree }}"
 phase_lead = "{{ phase_lead }}"
 report = "wave-{{ wave }}/architect.json"
 report_requires = ["triage", "overages", "limit_changes", "summary"]
 wave_end_role = "triage"
 mode = "{{ mode }}"
 base_commit = "{{ base_commit }}"
-frozen_commit = "{{ frozen_commit | default('') }}"
+frozen_commit = "{{ frozen_commit }}"
 report_bead = "{{ report_bead }}"
 
 [[steps]]
@@ -109,6 +131,6 @@ needs = ["hexide_wave_triage"]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree | default('') }}"
+worktree_path = "{{ worktree }}"
 wave = "{{ wave }}"
 report_pr = [{% for target in scopes %}"wave-{{ wave }}/hexide_wave_review_{{ loop.index }}.json", {% endfor %}"wave-{{ wave }}/quality_wave_review.json", "wave-{{ wave }}/architect.json", "hexide-wave-{{ wave }}-report.html"]

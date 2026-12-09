@@ -8,10 +8,10 @@ import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 if __package__:
-    from .hexide_hook_io import BeadNotFound, read, warn
+    from .hexide_hook_io import BeadNotFound, read, stderr, warn
     from .hexide_identity import caller_identity
 else:
-    from hexide_hook_io import BeadNotFound, read, warn
+    from hexide_hook_io import BeadNotFound, read, stderr, warn
     from hexide_identity import caller_identity
 
 # atm-bd validates this literal against the registered phase hook timeout.
@@ -41,36 +41,19 @@ def run(stdin=None, cwd=None, runner=subprocess.run, hook=types.Hook.TASK_START)
     try:
         stdin = sys.stdin.read() if stdin is None else stdin
         req = types.HookRequest.parse(stdin)
-        if isinstance(req, Refusal):
-            warn(stdin, req, hook, cwd or Path.cwd(), runner)
-            return Reply.pass_through().to_json(hook)
     except Exception as error:
-        warn(
-            stdin,
-            Refusal(E.REQUEST_INVALID, field="request", cause=str(error)),
-            hook,
-            cwd or Path.cwd(),
-            runner,
-        )
-        return Reply.pass_through().to_json(hook)
+        req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
+    if isinstance(req, Refusal):
+        return stderr(req.message(hook))
     try:
         with caller_identity(req.caller):
             reply = handle(req, (cwd or Path.cwd()).resolve(), runner, hook)
-            if isinstance(reply, Refusal):
-                warn(stdin, reply, hook, cwd or Path.cwd(), runner)
-                reply = Reply.pass_through()
     except BeadNotFound:
         reply = Reply.not_applicable()
     except Exception as error:
-        with caller_identity(req.caller):
-            warn(
-                stdin,
-                Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error)),
-                hook,
-                cwd or Path.cwd(),
-                runner,
-            )
-        reply = Reply.pass_through()
+        reply = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
+    if isinstance(reply, Refusal):
+        return warn(stdin, reply, hook)
     return reply.to_json(hook)
 
 

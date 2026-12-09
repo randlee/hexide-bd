@@ -36,10 +36,10 @@ artifacts:
     - references/review-assignment.xml.j2
     - references/architect-triage-assignment.xml.j2
     - references/land-assignment.xml.j2
-    - references/post-mortem.md
-    - references/post-mortem-assignment.xml.j2
+    - references/findings-audit.md
+    - references/findings-audit-assignment.xml.j2
     - references/architect-final-review-assignment.xml.j2
-    - references/architect-post-mortem-assignment.xml.j2
+    - references/hexide-retrospective-assignment.xml.j2
     - references/hexide-report.schema.json
     - references/hexide-report-render.sh
     - references/hexide-phase-collect.py
