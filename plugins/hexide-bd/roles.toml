@@ -3,9 +3,6 @@ languages = ["rust"]
 [roles]
 lead = "roles/lead.md"
 phase-lead = "roles/lead.md"
-dev = "agents/hexide-bd-dev.md"
+dev = "roles/hexide-bd-dev.md"
 qa = "roles/quality-mgr.hexide-bd-lite.md"
-architect = "agents/hexide-bd-architect.md"
-planner = "agents/hexide-bd-planner.md"
-reviewer = "agents/hexide-bd-reviewer.md"
-simplify = "agents/hexide-bd-simplify.md"
+architect = "roles/hexide-bd-architect.md"

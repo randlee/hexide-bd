@@ -72,7 +72,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
     else:
         assert (
             "architect final review" in steps
-            and "agents/hexide-bd-architect.md" in steps
+            and "roles/hexide-bd-architect.md" in steps
         )
 
 
