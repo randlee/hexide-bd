@@ -19,7 +19,7 @@ def run(*args):
 
 def registry_has(url):
     request = urllib.request.Request(
-        url, headers={"User-Agent": "atm-bd-prerelease/1.0"}
+        url, headers={"User-Agent": "hexide-bd-prerelease/1.0"}
     )
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
@@ -35,14 +35,13 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     root = Path(run("git", "rev-parse", "--show-toplevel"))
-    cargo = root / "Cargo.toml"
-    pyproject = root / "crates/atm-bd-types/pyproject.toml"
-    cargo_text = cargo.read_text()
+    pyproject = root / "pyproject.toml"
+    pyproject_text = pyproject.read_text()
     match = re.search(
-        r'(?ms)^\[workspace\.package\]\n.*?^version = "(\d+)\.(\d+)\.(\d+)"', cargo_text
+        r'(?ms)^\[project\]\n.*?^version = "(\d+)\.(\d+)\.(\d+)"', pyproject_text
     )
     if not match:
-        raise SystemExit("Workspace version not found")
+        raise SystemExit("Project version not found")
     version = ".".join(match.groups())
     if args.dry_run:
         print(
@@ -58,21 +57,8 @@ def main():
         raise SystemExit("A clean, attached, non-protected branch is required")
     run("git", "fetch", "origin", "--tags")
     major, minor, patch = map(int, match.groups())
-    # The atm-bd wheel version (pyproject) differs from the crate version (Cargo.toml);
-    # both advance by the same patch step.
-    wheel_match = re.search(
-        r'(?m)^version = "(\d+)\.(\d+)\.(\d+)"$', pyproject.read_text()
-    )
-    if not wheel_match:
-        raise SystemExit("Python version not found")
-    old_wheel_version = ".".join(wheel_match.groups())
-    wheel_major, wheel_minor, wheel_patch = map(int, wheel_match.groups())
-    start_patch = patch
     while True:
         version = f"{major}.{minor}.{patch}"
-        wheel_version = (
-            f"{wheel_major}.{wheel_minor}.{wheel_patch + patch - start_patch}"
-        )
         tags = run(
             "git",
             "ls-remote",
@@ -87,26 +73,16 @@ def main():
         if (
             not tags
             and not local_tags
-            and not registry_has(
-                f"https://crates.io/api/v1/crates/atm-bd-types/{version}"
-            )
-            and not registry_has(f"https://pypi.org/pypi/atm-bd/{wheel_version}/json")
+            and not registry_has(f"https://pypi.org/pypi/hexide-bd-lite/{version}/json")
         ):
             break
         patch += 1
     old_version = ".".join(match.groups())
     if version != old_version:
-        cargo.write_text(
-            cargo_text[: match.start(1)] + version + cargo_text[match.end(3) :]
+        pyproject.write_text(
+            pyproject_text[: match.start(1)] + version + pyproject_text[match.end(3) :]
         )
-        text = pyproject.read_text()
-        pattern = r'(?m)^version = "' + re.escape(old_wheel_version) + r'"$'
-        text, count = re.subn(pattern, f'version = "{wheel_version}"', text)
-        if count != 1:
-            raise SystemExit("Python version not found")
-        pyproject.write_text(text)
-        run("cargo", "generate-lockfile", "--offline")
-        run("git", "add", "Cargo.toml", "Cargo.lock", str(pyproject))
+        run("git", "add", str(pyproject))
         run("git", "commit", "-m", f"chore: prepare prerelease {version}")
     run("git", "push", "origin", f"HEAD:refs/heads/{branch}")
     tag = f"prerelease/v{version}"
