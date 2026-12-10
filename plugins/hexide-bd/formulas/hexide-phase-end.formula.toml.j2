@@ -79,7 +79,7 @@ integration_branch = "{{ integration_branch }}"
 id = "architect_final_review"
 title = "Architect final review"
 assignee = "{{ architect }}"
-labels = ["stage:review", "phase-{{ phase }}"]
+labels = ["stage:triage", "phase-{{ phase }}"]
 needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"

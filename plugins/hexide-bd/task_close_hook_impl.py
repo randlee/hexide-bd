@@ -19,7 +19,7 @@ else:
     from hexide_identity import caller_identity
 
 TIMEOUT_MS = 2500
-STAGES = ("stage:qa", "stage:findings-audit", "stage:dev", "stage:fix", "stage:review", "stage:land")
+STAGES = ("stage:qa", "stage:findings-audit", "stage:dev", "stage:fix", "stage:review", "stage:triage", "stage:land")
 
 
 def handle(req, envelope, cwd, io=subprocess.run):
@@ -36,7 +36,7 @@ def handle(req, envelope, cwd, io=subprocess.run):
             return qa.handle(req, envelope, cwd, io, bead, name)
         case "stage:dev" | "stage:fix":
             return dev.handle(req, envelope, cwd, io, bead, name)
-        case "stage:review" | "stage:land":  # report closes: close the task, wake the cron
+        case "stage:review" | "stage:triage" | "stage:land":  # report closes: close the task, wake the cron
             return Reply.handled(
                 [types.HookAction.close_original(req), types.HookAction.cron_trigger(name)]
             )

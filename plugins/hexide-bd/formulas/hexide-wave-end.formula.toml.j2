@@ -102,7 +102,7 @@ Assignee: {{ architect }} (hexide-bd-architect).
 Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ architect }}"
-labels = ["stage:review", "phase-{{ phase }}"]
+labels = ["stage:triage", "phase-{{ phase }}"]
 needs = [{% for target in scopes %}"hexide_wave_review_{{ loop.index }}", {% endfor %}"quality_wave_review"]
 [steps.metadata]
 phase = "{{ phase }}"
