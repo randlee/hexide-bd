@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "hexide-bd",
+    "archive_prefix": "hexide-bd",
+    "description": "Hexide BD skills and agents",
+    "homepage": "https://github.com/randlee/hexide",
+    "license": "MIT",
+    "workspace_toml": "pyproject.toml"
+  },
+  "release_targets": [
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "os": "ubuntu-latest",
+      "archive": "tar.gz"
+    }
+  ],
+  "crates": [],
+  "release_binaries": [],
+  "python_packages": [
+    {
+      "artifact": "hexide-bd-lite-wheel",
+      "package": "hexide-bd-lite",
+      "manifest": "pyproject.toml",
+      "module": "hexide_bd",
+      "publish": "pypi"
+    }
+  ],
+  "python_distributions": [
+    {
+      "name": "hexide-bd-lite",
+      "source": ".",
+      "build_system": "setuptools",
+      "module_path": "plugins/hexide-bd",
+      "sdist": true,
+      "wheels": ["ubuntu-latest"]
+    }
+  ],
+  "npm_packages": [],
+  "channels": {
+    "pypi": {
+      "workflow": "pypi-publish.yml",
+      "dispatch_inputs": {"target": "production"},
+      "credential_rehearsal_inputs": {"target": "testpypi"},
+      "test_repository": "testpypi",
+      "production_repository": "pypi"
+    }
+  },
+  "prerelease": {
+    "tag_prefix": "prerelease/v",
+    "tag_script": "scripts/prerelease_tag.py",
+    "install_root": "~/.hexide-bd-builds",
+    "binaries": [],
+    "selector_dir": {
+      "darwin": "~/.hexide-bd-builds/selectors/darwin",
+      "linux": "~/.hexide-bd-builds/selectors/linux",
+      "windows": "%LOCALAPPDATA%\\hexide-bd\\prerelease-selectors"
+    },
+    "post_install": "{python} -m pip install --force-reinstall {wheels}",
+    "verify": "{python} -m pip show hexide-bd-lite",
+    "protected_branches": ["develop", "main"]
+  }
+}
