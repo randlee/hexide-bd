@@ -3,7 +3,7 @@ name: hexide-wave-end
 version: 1.0.0
 description: hexide-wave-end pour
 format: toml
-required_variables: [phase, wave, branch, mode, quality, reduce, base_commit, reviewer, architect, phase_lead, report_bead]
+required_variables: [phase, wave, branch, mode, qa, reduce, base_commit, reviewer, architect, phase_lead, report_bead]
 defaults:
   frozen_commit: ""
   worktree: ""
@@ -12,7 +12,7 @@ examples:
   phase: "bo"
   branch: "wave/1"
   wave: "1"
-  quality: "qa"
+  qa: "qa"
   reduce: ["a"]
   base_commit: "abc"
   frozen_commit: "abc"
@@ -74,10 +74,10 @@ report_bead = "{{ report_bead }}"
 id = "quality_wave_review"
 title = "quality-wave-review"
 description = """
-Assignee: {{ quality }}. Wave: {{ wave }}. Mode: {{ mode }}.
+Assignee: {{ qa }}. Wave: {{ wave }}. Mode: {{ mode }}.
 Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead: {{ report_bead }}.
 """
-assignee = "{{ quality }}"
+assignee = "{{ qa }}"
 labels = ["stage:qa", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"

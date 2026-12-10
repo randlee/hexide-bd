@@ -13,7 +13,7 @@ examples:
   worktree: "/w"
   base_commit: "abc"
   phase_lead: "lead"
-  work: [{"id": "dev_1", "title": "t", "description": "d", "assignee": "dev"}, {"id": "fix_1", "title": "t", "description": "d", "assignee": "dev", "stage": "fix"}]
+  work: [{"id": "dev_1", "title": "t", "description": "d", "dev": "dev"}, {"id": "fix_1", "title": "t", "description": "d", "dev": "dev", "stage": "fix"}]
 ---
 {% if wave | string != wave | int | string or wave | int < 1 %}{{ "wave must be a positive integer" | int }}{% endif %}
 formula = "hexide-wave"
@@ -26,7 +26,7 @@ type = "workflow"
 id = "{{ item.id }}"
 title = "{{ item.title }}"
 description = "{{ item.description }}"
-assignee = "{{ item.assignee }}"
+assignee = "{{ item.dev }}"
 labels = ["stage:{{ item.stage | default('dev') }}", "phase-{{ phase }}"]
 {% if item.needs %}needs = [{% for dep in item.needs %}"{{ dep }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 {% endif %}
