@@ -5,4 +5,6 @@ extend-exclude = [
   ".claude/skills",
   ".codex/skills",
   ".cursor/skills",
+  # Vendored: sc-publish kit files (release/sc-publish-pin.toml); reformatting would fork them.
+  ".github/scripts",
 ]
