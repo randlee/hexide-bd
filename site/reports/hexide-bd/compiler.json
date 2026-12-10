@@ -1,0 +1,2483 @@
+{
+  "profile": "hexide-bd-lite",
+  "version": "0.1.0",
+  "preprocess": {
+    "roles": [
+      {
+        "role": "lead",
+        "file": "roles/lead.md",
+        "exists": true
+      },
+      {
+        "role": "phase-lead",
+        "file": "roles/lead.md",
+        "exists": true
+      },
+      {
+        "role": "dev",
+        "file": "roles/hexide-bd-dev.md",
+        "exists": true
+      },
+      {
+        "role": "qa",
+        "file": "roles/quality-mgr.hexide-bd-lite.md",
+        "exists": true
+      },
+      {
+        "role": "architect",
+        "file": "roles/hexide-bd-architect.md",
+        "exists": true
+      }
+    ],
+    "hooks": [
+      {
+        "hook": "review",
+        "entry": "skills/hexide-bd/scripts/review.py",
+        "impl": [],
+        "diagrams": []
+      },
+      {
+        "hook": "cron",
+        "entry": "skills/hexide-bd-lite/scripts/cron.py",
+        "impl": [],
+        "diagrams": []
+      },
+      {
+        "hook": "task.assign",
+        "entry": "skills/hexide-bd-lite/scripts/task.assign.py",
+        "impl": [],
+        "diagrams": []
+      },
+      {
+        "hook": "task.start",
+        "entry": "skills/hexide-bd-lite/scripts/task.start.py",
+        "impl": [],
+        "diagrams": []
+      },
+      {
+        "hook": "task.close",
+        "entry": "skills/hexide-bd-lite/scripts/task.close.py",
+        "impl": [],
+        "diagrams": []
+      }
+    ],
+    "close_types": [
+      "epic",
+      "feature",
+      "task"
+    ],
+    "files": [
+      "__init__.py",
+      "atm_bd_bootstrap.py",
+      "dev_fix_task_close.py",
+      "formulas/hexide-hotfix.formula.toml.j2",
+      "formulas/hexide-phase-end.formula.toml.j2",
+      "formulas/hexide-wave-end.formula.toml.j2",
+      "formulas/hexide-wave.formula.toml.j2",
+      "hexide_cron_cache.py",
+      "hexide_hook_io.py",
+      "hexide_identity.py",
+      "qa_task_close.py",
+      "references/architect-final-review-assignment.xml.j2",
+      "references/architect-hotfix-finalize-assignment.xml.j2",
+      "references/architect-hotfix-plan-assignment.xml.j2",
+      "references/architect-triage-assignment.xml.j2",
+      "references/dev-assignment.xml.j2",
+      "references/dev-fixed.md.j2",
+      "references/dev-not-reproducible.md.j2",
+      "references/findings-audit-assignment.xml.j2",
+      "references/findings-audit-close.md.j2",
+      "references/hexide-phase-collect.py",
+      "references/hexide-retrospective-assignment.xml.j2",
+      "references/hexide-wave-report.html.j2",
+      "references/hexide-wave-report.xhtml.j2",
+      "references/land-assignment.xml.j2",
+      "references/phase.toml.j2",
+      "references/qa-close.md.j2",
+      "references/qa-plan-review-assignment.xml.j2",
+      "references/quality-wave-review-assignment.xml.j2",
+      "references/removal-accounting.md.j2",
+      "references/report-close.md.j2",
+      "references/review-assignment.xml.j2",
+      "review_impl.py",
+      "roles/hexide-bd-architect.md",
+      "roles/hexide-bd-dev.md",
+      "roles/lead.md",
+      "roles/quality-mgr.hexide-bd-lite.md",
+      "simple_cron.py",
+      "skills/hexide-bd-lite/scripts/cron.py",
+      "skills/hexide-bd-lite/scripts/task.assign.py",
+      "skills/hexide-bd-lite/scripts/task.close.py",
+      "skills/hexide-bd-lite/scripts/task.start.py",
+      "skills/hexide-bd/scripts/review.py",
+      "task_close_hook.py",
+      "task_close_hook_impl.py",
+      "task_start_hook.py",
+      "task_start_hook_impl.py"
+    ]
+  },
+  "discovery": {
+    "counts": {
+      "CONSUME": 20,
+      "DISPATCH": 18,
+      "POUR": 4,
+      "PRODUCE": 35
+    },
+    "facts": [
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-hotfix.formula.toml.j2",
+        "line": "26",
+        "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+        "to": "bead:dev"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-hotfix.formula.toml.j2",
+        "line": "26 via references/dev-assignment.xml.j2",
+        "from": "bead:dev",
+        "to": "agent:dev"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-hotfix.formula.toml.j2",
+        "line": "47",
+        "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+        "to": "bead:plan"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-hotfix.formula.toml.j2",
+        "line": "47 via references/architect-hotfix-plan-assignment.xml.j2",
+        "from": "bead:plan",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-hotfix.formula.toml.j2",
+        "line": "65",
+        "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+        "to": "bead:qa"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-hotfix.formula.toml.j2",
+        "line": "65 via references/qa-plan-review-assignment.xml.j2",
+        "from": "bead:qa",
+        "to": "agent:qa"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-hotfix.formula.toml.j2",
+        "line": "80",
+        "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+        "to": "bead:triage"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-hotfix.formula.toml.j2",
+        "line": "80 via references/architect-hotfix-finalize-assignment.xml.j2",
+        "from": "bead:triage",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "28",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:land"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "28 via references/land-assignment.xml.j2",
+        "from": "bead:land",
+        "to": "agent:phase-lead"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "38",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:land"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "38 via references/land-assignment.xml.j2",
+        "from": "bead:land",
+        "to": "agent:phase-lead"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "50",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:qa"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "50 via references/quality-wave-review-assignment.xml.j2",
+        "from": "bead:qa",
+        "to": "agent:qa"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "66",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:findings-audit"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "66 via references/findings-audit-assignment.xml.j2",
+        "from": "bead:findings-audit",
+        "to": "agent:qa"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "78",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:triage"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "78 via references/architect-final-review-assignment.xml.j2",
+        "from": "bead:triage",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "93",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:qa"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "93 via references/quality-wave-review-assignment.xml.j2",
+        "from": "bead:qa",
+        "to": "agent:qa"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "109",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:review"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "109 via references/hexide-retrospective-assignment.xml.j2",
+        "from": "bead:review",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "125",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:land"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "125 via references/land-assignment.xml.j2",
+        "from": "bead:land",
+        "to": "agent:phase-lead"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "137",
+        "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "to": "bead:land"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-phase-end.formula.toml.j2",
+        "line": "137 via references/land-assignment.xml.j2",
+        "from": "bead:land",
+        "to": "agent:phase-lead"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-wave-end.formula.toml.j2",
+        "line": "45",
+        "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+        "to": "bead:review"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-wave-end.formula.toml.j2",
+        "line": "45 via references/review-assignment.xml.j2",
+        "from": "bead:review",
+        "to": "agent:phase-lead"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-wave-end.formula.toml.j2",
+        "line": "72",
+        "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+        "to": "bead:qa"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-wave-end.formula.toml.j2",
+        "line": "72 via references/quality-wave-review-assignment.xml.j2",
+        "from": "bead:qa",
+        "to": "agent:qa"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-wave-end.formula.toml.j2",
+        "line": "96",
+        "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+        "to": "bead:triage"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-wave-end.formula.toml.j2",
+        "line": "96 via references/architect-triage-assignment.xml.j2",
+        "from": "bead:triage",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-wave-end.formula.toml.j2",
+        "line": "120",
+        "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+        "to": "bead:land"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-wave-end.formula.toml.j2",
+        "line": "120 via references/land-assignment.xml.j2",
+        "from": "bead:land",
+        "to": "agent:phase-lead"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "formulas/hexide-wave.formula.toml.j2",
+        "line": "25",
+        "from": "formula:formulas/hexide-wave.formula.toml.j2",
+        "to": "bead:dev"
+      },
+      {
+        "kind": "DISPATCH",
+        "where": "formulas/hexide-wave.formula.toml.j2",
+        "line": "25 via references/dev-assignment.xml.j2",
+        "from": "bead:dev",
+        "to": "agent:dev"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "references/architect-final-review-assignment.xml.j2",
+        "line": "21",
+        "from": "bead:finding",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "POUR",
+        "where": "references/architect-final-review-assignment.xml.j2",
+        "line": "21",
+        "from": "agent:architect",
+        "to": "formula:formulas/hexide-wave.formula.toml.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/architect-final-review-assignment.xml.j2",
+        "line": "21",
+        "from": "agent:architect",
+        "to": "bead:finding"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/architect-final-review-assignment.xml.j2",
+        "line": "25",
+        "from": "agent:architect",
+        "to": "message:plugins/hexide-bd/references/report-close.md.j2"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "references/architect-hotfix-finalize-assignment.xml.j2",
+        "line": "22",
+        "from": "bead:finding",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "POUR",
+        "where": "references/architect-hotfix-finalize-assignment.xml.j2",
+        "line": "27",
+        "from": "agent:architect",
+        "to": "formula:formulas/hexide-wave.formula.toml.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/architect-hotfix-finalize-assignment.xml.j2",
+        "line": "32",
+        "from": "agent:architect",
+        "to": "message:plugins/hexide-bd/references/report-close.md.j2"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "references/architect-hotfix-plan-assignment.xml.j2",
+        "line": "22",
+        "from": "bead:dev",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/architect-hotfix-plan-assignment.xml.j2",
+        "line": "27",
+        "from": "agent:architect",
+        "to": "message:plugins/hexide-bd/references/report-close.md.j2"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "references/architect-triage-assignment.xml.j2",
+        "line": "21",
+        "from": "bead:finding",
+        "to": "agent:architect"
+      },
+      {
+        "kind": "POUR",
+        "where": "references/architect-triage-assignment.xml.j2",
+        "line": "21",
+        "from": "agent:architect",
+        "to": "formula:formulas/hexide-wave.formula.toml.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/architect-triage-assignment.xml.j2",
+        "line": "21",
+        "from": "agent:architect",
+        "to": "bead:finding"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/architect-triage-assignment.xml.j2",
+        "line": "26",
+        "from": "agent:architect",
+        "to": "message:plugins/hexide-bd/references/report-close.md.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/dev-assignment.xml.j2",
+        "line": "38",
+        "from": "agent:dev",
+        "to": "message:plugins/hexide-bd/references/dev-fixed.md.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/dev-assignment.xml.j2",
+        "line": "42",
+        "from": "agent:dev",
+        "to": "message:plugins/hexide-bd/references/dev-not-reproducible.md.j2"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "references/findings-audit-assignment.xml.j2",
+        "line": "18",
+        "from": "bead:qa",
+        "to": "agent:qa"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "references/findings-audit-assignment.xml.j2",
+        "line": "18",
+        "from": "bead:finding",
+        "to": "agent:qa"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/findings-audit-assignment.xml.j2",
+        "line": "22",
+        "from": "agent:qa",
+        "to": "message:plugins/hexide-bd/references/findings-audit-close.md.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/hexide-retrospective-assignment.xml.j2",
+        "line": "23",
+        "from": "agent:architect",
+        "to": "message:plugins/hexide-bd/references/report-close.md.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/land-assignment.xml.j2",
+        "line": "19",
+        "from": "agent:phase-lead",
+        "to": "message:plugins/hexide-bd/references/report-close.md.j2"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "references/qa-plan-review-assignment.xml.j2",
+        "line": "20",
+        "from": "bead:plan",
+        "to": "agent:qa"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/qa-plan-review-assignment.xml.j2",
+        "line": "25",
+        "from": "agent:qa",
+        "to": "bead:finding"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/qa-plan-review-assignment.xml.j2",
+        "line": "30",
+        "from": "agent:qa",
+        "to": "message:plugins/hexide-bd/references/qa-close.md.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/quality-wave-review-assignment.xml.j2",
+        "line": "26",
+        "from": "agent:qa",
+        "to": "bead:finding"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/quality-wave-review-assignment.xml.j2",
+        "line": "30",
+        "from": "agent:qa",
+        "to": "message:plugins/hexide-bd/references/qa-close.md.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/review-assignment.xml.j2",
+        "line": "40",
+        "from": "agent:phase-lead",
+        "to": "message:plugins/hexide-bd/references/report-close.md.j2"
+      },
+      {
+        "kind": "PRODUCE",
+        "where": "references/review-assignment.xml.j2",
+        "line": "44",
+        "from": "agent:phase-lead",
+        "to": "message:plugins/hexide-bd/references/report-close.md.j2"
+      },
+      {
+        "kind": "POUR",
+        "where": "roles/lead.md",
+        "line": "10",
+        "from": "agent:phase-lead",
+        "to": "formula:formulas/hexide-hotfix.formula.toml.j2"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['plan', 'review', 'triage']",
+        "line": "routes ['plan', 'review', 'triage']",
+        "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['plan', 'review', 'triage']",
+        "line": "routes ['plan', 'review', 'triage']",
+        "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['plan', 'review', 'triage']",
+        "line": "routes ['plan', 'review', 'triage']",
+        "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['plan', 'review', 'triage']",
+        "line": "routes ['plan', 'review', 'triage']",
+        "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['dev']",
+        "line": "routes ['dev']",
+        "from": "message:plugins/hexide-bd/references/dev-fixed.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['dev']",
+        "line": "routes ['dev']",
+        "from": "message:plugins/hexide-bd/references/dev-not-reproducible.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['findings-audit', 'qa']",
+        "line": "routes ['findings-audit', 'qa']",
+        "from": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['plan', 'review', 'triage']",
+        "line": "routes ['plan', 'review', 'triage']",
+        "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['land', 'review']",
+        "line": "routes ['land', 'review']",
+        "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['findings-audit', 'qa']",
+        "line": "routes ['findings-audit', 'qa']",
+        "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['findings-audit', 'qa']",
+        "line": "routes ['findings-audit', 'qa']",
+        "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['land', 'review']",
+        "line": "routes ['land', 'review']",
+        "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+        "to": "hook:task.close"
+      },
+      {
+        "kind": "CONSUME",
+        "where": "routes ['land', 'review']",
+        "line": "routes ['land', 'review']",
+        "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+        "to": "hook:task.close"
+      }
+    ]
+  },
+  "link": {
+    "task_close_routes": [
+      "dev",
+      "findings-audit",
+      "fix",
+      "land",
+      "plan",
+      "qa",
+      "review",
+      "triage"
+    ],
+    "graphs": [
+      {
+        "bead_type": "formula:formulas/hexide-hotfix.formula.toml.j2",
+        "producers": 18,
+        "mermaid": "flowchart TD\n  n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"] -->|produces| n1[\"bead:dev\"]\n  n1[\"bead:dev\"] -->|assigned to| n2[\"agent:dev\"]\n  n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"] -->|produces| n3[\"bead:plan\"]\n  n3[\"bead:plan\"] -->|assigned to| n4[\"agent:architect\"]\n  n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"] -->|produces| n5[\"bead:qa\"]\n  n5[\"bead:qa\"] -->|assigned to| n6[\"agent:qa\"]\n  n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"] -->|produces| n7[\"bead:triage\"]\n  n7[\"bead:triage\"] -->|assigned to| n4[\"agent:architect\"]\n  n8[\"bead:finding\"] -->|consumed by| n4[\"agent:architect\"]\n  n4[\"agent:architect\"] -->|pours| n9[\"formula:formulas/hexide-wave.formula.toml.j2\"]\n  n4[\"agent:architect\"] -->|produces| n8[\"bead:finding\"]\n  n4[\"agent:architect\"] -->|produces| n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n1[\"bead:dev\"] -->|consumed by| n4[\"agent:architect\"]\n  n2[\"agent:dev\"] -->|produces| n11[\"message:plugins/hexide-bd/references/dev-fixed.md.j2\"]\n  n2[\"agent:dev\"] -->|produces| n12[\"message:plugins/hexide-bd/references/dev-not-reproducible.md.j2\"]\n  n5[\"bead:qa\"] -->|consumed by| n6[\"agent:qa\"]\n  n8[\"bead:finding\"] -->|consumed by| n6[\"agent:qa\"]\n  n6[\"agent:qa\"] -->|produces| n13[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"]\n  n3[\"bead:plan\"] -->|consumed by| n6[\"agent:qa\"]\n  n6[\"agent:qa\"] -->|produces| n8[\"bead:finding\"]\n  n6[\"agent:qa\"] -->|produces| n14[\"message:plugins/hexide-bd/references/qa-close.md.j2\"]\n  n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n11[\"message:plugins/hexide-bd/references/dev-fixed.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n12[\"message:plugins/hexide-bd/references/dev-not-reproducible.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n13[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n14[\"message:plugins/hexide-bd/references/qa-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n16[\"agent:phase-lead\"] -->|pours| n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"]"
+      },
+      {
+        "bead_type": "formula:formulas/hexide-phase-end.formula.toml.j2",
+        "producers": 24,
+        "mermaid": "flowchart TD\n  n0[\"bead:qa\"] -->|assigned to| n1[\"agent:qa\"]\n  n2[\"bead:triage\"] -->|assigned to| n3[\"agent:architect\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n5[\"bead:land\"]\n  n5[\"bead:land\"] -->|assigned to| n6[\"agent:phase-lead\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n0[\"bead:qa\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n7[\"bead:findings-audit\"]\n  n7[\"bead:findings-audit\"] -->|assigned to| n1[\"agent:qa\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n2[\"bead:triage\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n8[\"bead:review\"]\n  n8[\"bead:review\"] -->|assigned to| n3[\"agent:architect\"]\n  n8[\"bead:review\"] -->|assigned to| n6[\"agent:phase-lead\"]\n  n9[\"bead:finding\"] -->|consumed by| n3[\"agent:architect\"]\n  n3[\"agent:architect\"] -->|pours| n10[\"formula:formulas/hexide-wave.formula.toml.j2\"]\n  n3[\"agent:architect\"] -->|produces| n9[\"bead:finding\"]\n  n3[\"agent:architect\"] -->|produces| n11[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n0[\"bead:qa\"] -->|consumed by| n1[\"agent:qa\"]\n  n9[\"bead:finding\"] -->|consumed by| n1[\"agent:qa\"]\n  n1[\"agent:qa\"] -->|produces| n12[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"]\n  n6[\"agent:phase-lead\"] -->|produces| n11[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n1[\"agent:qa\"] -->|produces| n9[\"bead:finding\"]\n  n1[\"agent:qa\"] -->|produces| n13[\"message:plugins/hexide-bd/references/qa-close.md.j2\"]\n  n6[\"agent:phase-lead\"] -->|pours| n14[\"formula:formulas/hexide-hotfix.formula.toml.j2\"]\n  n11[\"message:plugins/hexide-bd/references/report-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n12[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n13[\"message:plugins/hexide-bd/references/qa-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]"
+      },
+      {
+        "bead_type": "formula:formulas/hexide-wave-end.formula.toml.j2",
+        "producers": 19,
+        "mermaid": "flowchart TD\n  n0[\"bead:qa\"] -->|assigned to| n1[\"agent:qa\"]\n  n2[\"bead:triage\"] -->|assigned to| n3[\"agent:architect\"]\n  n4[\"bead:land\"] -->|assigned to| n5[\"agent:phase-lead\"]\n  n6[\"bead:review\"] -->|assigned to| n3[\"agent:architect\"]\n  n7[\"formula:formulas/hexide-wave-end.formula.toml.j2\"] -->|produces| n6[\"bead:review\"]\n  n6[\"bead:review\"] -->|assigned to| n5[\"agent:phase-lead\"]\n  n7[\"formula:formulas/hexide-wave-end.formula.toml.j2\"] -->|produces| n0[\"bead:qa\"]\n  n7[\"formula:formulas/hexide-wave-end.formula.toml.j2\"] -->|produces| n2[\"bead:triage\"]\n  n7[\"formula:formulas/hexide-wave-end.formula.toml.j2\"] -->|produces| n4[\"bead:land\"]\n  n8[\"bead:finding\"] -->|consumed by| n3[\"agent:architect\"]\n  n3[\"agent:architect\"] -->|pours| n9[\"formula:formulas/hexide-wave.formula.toml.j2\"]\n  n3[\"agent:architect\"] -->|produces| n8[\"bead:finding\"]\n  n3[\"agent:architect\"] -->|produces| n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n0[\"bead:qa\"] -->|consumed by| n1[\"agent:qa\"]\n  n8[\"bead:finding\"] -->|consumed by| n1[\"agent:qa\"]\n  n1[\"agent:qa\"] -->|produces| n11[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"]\n  n5[\"agent:phase-lead\"] -->|produces| n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n1[\"agent:qa\"] -->|produces| n8[\"bead:finding\"]\n  n1[\"agent:qa\"] -->|produces| n12[\"message:plugins/hexide-bd/references/qa-close.md.j2\"]\n  n5[\"agent:phase-lead\"] -->|pours| n13[\"formula:formulas/hexide-hotfix.formula.toml.j2\"]\n  n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"] -->|consumed by| n14[\"hook:task.close\"]\n  n11[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"] -->|consumed by| n14[\"hook:task.close\"]\n  n12[\"message:plugins/hexide-bd/references/qa-close.md.j2\"] -->|consumed by| n14[\"hook:task.close\"]"
+      },
+      {
+        "bead_type": "formula:formulas/hexide-wave.formula.toml.j2",
+        "producers": 15,
+        "mermaid": "flowchart TD\n  n0[\"bead:dev\"] -->|assigned to| n1[\"agent:dev\"]\n  n2[\"formula:formulas/hexide-wave.formula.toml.j2\"] -->|produces| n0[\"bead:dev\"]\n  n3[\"bead:finding\"] -->|consumed by| n4[\"agent:architect\"]\n  n4[\"agent:architect\"] -->|pours| n2[\"formula:formulas/hexide-wave.formula.toml.j2\"]\n  n4[\"agent:architect\"] -->|produces| n3[\"bead:finding\"]\n  n4[\"agent:architect\"] -->|produces| n5[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n0[\"bead:dev\"] -->|consumed by| n4[\"agent:architect\"]\n  n1[\"agent:dev\"] -->|produces| n6[\"message:plugins/hexide-bd/references/dev-fixed.md.j2\"]\n  n1[\"agent:dev\"] -->|produces| n7[\"message:plugins/hexide-bd/references/dev-not-reproducible.md.j2\"]\n  n3[\"bead:finding\"] -->|consumed by| n8[\"agent:qa\"]\n  n8[\"agent:qa\"] -->|produces| n9[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"]\n  n8[\"agent:qa\"] -->|produces| n3[\"bead:finding\"]\n  n8[\"agent:qa\"] -->|produces| n10[\"message:plugins/hexide-bd/references/qa-close.md.j2\"]\n  n5[\"message:plugins/hexide-bd/references/report-close.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]\n  n6[\"message:plugins/hexide-bd/references/dev-fixed.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]\n  n7[\"message:plugins/hexide-bd/references/dev-not-reproducible.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]\n  n9[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]\n  n10[\"message:plugins/hexide-bd/references/qa-close.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]"
+      },
+      {
+        "bead_type": "bead:finding",
+        "producers": 4,
+        "mermaid": "flowchart TD\n  n0[\"bead:finding\"] -->|consumed by| n1[\"agent:architect\"]\n  n1[\"agent:architect\"] -->|produces| n0[\"bead:finding\"]\n  n0[\"bead:finding\"] -->|consumed by| n2[\"agent:qa\"]\n  n2[\"agent:qa\"] -->|produces| n0[\"bead:finding\"]"
+      }
+    ]
+  },
+  "root": "plugins/hexide-bd",
+  "edges": [
+    {
+      "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:dev",
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:26"
+    },
+    {
+      "from": "bead:dev",
+      "rel": "ASSIGNED TO",
+      "to": "agent:dev",
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:26 via references/dev-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:plan",
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:47"
+    },
+    {
+      "from": "bead:plan",
+      "rel": "ASSIGNED TO",
+      "to": "agent:architect",
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:47 via references/architect-hotfix-plan-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:qa",
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:65"
+    },
+    {
+      "from": "bead:qa",
+      "rel": "ASSIGNED TO",
+      "to": "agent:qa",
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:65 via references/qa-plan-review-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:triage",
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:80"
+    },
+    {
+      "from": "bead:triage",
+      "rel": "ASSIGNED TO",
+      "to": "agent:architect",
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:80 via references/architect-hotfix-finalize-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:land",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:28"
+    },
+    {
+      "from": "bead:land",
+      "rel": "ASSIGNED TO",
+      "to": "agent:phase-lead",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:28 via references/land-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:land",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:38"
+    },
+    {
+      "from": "bead:land",
+      "rel": "ASSIGNED TO",
+      "to": "agent:phase-lead",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:38 via references/land-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:qa",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:50"
+    },
+    {
+      "from": "bead:qa",
+      "rel": "ASSIGNED TO",
+      "to": "agent:qa",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:50 via references/quality-wave-review-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:findings-audit",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:66"
+    },
+    {
+      "from": "bead:findings-audit",
+      "rel": "ASSIGNED TO",
+      "to": "agent:qa",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:66 via references/findings-audit-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:triage",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:78"
+    },
+    {
+      "from": "bead:triage",
+      "rel": "ASSIGNED TO",
+      "to": "agent:architect",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:78 via references/architect-final-review-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:qa",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:93"
+    },
+    {
+      "from": "bead:qa",
+      "rel": "ASSIGNED TO",
+      "to": "agent:qa",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:93 via references/quality-wave-review-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:review",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:109"
+    },
+    {
+      "from": "bead:review",
+      "rel": "ASSIGNED TO",
+      "to": "agent:architect",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:109 via references/hexide-retrospective-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:land",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:125"
+    },
+    {
+      "from": "bead:land",
+      "rel": "ASSIGNED TO",
+      "to": "agent:phase-lead",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:125 via references/land-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:land",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:137"
+    },
+    {
+      "from": "bead:land",
+      "rel": "ASSIGNED TO",
+      "to": "agent:phase-lead",
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:137 via references/land-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:review",
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:45"
+    },
+    {
+      "from": "bead:review",
+      "rel": "ASSIGNED TO",
+      "to": "agent:phase-lead",
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:45 via references/review-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:qa",
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:72"
+    },
+    {
+      "from": "bead:qa",
+      "rel": "ASSIGNED TO",
+      "to": "agent:qa",
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:72 via references/quality-wave-review-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:triage",
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:96"
+    },
+    {
+      "from": "bead:triage",
+      "rel": "ASSIGNED TO",
+      "to": "agent:architect",
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:96 via references/architect-triage-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:land",
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:120"
+    },
+    {
+      "from": "bead:land",
+      "rel": "ASSIGNED TO",
+      "to": "agent:phase-lead",
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:120 via references/land-assignment.xml.j2"
+    },
+    {
+      "from": "formula:formulas/hexide-wave.formula.toml.j2",
+      "rel": "PRODUCES",
+      "to": "bead:dev",
+      "ev": "formulas/hexide-wave.formula.toml.j2:25"
+    },
+    {
+      "from": "bead:dev",
+      "rel": "ASSIGNED TO",
+      "to": "agent:dev",
+      "ev": "formulas/hexide-wave.formula.toml.j2:25 via references/dev-assignment.xml.j2"
+    },
+    {
+      "from": "bead:finding",
+      "rel": "CONSUMED BY",
+      "to": "agent:architect",
+      "ev": "references/architect-final-review-assignment.xml.j2:21"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "POURS",
+      "to": "formula:formulas/hexide-wave.formula.toml.j2",
+      "ev": "references/architect-final-review-assignment.xml.j2:21"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "PRODUCES",
+      "to": "bead:finding",
+      "ev": "references/architect-final-review-assignment.xml.j2:21"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "ev": "references/architect-final-review-assignment.xml.j2:25"
+    },
+    {
+      "from": "bead:finding",
+      "rel": "CONSUMED BY",
+      "to": "agent:architect",
+      "ev": "references/architect-hotfix-finalize-assignment.xml.j2:22"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "POURS",
+      "to": "formula:formulas/hexide-wave.formula.toml.j2",
+      "ev": "references/architect-hotfix-finalize-assignment.xml.j2:27"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "ev": "references/architect-hotfix-finalize-assignment.xml.j2:32"
+    },
+    {
+      "from": "bead:dev",
+      "rel": "CONSUMED BY",
+      "to": "agent:architect",
+      "ev": "references/architect-hotfix-plan-assignment.xml.j2:22"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "ev": "references/architect-hotfix-plan-assignment.xml.j2:27"
+    },
+    {
+      "from": "bead:finding",
+      "rel": "CONSUMED BY",
+      "to": "agent:architect",
+      "ev": "references/architect-triage-assignment.xml.j2:21"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "POURS",
+      "to": "formula:formulas/hexide-wave.formula.toml.j2",
+      "ev": "references/architect-triage-assignment.xml.j2:21"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "PRODUCES",
+      "to": "bead:finding",
+      "ev": "references/architect-triage-assignment.xml.j2:21"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "ev": "references/architect-triage-assignment.xml.j2:26"
+    },
+    {
+      "from": "agent:dev",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/dev-fixed.md.j2",
+      "ev": "references/dev-assignment.xml.j2:38"
+    },
+    {
+      "from": "agent:dev",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/dev-not-reproducible.md.j2",
+      "ev": "references/dev-assignment.xml.j2:42"
+    },
+    {
+      "from": "bead:qa",
+      "rel": "CONSUMED BY",
+      "to": "agent:qa",
+      "ev": "references/findings-audit-assignment.xml.j2:18"
+    },
+    {
+      "from": "bead:finding",
+      "rel": "CONSUMED BY",
+      "to": "agent:qa",
+      "ev": "references/findings-audit-assignment.xml.j2:18"
+    },
+    {
+      "from": "agent:qa",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+      "ev": "references/findings-audit-assignment.xml.j2:22"
+    },
+    {
+      "from": "agent:architect",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "ev": "references/hexide-retrospective-assignment.xml.j2:23"
+    },
+    {
+      "from": "agent:phase-lead",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "ev": "references/land-assignment.xml.j2:19"
+    },
+    {
+      "from": "bead:plan",
+      "rel": "CONSUMED BY",
+      "to": "agent:qa",
+      "ev": "references/qa-plan-review-assignment.xml.j2:20"
+    },
+    {
+      "from": "agent:qa",
+      "rel": "PRODUCES",
+      "to": "bead:finding",
+      "ev": "references/qa-plan-review-assignment.xml.j2:25"
+    },
+    {
+      "from": "agent:qa",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+      "ev": "references/qa-plan-review-assignment.xml.j2:30"
+    },
+    {
+      "from": "agent:qa",
+      "rel": "PRODUCES",
+      "to": "bead:finding",
+      "ev": "references/quality-wave-review-assignment.xml.j2:26"
+    },
+    {
+      "from": "agent:qa",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+      "ev": "references/quality-wave-review-assignment.xml.j2:30"
+    },
+    {
+      "from": "agent:phase-lead",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "ev": "references/review-assignment.xml.j2:40"
+    },
+    {
+      "from": "agent:phase-lead",
+      "rel": "PRODUCES",
+      "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "ev": "references/review-assignment.xml.j2:44"
+    },
+    {
+      "from": "agent:phase-lead",
+      "rel": "POURS",
+      "to": "formula:formulas/hexide-hotfix.formula.toml.j2",
+      "ev": "roles/lead.md:10"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['plan', 'review', 'triage']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['plan', 'review', 'triage']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['plan', 'review', 'triage']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['plan', 'review', 'triage']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/dev-fixed.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['dev']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/dev-not-reproducible.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['dev']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['findings-audit', 'qa']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['plan', 'review', 'triage']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['land', 'review']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['findings-audit', 'qa']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['findings-audit', 'qa']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['land', 'review']"
+    },
+    {
+      "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+      "rel": "CONSUMED BY",
+      "to": "hook:task.close",
+      "ev": "routes ['land', 'review']"
+    }
+  ],
+  "issues": [],
+  "graphs": [
+    {
+      "name": "formula:formulas/hexide-hotfix.formula.toml.j2",
+      "edges": [
+        {
+          "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:dev",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:26"
+        },
+        {
+          "from": "bead:dev",
+          "rel": "ASSIGNED TO",
+          "to": "agent:dev",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:26 via references/dev-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:plan",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:47"
+        },
+        {
+          "from": "bead:plan",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:47 via references/architect-hotfix-plan-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:qa",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:65"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:65 via references/qa-plan-review-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:triage",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:80"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:80 via references/architect-hotfix-finalize-assignment.xml.j2"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:50 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:78 via references/architect-final-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:93 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:72 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:96 via references/architect-triage-assignment.xml.j2"
+        },
+        {
+          "from": "bead:dev",
+          "rel": "ASSIGNED TO",
+          "to": "agent:dev",
+          "ev": "formulas/hexide-wave.formula.toml.j2:25 via references/dev-assignment.xml.j2"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:27"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:32"
+        },
+        {
+          "from": "bead:dev",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-hotfix-plan-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-hotfix-plan-assignment.xml.j2:27"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:26"
+        },
+        {
+          "from": "agent:dev",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/dev-fixed.md.j2",
+          "ev": "references/dev-assignment.xml.j2:38"
+        },
+        {
+          "from": "agent:dev",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/dev-not-reproducible.md.j2",
+          "ev": "references/dev-assignment.xml.j2:42"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/findings-audit-assignment.xml.j2:18"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/findings-audit-assignment.xml.j2:18"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+          "ev": "references/findings-audit-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/hexide-retrospective-assignment.xml.j2:23"
+        },
+        {
+          "from": "bead:plan",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/qa-plan-review-assignment.xml.j2:20"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/qa-plan-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "ev": "references/qa-plan-review-assignment.xml.j2:30"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/quality-wave-review-assignment.xml.j2:26"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "ev": "references/quality-wave-review-assignment.xml.j2:30"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/dev-fixed.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['dev']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/dev-not-reproducible.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['dev']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-hotfix.formula.toml.j2",
+          "ev": "roles/lead.md:10"
+        }
+      ],
+      "mermaid": "flowchart TD\n  n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"] -->|produces| n1[\"bead:dev\"]\n  n1[\"bead:dev\"] -->|assigned to| n2[\"agent:dev\"]\n  n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"] -->|produces| n3[\"bead:plan\"]\n  n3[\"bead:plan\"] -->|assigned to| n4[\"agent:architect\"]\n  n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"] -->|produces| n5[\"bead:qa\"]\n  n5[\"bead:qa\"] -->|assigned to| n6[\"agent:qa\"]\n  n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"] -->|produces| n7[\"bead:triage\"]\n  n7[\"bead:triage\"] -->|assigned to| n4[\"agent:architect\"]\n  n8[\"bead:finding\"] -->|consumed by| n4[\"agent:architect\"]\n  n4[\"agent:architect\"] -->|pours| n9[\"formula:formulas/hexide-wave.formula.toml.j2\"]\n  n4[\"agent:architect\"] -->|produces| n8[\"bead:finding\"]\n  n4[\"agent:architect\"] -->|produces| n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n1[\"bead:dev\"] -->|consumed by| n4[\"agent:architect\"]\n  n2[\"agent:dev\"] -->|produces| n11[\"message:plugins/hexide-bd/references/dev-fixed.md.j2\"]\n  n2[\"agent:dev\"] -->|produces| n12[\"message:plugins/hexide-bd/references/dev-not-reproducible.md.j2\"]\n  n5[\"bead:qa\"] -->|consumed by| n6[\"agent:qa\"]\n  n8[\"bead:finding\"] -->|consumed by| n6[\"agent:qa\"]\n  n6[\"agent:qa\"] -->|produces| n13[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"]\n  n3[\"bead:plan\"] -->|consumed by| n6[\"agent:qa\"]\n  n6[\"agent:qa\"] -->|produces| n8[\"bead:finding\"]\n  n6[\"agent:qa\"] -->|produces| n14[\"message:plugins/hexide-bd/references/qa-close.md.j2\"]\n  n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n11[\"message:plugins/hexide-bd/references/dev-fixed.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n12[\"message:plugins/hexide-bd/references/dev-not-reproducible.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n13[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n14[\"message:plugins/hexide-bd/references/qa-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n16[\"agent:phase-lead\"] -->|pours| n0[\"formula:formulas/hexide-hotfix.formula.toml.j2\"]"
+    },
+    {
+      "name": "formula:formulas/hexide-phase-end.formula.toml.j2",
+      "edges": [
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:65 via references/qa-plan-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:80 via references/architect-hotfix-finalize-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:land",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:28"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:28 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:land",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:38"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:38 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:50"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:50 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:findings-audit",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:66"
+        },
+        {
+          "from": "bead:findings-audit",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:66 via references/findings-audit-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:triage",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:78"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:78 via references/architect-final-review-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:93"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:93 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:review",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:109"
+        },
+        {
+          "from": "bead:review",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:109 via references/hexide-retrospective-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:land",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:125"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:125 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:land",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:137"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:137 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "bead:review",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:45 via references/review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:72 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:96 via references/architect-triage-assignment.xml.j2"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:120 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:27"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:32"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-hotfix-plan-assignment.xml.j2:27"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:26"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/findings-audit-assignment.xml.j2:18"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/findings-audit-assignment.xml.j2:18"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+          "ev": "references/findings-audit-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/hexide-retrospective-assignment.xml.j2:23"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/land-assignment.xml.j2:19"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/qa-plan-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "ev": "references/qa-plan-review-assignment.xml.j2:30"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/quality-wave-review-assignment.xml.j2:26"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "ev": "references/quality-wave-review-assignment.xml.j2:30"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/review-assignment.xml.j2:40"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/review-assignment.xml.j2:44"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-hotfix.formula.toml.j2",
+          "ev": "roles/lead.md:10"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        }
+      ],
+      "mermaid": "flowchart TD\n  n0[\"bead:qa\"] -->|assigned to| n1[\"agent:qa\"]\n  n2[\"bead:triage\"] -->|assigned to| n3[\"agent:architect\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n5[\"bead:land\"]\n  n5[\"bead:land\"] -->|assigned to| n6[\"agent:phase-lead\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n0[\"bead:qa\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n7[\"bead:findings-audit\"]\n  n7[\"bead:findings-audit\"] -->|assigned to| n1[\"agent:qa\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n2[\"bead:triage\"]\n  n4[\"formula:formulas/hexide-phase-end.formula.toml.j2\"] -->|produces| n8[\"bead:review\"]\n  n8[\"bead:review\"] -->|assigned to| n3[\"agent:architect\"]\n  n8[\"bead:review\"] -->|assigned to| n6[\"agent:phase-lead\"]\n  n9[\"bead:finding\"] -->|consumed by| n3[\"agent:architect\"]\n  n3[\"agent:architect\"] -->|pours| n10[\"formula:formulas/hexide-wave.formula.toml.j2\"]\n  n3[\"agent:architect\"] -->|produces| n9[\"bead:finding\"]\n  n3[\"agent:architect\"] -->|produces| n11[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n0[\"bead:qa\"] -->|consumed by| n1[\"agent:qa\"]\n  n9[\"bead:finding\"] -->|consumed by| n1[\"agent:qa\"]\n  n1[\"agent:qa\"] -->|produces| n12[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"]\n  n6[\"agent:phase-lead\"] -->|produces| n11[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n1[\"agent:qa\"] -->|produces| n9[\"bead:finding\"]\n  n1[\"agent:qa\"] -->|produces| n13[\"message:plugins/hexide-bd/references/qa-close.md.j2\"]\n  n6[\"agent:phase-lead\"] -->|pours| n14[\"formula:formulas/hexide-hotfix.formula.toml.j2\"]\n  n11[\"message:plugins/hexide-bd/references/report-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n12[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]\n  n13[\"message:plugins/hexide-bd/references/qa-close.md.j2\"] -->|consumed by| n15[\"hook:task.close\"]"
+    },
+    {
+      "name": "formula:formulas/hexide-wave-end.formula.toml.j2",
+      "edges": [
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:65 via references/qa-plan-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:80 via references/architect-hotfix-finalize-assignment.xml.j2"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:28 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:38 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:50 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:78 via references/architect-final-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:93 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "bead:review",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:109 via references/hexide-retrospective-assignment.xml.j2"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:125 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:137 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:review",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:45"
+        },
+        {
+          "from": "bead:review",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:45 via references/review-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:qa",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:72"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "ASSIGNED TO",
+          "to": "agent:qa",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:72 via references/quality-wave-review-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:triage",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:96"
+        },
+        {
+          "from": "bead:triage",
+          "rel": "ASSIGNED TO",
+          "to": "agent:architect",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:96 via references/architect-triage-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:land",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:120"
+        },
+        {
+          "from": "bead:land",
+          "rel": "ASSIGNED TO",
+          "to": "agent:phase-lead",
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:120 via references/land-assignment.xml.j2"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:27"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:32"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-hotfix-plan-assignment.xml.j2:27"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:26"
+        },
+        {
+          "from": "bead:qa",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/findings-audit-assignment.xml.j2:18"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/findings-audit-assignment.xml.j2:18"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+          "ev": "references/findings-audit-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/hexide-retrospective-assignment.xml.j2:23"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/land-assignment.xml.j2:19"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/qa-plan-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "ev": "references/qa-plan-review-assignment.xml.j2:30"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/quality-wave-review-assignment.xml.j2:26"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "ev": "references/quality-wave-review-assignment.xml.j2:30"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/review-assignment.xml.j2:40"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/review-assignment.xml.j2:44"
+        },
+        {
+          "from": "agent:phase-lead",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-hotfix.formula.toml.j2",
+          "ev": "roles/lead.md:10"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        }
+      ],
+      "mermaid": "flowchart TD\n  n0[\"bead:qa\"] -->|assigned to| n1[\"agent:qa\"]\n  n2[\"bead:triage\"] -->|assigned to| n3[\"agent:architect\"]\n  n4[\"bead:land\"] -->|assigned to| n5[\"agent:phase-lead\"]\n  n6[\"bead:review\"] -->|assigned to| n3[\"agent:architect\"]\n  n7[\"formula:formulas/hexide-wave-end.formula.toml.j2\"] -->|produces| n6[\"bead:review\"]\n  n6[\"bead:review\"] -->|assigned to| n5[\"agent:phase-lead\"]\n  n7[\"formula:formulas/hexide-wave-end.formula.toml.j2\"] -->|produces| n0[\"bead:qa\"]\n  n7[\"formula:formulas/hexide-wave-end.formula.toml.j2\"] -->|produces| n2[\"bead:triage\"]\n  n7[\"formula:formulas/hexide-wave-end.formula.toml.j2\"] -->|produces| n4[\"bead:land\"]\n  n8[\"bead:finding\"] -->|consumed by| n3[\"agent:architect\"]\n  n3[\"agent:architect\"] -->|pours| n9[\"formula:formulas/hexide-wave.formula.toml.j2\"]\n  n3[\"agent:architect\"] -->|produces| n8[\"bead:finding\"]\n  n3[\"agent:architect\"] -->|produces| n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n0[\"bead:qa\"] -->|consumed by| n1[\"agent:qa\"]\n  n8[\"bead:finding\"] -->|consumed by| n1[\"agent:qa\"]\n  n1[\"agent:qa\"] -->|produces| n11[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"]\n  n5[\"agent:phase-lead\"] -->|produces| n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n1[\"agent:qa\"] -->|produces| n8[\"bead:finding\"]\n  n1[\"agent:qa\"] -->|produces| n12[\"message:plugins/hexide-bd/references/qa-close.md.j2\"]\n  n5[\"agent:phase-lead\"] -->|pours| n13[\"formula:formulas/hexide-hotfix.formula.toml.j2\"]\n  n10[\"message:plugins/hexide-bd/references/report-close.md.j2\"] -->|consumed by| n14[\"hook:task.close\"]\n  n11[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"] -->|consumed by| n14[\"hook:task.close\"]\n  n12[\"message:plugins/hexide-bd/references/qa-close.md.j2\"] -->|consumed by| n14[\"hook:task.close\"]"
+    },
+    {
+      "name": "formula:formulas/hexide-wave.formula.toml.j2",
+      "edges": [
+        {
+          "from": "bead:dev",
+          "rel": "ASSIGNED TO",
+          "to": "agent:dev",
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:26 via references/dev-assignment.xml.j2"
+        },
+        {
+          "from": "formula:formulas/hexide-wave.formula.toml.j2",
+          "rel": "PRODUCES",
+          "to": "bead:dev",
+          "ev": "formulas/hexide-wave.formula.toml.j2:25"
+        },
+        {
+          "from": "bead:dev",
+          "rel": "ASSIGNED TO",
+          "to": "agent:dev",
+          "ev": "formulas/hexide-wave.formula.toml.j2:25 via references/dev-assignment.xml.j2"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:27"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:32"
+        },
+        {
+          "from": "bead:dev",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-hotfix-plan-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-hotfix-plan-assignment.xml.j2:27"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:26"
+        },
+        {
+          "from": "agent:dev",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/dev-fixed.md.j2",
+          "ev": "references/dev-assignment.xml.j2:38"
+        },
+        {
+          "from": "agent:dev",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/dev-not-reproducible.md.j2",
+          "ev": "references/dev-assignment.xml.j2:42"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/findings-audit-assignment.xml.j2:18"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+          "ev": "references/findings-audit-assignment.xml.j2:22"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "ev": "references/hexide-retrospective-assignment.xml.j2:23"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/qa-plan-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "ev": "references/qa-plan-review-assignment.xml.j2:30"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/quality-wave-review-assignment.xml.j2:26"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "ev": "references/quality-wave-review-assignment.xml.j2:30"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/dev-fixed.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['dev']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/dev-not-reproducible.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['dev']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/findings-audit-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['plan', 'review', 'triage']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/qa-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['findings-audit', 'qa']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "message:plugins/hexide-bd/references/report-close.md.j2",
+          "rel": "CONSUMED BY",
+          "to": "hook:task.close",
+          "ev": "routes ['land', 'review']"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:27"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "POURS",
+          "to": "formula:formulas/hexide-wave.formula.toml.j2",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        }
+      ],
+      "mermaid": "flowchart TD\n  n0[\"bead:dev\"] -->|assigned to| n1[\"agent:dev\"]\n  n2[\"formula:formulas/hexide-wave.formula.toml.j2\"] -->|produces| n0[\"bead:dev\"]\n  n3[\"bead:finding\"] -->|consumed by| n4[\"agent:architect\"]\n  n4[\"agent:architect\"] -->|pours| n2[\"formula:formulas/hexide-wave.formula.toml.j2\"]\n  n4[\"agent:architect\"] -->|produces| n3[\"bead:finding\"]\n  n4[\"agent:architect\"] -->|produces| n5[\"message:plugins/hexide-bd/references/report-close.md.j2\"]\n  n0[\"bead:dev\"] -->|consumed by| n4[\"agent:architect\"]\n  n1[\"agent:dev\"] -->|produces| n6[\"message:plugins/hexide-bd/references/dev-fixed.md.j2\"]\n  n1[\"agent:dev\"] -->|produces| n7[\"message:plugins/hexide-bd/references/dev-not-reproducible.md.j2\"]\n  n3[\"bead:finding\"] -->|consumed by| n8[\"agent:qa\"]\n  n8[\"agent:qa\"] -->|produces| n9[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"]\n  n8[\"agent:qa\"] -->|produces| n3[\"bead:finding\"]\n  n8[\"agent:qa\"] -->|produces| n10[\"message:plugins/hexide-bd/references/qa-close.md.j2\"]\n  n5[\"message:plugins/hexide-bd/references/report-close.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]\n  n6[\"message:plugins/hexide-bd/references/dev-fixed.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]\n  n7[\"message:plugins/hexide-bd/references/dev-not-reproducible.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]\n  n9[\"message:plugins/hexide-bd/references/findings-audit-close.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]\n  n10[\"message:plugins/hexide-bd/references/qa-close.md.j2\"] -->|consumed by| n11[\"hook:task.close\"]"
+    },
+    {
+      "name": "bead:finding",
+      "edges": [
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-final-review-assignment.xml.j2:21"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-hotfix-finalize-assignment.xml.j2:22"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:architect",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "agent:architect",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/architect-triage-assignment.xml.j2:21"
+        },
+        {
+          "from": "bead:finding",
+          "rel": "CONSUMED BY",
+          "to": "agent:qa",
+          "ev": "references/findings-audit-assignment.xml.j2:18"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/qa-plan-review-assignment.xml.j2:25"
+        },
+        {
+          "from": "agent:qa",
+          "rel": "PRODUCES",
+          "to": "bead:finding",
+          "ev": "references/quality-wave-review-assignment.xml.j2:26"
+        }
+      ],
+      "mermaid": "flowchart TD\n  n0[\"bead:finding\"] -->|consumed by| n1[\"agent:architect\"]\n  n1[\"agent:architect\"] -->|produces| n0[\"bead:finding\"]\n  n0[\"bead:finding\"] -->|consumed by| n2[\"agent:qa\"]\n  n2[\"agent:qa\"] -->|produces| n0[\"bead:finding\"]"
+    }
+  ]
+}
