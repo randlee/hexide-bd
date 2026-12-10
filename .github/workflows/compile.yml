@@ -1,0 +1,27 @@
+name: compile
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: randlee/atm-bd
+          ref: c4d5b1b85b4f8a271c2357263b174eb571abcf21
+          path: .ci-atm-bd
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: astral-sh/setup-uv@v6
+      - run: cargo install sc-compose --version 1.9.0 --locked
+      - run: cargo install agent-team-mail --version 1.7.2 --locked
+      - run: atm api spec > /dev/null
+      - name: atm-bd compile hexide-bd-lite (fails on any FAIL row)
+        shell: bash
+        run: |
+          uv run --no-project --python 3.12 --with ./.ci-atm-bd/crates/atm-bd-types --with . --with pytest --with pyyaml atm-bd compile hexide-bd-lite | tee compile.out
+          ! grep '^FAIL' compile.out

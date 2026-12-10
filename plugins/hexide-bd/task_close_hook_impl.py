@@ -19,6 +19,7 @@ else:
     from hexide_identity import caller_identity
 
 TIMEOUT_MS = 2500
+STAGES = ("stage:qa", "stage:findings-audit", "stage:dev", "stage:fix")
 
 
 def handle(req, envelope, cwd, io=subprocess.run):
@@ -29,11 +30,9 @@ def handle(req, envelope, cwd, io=subprocess.run):
     if not (cwd / ".atm-bd" / f"phase-{name}.toml").is_file():
         return Reply.not_applicable()
     labels = bead.get("labels") or []
-    stage = next(
-        (s for s in ("stage:qa", "stage:dev", "stage:fix") if s in labels), None
-    )
+    stage = next((s for s in STAGES if s in labels), None)
     match stage:
-        case "stage:qa":
+        case "stage:qa" | "stage:findings-audit":
             return qa.handle(req, envelope, cwd, io, bead, name)
         case "stage:dev" | "stage:fix":
             return dev.handle(req, envelope, cwd, io, bead, name)

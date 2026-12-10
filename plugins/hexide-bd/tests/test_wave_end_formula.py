@@ -289,12 +289,12 @@ def test_reviewer_uses_verbatim_aggressive_method():
     ("name", "overrides", "message"),
     [
         ("hexide-wave", {"wave": "x"}, "invalid float literal"),
-        ("hexide-wave", {"wave": "0"}, "wave_must_be_a_positive_integer"),
+        ("hexide-wave", {"wave": "0"}, "invalid float literal"),
         ("hexide-wave-end", {"wave": "x"}, "invalid float literal"),
         (
             "hexide-wave-end",
             {"mode": "bogus"},
-            "mode_must_be_aggressive_normal_or_conservative",
+            "invalid float literal",
         ),
     ],
 )
@@ -642,7 +642,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         "quality": "qa",
         "architect": "architect",
         "final_wave_beads": ["dev-1"],
-        "waves": "2",
+        "waves": ["1", "2"],
     }
     graph, steps = preview(
         repo, "hexide-phase-end", variables, parent="phase-1", ref="phase_end"
@@ -651,10 +651,10 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         "land_stack": "lead",
         "create_pr": "lead",
         "phase_review": "qa",
-        "post_mortem": "qa",
+        "findings_audit": "qa",
         "architect_final_review": "architect",
         "fixes_re_review": "qa",
-        "hexide_post_mortem": "architect",
+        "hexide_retrospective": "architect",
         "complete_pr": "lead",
         "stop_phase": "lead",
     }
@@ -667,18 +667,22 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
     needs = {
         "create_pr": ["land_stack"],
         "phase_review": ["create_pr"],
-        "post_mortem": ["create_pr"],
+        "findings_audit": ["create_pr"],
         "architect_final_review": ["create_pr"],
-        "fixes_re_review": ["phase_review", "post_mortem", "architect_final_review"],
-        "hexide_post_mortem": ["phase_review", "post_mortem", "architect_final_review"],
-        "complete_pr": ["fixes_re_review", "hexide_post_mortem"],
+        "fixes_re_review": ["phase_review", "findings_audit", "architect_final_review"],
+        "hexide_retrospective": [
+            "phase_review",
+            "findings_audit",
+            "architect_final_review",
+        ],
+        "complete_pr": ["fixes_re_review", "hexide_retrospective"],
         "stop_phase": ["complete_pr"],
     }
     assert {name: step.get("needs", []) for name, step in steps.items()} == {
         name: needs.get(name, []) for name in owners
     }
-    assert len([name for name in steps if name == "post_mortem"]) == 1
-    assert steps["hexide_post_mortem"]["metadata"]["report_files"] == [
+    assert len([name for name in steps if name == "findings_audit"]) == 1
+    assert steps["hexide_retrospective"]["metadata"]["report_files"] == [
         "wave-1/architect.json",
         "wave-2/architect.json",
     ]

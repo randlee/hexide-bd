@@ -11,7 +11,7 @@ else:
     from hexide_hook_io import BeadNotFound, read
 
 
-def verify_qa_findings(req, envelope, cwd, runner=subprocess.run):
+def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=False):
     source = envelope["request"]["message_source"].get("Template") or {}
     values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
     findings = values.get("findings")
@@ -30,6 +30,8 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run):
             d.get("type") == "parent-child" and d.get("depends_on_id") == req.task_id
             for d in record.get("dependencies", [])
         )
+        if open_only:  # findings audit: existing findings that are not closed
+            parent = bool(record) and record.get("status") != "closed"
         if not parent or "stage:finding" not in record.get("labels", []):
             missing.append(finding_id)
     if missing:
@@ -45,7 +47,8 @@ def handle(req, envelope, cwd, io, bead, name):
         if claimed and bead.get("assignee") == req.caller:
             return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
         return Reply.handled(actions)
-    refusal = verify_qa_findings(req, envelope, cwd, io)
+    audit = "stage:findings-audit" in bead.get("labels", [])
+    refusal = verify_qa_findings(req, envelope, cwd, io, open_only=audit)
     if refusal is not None:
         return refusal
     if bead.get("status") != "closed" and bead.get("assignee") == req.caller:

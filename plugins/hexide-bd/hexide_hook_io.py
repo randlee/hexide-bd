@@ -9,31 +9,31 @@ class BeadNotFound(Exception):
     """The bd show command reported that the requested issue does not exist."""
 
 
-def warn(stdin, refusal, hook, cwd, runner):
-    """Deliver the typed warning without blocking the original command."""
+def warn(stdin, refusal, hook):
+    """Reply with the warning as a send to the caller, then the original command."""
     message = refusal.message(hook)
     try:
         envelope = json.loads(stdin)
-        caller = envelope["caller"]["identity"]
-        team = envelope["team"]
-        if (
-            not isinstance(caller, str)
-            or not caller
-            or not isinstance(team, str)
-            or not team
-        ):
-            raise ValueError("caller unavailable")
-        result = runner(
-            ("atm", "send", f"{caller}@{team}", message),
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            timeout=1,
-        )
-        if result.returncode:
-            raise RuntimeError(result.stderr or result.stdout)
-    except Exception:
-        print(message, file=sys.stderr)
+        caller, team = envelope["caller"]["identity"], envelope["team"]
+        original = envelope["request"]
+    except (KeyError, TypeError, ValueError):
+        return stderr(message)
+    if not (caller and isinstance(caller, str) and team and isinstance(team, str)):
+        return stderr(message)
+    if not isinstance(original, dict):
+        return stderr(message)
+    to = {"agent": caller, "team": team}  # atm send::WriteRequest, as cron builds
+    send = {**original, "to": to, "message_source": {"Inline": message}}
+    send.update(task_id=None, task_op=None, requires_ack=False)
+    actions = [{"command": "send", "request": send}]
+    actions.append({"command": hook.as_str(), "request": original})
+    return json.dumps({"result": "handled", "atm-action": actions})
+
+
+def stderr(message):
+    """Warn on stderr only and let the original command run."""
+    print(message, file=sys.stderr)
+    return json.dumps({"result": "pass-through"})
 
 
 def read(*args, cwd=None, runner=subprocess.run):

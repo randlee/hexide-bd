@@ -36,10 +36,10 @@ decisions:
     edges:
       - {id: assignee.other, when: "different", given: {assignee: other}, to: warn-owner}
       - {id: assignee.none, when: "unassigned", given: {assignee: none}, to: warn-owner}
-      - {id: assignee.caller, when: "yes", given: {assignee: caller}, to: accept}
+      - {id: assignee.caller, when: "yes", baseline: true, to: accept}
 outcomes:
-  warn-request: {result: pass-through, error: REQUEST_INVALID}
+  warn-request: {result: pass-through, error: REQUEST_INVALID, note: "warning on stderr only"}
   not-applicable: {result: not-applicable}
-  warn-read: {result: pass-through, error: CACHE_UNAVAILABLE}
-  warn-owner: {result: pass-through, error: TASK_NOT_ASSIGNEE, remedy: "Start only your own task."}
+  warn-read: {result: handled, error: CACHE_UNAVAILABLE, actions: [send, task.start]}
+  warn-owner: {result: handled, error: TASK_NOT_ASSIGNEE, remedy: "Start only your own task.", actions: [send, task.start]}
   accept: {result: pass-through}

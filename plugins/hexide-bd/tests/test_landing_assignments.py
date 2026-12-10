@@ -15,9 +15,9 @@ ROOT = Path(__file__).parents[1]
     "name",
     [
         "land-assignment",
-        "post-mortem-assignment",
+        "findings-audit-assignment",
         "architect-final-review-assignment",
-        "architect-post-mortem-assignment",
+        "hexide-retrospective-assignment",
     ],
 )
 def test_phase_landing_prompts_render(name, tmp_path):
@@ -60,11 +60,11 @@ def test_phase_landing_prompts_render(name, tmp_path):
         assert "atm-bd stop --phase" in steps
         assert "hexide-report-render.sh hexide-wave-<n>-report.html" in steps
         assert "gh pr create --base develop" in steps and "pr_url=" in steps
-    elif name == "post-mortem-assignment":
+    elif name == "findings-audit-assignment":
         assert "quality-mgr" in steps and "fast agents" in steps
         assert "every phase finding" in steps and "fix SHA" in steps
         assert "rejection reason" in steps and "unresolved" in steps
-    elif name == "architect-post-mortem-assignment":
+    elif name == "hexide-retrospective-assignment":
         for section in ("went_sideways", "helped", "real_issues", "recommendations"):
             assert f"`{section}`" in steps
         assert "/src/hexide-bd" in steps and "background explore agents" in steps
@@ -76,8 +76,8 @@ def test_phase_landing_prompts_render(name, tmp_path):
         )
 
 
-def test_post_mortem_reference_requires_complete_landed_or_rejected_inventory():
-    reference = (ROOT / "references/post-mortem.md").read_text()
+def test_findings_audit_reference_requires_complete_landed_or_rejected_inventory():
+    reference = (ROOT / "references/findings-audit.md").read_text()
     assert "bd list --all" in reference and "-n 0" in reference
     assert "git merge-base --is-ancestor" in reference
     assert "finding id | fix SHA | landed yes/no" in reference

@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "hexide-report.schema.json",
   "title": "hexide-review report panel source",
-  "$comment": "One file per reviewer, quality review, architect triage and post-mortem. Keep the schema to type, enum, required, properties, items, minLength and minItems.",
+  "$comment": "One file per reviewer, quality review, architect triage and retrospective. Keep the schema to type, enum, required, properties, items, minLength and minItems.",
   "type": "object",
   "required": ["reviewer", "mode", "scope", "frozen_head", "crates", "findings", "net_line_delta"],
   "properties": {
     "reviewer": {"type": "string", "minLength": 1, "description": "Agent role and name, e.g. hexide-bd-reviewer senary"},
-    "mode": {"type": "string", "enum": ["aggressive", "normal", "conservative", "quality", "triage", "post-mortem"]},
+    "mode": {"type": "string", "enum": ["aggressive", "normal", "conservative", "quality", "triage", "retrospective"]},
     "scope": {"type": "array", "items": {"type": "string"}},
     "frozen_head": {"type": "string", "minLength": 40, "description": "Full SHA reviewed"},
     "crates": {
@@ -82,7 +82,7 @@
       }
     },
     "summary": {"type": "string", "minLength": 1, "description": "Architect: critical evaluation of how hexide performed this wave or phase"},
-    "post_mortem": {
+    "retrospective": {
       "type": "object",
       "required": ["went_sideways", "helped", "real_issues", "recommendations", "beads"],
       "properties": {

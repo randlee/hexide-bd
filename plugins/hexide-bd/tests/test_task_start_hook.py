@@ -19,12 +19,15 @@ spec.loader.exec_module(hook)
 DIAGRAM = yaml.safe_load(
     (Path(hook.__file__).parent / "diagrams/task-start.yaml").read_text()
 )
-EDGES = [
-    edge
-    for node in DIAGRAM["decisions"]
-    for edge in node["edges"]
-    if edge["to"] in DIAGRAM["outcomes"]
-]
+EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
+NODES = {node["id"]: node for node in DIAGRAM["decisions"]}
+
+
+def outcome(target):
+    """Follow baseline edges from a decision to the outcome it reaches."""
+    while target in NODES:
+        target = next(e for e in NODES[target]["edges"] if e.get("baseline"))["to"]
+    return target
 
 
 def request():
@@ -72,8 +75,6 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
         assert os.environ.get("ATM_IDENTITY") == "dev"
         calls.append(args)
         timeouts.append(kwargs["timeout"])
-        if args[:2] == ("atm", "send"):
-            return subprocess.CompletedProcess(args, 0, "", "")
         if case["bead"] == "missing":
             return subprocess.CompletedProcess(args, 1, "", "no issue found")
         if case["bead"] == "read-fails":
@@ -83,19 +84,27 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
     payload = "{}" if case["request"] == "malformed" else json.dumps(request())
     result = json.loads(hook.run(payload, tmp_path, run))
     assert os.environ["ATM_IDENTITY"] == "previous"
-    expected = DIAGRAM["outcomes"][edge["to"]]
+    target = outcome(edge["to"])
+    expected = DIAGRAM["outcomes"][target]
     assert result["result"] == expected["result"]
-    if "error" in expected:
-        sent = [args for args in calls if args[:2] == ("atm", "send")]
-        if edge["id"] == "request.invalid":
-            assert not sent
-        else:
-            assert len(sent) == 1 and sent[0][3].startswith(expected["error"] + ":")
-    if edge["to"] == "warn-owner":
-        assert expected["remedy"] in sent[0][3]
+    actions = result.get("atm-action", [])
+    assert [a["command"] for a in actions] == expected.get("actions", [])
+    if "actions" in expected:
+        send, original = actions[0]["request"], actions[1]["request"]
+        body = send["message_source"]["Inline"]
+        assert send == {
+            **request()["request"],
+            "to": {"agent": "dev", "team": "t"},
+            "message_source": {"Inline": body},
+            "task_id": None,
+        }
+        assert body.startswith(expected["error"] + ":")
+        assert original == request()["request"]
+        if "remedy" in expected:
+            assert expected["remedy"] in body
         if case["assignee"] == "none":
-            assert "assigned to unassigned" in sent[0][3]
-    assert all(args[:2] in (("bd", "show"), ("atm", "send")) for args in calls)
+            assert "assigned to unassigned" in body
+    assert all(args[:2] == ("bd", "show") for args in calls)
     assert sum(timeouts) <= 2
 
 
@@ -104,7 +113,10 @@ def test_missing_bd_executable_is_cache_unavailable(tmp_path):
         raise FileNotFoundError("bd executable missing")
 
     reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
-    assert reply["result"] == "pass-through"
+    assert [a["command"] for a in reply["atm-action"]] == ["send", "task.start"]
+    assert reply["atm-action"][0]["request"]["message_source"]["Inline"].startswith(
+        "CACHE_UNAVAILABLE:"
+    )
 
 
 def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
@@ -118,21 +130,23 @@ def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path, "is_file", missing_phase)
     reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
-    assert reply["result"] == "pass-through"
+    assert [a["command"] for a in reply["atm-action"]] == ["send", "task.start"]
+    assert reply["atm-action"][0]["request"]["message_source"]["Inline"].startswith(
+        "CACHE_UNAVAILABLE:"
+    )
 
 
-def test_malformed_request_warns_caller_when_extractable(tmp_path):
-    sent = []
+def test_malformed_request_warns_on_stderr_only(tmp_path, capsys):
+    calls = []
 
     def runner(args, **kwargs):
-        sent.append(args)
+        calls.append(args)
         return subprocess.CompletedProcess(args, 0, "", "")
 
     payload = {"caller": {"identity": "dev"}, "team": "t"}
     result = json.loads(hook.run(json.dumps(payload), tmp_path, runner))
-    assert result["result"] == "pass-through"
-    assert len(sent) == 1 and sent[0][:3] == ("atm", "send", "dev@t")
-    assert sent[0][3].startswith("REQUEST_INVALID:")
+    assert result == {"result": "pass-through"} and not calls
+    assert "REQUEST_INVALID:" in capsys.readouterr().err
 
 
 def test_malformed_request_without_caller_warns_stderr(tmp_path, capsys):
@@ -170,6 +184,7 @@ def test_assign_compares_bead_owner_to_target_not_caller(tmp_path, owner, target
     result = json.loads(
         hook.run(json.dumps(payload), tmp_path, runner, hook.types.Hook.TASK_ASSIGN)
     )
-    assert result["result"] == "pass-through"
-    assert bool([call for call in calls if call[:2] == ("atm", "send")]) is warn
-    assert all(call[:2] in (("bd", "show"), ("atm", "send")) for call in calls)
+    assert result["result"] == ("handled" if warn else "pass-through")
+    actions = [a["command"] for a in result.get("atm-action", [])]
+    assert actions == (["send", "task.assign"] if warn else [])
+    assert all(call[:2] == ("bd", "show") for call in calls)

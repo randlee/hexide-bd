@@ -43,10 +43,12 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
 
     def read(*args, **kwargs):
         if args[:3] == ("bd", "show", "p-1"):
-            parent = "bo-3" if scenario["findings"] == "poured" else "other"
+            poured = scenario["findings"] == "poured" and scenario["route"] == "qa"
+            parent = "bo-3" if poured else "other"  # audited findings are not children
             return [
                 {
                     "id": "p-1",
+                    "status": "closed" if scenario["findings"] == "closed" else "open",
                     "labels": ["stage:finding"],
                     "dependencies": [{"type": "parent-child", "depends_on_id": parent}],
                 }
@@ -58,7 +60,9 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
 
     monkeypatch.setattr(qa, "read", read)
     monkeypatch.setattr(harness, "envelope", envelope)
-    stage = "dev" if scenario["route"] == "dev-fix" else "qa"
+    stage = {"dev-fix": "dev", "findings-audit": "findings-audit"}.get(
+        scenario["route"], "qa"
+    )
     if stage == "dev":  # the single match sends dev/fix beads to dev_fix_task_close
         monkeypatch.setattr(qa, "handle", lambda *a: pytest.fail("QA close ran"))
         monkeypatch.setattr(

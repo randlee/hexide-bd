@@ -51,6 +51,7 @@ flowchart TD
   phase -->|"this phase"| route
   route -->|"stage:dev or stage:fix"| not_applicable
   route -->|"stage:qa"| outcome
+  route -->|"stage:findings-audit"| outcome
   outcome -->|"completed"| findings
   outcome -->|"refused"| claim
   outcome -->|"cancelled"| claim
@@ -61,6 +62,8 @@ flowchart TD
   findings -->|"findings not poured as children of this wave's QA bead"| refused_findings
   findings -->|"findings poured as children of this wave's QA bead"| closed
   findings -->|"no findings"| closed
+  findings -->|"findings audit: a listed finding is closed"| refused_findings
+  findings -->|"findings audit: every listed finding is open"| closed
   inbox -->|"read fails"| refused_read
   inbox -->|"unread"| refused_inbox
   inbox -->|"pending ack"| refused_inbox

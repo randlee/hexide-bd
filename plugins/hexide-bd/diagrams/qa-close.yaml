@@ -11,9 +11,9 @@ records: [ADR-HXB-0001]
 inputs:
   request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
   bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "bd show <task> --json"}
-  route: {values: [qa, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
+  route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "bead assignee = caller?"}
-  findings: {values: [none, poured, not-poured], read: "findings[] of {id} from the close's --template/--vars (no parsing; missing or ill-typed: REQUEST_INVALID); each id is a stage:finding child of this wave's QA bead"}
+  findings: {values: [none, poured, not-poured, closed], read: "findings[] of {id} from the close's --template/--vars (no parsing; missing or ill-typed: REQUEST_INVALID); each id is a stage:finding child of this wave's QA bead"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts"}
 
 baseline: {request: completed, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
@@ -43,6 +43,7 @@ decisions:
     edges:
       - {id: route.dev, when: "stage:dev or stage:fix", given: {route: dev-fix}, to: not-applicable, rule: [1, "a dev/fix bead", "ignore (the dev/fix close hook handles it)"]}
       - {id: route.qa, when: "stage:qa", baseline: true, to: outcome}
+      - {id: route.audit, when: "stage:findings-audit", given: {route: findings-audit}, to: outcome}
   - id: outcome
     ask: "task_op.outcome?"
     page: {title: "Match task_op.outcome"}
@@ -65,6 +66,8 @@ decisions:
       - {id: findings.not-poured, when: "findings not poured as children of this wave's QA bead", given: {findings: not-poured}, to: refused-findings, rule: [4, "completed, and the QA bead's findings are not poured as beads in the same wave (parent is the QA bead)", "reject: pour the findings in this wave, then close again"]}
       - {id: findings.poured, when: "findings poured as children of this wave's QA bead", given: {findings: poured}, to: closed}
       - {id: findings.none, when: "no findings", baseline: true, to: closed}
+      - {id: findings.audit-closed, when: "findings audit: a listed finding is closed", given: {route: findings-audit, findings: closed}, to: refused-findings}
+      - {id: findings.audit-open, when: "findings audit: every listed finding is open", given: {route: findings-audit, findings: poured}, to: closed}
   - id: inbox
     ask: "caller's inbox clear?"
     page: {title: "Inbox clear?", sub: "No: reject, nag"}

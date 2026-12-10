@@ -1,0 +1,15 @@
+name: pyright
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+jobs:
+  pyright:
+    runs-on: ubuntu-latest
+    env:
+      ATM_BD_STUB: https://raw.githubusercontent.com/randlee/atm-bd/2e899e1/crates/atm-bd-types/stubs/atm_bd_types.pyi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: mkdir -p typings && curl -sfL "$ATM_BD_STUB" -o typings/atm_bd_types.pyi
+      - run: uvx pyright@1.1.414

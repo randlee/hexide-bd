@@ -11,7 +11,7 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 | 1 | Plan | lead + `hexide-bd-planner` | `skills/hexide-bd-planning/SKILL.md`; phase file from `references/phase.toml.j2` | `sc-compose` renders `.atm-bd/phase-<x>.toml` |
 | 1a | Pour every wave | lead | `formulas/hexide-wave.formula.toml.j2`: one `stage:dev` bead per item, assignee, `phase-<x>` label, metadata phase, wave, branch, worktree, base_commit | `atm_bd.compose("pour", ...)` |
 | 1b | Pour every wave's review + triage | lead | `formulas/hexide-wave-end.formula.toml.j2`: `hexide_wave_review_<n>` (stage:review, reviewer), `quality_wave_review` (stage:qa, quality-mgr), `hexide_wave_triage` (architect, needs both), `hexide_wave_report` (lead, needs triage) | `atm_bd.compose("attach", ...)` |
-| 1c | Pour phase-end beads | lead | `formulas/hexide-phase-end.formula.toml.j2`: `land_stack` (blocked by the last wave, including its `hexide_wave_report`), `create_pr`, `phase_review`, `post_mortem`, `architect_final_review`, `fixes_re_review`, `hexide_post_mortem` (architect), `complete_pr` (LandPhase, needs `hexide_post_mortem`), `stop_phase` | `atm_bd.compose("attach", ...)` |
+| 1c | Pour phase-end beads | lead | `formulas/hexide-phase-end.formula.toml.j2`: `land_stack` (blocked by the last wave, including its `hexide_wave_report`), `create_pr`, `phase_review`, `findings_audit`, `architect_final_review`, `fixes_re_review`, `hexide_retrospective` (architect), `complete_pr` (LandPhase, needs `hexide_retrospective`), `stop_phase` | `atm_bd.compose("attach", ...)` |
 | 2 | Plan hardening, with QA review and validation | QA + plan reviewers | `skills/hexide-bd-planning/references/plan-checks.md` | none |
 | 3 | Plan docs merge to `develop` | lead | `skills/hexide-bd-planning/references/start-and-transition.md` | `gh pr merge` |
 
@@ -36,7 +36,7 @@ Every close goes through the `task.close` hook. Its behavior is the diagram in `
 |---|---|---|---|---|
 | 7 | Land stack | lead | prompt `references/land-assignment.xml.j2` | per `land-assignment.xml.j2` |
 | 8 | PR to `develop` (or base) | lead | `create_pr`: `references/land-assignment.xml.j2` | `gh pr create --base <base>` |
-| 9 | Phase-end review + post-mortem + architect final review | QA, quality-mgr, `hexide-bd-architect` | `references/post-mortem-assignment.xml.j2` (finding inventory), `references/architect-final-review-assignment.xml.j2`, then `references/architect-post-mortem-assignment.xml.j2` (phase hexide report, process-improvement beads) | cron `task.assign` |
+| 9 | Phase-end review + findings audit + architect final review | QA, quality-mgr, `hexide-bd-architect` | `references/findings-audit-assignment.xml.j2` (finding inventory), `references/architect-final-review-assignment.xml.j2`, then `references/hexide-retrospective-assignment.xml.j2` (phase hexide report, process-improvement beads) | cron `task.assign` |
 | 10 | Fixes | dev | as 5a | as 5a |
 | 11 | Complete the PR to `develop` | lead | `complete_pr`: `references/land-assignment.xml.j2` | `gh pr merge <pr> --match-head-commit <sha>` |
 | 12 | `atm-bd stop --phase <x>` | lead | unregisters hooks and cron | `atm-bd stop --phase <x>` |
