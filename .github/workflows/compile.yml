@@ -18,6 +18,8 @@ jobs:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
       - run: cargo install sc-compose --version 1.9.0 --locked
+      - run: cargo install agent-team-mail --version 1.7.2 --locked
+      - run: atm api spec > /dev/null
       - name: atm-bd compile hexide-bd-lite (fails on any FAIL row)
         shell: bash
         run: |
