@@ -99,7 +99,7 @@ def stage(b):
         return "qa"
     if "hexide_wave_review" in i:
         return "review"
-    for s in ("dev", "fix", "review", "qa", "land"):
+    for s in ("dev", "fix", "review", "triage", "qa", "land"):
         if f"stage:{s}" in labels:
             return s
     if b.get("issue_type") == "decision":

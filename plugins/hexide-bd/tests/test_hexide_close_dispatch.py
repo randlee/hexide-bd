@@ -241,11 +241,23 @@ def test_cancelled_claim_warning(tmp_path, status, assignee):
 
 @pytest.mark.parametrize(
     "stage,phase_exists",
-    [(None, True), ("dev", False), ("review", True), ("land", True), ("subtask", True)],
+    [(None, True), ("dev", False), ("review", False), ("subtask", True)],
 )
 def test_out_of_scope_is_not_applicable(tmp_path, stage, phase_exists):
     reply, calls = execute(tmp_path, stage=stage, phase_exists=phase_exists)
     assert reply["result"] == "not-applicable"
+    assert calls == [("bd", "show", "bo-3", "--json")]
+
+
+@pytest.mark.parametrize("stage", ["review", "triage", "land"])
+def test_report_close_is_handled_and_wakes_cron(tmp_path, stage):
+    """Review and land closes carry reports for the user: close the task and trigger the cron, no other checks."""
+    reply, calls = execute(tmp_path, stage=stage, phase_exists=True)
+    assert reply["result"] == "handled"
+    assert [action["command"] for action in reply["atm-action"]] == [
+        "task.close",
+        "cron.trigger",
+    ]
     assert calls == [("bd", "show", "bo-3", "--json")]
 
 

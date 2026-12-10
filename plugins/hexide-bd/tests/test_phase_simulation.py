@@ -213,7 +213,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
                 "id": "work",
                 "title": "work",
                 "description": "work",
-                "assignee": dev_agent,
+                "dev": dev_agent,
             }
         ],
     }
@@ -228,7 +228,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
         "phase": "bo",
         "branch": "wave/1",
         "wave": "1",
-        "quality": "qa",
+        "qa": "qa",
         "reduce": [],
         "base_commit": SHA,
         "frozen_commit": SHA,
@@ -313,14 +313,14 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
                 "id": "fix_1",
                 "title": "fix",
                 "description": "fix finding-1",
-                "assignee": dev_agent,
+                "dev": dev_agent,
                 "stage": "fix",
             },
             {
                 "id": "done_child",
                 "title": "work",
                 "description": "work",
-                "assignee": dev_agent,
+                "dev": dev_agent,
             },
         ],
     )

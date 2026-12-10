@@ -103,13 +103,13 @@ def test_wave_preview_has_independent_work(repo):
                 "id": "one",
                 "title": "First",
                 "description": "First work",
-                "assignee": "dev1",
+                "dev": "dev1",
             },
             {
                 "id": "two",
                 "title": "Second",
                 "description": "Second work",
-                "assignee": "dev2",
+                "dev": "dev2",
             },
         ],
     }
@@ -134,13 +134,13 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
                 "id": "contract",
                 "title": "Contract",
                 "description": "Contract",
-                "assignee": "dev1",
+                "dev": "dev1",
             },
             {
                 "id": "consumer",
                 "title": "Consumer",
                 "description": "Consumer",
-                "assignee": "dev2",
+                "dev": "dev2",
                 "needs": ["contract"],
             },
         ],
@@ -156,7 +156,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     variables = {
         "mode": "aggressive",
         "wave": "1",
-        "quality": "quality-mgr",
+        "qa": "quality-mgr",
         "reduce": "core:20",
         "base_commit": "abc123",
         "frozen_commit": "def456",
@@ -309,7 +309,7 @@ def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
         "base_commit": "base",
         "work": [],
         "mode": "normal",
-        "quality": "qa",
+        "qa": "qa",
         "reduce": "",
         "frozen_commit": "frozen",
         "reviewer": "reviewer",
@@ -334,8 +334,8 @@ def test_changed_wave_repour_returns_controlled_graph_delta(tmp_path):
 
     previous = {"one", "retired"}
     revised_work = [
-        {"id": "one", "title": "Revised", "description": "Updated", "assignee": "dev1"},
-        {"id": "two", "title": "Added", "description": "New", "assignee": "dev2"},
+        {"id": "one", "title": "Revised", "description": "Updated", "dev": "dev1"},
+        {"id": "two", "title": "Added", "description": "New", "dev": "dev2"},
     ]
     graph = {
         "ids": {"one": "wave-1.one", "two": "wave-1.two"},
@@ -420,7 +420,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
     variables = {
         "mode": "aggressive",
         "wave": "2",
-        "quality": "quality-mgr",
+        "qa": "quality-mgr",
         "reduce": ["core", "store:cache", "store:ports"],
         "base_commit": "base",
         "frozen_commit": "frozen",
@@ -513,7 +513,7 @@ def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
     variables = {
         "mode": mode,
         "wave": "1",
-        "quality": "quality-mgr",
+        "qa": "quality-mgr",
         "reduce": reduce,
         "base_commit": "base",
         "frozen_commit": "frozen",
@@ -551,7 +551,7 @@ def test_plan_time_reviews_and_qa_depend_on_every_dev(repo, mode, reduce):
         "phase": "p9",
         "mode": mode,
         "wave": "1",
-        "quality": "qa",
+        "qa": "qa",
         "reduce": reduce,
         "base_commit": "base",
         "frozen_commit": "frozen",
@@ -596,7 +596,7 @@ def test_plan_time_wave_end_allows_unknown_frozen_commit(repo):
         "phase": "p9",
         "mode": "normal",
         "wave": "1",
-        "quality": "qa",
+        "qa": "qa",
         "reduce": [],
         "base_commit": "base",
         "reviewer": "reviewer",
@@ -623,10 +623,10 @@ def test_wave_formula_preserves_fix_stage(repo):
                 "id": "fix",
                 "title": "fix",
                 "description": "fix",
-                "assignee": "dev",
+                "dev": "dev",
                 "stage": "fix",
             },
-            {"id": "dev", "title": "dev", "description": "dev", "assignee": "dev"},
+            {"id": "dev", "title": "dev", "description": "dev", "dev": "dev"},
         ],
     }
     _, steps = preview(repo, "hexide-wave", variables)
@@ -639,7 +639,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
     variables = {
         "phase": "p9",
         "phase_lead": "lead",
-        "quality": "qa",
+        "qa": "qa",
         "architect": "architect",
         "final_wave_beads": ["dev-1"],
         "waves": ["1", "2"],
