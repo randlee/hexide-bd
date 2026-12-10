@@ -1,16 +1,19 @@
 # Paths are relative to the plugin root. Registry validation is not yet run; see references/scripts-needed.md.
 agents:
   hexide-bd-architect:
-    version: 0.1.3
+    version: 0.1.5
     path: agents/hexide-bd-architect.md
   hexide-bd-reviewer:
-    version: 0.4.0
+    version: 0.4.1
     path: agents/hexide-bd-reviewer.md
+  hexide-bd-reviewer-aggressive:
+    version: 0.2.0
+    path: agents/hexide-bd-reviewer-aggressive.md
   hexide-bd-planner:
     version: 0.1.0
     path: agents/hexide-bd-planner.md
   hexide-bd-dev:
-    version: 0.1.1
+    version: 0.1.2
     path: agents/hexide-bd-dev.md
   hexide-bd-simplify:
     version: 0.1.0
