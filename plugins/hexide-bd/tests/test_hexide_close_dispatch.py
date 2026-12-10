@@ -254,7 +254,10 @@ def test_report_close_is_handled_and_wakes_cron(tmp_path, stage):
     """Review and land closes carry reports for the user: close the task and trigger the cron, no other checks."""
     reply, calls = execute(tmp_path, stage=stage, phase_exists=True)
     assert reply["result"] == "handled"
-    assert [action["command"] for action in reply["atm-action"]] == ["task.close", "cron.trigger"]
+    assert [action["command"] for action in reply["atm-action"]] == [
+        "task.close",
+        "cron.trigger",
+    ]
     assert calls == [("bd", "show", "bo-3", "--json")]
 
 
