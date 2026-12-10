@@ -16,6 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 from test_hexide_close_dispatch import close
 
@@ -141,3 +142,12 @@ def test_installed_roles_toml_names_existing_files(tmp_path):
     assert set(roles) == {"languages", "roles"} and roles["roles"]
     for role, path in roles["roles"].items():
         assert f"hexide_bd/assets/{path}" in names, (role, path)
+
+
+def test_registry_lists_every_agent_with_its_version():
+    agents = yaml.safe_load((ROOT / "agents/registry.yaml").read_text())["agents"]
+    listed = {entry["path"]: entry["version"] for entry in agents.values()}
+    for path in sorted(ROOT.glob("agents/*.md")):
+        version = re.search(r"^version: (\S+)$", path.read_text(), re.M).group(1)
+        assert listed.get(f"agents/{path.name}") == version, path.name
+    assert len(listed) == len(list(ROOT.glob("agents/*.md")))
