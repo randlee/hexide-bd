@@ -1,0 +1,12 @@
+name: profile-compile
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: mkdir -p build && uv run --no-project --python 3.12 python scripts/ci/profile_compile.py plugins/hexide-bd build/profile-compile
