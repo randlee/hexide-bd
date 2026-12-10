@@ -3,7 +3,7 @@ name: hexide-wave-end
 version: 1.0.0
 description: hexide-wave-end pour
 format: toml
-required_variables: [phase, wave, branch, mode, qa, reduce, base_commit, reviewer, architect, phase_lead, report_bead]
+required_variables: [phase, wave, branch, mode, qa, reduce, base_commit, architect, phase_lead, report_bead]
 defaults:
   frozen_commit: ""
   worktree: ""
@@ -16,7 +16,6 @@ examples:
   reduce: ["a"]
   base_commit: "abc"
   frozen_commit: "abc"
-  reviewer: "rev"
   architect: "arch"
   phase_lead: "lead"
   report_bead: "quality_wave_review"
@@ -47,11 +46,11 @@ type = "workflow"
 id = "hexide_wave_review_{{ loop.index }}"
 title = "hexide-wave-review{% if scope %} {{ scope }}{% endif %}"
 description = """
-Assignee: {{ reviewer }} (hexide-bd-reviewer). Mode: {{ mode }}.
+Assignee: {{ phase_lead }} (phase lead). Mode: {{ mode }}.
 {% if scope %}Review the entire listed scope {{ scope }} at frozen commit {{ frozen_commit }}, not the wave diff or an earlier review. Report lines reviewed per crate.{% else %}Inherit scope and reduction targets from the phase; preserve the selected mode.{% endif %}
 Base commit: {{ base_commit }}. Report bead: {{ report_bead }}.
 """
-assignee = "{{ reviewer }}"
+assignee = "{{ phase_lead }}"
 labels = ["stage:review", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"

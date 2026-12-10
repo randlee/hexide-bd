@@ -232,7 +232,6 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
         "reduce": [],
         "base_commit": SHA,
         "frozen_commit": SHA,
-        "reviewer": "review",
         "architect": "arch",
         "phase_lead": "lead",
         "report_bead": "quality_wave_review",
