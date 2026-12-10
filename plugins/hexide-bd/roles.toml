@@ -6,5 +6,3 @@ phase-lead = "roles/lead.md"
 dev = "roles/hexide-bd-dev.md"
 qa = "roles/quality-mgr.hexide-bd-lite.md"
 architect = "roles/hexide-bd-architect.md"
-# Held until Rand rules who receives the wave-end review bead (hxd-3cj).
-reviewer = "agents/hexide-bd-reviewer.md"

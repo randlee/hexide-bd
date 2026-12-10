@@ -160,7 +160,6 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         "reduce": "core:20",
         "base_commit": "abc123",
         "frozen_commit": "def456",
-        "reviewer": "senary",
         "architect": "arch",
         "report_bead": "findings",
     }
@@ -172,7 +171,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         "hexide_wave_report",
     }
     assert steps["hexide_wave_review_1"]["title"] == "hexide-wave-review crates/core"
-    assert steps["hexide_wave_review_1"]["assignee"] == "senary"
+    assert steps["hexide_wave_review_1"]["assignee"] == "lead"
     assert steps["hexide_wave_review_1"]["labels"] == ["stage:review", "phase-p9"]
     common = {
         "phase": "p9",
@@ -312,7 +311,6 @@ def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
         "qa": "qa",
         "reduce": "",
         "frozen_commit": "frozen",
-        "reviewer": "reviewer",
         "architect": "architect",
         "report_bead": "findings",
         **overrides,
@@ -424,7 +422,6 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         "reduce": ["core", "store:cache", "store:ports"],
         "base_commit": "base",
         "frozen_commit": "frozen",
-        "reviewer": "reviewer",
         "architect": "architect",
         "report_bead": "phase-findings",
     }
@@ -517,7 +514,6 @@ def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
         "reduce": reduce,
         "base_commit": "base",
         "frozen_commit": "frozen",
-        "reviewer": "reviewer",
         "architect": "architect",
         "report_bead": "findings",
     }
@@ -555,7 +551,6 @@ def test_plan_time_reviews_and_qa_depend_on_every_dev(repo, mode, reduce):
         "reduce": reduce,
         "base_commit": "base",
         "frozen_commit": "frozen",
-        "reviewer": "reviewer",
         "architect": "architect",
         "report_bead": "findings",
     }
@@ -599,7 +594,6 @@ def test_plan_time_wave_end_allows_unknown_frozen_commit(repo):
         "qa": "qa",
         "reduce": [],
         "base_commit": "base",
-        "reviewer": "reviewer",
         "architect": "architect",
         "report_bead": "findings",
     }
