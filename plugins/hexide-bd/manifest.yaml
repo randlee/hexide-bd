@@ -16,6 +16,8 @@ tags:
 artifacts:
   skills:
     - skills/hexide-bd/SKILL.md
+    - skills/hexide-bd/modes/wave.md
+    - skills/hexide-bd/modes/hot-fix.md
     - skills/hexide-bd-planning/SKILL.md
     - skills/hexide-bd-planning/references/naming.md
     - skills/hexide-bd-planning/references/plan-checks.md
@@ -35,6 +37,9 @@ artifacts:
     - skills/hexide-bd/scripts/review.py
     - references/review-assignment.xml.j2
     - references/architect-triage-assignment.xml.j2
+    - references/architect-hotfix-plan-assignment.xml.j2
+    - references/qa-plan-review-assignment.xml.j2
+    - references/architect-hotfix-finalize-assignment.xml.j2
     - references/land-assignment.xml.j2
     - references/findings-audit.md
     - references/findings-audit-assignment.xml.j2

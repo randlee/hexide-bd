@@ -24,6 +24,7 @@ STAGES = (
     "stage:findings-audit",
     "stage:dev",
     "stage:fix",
+    "stage:plan",
     "stage:review",
     "stage:triage",
     "stage:land",
@@ -45,7 +46,7 @@ def handle(req, envelope, cwd, io=subprocess.run):
         case "stage:dev" | "stage:fix":
             return dev.handle(req, envelope, cwd, io, bead, name)
         case (
-            "stage:review" | "stage:triage" | "stage:land"
+            "stage:plan" | "stage:review" | "stage:triage" | "stage:land"
         ):  # report closes: close the task, wake the cron
             return Reply.handled(
                 [
