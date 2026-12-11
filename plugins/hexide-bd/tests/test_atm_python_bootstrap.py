@@ -1,6 +1,7 @@
 """Controlled tests for ATM's cleared-environment Python launchers."""
 
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -143,6 +144,7 @@ def test_installed_cron_without_recorded_python_fails_open(
     import runpy
 
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("sys.stdin", io.StringIO('{"hook": "cron.tick"}'))
     runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
     out, err = capsys.readouterr()
     assert json.loads(out) == {"result": "pass-through"}
