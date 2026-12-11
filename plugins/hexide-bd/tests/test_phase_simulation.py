@@ -57,7 +57,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
     members = {
         "members": [
             {"name": n, "extra": {"max_tasks": 3 if n == "qa" else 1}}
-            for n in (dev_agent, "qa", "review", "arch")
+            for n in (dev_agent, "qa", "review", "arch", "lead")
         ]
     }
     cron_envelope = {"phase": "bo", "team": "t", "caller": {"identity": "lead"}}

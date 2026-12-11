@@ -298,3 +298,36 @@ def test_cron_script_fallback_reply_shape(tmp_path, hook, reply):
         text=True,
     )
     assert json.loads(out.stdout) == reply
+
+
+def test_non_roster_assignee_and_templateless_bead_are_skipped():
+    cache = FakeCache(
+        [row("human", assignee="randlee"), row("bare", template=None), row("work")]
+    )
+
+    def read(*args):
+        return (
+            {"members": [{"name": "dev", "extra": {}}]} if args[1] == "members" else []
+        )
+
+    reply = cron.run(
+        {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
+        cache.reader(read),
+    )
+    assert [a["request"]["task_id"] for a in reply["atm-action"]] == ["work"]
+
+
+def test_cron_calls_share_one_tick_deadline(monkeypatch):
+    clock, timeouts = [100.0], []
+
+    def fake_run(args, **kwargs):
+        timeouts.append(kwargs["timeout"])
+        clock[0] += 10  # each call takes 10 s of controlled time
+        out = {"members": []} if args[1] == "members" else []
+        return subprocess.CompletedProcess(args, 0, json.dumps(out), "")
+
+    monkeypatch.setattr(cron.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(cron.subprocess, "run", fake_run)
+    reply = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
+    assert timeouts == [28, 18, 8, 0]
+    assert reply == {"result": "pass-through"}
