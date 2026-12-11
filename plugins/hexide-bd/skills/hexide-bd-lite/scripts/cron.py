@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 
@@ -9,4 +10,5 @@ try:
     os.execv(python, [python, "-m", "hexide_bd.simple_cron"])
 except (OSError, ValueError) as error:
     print(f"PHASE_CONFIG_INVALID: {error}; run atm-bd install again", file=sys.stderr)
-    print('{"result":"pass-through"}')
+    stop = json.loads(sys.stdin.read() or "{}").get("hook") == "cron.stop"
+    print('{"stop": false}' if stop else '{"result":"pass-through"}')

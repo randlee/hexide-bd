@@ -277,3 +277,31 @@ def test_cron_never_sends_description_as_prompt():
         read,
     )
     assert result == {"result": "pass-through"}
+
+
+# ATM cron.stop contract (atm docs cron.md, fixture reply.stop-false): the reply
+# must carry a boolean "stop"; anything else is HOOK.MALFORMED and no tick runs.
+def test_cron_stop_reply_is_boolean_stop():
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "simple_cron.py")],
+        input=json.dumps({"hook": "cron.stop"}),
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(out.stdout) == {"stop": False}
+
+
+@pytest.mark.parametrize(
+    "hook,reply",
+    [("cron.stop", {"stop": False}), ("cron.tick", {"result": "pass-through"})],
+)
+def test_cron_script_fallback_reply_shape(tmp_path, hook, reply):
+    script = ROOT / "skills/hexide-bd-lite/scripts/cron.py"
+    out = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        input=json.dumps({"hook": hook}),
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(out.stdout) == reply
