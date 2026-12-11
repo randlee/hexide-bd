@@ -82,7 +82,16 @@ def main():
         pyproject.write_text(
             pyproject_text[: match.start(1)] + version + pyproject_text[match.end(3) :]
         )
-        run("git", "add", str(pyproject))
+        profile = root / "plugins/hexide-bd/profile.toml"
+        profile.write_text(
+            re.sub(
+                r'(?m)^version = ".*"$',
+                f'version = "{version}"',
+                profile.read_text(),
+                count=1,
+            )
+        )
+        run("git", "add", str(pyproject), str(profile))
         run("git", "commit", "-m", f"chore: prepare prerelease {version}")
     run("git", "push", "origin", f"HEAD:refs/heads/{branch}")
     tag = f"prerelease/v{version}"
