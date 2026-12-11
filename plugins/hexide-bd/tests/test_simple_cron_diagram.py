@@ -94,7 +94,7 @@ class FakeCache:
 
 
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
-def test_diagram_edges_match_cron(edge):
+def test_diagram_edges_match_cron(edge, capsys):
     scenario = {**DIAGRAM["baseline"], **edge.get("given", {})}
     work = row(
         "work", blockers=("blocker",) if scenario["ready"] == "not-ready" else ()
@@ -137,12 +137,19 @@ def test_diagram_edges_match_cron(edge):
             else tasks
         )
 
-    reply = cron.run(
-        {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
-        cache.reader(read),
-    )
+    envelope = {"phase": "p", "team": "t", "caller": {"identity": "lead"}}
+    if edge["id"] == "cache.fails":  # Rand 19:09: a failure is visible, never silent
+        with pytest.raises(SystemExit) as failed:
+            cron.run(envelope, cache.reader(read))
+        assert failed.value.code == 1 and not cache.closes
+        err = capsys.readouterr().err
+        assert (
+            err == "CRON_FAILED step=close: RuntimeError('controlled read failure')\n"
+        )
+        return
+    reply = cron.run(envelope, cache.reader(read))
     assignments = [a["request"]["task_id"] for a in reply.get("atm-action", [])]
-    if edge["id"] in ("cache.fails", "phase.other"):
+    if edge["id"] == "phase.other":
         assert reply == {"result": "pass-through"} and not cache.closes
     elif edge["id"] == "parent.empty":
         assert cache.closes == ["parent"]
@@ -286,7 +293,7 @@ def test_cron_stop_reply_is_boolean_stop():
 
 @pytest.mark.parametrize(
     "hook,reply",
-    [("cron.stop", {"stop": False}), ("cron.tick", {"result": "pass-through"})],
+    [("cron.stop", {"stop": False}), ("cron.tick", None)],
 )
 def test_cron_script_fallback_reply_shape(tmp_path, hook, reply):
     script = ROOT / "skills/hexide-bd-lite/scripts/cron.py"
@@ -297,10 +304,14 @@ def test_cron_script_fallback_reply_shape(tmp_path, hook, reply):
         capture_output=True,
         text=True,
     )
-    assert json.loads(out.stdout) == reply
+    assert "PHASE_CONFIG_INVALID step=bootstrap: exec .atm-bd/python" in out.stderr
+    if reply is None:  # a failed tick exits non-zero with no reply
+        assert out.returncode == 1 and out.stdout == ""
+    else:
+        assert out.returncode == 0 and json.loads(out.stdout) == reply
 
 
-def test_non_roster_assignee_and_templateless_bead_are_skipped():
+def test_non_roster_assignee_and_templateless_bead_are_skipped(capsys):
     cache = FakeCache(
         [row("human", assignee="randlee"), row("bare", template=None), row("work")]
     )
@@ -315,6 +326,27 @@ def test_non_roster_assignee_and_templateless_bead_are_skipped():
         cache.reader(read),
     )
     assert [a["request"]["task_id"] for a in reply["atm-action"]] == ["work"]
+    assert capsys.readouterr().err.splitlines() == [
+        "cron skip bare: no template",
+        "cron skip human: not on the ATM roster",
+    ]
+
+
+def test_failed_bd_call_names_step_command_and_reason(monkeypatch, capsys):
+    def fake_run(args, **kwargs):
+        if args[0] == "bd":
+            return subprocess.CompletedProcess(args, 1, "", "database locked\n")
+        out = {"members": []} if args[1] == "members" else []
+        return subprocess.CompletedProcess(args, 0, json.dumps(out), "")
+
+    monkeypatch.setattr(cron.subprocess, "run", fake_run)
+    with pytest.raises(SystemExit) as failed:
+        cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
+    assert failed.value.code == 1
+    command = "bd list --all -l phase-p --exclude-label anchor -n 0 --json"
+    assert capsys.readouterr().err == (
+        f"CRON_FAILED step=close: RuntimeError('{command}: database locked')\n"
+    )
 
 
 def test_cron_calls_share_one_tick_deadline(monkeypatch):
