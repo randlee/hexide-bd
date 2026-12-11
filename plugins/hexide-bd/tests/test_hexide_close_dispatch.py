@@ -348,7 +348,8 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     finding = {
         "id": "finding-1",
         "labels": ["stage:finding"],
-        "dependencies": [{"type": "parent-child", "depends_on_id": "bo-3"}],
+        "parent": "bo-3",
+        "dependencies": [{"id": "bo-3", "dependency_type": "parent-child"}],
     }
     calls = []
 

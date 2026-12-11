@@ -1,0 +1,78 @@
+[
+  {
+    "id": "run-mol-kyq.wave_end-quality_wave_review.1",
+    "title": "A-1 minor sc-command/docs/sc-command/requirements.md:187: record says OpError.details is Option<serde_json::Value> but code is Option<Box<Value>>. Rule: public items/behaviour must match records. Evidence: requirements.md:187 '| details | ... | Option<serde_json::Value>' vs crates/sc-command/src/error.rs:115 'pub details: Option<Box<Value>>'. Smallest change: edit that table row (and architecture.md if it states the type); net 0 lines. removes 0",
+    "status": "closed",
+    "priority": 2,
+    "issue_type": "task",
+    "owner": "randlee@users.noreply.github.com",
+    "created_at": "2026-12-11T02:57:41Z",
+    "created_by": "run-lead",
+    "updated_at": "2026-12-11T03:44:04Z",
+    "closed_at": "2026-12-11T03:44:04Z",
+    "close_reason": "fixed c7de3f68259f8f9308d11527615b4c248d104b19",
+    "metadata": {
+      "finding_ref": "A-1",
+      "reviewer": "hexide-bd-reviewer"
+    },
+    "labels": [
+      "phase-i",
+      "stage:finding",
+      "stage:qa"
+    ],
+    "dependencies": [
+      {
+        "id": "run-mol-kyq.wave_end-quality_wave_review",
+        "title": "quality-wave-review",
+        "description": "Assignee: run-qa. Wave: 1. Mode: conservative.\nBase commit: 74a0ec048b0d7fe9b3f275d45d233a434e0f1033. Frozen commit: 41e0320b3223dab1eb59a752cece080906d7c560. Report bead: quality_wave_review.\n",
+        "status": "closed",
+        "priority": 2,
+        "issue_type": "task",
+        "assignee": "run-qa",
+        "owner": "randlee@users.noreply.github.com",
+        "created_at": "2026-12-11T02:55:48Z",
+        "created_by": "run-lead",
+        "updated_at": "2026-12-11T03:01:13Z",
+        "started_at": "2026-12-11T02:56:16Z",
+        "closed_at": "2026-12-11T03:01:13Z",
+        "close_reason": "Closed",
+        "metadata": {
+          "base_commit": "74a0ec048b0d7fe9b3f275d45d233a434e0f1033",
+          "branch": "phase-i",
+          "frozen_commit": "41e0320b3223dab1eb59a752cece080906d7c560",
+          "mode": "conservative",
+          "phase": "i",
+          "phase_lead": "run-lead",
+          "report": "wave-1/quality_wave_review.json",
+          "report_bead": "quality_wave_review",
+          "reviewers": [],
+          "sc_compose_graph": {
+            "formula": "hexide-wave-end",
+            "inputs": "sha256:57eeb11b19f5a2039ba44660bc6834e8a3656b7f501f72f9198f1c42f3f74862",
+            "mode": "attach",
+            "node_definition": "sha256:af74bdcfcad3906320bea7113ba4d63d1b490e5072c0efb0839fef24df381747",
+            "parent": "run-mol-kyq",
+            "ref": "wave_end",
+            "revision": "sha256:24493d3b1677238513eba7b7c7fbfe4be0727c16d4e3dce999a199c6f2961c45",
+            "step": "quality_wave_review",
+            "v": 2
+          },
+          "template": "references/quality-wave-review-assignment.xml.j2",
+          "wave": "1",
+          "wave_end_role": "quality-wave-review",
+          "worktree_path": "/Users/randlee/github/sc-runtime-worktrees/phase-i"
+        },
+        "labels": [
+          "phase-i",
+          "stage:qa"
+        ],
+        "dependency_type": "parent-child"
+      }
+    ],
+    "parent": "run-mol-kyq.wave_end-quality_wave_review",
+    "dependent_count": 1,
+    "dependency_count": 1,
+    "comment_count": 0,
+    "revision": "6416957983995289656"
+  }
+]

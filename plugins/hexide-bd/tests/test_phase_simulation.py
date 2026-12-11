@@ -257,15 +257,17 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
     records["finding-1"] = {
         "id": "finding-1",
         "labels": ["stage:finding"],
+        "parent": "quality_wave_review",
         "dependencies": [
-            {"type": "parent-child", "depends_on_id": "quality_wave_review"}
+            {"id": "quality_wave_review", "dependency_type": "parent-child"}
         ],
     }
     records["declined-finding"] = {
         "id": "declined-finding",
         "labels": ["stage:finding"],
+        "parent": "quality_wave_review",
         "dependencies": [
-            {"type": "parent-child", "depends_on_id": "quality_wave_review"}
+            {"id": "quality_wave_review", "dependency_type": "parent-child"}
         ],
         "status": "closed",
         "close_reason": "declined: outside the phase scope",

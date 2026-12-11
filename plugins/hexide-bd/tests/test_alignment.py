@@ -78,7 +78,8 @@ def runner(cmd, **_):
     if tuple(cmd[:2]) == ("bd", "show"):
         bead = {
             "labels": ["stage:finding"],
-            "dependencies": [{"type": "parent-child", "depends_on_id": "T"}],
+            "parent": "T",
+            "dependencies": [{"id": "T", "dependency_type": "parent-child"}],
         }
         return SimpleNamespace(returncode=0, stdout=json.dumps([bead]), stderr="")
     return SimpleNamespace(returncode=0, stdout="", stderr="")

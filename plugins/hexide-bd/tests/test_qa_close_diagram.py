@@ -50,7 +50,8 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
                     "id": "p-1",
                     "status": "closed" if scenario["findings"] == "closed" else "open",
                     "labels": ["stage:finding"],
-                    "dependencies": [{"type": "parent-child", "depends_on_id": parent}],
+                    "parent": parent,  # bd show --json shape (fixtures/bd-show-finding.json)
+                    "dependencies": [{"id": parent, "dependency_type": "parent-child"}],
                 }
             ]
         result = real_read(*args, **kwargs)
@@ -131,3 +132,23 @@ def test_qa_close_rejects_invalid_findings_schema(source):
 
     refusal = qa.verify_qa_findings(Req(), {"request": {"message_source": source}}, ".")
     assert isinstance(refusal, Refusal) and "REQUEST_INVALID" in repr(refusal)
+
+
+def test_real_bd_show_finding_matches_its_parent():
+    """Fixture: bd show --json run-mol-kyq.wave_end-quality_wave_review.1 (sc-runtime)."""
+    import subprocess
+    from types import SimpleNamespace
+
+    raw = (ROOT / "tests/fixtures/bd-show-finding.json").read_text()
+    finding = json.loads(raw)[0]
+    parent = "run-mol-kyq.wave_end-quality_wave_review"
+    template = {"explicit_values": {"findings": [{"id": finding["id"]}]}}
+    envelope = {"request": {"message_source": {"Template": template}}}
+
+    def runner(args, **kwargs):
+        return subprocess.CompletedProcess(args, 0, raw, "")
+
+    for task_id, poured in ((parent, True), ("other-sprint", False)):
+        req = SimpleNamespace(task_id=task_id)
+        refusal = qa.verify_qa_findings(req, envelope, ROOT, runner)
+        assert (refusal is None) == poured
