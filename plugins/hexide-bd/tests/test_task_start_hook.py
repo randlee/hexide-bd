@@ -105,7 +105,7 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
         if case["assignee"] == "none":
             assert "assigned to unassigned" in body
     assert all(args[:2] == ("bd", "show") for args in calls)
-    assert sum(timeouts) <= 2
+    assert timeouts == [2.5] * len(calls)  # hook TIMEOUT_MS = 2500
 
 
 def test_missing_bd_executable_is_cache_unavailable(tmp_path):
