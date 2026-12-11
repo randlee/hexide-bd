@@ -3,22 +3,26 @@
 import json
 import subprocess
 import sys
+import time
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).parent / "assets"
 AUDIT = "hexide-bd-lite.cron"
 OPEN = ("assigned", "active")
+BUDGET_S = 28  # one deadline for the whole tick, under CRON_TIMEOUT_MS = 30000
 
 
-def command(*args):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=2.5)
+def command(*args, timeout):
+    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
     if result.returncode:
         raise RuntimeError(result.stderr)
     return json.loads(result.stdout)
 
 
-def run(envelope, read=command):
+def run(envelope, read=None):
+    end = time.monotonic() + BUDGET_S
+    read = read or (lambda *a: command(*a, timeout=max(end - time.monotonic(), 0)))
     try:
         team, scope = envelope["team"], ("-l", f"phase-{envelope['phase']}")
         scope += ("--exclude-label", "anchor", "-n", "0", "--json")
@@ -55,16 +59,16 @@ def run(envelope, read=command):
         actions = []
         ready = read("bd", "ready", *scope)
         for bead in sorted(ready, key=lambda b: (b["priority"], b["id"])):
-            if not (agent := bead.get("assignee")) or (
-                any(t.get("task_id") == bead["id"] for t in open_tasks)
-                or sum(t.get("assignee") == agent for t in open_tasks)
-                >= caps.get(agent, 2)
+            metadata = bead.get("metadata") or {}
+            if (
+                not (agent := bead.get("assignee"))
+                or agent not in caps  # not on the ATM roster, e.g. a human
+                or not metadata.get("template")
+                or any(t.get("task_id") == bead["id"] for t in open_tasks)
+                or sum(t.get("assignee") == agent for t in open_tasks) >= caps[agent]
             ):
                 continue
-            caller, metadata = (
-                envelope["caller"]["identity"],
-                bead.get("metadata") or {},
-            )
+            caller = envelope["caller"]["identity"]
             request: dict = dict(home_dir=str(Path.home()), current_dir=str(Path.cwd()))
             request.update(caller_identity=caller, caller_team=team)
             request.update(to=dict(agent=agent, team=team), task_id=bead["id"])
