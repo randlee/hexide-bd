@@ -157,7 +157,14 @@ def test_malformed_request_without_caller_warns_stderr(tmp_path, capsys):
 
 @pytest.mark.parametrize(
     "owner, target, warn",
-    [("dev", "dev", False), ("other", "dev", True), (None, "dev", True)],
+    [
+        ("dev", "dev", False),
+        ("dev", "dev@t", False),
+        ("dev@t", "dev", False),
+        ("other", "dev", True),
+        ("other@t", "dev@t", True),
+        (None, "dev", True),
+    ],
 )
 def test_assign_compares_bead_owner_to_target_not_caller(tmp_path, owner, target, warn):
     phase = tmp_path / ".atm-bd/phase-bo.toml"
