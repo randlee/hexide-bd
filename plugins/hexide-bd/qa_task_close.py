@@ -26,13 +26,9 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=Fals
             record = read("bd", "show", finding_id, "--json", cwd=cwd, runner=runner)[0]
         except BeadNotFound:
             record = {}
-        parent = any(
-            d.get("type") == "parent-child" and d.get("depends_on_id") == req.task_id
-            for d in record.get("dependencies", [])
-        )
-        if open_only:  # findings audit: existing findings that are not closed
-            parent = bool(record) and record.get("status") != "closed"
-        if not parent or "stage:finding" not in record.get("labels", []):
+        if open_only and record.get("status") == "closed":  # findings audit
+            record = {}
+        if "stage:finding" not in record.get("labels", []):
             missing.append(finding_id)
     if missing:
         return Refusal(E.FINDINGS_NOT_POURED, ids=missing, sprint=req.task_id)

@@ -73,7 +73,7 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <li>A dev/fix bead &rarr; <strong>ignore (the dev/fix close hook handles it)</strong></li>
 <li>The request cannot be read &rarr; <strong>reject: report to the lead</strong></li>
 <li>Completed, quality-mgr is the bead&#x27;s assignee, and the bead is not closed &rarr; <strong>reject: close the bead, then close the task again</strong></li>
-<li>Completed, and the QA bead&#x27;s findings are not poured as beads in the same wave (parent is the QA bead) &rarr; <strong>reject: pour the findings in this wave, then close again</strong></li>
+<li>Completed, and the QA bead&#x27;s findings are not poured as beads in the same wave (each a stage:finding bead) &rarr; <strong>reject: pour the findings in this wave, then close again</strong></li>
 <li>Completed, and quality-mgr has unread messages or pending acks &rarr; <strong>reject: read and ack your inbox, then close again</strong></li>
 <li>Completed, otherwise (no findings, or all filed) &rarr; <strong>close the task + atm cron trigger</strong></li>
 <li>Refused or cancelled, quality-mgr is the assignee, and the bead is still in_progress or hooked &rarr; <strong>reject: set the bead open, then close again</strong></li>

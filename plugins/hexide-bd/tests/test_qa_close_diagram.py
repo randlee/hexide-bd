@@ -13,6 +13,7 @@ import test_hexide_close_dispatch as harness
 ROOT = Path(__file__).parents[1]
 qa = harness.close.qa
 DIAGRAM = yaml.safe_load((ROOT / "diagrams/qa-close.yaml").read_text())
+FINDING = ROOT / "tests/fixtures/bd-show-finding.json"
 EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
 
 
@@ -43,16 +44,12 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
 
     def read(*args, **kwargs):
         if args[:3] == ("bd", "show", "p-1"):
-            poured = scenario["findings"] == "poured" and scenario["route"] == "qa"
-            parent = "bo-3" if poured else "other"  # audited findings are not children
-            return [
-                {
-                    "id": "p-1",
-                    "status": "closed" if scenario["findings"] == "closed" else "open",
-                    "labels": ["stage:finding"],
-                    "dependencies": [{"type": "parent-child", "depends_on_id": parent}],
-                }
-            ]
+            record = json.loads(FINDING.read_text())[0]  # real bd show --json
+            if scenario["findings"] != "closed":
+                record["status"] = "open"
+            if scenario["findings"] == "not-poured":
+                record["labels"].remove("stage:finding")
+            return [record]
         result = real_read(*args, **kwargs)
         if args[:2] == ("bd", "show"):
             result[0]["metadata"]["wave"] = "1"

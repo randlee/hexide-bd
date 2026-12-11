@@ -10,7 +10,7 @@ def test_review_methods_preserve_their_sources():
     normal = (root / "agents/hexide-bd-reviewer.md").read_bytes()
     assert (
         hashlib.sha256(normal).hexdigest()
-        == "a221d8c293b5391880f2bfb293c11d00cfd0b940f967f5cba43748f3109bc2d0"
+        == "021baa4544d47f537b792c2b09cfa5707ae4bddd62b82c49b99b61d6d2bf9706"
     )
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     original = aggressive.replace(
@@ -49,7 +49,7 @@ def test_kept_reviewer_finding_creation_moves_to_triage_template():
             "stage:finding",
             '"reviewer":"hexide-bd-reviewer"',
             '"finding_ref":"<finding id>"',
-            "bd list --parent",
+            "bd list -l phase-<x> -l stage:finding",
         )
     )
 

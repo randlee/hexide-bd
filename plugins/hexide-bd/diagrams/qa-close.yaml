@@ -13,7 +13,7 @@ inputs:
   bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "bead assignee = caller?"}
-  findings: {values: [none, poured, not-poured, closed], read: "findings[] of {id} from the close's --template/--vars (no parsing; missing or ill-typed: REQUEST_INVALID); each id is a stage:finding child of this wave's QA bead"}
+  findings: {values: [none, poured, not-poured, closed], read: "findings[] of {id} from the close's --template/--vars (no parsing; missing or ill-typed: REQUEST_INVALID); each id is a stage:finding bead under the phase root (Rand 20:14)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts"}
 
 baseline: {request: completed, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
@@ -63,8 +63,8 @@ decisions:
     ask: "profile verify_qa_findings passes?"
     page: {title: "Findings filed?", sub: "Findings poured in the same wave"}
     edges:
-      - {id: findings.not-poured, when: "findings not poured as children of this wave's QA bead", given: {findings: not-poured}, to: refused-findings, rule: [4, "completed, and the QA bead's findings are not poured as beads in the same wave (parent is the QA bead)", "reject: pour the findings in this wave, then close again"]}
-      - {id: findings.poured, when: "findings poured as children of this wave's QA bead", given: {findings: poured}, to: closed}
+      - {id: findings.not-poured, when: "a listed id is not a stage:finding bead", given: {findings: not-poured}, to: refused-findings, rule: [4, "completed, and the QA bead's findings are not poured as beads in the same wave (each a stage:finding bead)", "reject: pour the findings in this wave, then close again"]}
+      - {id: findings.poured, when: "every listed id is a stage:finding bead", given: {findings: poured}, to: closed}
       - {id: findings.none, when: "no findings", baseline: true, to: closed}
       - {id: findings.audit-closed, when: "findings audit: a listed finding is closed", given: {route: findings-audit, findings: closed}, to: refused-findings}
       - {id: findings.audit-open, when: "findings audit: every listed finding is open", given: {route: findings-audit, findings: poured}, to: closed}
@@ -89,7 +89,7 @@ outcomes:
   not-applicable: {result: not-applicable}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}
-  refused-findings: {result: refused, error: FINDINGS_NOT_POURED, when: "QA findings are not poured as children of this wave's QA bead", remedy: "pour the findings in this wave, then close again"}
+  refused-findings: {result: refused, error: FINDINGS_NOT_POURED, when: "a QA finding is not a stage:finding bead", remedy: "pour the findings in this wave, then close again"}
   refused-inbox: {result: refused, error: INBOX_NOT_CLEAR, when: "completed, unread messages or pending acks", remedy: "read and ack your inbox, then close again"}
   refused-claimed: {result: refused, error: BEAD_STILL_CLAIMED, when: "refused/cancelled while the caller still holds the claim", remedy: "bd update <id> --status open, then close again"}
   accept: {result: handled, page: "Accept", actions: [task.close, cron.trigger]}
