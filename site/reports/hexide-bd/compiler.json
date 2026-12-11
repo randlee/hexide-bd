@@ -1,6 +1,6 @@
 {
   "profile": "hexide-bd-lite",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "preprocess": {
     "roles": [
       {
@@ -127,266 +127,266 @@
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-hotfix.formula.toml.j2",
-        "line": "step 1",
+        "line": "default:step 1",
         "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
         "to": "bead:dev"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-hotfix.formula.toml.j2",
-        "line": "step 1 via references/dev-assignment.xml.j2",
+        "line": "default:step 1 via references/dev-assignment.xml.j2",
         "from": "bead:dev",
         "to": "agent:dev"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-hotfix.formula.toml.j2",
-        "line": "step 2",
+        "line": "default:step 2",
         "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
         "to": "bead:plan"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-hotfix.formula.toml.j2",
-        "line": "step 2 via references/architect-hotfix-plan-assignment.xml.j2",
+        "line": "default:step 2 via references/architect-hotfix-plan-assignment.xml.j2",
         "from": "bead:plan",
         "to": "agent:architect"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-hotfix.formula.toml.j2",
-        "line": "step 3",
+        "line": "default:step 3",
         "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
         "to": "bead:qa"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-hotfix.formula.toml.j2",
-        "line": "step 3 via references/qa-plan-review-assignment.xml.j2",
+        "line": "default:step 3 via references/qa-plan-review-assignment.xml.j2",
         "from": "bead:qa",
         "to": "agent:qa"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-hotfix.formula.toml.j2",
-        "line": "step 4",
+        "line": "default:step 4",
         "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
         "to": "bead:triage"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-hotfix.formula.toml.j2",
-        "line": "step 4 via references/architect-hotfix-finalize-assignment.xml.j2",
+        "line": "default:step 4 via references/architect-hotfix-finalize-assignment.xml.j2",
         "from": "bead:triage",
         "to": "agent:architect"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 1",
+        "line": "default:step 1",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:land"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 1 via references/land-assignment.xml.j2",
+        "line": "default:step 1 via references/land-assignment.xml.j2",
         "from": "bead:land",
         "to": "agent:lead"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 2",
+        "line": "default:step 2",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:land"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 2 via references/land-assignment.xml.j2",
+        "line": "default:step 2 via references/land-assignment.xml.j2",
         "from": "bead:land",
         "to": "agent:lead"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 3",
+        "line": "default:step 3",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:qa"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 3 via references/quality-wave-review-assignment.xml.j2",
+        "line": "default:step 3 via references/quality-wave-review-assignment.xml.j2",
         "from": "bead:qa",
         "to": "agent:qa"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 4",
+        "line": "default:step 4",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:findings-audit"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 4 via references/findings-audit-assignment.xml.j2",
+        "line": "default:step 4 via references/findings-audit-assignment.xml.j2",
         "from": "bead:findings-audit",
         "to": "agent:qa"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 5",
+        "line": "default:step 5",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:triage"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 5 via references/architect-final-review-assignment.xml.j2",
+        "line": "default:step 5 via references/architect-final-review-assignment.xml.j2",
         "from": "bead:triage",
         "to": "agent:architect"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 6",
+        "line": "default:step 6",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:qa"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 6 via references/quality-wave-review-assignment.xml.j2",
+        "line": "default:step 6 via references/quality-wave-review-assignment.xml.j2",
         "from": "bead:qa",
         "to": "agent:qa"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 7",
+        "line": "default:step 7",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:review"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 7 via references/hexide-retrospective-assignment.xml.j2",
+        "line": "default:step 7 via references/hexide-retrospective-assignment.xml.j2",
         "from": "bead:review",
         "to": "agent:architect"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 8",
+        "line": "default:step 8",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:land"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 8 via references/land-assignment.xml.j2",
+        "line": "default:step 8 via references/land-assignment.xml.j2",
         "from": "bead:land",
         "to": "agent:lead"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 9",
+        "line": "default:step 9",
         "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
         "to": "bead:land"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-phase-end.formula.toml.j2",
-        "line": "step 9 via references/land-assignment.xml.j2",
+        "line": "default:step 9 via references/land-assignment.xml.j2",
         "from": "bead:land",
         "to": "agent:lead"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-wave-end.formula.toml.j2",
-        "line": "step 1",
+        "line": "default:step 1",
         "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
         "to": "bead:review"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-wave-end.formula.toml.j2",
-        "line": "step 1 via references/review-assignment.xml.j2",
+        "line": "default:step 1 via references/review-assignment.xml.j2",
         "from": "bead:review",
         "to": "agent:lead"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-wave-end.formula.toml.j2",
-        "line": "step 2",
+        "line": "default:step 2",
         "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
         "to": "bead:qa"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-wave-end.formula.toml.j2",
-        "line": "step 2 via references/quality-wave-review-assignment.xml.j2",
+        "line": "default:step 2 via references/quality-wave-review-assignment.xml.j2",
         "from": "bead:qa",
         "to": "agent:qa"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-wave-end.formula.toml.j2",
-        "line": "step 3",
+        "line": "default:step 3",
         "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
         "to": "bead:triage"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-wave-end.formula.toml.j2",
-        "line": "step 3 via references/architect-triage-assignment.xml.j2",
+        "line": "default:step 3 via references/architect-triage-assignment.xml.j2",
         "from": "bead:triage",
         "to": "agent:architect"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-wave-end.formula.toml.j2",
-        "line": "step 4",
+        "line": "default:step 4",
         "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
         "to": "bead:land"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-wave-end.formula.toml.j2",
-        "line": "step 4 via references/land-assignment.xml.j2",
+        "line": "default:step 4 via references/land-assignment.xml.j2",
         "from": "bead:land",
         "to": "agent:lead"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-wave.formula.toml.j2",
-        "line": "step 1",
+        "line": "default:step 1",
         "from": "formula:formulas/hexide-wave.formula.toml.j2",
         "to": "bead:dev"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-wave.formula.toml.j2",
-        "line": "step 1 via references/dev-assignment.xml.j2",
+        "line": "default:step 1 via references/dev-assignment.xml.j2",
         "from": "bead:dev",
         "to": "agent:dev"
       },
       {
         "kind": "PRODUCE",
         "where": "formulas/hexide-wave.formula.toml.j2",
-        "line": "step 2",
+        "line": "default:step 2",
         "from": "formula:formulas/hexide-wave.formula.toml.j2",
         "to": "bead:fix"
       },
       {
         "kind": "DISPATCH",
         "where": "formulas/hexide-wave.formula.toml.j2",
-        "line": "step 2 via references/dev-assignment.xml.j2",
+        "line": "default:step 2 via references/dev-assignment.xml.j2",
         "from": "bead:fix",
         "to": "agent:dev"
       },
@@ -724,229 +724,229 @@
       "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:dev",
-      "ev": "formulas/hexide-hotfix.formula.toml.j2:step 1"
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 1"
     },
     {
       "from": "bead:dev",
       "rel": "ASSIGNED TO",
       "to": "agent:dev",
-      "ev": "formulas/hexide-hotfix.formula.toml.j2:step 1 via references/dev-assignment.xml.j2"
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 1 via references/dev-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:plan",
-      "ev": "formulas/hexide-hotfix.formula.toml.j2:step 2"
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 2"
     },
     {
       "from": "bead:plan",
       "rel": "ASSIGNED TO",
       "to": "agent:architect",
-      "ev": "formulas/hexide-hotfix.formula.toml.j2:step 2 via references/architect-hotfix-plan-assignment.xml.j2"
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 2 via references/architect-hotfix-plan-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:qa",
-      "ev": "formulas/hexide-hotfix.formula.toml.j2:step 3"
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 3"
     },
     {
       "from": "bead:qa",
       "rel": "ASSIGNED TO",
       "to": "agent:qa",
-      "ev": "formulas/hexide-hotfix.formula.toml.j2:step 3 via references/qa-plan-review-assignment.xml.j2"
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 3 via references/qa-plan-review-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:triage",
-      "ev": "formulas/hexide-hotfix.formula.toml.j2:step 4"
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 4"
     },
     {
       "from": "bead:triage",
       "rel": "ASSIGNED TO",
       "to": "agent:architect",
-      "ev": "formulas/hexide-hotfix.formula.toml.j2:step 4 via references/architect-hotfix-finalize-assignment.xml.j2"
+      "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 4 via references/architect-hotfix-finalize-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:land",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 1"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 1"
     },
     {
       "from": "bead:land",
       "rel": "ASSIGNED TO",
       "to": "agent:lead",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 1 via references/land-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 1 via references/land-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:land",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 2"
     },
     {
       "from": "bead:land",
       "rel": "ASSIGNED TO",
       "to": "agent:lead",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 2 via references/land-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 2 via references/land-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:qa",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 3"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 3"
     },
     {
       "from": "bead:qa",
       "rel": "ASSIGNED TO",
       "to": "agent:qa",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 3 via references/quality-wave-review-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 3 via references/quality-wave-review-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:findings-audit",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 4"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 4"
     },
     {
       "from": "bead:findings-audit",
       "rel": "ASSIGNED TO",
       "to": "agent:qa",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 4 via references/findings-audit-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 4 via references/findings-audit-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:triage",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 5"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 5"
     },
     {
       "from": "bead:triage",
       "rel": "ASSIGNED TO",
       "to": "agent:architect",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 5 via references/architect-final-review-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 5 via references/architect-final-review-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:qa",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 6"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 6"
     },
     {
       "from": "bead:qa",
       "rel": "ASSIGNED TO",
       "to": "agent:qa",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 6 via references/quality-wave-review-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 6 via references/quality-wave-review-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:review",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 7"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 7"
     },
     {
       "from": "bead:review",
       "rel": "ASSIGNED TO",
       "to": "agent:architect",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 7 via references/hexide-retrospective-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 7 via references/hexide-retrospective-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:land",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 8"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 8"
     },
     {
       "from": "bead:land",
       "rel": "ASSIGNED TO",
       "to": "agent:lead",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 8 via references/land-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 8 via references/land-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:land",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 9"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 9"
     },
     {
       "from": "bead:land",
       "rel": "ASSIGNED TO",
       "to": "agent:lead",
-      "ev": "formulas/hexide-phase-end.formula.toml.j2:step 9 via references/land-assignment.xml.j2"
+      "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 9 via references/land-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:review",
-      "ev": "formulas/hexide-wave-end.formula.toml.j2:step 1"
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 1"
     },
     {
       "from": "bead:review",
       "rel": "ASSIGNED TO",
       "to": "agent:lead",
-      "ev": "formulas/hexide-wave-end.formula.toml.j2:step 1 via references/review-assignment.xml.j2"
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 1 via references/review-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:qa",
-      "ev": "formulas/hexide-wave-end.formula.toml.j2:step 2"
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 2"
     },
     {
       "from": "bead:qa",
       "rel": "ASSIGNED TO",
       "to": "agent:qa",
-      "ev": "formulas/hexide-wave-end.formula.toml.j2:step 2 via references/quality-wave-review-assignment.xml.j2"
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 2 via references/quality-wave-review-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:triage",
-      "ev": "formulas/hexide-wave-end.formula.toml.j2:step 3"
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 3"
     },
     {
       "from": "bead:triage",
       "rel": "ASSIGNED TO",
       "to": "agent:architect",
-      "ev": "formulas/hexide-wave-end.formula.toml.j2:step 3 via references/architect-triage-assignment.xml.j2"
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 3 via references/architect-triage-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:land",
-      "ev": "formulas/hexide-wave-end.formula.toml.j2:step 4"
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 4"
     },
     {
       "from": "bead:land",
       "rel": "ASSIGNED TO",
       "to": "agent:lead",
-      "ev": "formulas/hexide-wave-end.formula.toml.j2:step 4 via references/land-assignment.xml.j2"
+      "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 4 via references/land-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-wave.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:dev",
-      "ev": "formulas/hexide-wave.formula.toml.j2:step 1"
+      "ev": "formulas/hexide-wave.formula.toml.j2:default:step 1"
     },
     {
       "from": "bead:dev",
       "rel": "ASSIGNED TO",
       "to": "agent:dev",
-      "ev": "formulas/hexide-wave.formula.toml.j2:step 1 via references/dev-assignment.xml.j2"
+      "ev": "formulas/hexide-wave.formula.toml.j2:default:step 1 via references/dev-assignment.xml.j2"
     },
     {
       "from": "formula:formulas/hexide-wave.formula.toml.j2",
       "rel": "PRODUCES",
       "to": "bead:fix",
-      "ev": "formulas/hexide-wave.formula.toml.j2:step 2"
+      "ev": "formulas/hexide-wave.formula.toml.j2:default:step 2"
     },
     {
       "from": "bead:fix",
       "rel": "ASSIGNED TO",
       "to": "agent:dev",
-      "ev": "formulas/hexide-wave.formula.toml.j2:step 2 via references/dev-assignment.xml.j2"
+      "ev": "formulas/hexide-wave.formula.toml.j2:default:step 2 via references/dev-assignment.xml.j2"
     },
     {
       "from": "bead:finding",
@@ -1204,85 +1204,85 @@
           "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:dev",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 1"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 1"
         },
         {
           "from": "bead:dev",
           "rel": "ASSIGNED TO",
           "to": "agent:dev",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 1 via references/dev-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 1 via references/dev-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:plan",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 2"
         },
         {
           "from": "bead:plan",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 2 via references/architect-hotfix-plan-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 2 via references/architect-hotfix-plan-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:qa",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 3"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 3"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 3 via references/qa-plan-review-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 3 via references/qa-plan-review-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-hotfix.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:triage",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 4"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 4"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 4 via references/architect-hotfix-finalize-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 4 via references/architect-hotfix-finalize-assignment.xml.j2"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 3 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 3 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 5 via references/architect-final-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 5 via references/architect-final-review-assignment.xml.j2"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 6 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 6 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 2 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 2 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 3 via references/architect-triage-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 3 via references/architect-triage-assignment.xml.j2"
         },
         {
           "from": "bead:dev",
           "rel": "ASSIGNED TO",
           "to": "agent:dev",
-          "ev": "formulas/hexide-wave.formula.toml.j2:step 1 via references/dev-assignment.xml.j2"
+          "ev": "formulas/hexide-wave.formula.toml.j2:default:step 1 via references/dev-assignment.xml.j2"
         },
         {
           "from": "bead:finding",
@@ -1522,145 +1522,145 @@
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 3 via references/qa-plan-review-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 3 via references/qa-plan-review-assignment.xml.j2"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 4 via references/architect-hotfix-finalize-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 4 via references/architect-hotfix-finalize-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:land",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 1"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 1"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 1 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 1 via references/land-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:land",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 2"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 2 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 2 via references/land-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 3"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 3"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 3 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 3 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:findings-audit",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 4"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 4"
         },
         {
           "from": "bead:findings-audit",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 4 via references/findings-audit-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 4 via references/findings-audit-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:triage",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 5"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 5"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 5 via references/architect-final-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 5 via references/architect-final-review-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 6"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 6"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 6 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 6 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:review",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 7"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 7"
         },
         {
           "from": "bead:review",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 7 via references/hexide-retrospective-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 7 via references/hexide-retrospective-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:land",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 8"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 8"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 8 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 8 via references/land-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-phase-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:land",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 9"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 9"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 9 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 9 via references/land-assignment.xml.j2"
         },
         {
           "from": "bead:review",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 1 via references/review-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 1 via references/review-assignment.xml.j2"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 2 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 2 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 3 via references/architect-triage-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 3 via references/architect-triage-assignment.xml.j2"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 4 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 4 via references/land-assignment.xml.j2"
         },
         {
           "from": "bead:finding",
@@ -1876,109 +1876,109 @@
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 3 via references/qa-plan-review-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 3 via references/qa-plan-review-assignment.xml.j2"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 4 via references/architect-hotfix-finalize-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 4 via references/architect-hotfix-finalize-assignment.xml.j2"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 1 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 1 via references/land-assignment.xml.j2"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 2 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 2 via references/land-assignment.xml.j2"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 3 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 3 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 5 via references/architect-final-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 5 via references/architect-final-review-assignment.xml.j2"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 6 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 6 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "bead:review",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 7 via references/hexide-retrospective-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 7 via references/hexide-retrospective-assignment.xml.j2"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 8 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 8 via references/land-assignment.xml.j2"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-phase-end.formula.toml.j2:step 9 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-phase-end.formula.toml.j2:default:step 9 via references/land-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:review",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 1"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 1"
         },
         {
           "from": "bead:review",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 1 via references/review-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 1 via references/review-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:qa",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 2"
         },
         {
           "from": "bead:qa",
           "rel": "ASSIGNED TO",
           "to": "agent:qa",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 2 via references/quality-wave-review-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 2 via references/quality-wave-review-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:triage",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 3"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 3"
         },
         {
           "from": "bead:triage",
           "rel": "ASSIGNED TO",
           "to": "agent:architect",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 3 via references/architect-triage-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 3 via references/architect-triage-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-wave-end.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:land",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 4"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 4"
         },
         {
           "from": "bead:land",
           "rel": "ASSIGNED TO",
           "to": "agent:lead",
-          "ev": "formulas/hexide-wave-end.formula.toml.j2:step 4 via references/land-assignment.xml.j2"
+          "ev": "formulas/hexide-wave-end.formula.toml.j2:default:step 4 via references/land-assignment.xml.j2"
         },
         {
           "from": "bead:finding",
@@ -2194,31 +2194,31 @@
           "from": "bead:dev",
           "rel": "ASSIGNED TO",
           "to": "agent:dev",
-          "ev": "formulas/hexide-hotfix.formula.toml.j2:step 1 via references/dev-assignment.xml.j2"
+          "ev": "formulas/hexide-hotfix.formula.toml.j2:default:step 1 via references/dev-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-wave.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:dev",
-          "ev": "formulas/hexide-wave.formula.toml.j2:step 1"
+          "ev": "formulas/hexide-wave.formula.toml.j2:default:step 1"
         },
         {
           "from": "bead:dev",
           "rel": "ASSIGNED TO",
           "to": "agent:dev",
-          "ev": "formulas/hexide-wave.formula.toml.j2:step 1 via references/dev-assignment.xml.j2"
+          "ev": "formulas/hexide-wave.formula.toml.j2:default:step 1 via references/dev-assignment.xml.j2"
         },
         {
           "from": "formula:formulas/hexide-wave.formula.toml.j2",
           "rel": "PRODUCES",
           "to": "bead:fix",
-          "ev": "formulas/hexide-wave.formula.toml.j2:step 2"
+          "ev": "formulas/hexide-wave.formula.toml.j2:default:step 2"
         },
         {
           "from": "bead:fix",
           "rel": "ASSIGNED TO",
           "to": "agent:dev",
-          "ev": "formulas/hexide-wave.formula.toml.j2:step 2 via references/dev-assignment.xml.j2"
+          "ev": "formulas/hexide-wave.formula.toml.j2:default:step 2 via references/dev-assignment.xml.j2"
         },
         {
           "from": "bead:finding",
