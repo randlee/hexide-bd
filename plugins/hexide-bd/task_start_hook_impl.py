@@ -28,7 +28,8 @@ def handle(req, cwd, io=subprocess.run, hook=types.Hook.TASK_START):
     if not any(label.startswith("stage:") for label in bead.get("labels") or []):
         return Reply.not_applicable()
     target = req.assignee if hook == types.Hook.TASK_ASSIGN else req.caller
-    if not target or bead.get("assignee") != target:
+    owner = (bead.get("assignee") or "").split("@")[0]  # comp@sc-compose is comp
+    if not target or owner != target.split("@")[0]:
         return Refusal(
             E.TASK_NOT_ASSIGNEE,
             bead=req.task_id,
