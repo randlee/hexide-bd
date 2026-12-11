@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from atm_bd import cron_collect  # pyright: ignore[reportMissingImports]
+from atm_bd import cron_collect
 
 ROOT = Path(__file__).parent / "assets"
 TEMPLATES = (ROOT / "references").resolve().parent  # real dir, in source or wheel
