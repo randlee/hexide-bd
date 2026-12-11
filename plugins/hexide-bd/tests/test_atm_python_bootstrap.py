@@ -138,14 +138,15 @@ def test_installed_cron_uses_recorded_python(tmp_path, monkeypatch):
     assert calls == [(interpreter, [interpreter, "-m", "hexide_bd.simple_cron"])]
 
 
-def test_installed_cron_without_recorded_python_fails_open(
+def test_installed_cron_without_recorded_python_fails_visibly(
     tmp_path, monkeypatch, capsys
 ):
     import runpy
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("sys.stdin", io.StringIO('{"hook": "cron.tick"}'))
-    runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
+    with pytest.raises(SystemExit) as failed:
+        runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
     out, err = capsys.readouterr()
-    assert json.loads(out) == {"result": "pass-through"}
+    assert failed.value.code == 1 and out == ""
     assert "atm-bd install" in err
