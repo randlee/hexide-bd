@@ -8,5 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # atm-bd from develop until 0.25.0 is on PyPI; then install the release.
+      - uses: actions/checkout@v4
+        with:
+          repository: randlee/atm-bd
+          ref: develop
+          path: .ci-atm-bd
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
-      - run: mkdir -p build && uv run --no-project --python 3.12 python scripts/ci/profile_compile.py plugins/hexide-bd build/profile-compile
+      - run: cargo install sc-compose --version 1.9.0 --locked
+      - run: uv run --no-project --python 3.12 --with ./.ci-atm-bd/crates/atm-bd-types --with pyyaml atm-bd compile hexide-bd-lite

@@ -11,6 +11,14 @@ required_variables:
   - report_bead
 defaults:
   assigned_by: ""
+metadata:
+  examples:
+    default:
+      task_id: "hxd-123"
+      worktree_path: "/repo-worktrees/phase-a"
+      branch: "phase-a"
+      phase_lead: "hex-lead"
+      report_bead: "hxd-100"
 ---
 <atm-task id="{{ task_id }}" mode="hexide-hotfix-finalize">
   <worktree><![CDATA[{{ worktree_path | string | cdata_escape }} (branch {{ branch | string | cdata_escape }})]]></worktree>

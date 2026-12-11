@@ -5,6 +5,11 @@ description: QA close for hexide-bd. The QA close hook reads findings[] from the
 format: markdown
 required_variables: [findings, identity, team]
 metadata:
+  examples:
+    default:
+      findings: [{"id": "<finding bead id>"}]
+      identity: "<ATM_IDENTITY>"
+      team: "<ATM_TEAM>"
   type: qa-close
   tags: [stage:qa]
 ---
