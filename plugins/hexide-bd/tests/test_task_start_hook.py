@@ -54,7 +54,7 @@ def request():
 
 
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
-def test_terminal_edge(tmp_path, edge, monkeypatch):
+def test_terminal_edge(tmp_path, edge, monkeypatch, capsys):
     monkeypatch.setenv("ATM_IDENTITY", "previous")
     case = {**DIAGRAM["baseline"], **edge.get("given", {})}
     phase = tmp_path / ".atm-bd/phase-bo.toml"
@@ -89,17 +89,9 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
     assert result["result"] == expected["result"]
     actions = result.get("atm-action", [])
     assert [a["command"] for a in actions] == expected.get("actions", [])
-    if "actions" in expected:
-        send, original = actions[0]["request"], actions[1]["request"]
-        body = send["message_source"]["Inline"]
-        assert send == {
-            **request()["request"],
-            "to": {"agent": "dev", "team": "t"},
-            "message_source": {"Inline": body},
-            "task_id": None,
-        }
+    body = capsys.readouterr().err
+    if "error" in expected:
         assert body.startswith(expected["error"] + ":")
-        assert original == request()["request"]
         if "remedy" in expected:
             assert expected["remedy"] in body
         if case["assignee"] == "none":
@@ -108,18 +100,16 @@ def test_terminal_edge(tmp_path, edge, monkeypatch):
     assert timeouts == [2.5] * len(calls)  # hook TIMEOUT_MS = 2500
 
 
-def test_missing_bd_executable_is_cache_unavailable(tmp_path):
+def test_missing_bd_executable_is_cache_unavailable(tmp_path, capsys):
     def runner(*args, **kwargs):
         raise FileNotFoundError("bd executable missing")
 
     reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
-    assert [a["command"] for a in reply["atm-action"]] == ["send", "task.start"]
-    assert reply["atm-action"][0]["request"]["message_source"]["Inline"].startswith(
-        "CACHE_UNAVAILABLE:"
-    )
+    assert reply == {"result": "pass-through"}
+    assert "CACHE_UNAVAILABLE:" in capsys.readouterr().err
 
 
-def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
+def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch, capsys):
     bead = {"metadata": {"phase": "bo"}, "labels": ["stage:dev"]}
 
     def runner(args, **kwargs):
@@ -130,10 +120,8 @@ def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path, "is_file", missing_phase)
     reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
-    assert [a["command"] for a in reply["atm-action"]] == ["send", "task.start"]
-    assert reply["atm-action"][0]["request"]["message_source"]["Inline"].startswith(
-        "CACHE_UNAVAILABLE:"
-    )
+    assert reply == {"result": "pass-through"}
+    assert "CACHE_UNAVAILABLE:" in capsys.readouterr().err
 
 
 def test_malformed_request_warns_on_stderr_only(tmp_path, capsys):
@@ -166,7 +154,9 @@ def test_malformed_request_without_caller_warns_stderr(tmp_path, capsys):
         (None, "dev", True),
     ],
 )
-def test_assign_compares_bead_owner_to_target_not_caller(tmp_path, owner, target, warn):
+def test_assign_compares_bead_owner_to_target_not_caller(
+    tmp_path, capsys, owner, target, warn
+):
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
     phase.write_text('phase = "bo"\n')
@@ -191,7 +181,6 @@ def test_assign_compares_bead_owner_to_target_not_caller(tmp_path, owner, target
     result = json.loads(
         hook.run(json.dumps(payload), tmp_path, runner, hook.types.Hook.TASK_ASSIGN)
     )
-    assert result["result"] == ("handled" if warn else "pass-through")
-    actions = [a["command"] for a in result.get("atm-action", [])]
-    assert actions == (["send", "task.assign"] if warn else [])
+    assert result == {"result": "pass-through"} and "atm-action" not in result
+    assert ("TASK_NOT_ASSIGNEE:" in capsys.readouterr().err) == warn
     assert all(call[:2] == ("bd", "show") for call in calls)

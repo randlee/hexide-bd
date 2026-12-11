@@ -40,6 +40,6 @@ decisions:
 outcomes:
   warn-request: {result: pass-through, error: REQUEST_INVALID, note: "warning on stderr only"}
   not-applicable: {result: not-applicable}
-  warn-read: {result: handled, error: CACHE_UNAVAILABLE, actions: [send, task.start]}
-  warn-owner: {result: handled, error: TASK_NOT_ASSIGNEE, remedy: "Start only your own task.", actions: [send, task.start]}
+  warn-read: {result: pass-through, error: CACHE_UNAVAILABLE, note: "warning on stderr only"}
+  warn-owner: {result: pass-through, error: TASK_NOT_ASSIGNEE, remedy: "Start only your own task.", note: "warning on stderr only"}
   accept: {result: pass-through}

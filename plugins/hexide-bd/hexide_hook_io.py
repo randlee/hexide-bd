@@ -10,24 +10,8 @@ class BeadNotFound(Exception):
 
 
 def warn(stdin, refusal, hook):
-    """Reply with the warning as a send to the caller, then the original command."""
-    message = refusal.message(hook)
-    try:
-        envelope = json.loads(stdin)
-        caller, team = envelope["caller"]["identity"], envelope["team"]
-        original = envelope["request"]
-    except (KeyError, TypeError, ValueError):
-        return stderr(message)
-    if not (caller and isinstance(caller, str) and team and isinstance(team, str)):
-        return stderr(message)
-    if not isinstance(original, dict):
-        return stderr(message)
-    to = {"agent": caller, "team": team}  # atm send::WriteRequest, as cron builds
-    send = {**original, "to": to, "message_source": {"Inline": message}}
-    send.update(task_id=None, task_op=None, requires_ack=False)
-    actions = [{"command": "send", "request": send}]
-    actions.append({"command": hook.as_str(), "request": original})
-    return json.dumps({"result": "handled", "atm-action": actions})
+    """Warn on stderr: ATM refuses a self-addressed send and rolls the command back."""
+    return stderr(refusal.message(hook))
 
 
 def stderr(message):
