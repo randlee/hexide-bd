@@ -1,5 +1,7 @@
 # hexide-bd
 
+hexide-bd website: https://randlee.github.io/hexide-bd/
+
 Orchestration skills for AI agent teams that follow the [Hexide](https://github.com/randlee/hexide) architecture patterns: hexagonal architecture (ports and adapters) with onion-style layering, flat layers, data over code, errors as values, and one source of truth.
 
 hexide-bd coordinates work through two tools:
