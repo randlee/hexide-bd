@@ -114,7 +114,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
         }
 
     def tick(findings_for=None):
-        reply = cron.run(cron_envelope, lambda _: cache, read_atm)
+        reply = cron.run(cron_envelope, cache.reader(read_atm))
         for action in reply.get("atm-action", []):
             ident, agent = (
                 action["request"]["task_id"],

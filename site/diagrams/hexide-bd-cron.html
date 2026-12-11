@@ -7,7 +7,7 @@
 flowchart TD
   start["cron (one tick)"]
   start --> cache
-  cache["one bd-cache list() succeeds?"]
+  cache["live bd list / bd ready succeed? (Rand 18:44)"]
   phase["bead belongs to this phase?"]
   parent["closable parent (profile close_types, no assignee) with no open child and no open blocker?"]
   ready["ready: open, blockers closed, no open ATM task?"]
