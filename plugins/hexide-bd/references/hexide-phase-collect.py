@@ -40,6 +40,12 @@ def ts(s):
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
 
 
+def short(text, n):  # cut at a word boundary, never mid-word
+    if len(text) <= n:
+        return text
+    return text[: n + 1].rsplit(" ", 1)[0] if " " in text[: n + 1] else text[:n]
+
+
 def hours(a, b):
     return round((b - a).total_seconds() / 3600, 1) if a and b else 0.0
 
@@ -273,7 +279,7 @@ for r in crate_rows:
                 "crate": r["crate"],
                 "delta": r["delta"],
                 "top_growth": ", ".join(f"{k} (+{v})" for k, v in grow[:3]),
-                "top_title": (beads.get(grow[0][0]) or {}).get("title", "")[:90]
+                "top_title": short((beads.get(grow[0][0]) or {}).get("title", ""), 90)
                 if grow
                 else "",
             }
@@ -414,7 +420,11 @@ out = {
     "repeats": repeats[:40],
     "verify": dict(verify),
     "caused": [
-        {"bead": k, "findings": v, "title": (beads.get(k) or {}).get("title", "")[:80]}
+        {
+            "bead": k,
+            "findings": v,
+            "title": short((beads.get(k) or {}).get("title", ""), 80),
+        }
         for k, v in caused.most_common(10)
     ],
     "gantt": gantt,
