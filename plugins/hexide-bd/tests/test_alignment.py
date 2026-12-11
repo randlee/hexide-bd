@@ -151,3 +151,9 @@ def test_registry_lists_every_agent_with_its_version():
         version = re.search(r"^version: (\S+)$", path.read_text(), re.M).group(1)
         assert listed.get(f"agents/{path.name}") == version, path.name
     assert len(listed) == len(list(ROOT.glob("agents/*.md")))
+
+
+def test_profile_version_matches_package_version():
+    package = tomllib.loads((ROOT.parents[1] / "pyproject.toml").read_text())["project"]
+    profile = tomllib.loads((ROOT / "profile.toml").read_text())
+    assert profile["version"] == package["version"]
