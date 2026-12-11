@@ -37,7 +37,7 @@ def stderr(message):
 
 
 def read(*args, cwd=None, runner=subprocess.run):
-    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=1)
+    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=2.5)
     if result.returncode:
         if (
             args[:2] == ("bd", "show")
