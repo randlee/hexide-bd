@@ -214,6 +214,12 @@ def test_hook_line_budget_and_import_surface(name):
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.ImportFrom):
             module = node.module or ""
+            names = [alias.name for alias in node.names]
+            if name == "simple_cron.py" and (module, names) == (  # Rand 09:31/09:35
+                "atm_bd",
+                ["cron_collect"],
+            ):
+                continue
             assert module != "atm_bd" and not module.startswith("atm_bd.")
         if isinstance(node, ast.Import):
             assert all(
