@@ -32,8 +32,8 @@ flowchart TD
   assignee["bead assignee equals the authenticated caller?"]
   accept["pass-through"]
   not_applicable["not-applicable"]
-  warn_owner["handled: TASK_NOT_ASSIGNEE<br/>send + task.start"]
-  warn_read["handled: CACHE_UNAVAILABLE<br/>send + task.start"]
+  warn_owner["pass-through: TASK_NOT_ASSIGNEE"]
+  warn_read["pass-through: CACHE_UNAVAILABLE"]
   warn_request["pass-through: REQUEST_INVALID"]
   request -->|"no"| warn_request
   request -->|"yes"| bead
