@@ -71,12 +71,12 @@ def run(envelope, cache_factory=Cache.for_phase, read=command):
             ):
                 continue
             caller = envelope["caller"]["identity"]
-            request = dict(home_dir=str(Path.home()), current_dir=str(Path.cwd()))
+            request: dict = dict(home_dir=str(Path.home()), current_dir=str(Path.cwd()))
             request.update(caller_identity=caller, caller_team=envelope["team"])
             request.update(to=dict(agent=agent, team=team), task_id=bead.id)
             request.update(requires_ack=False, dry_run=False, nudge_mode="deferred")
             path, values = ROOT / bead.template, {**bead.metadata, "task_id": bead.id}
-            source = dict(canonical_template_path=str(path), input_defaults={})
+            source: dict = dict(canonical_template_path=str(path), input_defaults={})
             source.update(canonical_template_root=str(ROOT), var_file_values={})
             source.update(raw_file_bytes=list(path.read_bytes()), environment_values={})
             source["explicit_values"] = {**values, "assigned_by": AUDIT}
