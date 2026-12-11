@@ -155,3 +155,11 @@ def test_profile_version_matches_package_version():
     package = tomllib.loads((ROOT.parents[1] / "pyproject.toml").read_text())["project"]
     profile = tomllib.loads((ROOT / "profile.toml").read_text())
     assert profile["version"] == package["version"]
+
+
+@pytest.mark.parametrize(
+    "script", sorted((ROOT / "skills/hexide-bd-lite/scripts").glob("*.py")), ids=str
+)
+def test_hook_script_declares_one_timeout(script):
+    text = script.read_text()
+    assert len(re.findall(r"^TIMEOUT_MS = \d+$", text, re.M)) == 1, script.name
