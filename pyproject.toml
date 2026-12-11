@@ -7,7 +7,7 @@ name = "hexide-bd-lite"
 version = "0.1.9"
 description = "Hexide BD skills and agents"
 requires-python = ">=3.11"
-dependencies = ["atm-bd @ git+https://github.com/randlee/atm-bd@5573b28f83d9d7b2914351e462ccb7e490d50578#subdirectory=crates/atm-bd-types", "PyYAML>=6"]
+dependencies = ["atm-bd>=0.25.2", "PyYAML>=6"]
 license = {text = "MIT"}
 
 [project.entry-points."atm_bd.plugins"]
