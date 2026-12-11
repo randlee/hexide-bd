@@ -1,9 +1,10 @@
-"""Drive each cron diagram edge with a controlled cache and ATM roster."""
+"""Drive each cron diagram edge with a controlled bd and ATM roster."""
 
 import importlib.util
 import json
 import subprocess
 import sys
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pytest
@@ -15,10 +16,36 @@ sys.path.insert(0, str(ROOT))
 spec = importlib.util.spec_from_file_location("simple_cron", ROOT / "simple_cron.py")
 cron = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cron)
-from hexide_cron_cache import CachedBead
 
 DIAGRAM = yaml.safe_load((ROOT / "diagrams/cron.yaml").read_text())
 EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
+
+
+@dataclass(frozen=True)
+class Row:
+    id: str
+    status: Status
+    priority: int
+    stage: Stage
+    assignee: str | None
+    parent_id: str | None
+    open_blockers: tuple[str, ...]
+    template: str | None = None
+    issue_type: str | None = None
+    metadata: dict = field(default_factory=dict)
+
+    def bd(self):
+        deps = [{"depends_on_id": b, "type": "blocks"} for b in self.open_blockers]
+        return {
+            "id": self.id,
+            "status": self.status.as_str(),
+            "priority": self.priority,
+            "assignee": self.assignee,
+            "parent": self.parent_id,
+            "issue_type": self.issue_type,
+            "dependencies": deps,
+            "metadata": {**self.metadata, "template": self.template},
+        }
 
 
 def row(
@@ -30,36 +57,40 @@ def row(
     template="references/dev-assignment.xml.j2",
     issue_type="task",
 ):
-    return CachedBead(
-        id,
-        id,
-        status,
-        1,
-        Stage.DEV,
-        assignee,
-        None,
-        parent,
-        None,
-        blockers,
-        template,
-        issue_type,
+    return Row(
+        id, status, 1, Stage.DEV, assignee, parent, blockers, template, issue_type
     )
 
 
+SCOPE = ("-l", "phase-p", "--exclude-label", "anchor", "-n", "0", "--json")
+
+
 class FakeCache:
+    """Controlled bd: list --all, ready (open, blockers closed) and close."""
+
     def __init__(self, rows, fail=False):
-        self.rows, self.fail, self.closes = rows, fail, []
+        self.rows, self.fail, self.closes, self.calls = rows, fail, [], []
 
-    def list(self):
-        if self.fail:
-            raise RuntimeError("controlled read failure")
-        return self.rows
+    def reader(self, atm):
+        def read(*args):
+            if args[0] != "bd":
+                return atm(*args)
+            self.calls.append(args)
+            if self.fail:
+                raise RuntimeError("controlled read failure")
+            closed = {b.id for b in self.rows if b.status == Status.CLOSED}
+            if args[1] == "close":
+                self.closes.append(args[2])
+                return {"id": args[2]}
+            if args[1] == "list":
+                return [b.bd() for b in self.rows]
+            return [
+                b.bd()
+                for b in self.rows
+                if b.status == Status.OPEN and set(b.open_blockers) <= closed
+            ]
 
-    def close(self, bead):
-        self.closes.append(bead.id)
-
-    def close_handle(self):
-        pass
+        return read
 
 
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
@@ -108,8 +139,7 @@ def test_diagram_edges_match_cron(edge):
 
     reply = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
-        lambda _: cache,
-        read,
+        cache.reader(read),
     )
     assignments = [a["request"]["task_id"] for a in reply.get("atm-action", [])]
     if edge["id"] in ("cache.fails", "phase.other"):
@@ -122,6 +152,9 @@ def test_diagram_edges_match_cron(edge):
         assert "work" not in assignments
     else:
         assert "work" in assignments
+    if edge["id"] != "cache.fails":
+        assert cache.calls[0] == ("bd", "list", "--all", *SCOPE)
+        assert cache.calls[-1] == ("bd", "ready", *SCOPE)
 
 
 @pytest.mark.parametrize("maximum", [1, 3])
@@ -137,15 +170,12 @@ def test_cap_uses_roster_maximum(maximum):
 
     reply = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
-        lambda _: cache,
-        read,
+        cache.reader(read),
     )
     assert len(reply["atm-action"]) == 2 * maximum
 
 
 def test_scratch_phase_completes_in_controlled_ticks():
-    from dataclasses import replace
-
     rows = [
         row("sprint", Status.IN_PROGRESS, assignee=None, issue_type="epic"),
         *[row(f"work-{i}", parent="sprint") for i in range(3)],
@@ -162,7 +192,7 @@ def test_scratch_phase_completes_in_controlled_ticks():
 
     envelope = {"phase": "p", "team": "t", "caller": {"identity": "lead"}}
     for _ in range(4):
-        reply = cron.run(envelope, lambda _: cache, read)
+        reply = cron.run(envelope, cache.reader(read))
         ids = [a["request"]["task_id"] for a in reply.get("atm-action", [])]
         completed.extend(ids)
         cache.rows = [
@@ -184,16 +214,13 @@ def test_qa_roster_max_three_allows_six_assignments():
 
     reply = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
-        lambda _: cache,
-        read,
+        cache.reader(read),
     )
     assert len(reply["atm-action"]) == 6
     assert all(a["request"]["to"]["agent"] == "qa" for a in reply["atm-action"])
 
 
 def test_cron_assigns_through_pour_template(tmp_path):
-    from hexide_cron_cache import Cache
-
     metadata = {
         "template": "references/dev-assignment.xml.j2",
         "worktree_path": "/wave",
@@ -205,14 +232,7 @@ def test_cron_assigns_through_pour_template(tmp_path):
         "retry_limit": "1",
     }
 
-    class Native:
-        def list(self, phase):
-            assert phase == "p"
-            bead = {"id": "work", "status": "open", "priority": 1, "assignee": "dev"}
-            bead.update(labels=["stage:dev"], metadata=metadata)
-            return {"rows": [{"bead": bead, "blocked": []}]}
-
-    fake = FakeCache(Cache("p", Native()).list())
+    fake = FakeCache([replace(row("work"), metadata=metadata)])
 
     def read(*args):
         return (
@@ -221,8 +241,7 @@ def test_cron_assigns_through_pour_template(tmp_path):
 
     result = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
-        lambda _: fake,
-        read,
+        fake.reader(read),
     )
     source = result["atm-action"][0]["request"]["message_source"]["Template"]
     template = Path(source["canonical_template_path"])
@@ -239,32 +258,7 @@ def test_cron_assigns_through_pour_template(tmp_path):
 
 
 def test_cron_never_sends_description_as_prompt():
-    from hexide_cron_cache import Cache
-
-    class Native:
-        def list(self, phase):
-            assert phase == "p"
-            return {
-                "rows": [
-                    {
-                        "bead": {
-                            "id": "work",
-                            "status": "open",
-                            "priority": 1,
-                            "assignee": "dev",
-                            "description": "Implement the requested change",
-                            "labels": ["stage:dev"],
-                            "metadata": {},
-                        },
-                        "blocked": [],
-                    }
-                ]
-            }
-
-    cached = Cache("p", Native()).list()
-    assert cached[0].template is None
-    assert cached[0].description == "Implement the requested change"
-    fake = FakeCache(cached)
+    fake = FakeCache([row("work", template=None)])
 
     def read(*args):
         return (
@@ -273,8 +267,7 @@ def test_cron_never_sends_description_as_prompt():
 
     result = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
-        lambda _: fake,
-        read,
+        fake.reader(read),
     )
     assert result == {"result": "pass-through"}
 
