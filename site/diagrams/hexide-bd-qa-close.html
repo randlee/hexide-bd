@@ -42,8 +42,8 @@ flowchart TD
   closed -->|"in_progress, caller is assignee"| refused_not_closed
   closed -->|"hooked, caller is assignee"| refused_not_closed
   closed -->|"closed, or caller is not assignee"| inbox
-  findings -->|"findings not poured as children of this wave&#x27;s QA bead"| refused_findings
-  findings -->|"findings poured as children of this wave&#x27;s QA bead"| closed
+  findings -->|"a listed id is not a stage:finding bead"| refused_findings
+  findings -->|"every listed id is a stage:finding bead"| closed
   findings -->|"no findings"| closed
   findings -->|"findings audit: a listed finding is closed"| refused_findings
   findings -->|"findings audit: every listed finding is open"| closed
