@@ -90,7 +90,16 @@ class FakeCache:
                 if b.status == Status.OPEN and set(b.open_blockers) <= closed
             ]
 
+        def command(args, repo, timeout=None):  # atm-bd cron_collect calls
+            return json.dumps(read(*args))
+
+        cron.cron_collect._command = command
         return read
+
+
+@pytest.fixture(autouse=True)
+def restore_command(monkeypatch):
+    monkeypatch.setattr(cron.cron_collect, "_command", cron.cron_collect._command)
 
 
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
@@ -160,7 +169,7 @@ def test_diagram_edges_match_cron(edge, capsys):
     else:
         assert "work" in assignments
     if edge["id"] != "cache.fails":
-        assert cache.calls[0] == ("bd", "list", "--all", *SCOPE)
+        assert cache.calls[0] == ("bd", "list", *SCOPE[:4], "--all", *SCOPE[4:])
         assert cache.calls[-1] == ("bd", "ready", *SCOPE)
 
 
@@ -252,7 +261,7 @@ def test_cron_assigns_through_pour_template(tmp_path):
     )
     source = result["atm-action"][0]["request"]["message_source"]["Template"]
     template = Path(source["canonical_template_path"])
-    assert template == ROOT / "assets" / metadata["template"]
+    assert template == ROOT / metadata["template"]  # real file behind assets/
     assert bytes(source["raw_file_bytes"]) == template.read_bytes()
     values = source["explicit_values"]
     assert values["assigned_by"] == "hexide-bd-lite.cron"
@@ -327,8 +336,8 @@ def test_non_roster_assignee_and_templateless_bead_are_skipped(capsys):
     )
     assert [a["request"]["task_id"] for a in reply["atm-action"]] == ["work"]
     assert capsys.readouterr().err.splitlines() == [
-        "cron skip bare: no template",
-        "cron skip human: not on the ATM roster",
+        "cron skipped bare: no template",
+        "cron skipped human: randlee is not on the ATM roster",
     ]
 
 
@@ -343,9 +352,11 @@ def test_failed_bd_call_names_step_command_and_reason(monkeypatch, capsys):
     with pytest.raises(SystemExit) as failed:
         cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
     assert failed.value.code == 1
-    command = "bd list --all -l phase-p --exclude-label anchor -n 0 --json"
+    command = "bd list -l phase-p --exclude-label anchor --all -n 0 --json"
     assert capsys.readouterr().err == (
-        f"CRON_FAILED step=close: RuntimeError('{command}: database locked')\n"
+        f"CRON_FAILED step=close: CronFailure('bd command failed: {command}: "
+        f"bd list -l: database locked. Run `{command}` in the repo; "
+        "check bd is on PATH and the phase beads db opens.')\n"
     )
 
 
@@ -354,12 +365,12 @@ def test_cron_calls_share_one_tick_deadline(monkeypatch):
 
     def fake_run(args, **kwargs):
         timeouts.append(kwargs["timeout"])
-        clock[0] += 10  # each call takes 10 s of controlled time
+        clock[0] += 9  # each call takes 9 s of controlled time
         out = {"members": []} if args[1] == "members" else []
         return subprocess.CompletedProcess(args, 0, json.dumps(out), "")
 
     monkeypatch.setattr(cron.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(cron.subprocess, "run", fake_run)
     reply = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
-    assert timeouts == [28, 18, 8, 0]
+    assert timeouts == [28, 19, 10, 1]
     assert reply == {"result": "pass-through"}
