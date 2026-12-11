@@ -41,7 +41,9 @@ def ts(s):
 
 
 def short(text, n):  # cut at a word boundary, never mid-word
-    return text if len(text) <= n else text[: n + 1].rsplit(" ", 1)[0]
+    if len(text) <= n:
+        return text
+    return text[: n + 1].rsplit(" ", 1)[0] if " " in text[: n + 1] else text[:n]
 
 
 def hours(a, b):
