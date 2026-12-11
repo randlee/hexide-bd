@@ -1,5 +1,7 @@
 # hexide-bd
 
+hexide-bd website: https://randlee.github.io/hexide-bd/
+
 Orchestration skills for AI agent teams that follow the [Hexide](https://github.com/randlee/hexide) architecture patterns: hexagonal architecture (ports and adapters) with onion-style layering, flat layers, data over code, errors as values, and one source of truth.
 
 hexide-bd coordinates work through two tools:
@@ -9,36 +11,30 @@ hexide-bd coordinates work through two tools:
 
 The plan is captured as beads, and agents are dispatched from the ready set. Every orchestration decision is read from beads and ATM, never from separate state files.
 
+## Installation
+
+Install the wheel and then its assets into the repository:
+
+```sh
+python -m pip install hexide-bd-lite
+atm-bd install hexide-bd-lite
+```
+
 ## Compatibility with atm-bd
 
-hexide-bd runs as a profile of [atm-bd](https://github.com/randlee/atm-bd). A phase selects it with the `profile` line of its phase file, and the standard atm-bd tools work on it unchanged:
+[atm-bd](https://github.com/randlee/atm-bd) installs the assets and registers Hexide’s own hook and cron. The phase file `.atm-bd/phase-<x>.toml` selects `hexide_bd:PhaseProfile`, the team and module entry points.
 
 | Command | Purpose |
 |---|---|
-| `atm-bd queues` | Shows the phase's beads, tasks and agent queues |
-| `atm-bd cron` | Runs one orchestration tick: reads the current state, lets the profile decide, executes the resulting commands (`--dry-run` prints them) |
-| `atm-bd console` | A live dashboard that combines `queues` and `cron` on an interval |
+| `atm-bd start --phase <x>` | Register the phase hooks and dispatch schedule |
+| `atm-bd stop --phase <x>` | Disable the phase hooks and schedules |
 
-A hexide-bd phase file, `.atm-bd/phase-<x>.toml`, keeps the standard atm-bd fields (`root`, `integration_branch`, `lead`). In place of the default orchestration's `plan` file and `[templates]` table, it has a `profile` line and a `profile_path` line that select the Hexide profile. The plan is read from beads, and the templates ship with the profile.
-
-```toml
-profile = "hexide-swarm"            # or "hexide-lite"
-profile_path = ".claude/skills/hexide-swarm/profile.toml"
-lead = "<lead identity>"
-root = "<prefix>-phase-<x>"
-integration_branch = "integrate/phase-<x>"
-repo = "<owner>/<repo>"
-```
+Phase layout: `plugins/hexide-bd/references/atm-bd-profile.md`.
 
 ## Skills
 
-| Skill | Use it for |
-|---|---|
-| `hexide-planning` | Producing a phase plan as beads: one feature per module, explicit dependency edges, and mechanical plan checks. One plan serves both orchestration skills |
-| `hexide-lite` | Small tasks and phases, or when hands-on control is preferred. It runs on the existing team and spawns no agents. Its cron assigns each ready bead to the teammate it belongs to |
-| `hexide-swarm` | Large phases built in waves. One dev agent per module, launched and shut down on demand, a per-wave architect, a Hexide review every wave, and QA scheduled with the wave |
-
-`hexide-lite` and `hexide-swarm` can be installed side by side. Each phase picks one through its phase file. The swarm cron does everything the lite cron does, plus the swarm checks.
+- `hexide-bd-planning [--lite|--swarm]` writes a bead-based phase plan; without a flag it reads the phase mode from the phase file.
+- `hexide-bd --lite|--swarm` runs the common wave orchestration. Lite uses the current team; swarm uses a dedicated dev per crate and a per-wave architect.
 
 ## Repository layout
 
@@ -51,7 +47,7 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 ## Status
 
-0.1.0, early. The skills and agents are written. The `hexide-swarm` atm-bd profile (cron script and close hook) and `hexide-lite` are specified but not yet implemented. See `plugins/hexide-bd/skills/hexide-swarm/references/scripts-needed.md`.
+0.1.0, early. Skills, agents, the own close hook and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete. See `plugins/hexide-bd/references/scripts-needed.md`.
 
 ## License
 

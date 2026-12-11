@@ -1,0 +1,165 @@
+"""Compile every prompt, skill and agent against the templates and hooks.
+
+Each fenced `atm task assign|open|close` command must name a .j2 template that
+`sc-compose validate --check-render --strict` accepts with the command's --vars. A
+close whose template a hook reads must pass that hook's check. Free-text
+messages (`--stdin`, an unfenced command with arguments) fail.
+"""
+
+import json
+import tomllib
+import zipfile
+import re
+import shlex
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+import yaml
+
+from test_hexide_close_dispatch import close
+
+ROOT = Path(__file__).parents[1]
+SOURCES = sorted(
+    path
+    for pattern in (
+        "agents/*.md",
+        "roles/*.md",
+        "references/*",
+        "skills/**/*.md",
+    )
+    for path in ROOT.glob(pattern)
+    if path.is_file() and path.suffix in (".md", ".j2", ".txt")
+)
+FENCE = re.compile(r"```[a-z]*\n(.*?)```", re.S)
+COMMAND = re.compile(r"atm task (assign|open|close)\b[^\n`]*")
+INLINE = re.compile(r"`atm task (?:assign|open|close) [^`]*(?:\{\{|<)[^`]*`")
+JINJA = re.compile(r"\{\{.*?\}\}")
+
+
+def commands():
+    for path in SOURCES:
+        for block in FENCE.findall(path.read_text()):
+            for match in COMMAND.finditer(block):
+                yield pytest.param(
+                    path, match.group(0), id=f"{path.name}:{match.group(1)}"
+                )
+
+
+def compose(template, values, tmp_path):
+    var_file = tmp_path / "vars.json"
+    var_file.write_text(json.dumps(values))
+    cmd = [
+        "sc-compose",
+        "validate",
+        "--file",
+        str(template),
+        "--var-file",
+        str(var_file),
+    ]
+    out = subprocess.run(
+        cmd + ["--check-render", "--strict", "--json"], capture_output=True, text=True
+    )
+    return json.loads(out.stdout)
+
+
+def parse(command):
+    args = shlex.split(JINJA.sub("x", command))
+    template = ROOT / args[args.index("--template") + 1].removeprefix(".claude/")
+    return template, json.loads(args[args.index("--vars") + 1])
+
+
+def envelope(values):
+    return {"request": {"message_source": {"Template": {"explicit_values": values}}}}
+
+
+def runner(cmd, **_):
+    if tuple(cmd[:2]) == ("bd", "show"):
+        bead = {
+            "labels": ["stage:finding"],
+            "dependencies": [{"type": "parent-child", "depends_on_id": "T"}],
+        }
+        return SimpleNamespace(returncode=0, stdout=json.dumps([bead]), stderr="")
+    return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+
+def dev(values):
+    return close.dev.verify_dev_evidence(
+        SimpleNamespace(task_id="T"), envelope(values), ROOT, runner
+    )
+
+
+HOOK_READS = {
+    "dev-fixed.md.j2": dev,
+    "dev-not-reproducible.md.j2": dev,
+    "qa-close.md.j2": lambda v: close.qa.verify_qa_findings(
+        SimpleNamespace(task_id="T"), envelope(v), ROOT, runner
+    ),
+}
+
+
+def test_every_source_is_scanned():
+    assert any(p.name == "dev-assignment.xml.j2" for p in SOURCES)
+    assert len(list(commands())) >= 8
+
+
+@pytest.mark.parametrize("path,command", commands())
+def test_fenced_command_compiles(path, command, tmp_path):
+    template, values = parse(command)
+    result = compose(template, values, tmp_path)
+    codes = [d["code"] for d in result["diagnostics"] if d["severity"] == "error"]
+    assert result["payload"].get("valid"), f"{path.name}: {template.name} {codes}"
+    check = HOOK_READS.get(template.name)
+    if check:
+        assert check(values) is None, f"{path.name}: hook refuses {values}"
+
+
+def test_each_hook_template_is_used():
+    used = {parse(p.values[1])[0].name for p in commands()}
+    assert set(HOOK_READS) <= used
+
+
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
+def test_no_free_text_message(path):
+    text = path.read_text()
+    assert "--stdin" not in text
+    outside = FENCE.sub("", text)
+    assert not INLINE.findall(outside), f"{path.name}: unfenced atm task command"
+
+
+def test_installed_roles_toml_names_existing_files(tmp_path):
+    subprocess.run(
+        ["uv", "build", "-q", "--wheel", "-o", tmp_path, ROOT.parents[1]], check=True
+    )
+    (wheel,) = tmp_path.glob("*.whl")
+    names = set(zipfile.ZipFile(wheel).namelist())
+    roles = tomllib.loads(
+        zipfile.Path(wheel, "hexide_bd/assets/roles.toml").read_text()
+    )
+    assert set(roles) == {"languages", "roles"} and roles["roles"]
+    for role, path in roles["roles"].items():
+        assert f"hexide_bd/assets/{path}" in names, (role, path)
+
+
+def test_registry_lists_every_agent_with_its_version():
+    agents = yaml.safe_load((ROOT / "agents/registry.yaml").read_text())["agents"]
+    listed = {entry["path"]: entry["version"] for entry in agents.values()}
+    for path in sorted(ROOT.glob("agents/*.md")):
+        version = re.search(r"^version: (\S+)$", path.read_text(), re.M).group(1)
+        assert listed.get(f"agents/{path.name}") == version, path.name
+    assert len(listed) == len(list(ROOT.glob("agents/*.md")))
+
+
+def test_profile_version_matches_package_version():
+    package = tomllib.loads((ROOT.parents[1] / "pyproject.toml").read_text())["project"]
+    profile = tomllib.loads((ROOT / "profile.toml").read_text())
+    assert profile["version"] == package["version"]
+
+
+@pytest.mark.parametrize(
+    "script", sorted((ROOT / "skills/hexide-bd-lite/scripts").glob("*.py")), ids=str
+)
+def test_hook_script_declares_one_timeout(script):
+    text = script.read_text()
+    assert len(re.findall(r"^TIMEOUT_MS = \d+$", text, re.M)) == 1, script.name

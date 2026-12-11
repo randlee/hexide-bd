@@ -1,0 +1,14 @@
+# DRAFT ONLY. Outside .github/workflows so it cannot run or require secrets.
+# Resolve all four decisions in README.md before activation.
+name: Diagram implementation check
+on: [pull_request]
+jobs:
+  implements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # PLACEHOLDER 1: approved acquisition/build of Raptor edbf80f and its
+      # Python environment, plus installed judge-jev 0.12.6 dependencies.
+      # PLACEHOLDER 2: approved TYPESAFE credential binding goes here.
+      # PLACEHOLDER 3: required blocking vs report-only job policy goes here.
+      - run: python3 scripts/diagram-check/check.py --raptor-root "$RAPTOR_ROOT"

@@ -1,0 +1,18 @@
+name: line-budget
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+jobs:
+  python-lines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: hexide-bd shipped Python under budget
+        env:
+          CEILING: 1237 # lower to the new count with each deletion PR; target 1000
+          TARGET: 1000
+        run: |
+          N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | wc -l)
+          echo "hexide-bd Python: $N lines, ceiling $CEILING, target $TARGET"
+          if [ "$N" -gt "$CEILING" ]; then echo "::error::hexide-bd Python: $N lines > ceiling $CEILING (target $TARGET)"; exit 1; fi

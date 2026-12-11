@@ -1,0 +1,11 @@
+# Whole-file pointer: the gate judges every line of the hook against its diagram.
+
+[[pointers]]
+record = "ADR-HXB-0005"
+path_glob = "plugins/hexide-bd/simple_cron.py"
+language = "python"
+query = "(module) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "62b2aae01682d48d5b13856ec936e686e0bfbf2fa99a95eae86da095facf697d"

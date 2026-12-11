@@ -119,6 +119,11 @@ Generated between the markers below; the collector replaces only what lies betwe
 
 | Wave | Head | Prod | Δ prod vs previous wave | Δ prod vs baseline | Test | Real bugs | Spec gaps | Simplif. | Churn | Churn reached dev | Lines claimed / removed |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | d56ecd78dba2f8e8a04f9fbda4800aa1d81066cf | 16203 | — | 0.0% | 8956 | — | — | — | — | — | — |
+| 0 | c61d05ff4741cd83067cf81d4459b47d59d48847 | 17321 | +6.9% | +6.9% | 10749 | 2 | 0 | 0 | 0 | 0 | 0 / 172 |
+| 1 | 8608d430f69c78434fe6de13932be9c806a53a42 | 17079 | -1.4% | +5.4% | 10748 | 4 | 1 | 0 | 0 | 0 | 0 / 244 |
+| 2 | 3d4a6a018b42dc2dcc5f1b5522ea0d471317c9b9 | 17444 | +2.1% | +7.7% | 10780 | 7 | 0 | 9 | 0 | 0 | 0 / 1418 |
+| 3 | 4a7c563346822ad8c9f52f4d0a128ad56a9ee933 | 17743 | +1.7% | +9.5% | 11742 | 32 | 3 | 13 | 1 | 0 | 0 / 242 |
 <!-- wave-table:end -->
 
 The table has one row per `waves/*.json`, the baseline first. It shows percentages against the previous wave and the baseline, and the lead's FINAL call reads it (plan §4: no real bugs in the last wave, churn reaching dev at 0, and under 2% net prod reduction).

@@ -16,7 +16,7 @@
 ### Related Documents
 
 - ADR-HXB-0001: the wave loop whose hexide-arch triage and QA steps apply this rule.
-- `plugins/hexide-bd/agents/hexide-architect.md` step 4: the triage guidance that carries this rule.
+- `plugins/hexide-bd/roles/hexide-bd-architect.md` step 4: the triage guidance that carries this rule.
 
 ### Context
 

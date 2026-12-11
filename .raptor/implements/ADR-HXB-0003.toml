@@ -1,0 +1,11 @@
+# Whole-file pointer: the gate judges every line of the hook against its diagram.
+
+[[pointers]]
+record = "ADR-HXB-0003"
+path_glob = "plugins/hexide-bd/task_start_hook_impl.py"
+language = "python"
+query = "(module) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "5e97c7a78c1aff3ff354a1ff245c13322098237b30a01af67137ac25c33e7af4"

@@ -1,29 +1,24 @@
-# Paths are relative to the plugin root.
+# Paths are relative to the plugin root. Registry validation is not yet run; see references/scripts-needed.md.
 agents:
-  hexide-architect:
+  hexide-bd-reviewer:
+    version: 0.4.1
+    path: agents/hexide-bd-reviewer.md
+  hexide-bd-reviewer-aggressive:
+    version: 0.2.0
+    path: agents/hexide-bd-reviewer-aggressive.md
+  hexide-bd-planner:
     version: 0.1.0
-    path: agents/hexide-architect.md
-  hexide-reviewer:
+    path: agents/hexide-bd-planner.md
+  hexide-bd-simplify:
     version: 0.1.0
-    path: agents/hexide-reviewer.md
-  hexide-planner:
-    version: 0.1.0
-    path: agents/hexide-planner.md
-  hexide-dev:
-    version: 0.1.0
-    path: agents/hexide-dev.md
-  hexide-simplify:
-    version: 0.1.0
-    path: agents/hexide-simplify.md
+    path: agents/hexide-bd-simplify.md
 
 skills:
-  hexide-planning:
+  hexide-bd:
     depends_on:
-      hexide-planner: "0.x"
-      hexide-reviewer: "0.x"
-  hexide-swarm:
+      hexide-bd-reviewer: "0.x"
+      hexide-bd-simplify: "0.x"
+  hexide-bd-planning:
     depends_on:
-      hexide-architect: "0.x"
-      hexide-dev: "0.x"
-      hexide-reviewer: "0.x"
-      hexide-simplify: "0.x"
+      hexide-bd-planner: "0.x"
+      hexide-bd-reviewer: "0.x"

@@ -1,0 +1,45 @@
+adr: ADR-HXB-0003
+hook: task.start, hexide-bd hook
+records: []
+inputs:
+  request: {values: [valid, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
+  bead: {values: [present, missing, read-fails], read: "bd show <task> --json"}
+  route: {values: [phase, other-phase, no-phase-file, no-stage], read: "stage label + metadata.phase + registered cwd phase file"}
+  assignee: {values: [caller, other, none], read: "bd show assignee compared with authenticated caller"}
+baseline: {request: valid, bead: present, route: phase, assignee: caller}
+start: request
+decisions:
+  - id: request
+    ask: "typed task start request?"
+    edges:
+      - {id: request.invalid, when: "no", given: {request: malformed}, to: warn-request}
+      - {id: request.ok, when: "yes", baseline: true, to: bead}
+  - id: bead
+    ask: "bead exists and can be read?"
+    edges:
+      - {id: bead.missing, when: "not found", given: {bead: missing}, to: not-applicable}
+      - {id: bead.failed, when: "read fails", given: {bead: read-fails}, to: warn-read}
+      - {id: bead.present, when: "yes", baseline: true, to: phase}
+  - id: phase
+    ask: "bead belongs to this phase?"
+    edges:
+      - {id: route.other, when: "other phase", given: {route: other-phase}, to: not-applicable}
+      - {id: phase.owned, when: "this phase", baseline: true, to: route}
+  - id: route
+    ask: "belongs to this phase and has a stage?"
+    edges:
+      - {id: route.missing-file, when: "no phase file", given: {route: no-phase-file}, to: not-applicable}
+      - {id: route.no-stage, when: "no stage", given: {route: no-stage}, to: not-applicable}
+      - {id: route.owned, when: "yes", baseline: true, to: assignee}
+  - id: assignee
+    ask: "bead assignee equals the authenticated caller?"
+    edges:
+      - {id: assignee.other, when: "different", given: {assignee: other}, to: warn-owner}
+      - {id: assignee.none, when: "unassigned", given: {assignee: none}, to: warn-owner}
+      - {id: assignee.caller, when: "yes", baseline: true, to: accept}
+outcomes:
+  warn-request: {result: pass-through, error: REQUEST_INVALID, note: "warning on stderr only"}
+  not-applicable: {result: not-applicable}
+  warn-read: {result: pass-through, error: CACHE_UNAVAILABLE, note: "warning on stderr only"}
+  warn-owner: {result: pass-through, error: TASK_NOT_ASSIGNEE, remedy: "Start only your own task.", note: "warning on stderr only"}
+  accept: {result: pass-through}

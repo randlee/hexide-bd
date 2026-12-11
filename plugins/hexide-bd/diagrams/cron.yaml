@@ -1,0 +1,61 @@
+adr: ADR-HXB-0005
+# cron, hexide-bd-lite. DRAFT for Rand's sign-off. Rand 5 Dec, verbatim (the source; rules quote it):
+#   "Yes: Your cron page" (cron-design.html, shared base)
+#   "Change cap: 2x max open (review with an-lead). (dev max open=1, qa/sanity 3). 2x is 2 & 6"
+#   "The number 2 and 6 come from atm roster"
+#   "Empty parents must not be blocked to close." / "Do not close if it has blockers"
+#   "When cron assigns task? Yes, use template." (Rand 7 Dec; assigned_by audit var, empty for agent/manual)
+#   "Why would read fail? Any chance this will spam lead every 30 seconds" -> cron sends no report.
+#   "bd_cache_rs is not usable." (Rand 10 Dec 18:44) -> beads read live: bd list, bd ready, bd close.
+hook: cron (one tick)
+records: [ADR-HXB-0001]
+
+inputs:
+  cache: {values: [ok, read-fails], read: "live bd: bd list --all and bd ready, -l phase-<phase> --exclude-label anchor (Rand 18:44)"}
+  phase: {values: [ours, other], read: "bd queries scoped to the phase label"}
+  parent: {values: [no-child, empty, open-child, blocked, not-closable], read: "children and blockers in the cache, counting closes this tick; closable = bd type in the installed profile close_types and no assignee"}
+  ready: {values: [ready, not-ready], read: "open, every blocker closed, no open ATM task"}
+  load: {values: [under, at-cap], read: "assignee's ASSIGNED + ACTIVE ATM tasks vs 2x its max open: atm members --json, members[].extra.max_tasks (unset = 1)"}
+
+baseline: {cache: ok, phase: ours, parent: no-child, ready: ready, load: under}
+
+start: cache
+
+decisions:
+  - id: cache
+    ask: "live bd list / bd ready succeed? (Rand 18:44)"
+    page: {title: "Read bd live", sub: "Fails: end the tick, no report"}
+    edges:
+      - {id: cache.fails, when: "fails", given: {cache: read-fails}, to: done}
+      - {id: cache.ok, when: "ok", baseline: true, to: phase}
+  - id: phase
+    ask: "bead belongs to this phase?"
+    edges:
+      - {id: phase.other, when: "other phase", given: {phase: other}, to: done}
+      - {id: phase.owned, when: "this phase", baseline: true, to: parent}
+  - id: parent
+    ask: "closable parent (profile close_types, no assignee) with no open child and no open blocker?"
+    page: {title: "Close pass", sub: "no open child, no open blocker"}
+    edges:
+      - {id: parent.empty, when: "yes", given: {parent: empty}, to: close, rule: [1, "an empty parent (no open child)", "close it only if its bd type is in the installed profile close_types and it has no assignee. \"Empty parents must not be blocked to close.\" \"Do not close if it has blockers\" \"cron auto closes only bd types from list (defined in installed profile, not repo editable) which have NO assignee.\""]}
+      - {id: parent.not-closable, when: "type not in close_types, or assigned", given: {parent: not-closable}, to: ready}
+      - {id: parent.blocked, when: "open blocker", given: {parent: blocked}, to: ready}
+      - {id: parent.busy, when: "open child", given: {parent: open-child}, to: ready}
+      - {id: parent.none, when: "not a parent", baseline: true, to: ready}
+  - id: ready
+    ask: "ready: open, blockers closed, no open ATM task?"
+    page: {title: "Assign pass", sub: "ready beads, by priority"}
+    edges:
+      - {id: ready.no, when: "no", given: {ready: not-ready}, to: done}
+      - {id: ready.yes, when: "yes", baseline: true, to: load}
+  - id: load
+    ask: "assignee under 2x max open (read from atm)?"
+    page: {title: "Under 2x max open?", sub: "max open read from atm"}
+    edges:
+      - {id: load.cap, when: "at cap", given: {load: at-cap}, to: done}
+      - {id: load.under, when: "under", baseline: true, to: assign, rule: [2, "an assignable bead (cron page: open, blockers closed, no open ATM task)", "assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1), with its poured template (metadata template) and vars assigned_by = hexide-bd-lite.cron. \"When cron assigns task? Yes, use template.\""]}
+
+outcomes:
+  close: {result: action, page: "Close parent", actions: [bd.close]}
+  assign: {result: action, page: "Assign", actions: [task.assign]}
+  done: {result: none}

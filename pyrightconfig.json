@@ -1,0 +1,6 @@
+{
+  "include": ["plugins/hexide-bd"],
+  "exclude": ["**/tests", "**/references", "**/__pycache__", "plugins/hexide-bd/__init__.py"],
+  "stubPath": "typings",
+  "pythonVersion": "3.12"
+}

@@ -12,12 +12,13 @@
 # Provision the roster once (add-member creates the team if it does not exist).
 # The alias is mandatory: herdr agent names must be unique database-wide, so
 # each member's alias equals its name here. Verified free at provisioning:
-# hex-lead, hexad, senary, hex-quality (unique-name = alias ?? name).
+# hex-lead, hexad, senary, hex-quality, hex-publisher (unique-name = alias ?? name).
 #
 #   atm teams add-member hexide-bd hex-lead    --agent-type lead --model opus        --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hex-lead
 #   atm teams add-member hexide-bd hexad       --agent-type dev  --model gpt-6.1-terra --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hexad
 #   atm teams add-member hexide-bd senary      --agent-type dev  --model gpt-6.1-sol  --home-dir "$HOME/github/hexide-bd" --backend herdr --alias senary
 #   atm teams add-member hexide-bd hex-quality --agent-type qa   --model sonnet      --home-dir "$HOME/github/hexide-bd" --backend herdr --alias hex-quality
+#   atm teams add-member hexide-bd hex-publisher --agent-type publisher --model sonnet --home-dir "$HOME/github/hexide" --backend herdr --alias hex-publisher
 #
 # IMPORTANT: add-member records harness=claude-code for EVERY member, including
 # the codex agents. After provisioning, correct them or the roster lies:
@@ -69,6 +70,13 @@ alias = "hex-quality"
 model = "sonnet"
 dir = "/Users/randlee/github/hexide-bd"
 env = { ATM_IDENTITY = "hex-quality", ATM_TEAM = "hexide-bd", CLAUDE_CODE_TASK_LIST_ID = "hexide-bd" }
+
+[[rmux.windows.panes]]
+name = "hex-publisher"
+alias = "hex-publisher"
+model = "sonnet"
+dir = "/Users/randlee/github/hexide"
+env = { ATM_IDENTITY = "hex-publisher", ATM_TEAM = "hexide-bd", BEADS_ACTOR = "hex-publisher", CLAUDE_CODE_TASK_LIST_ID = "hexide-bd" }
 
 [[rmux.windows]]
 name = "terminal"

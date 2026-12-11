@@ -1,0 +1,19 @@
+---
+required_variables: [hook, hook_file, start, decisions, outcomes]
+---
+# {{ hook }}: flow
+
+Rendered by sc-compose from `{{ hook_file }}` with `flow.md.j2`. Do not edit; edit the data file and re-render.
+
+```mermaid
+flowchart TD
+  start["{{ hook }}"]
+  start --> {{ start | replace("-", "_") }}
+{% for d in decisions %}  {{ d.id | replace("-", "_") }}["{{ d.ask | replace("<", "#lt;") | replace(">", "#gt;") }}"]
+{% endfor %}{% for id, o in outcomes | items %}  {{ id | replace("-", "_") }}["{{ o.result }}{% if o.error %}: {{ o.error }}{% endif %}{% if o.message %}: {{ o.message }}{% endif %}{% if o.actions %}<br/>{{ o.actions | join(' + ') | replace("<", "#lt;") | replace(">", "#gt;") }}{% endif %}"]
+{% endfor %}{% for d in decisions %}{% for e in d.edges %}  {{ d.id | replace("-", "_") }} -->|"{{ e.when | replace("<", "#lt;") | replace(">", "#gt;") }}"| {{ e.to | replace("-", "_") }}
+{% endfor %}{% endfor %}{% for id, o in outcomes | items %}{% if o.next %}  {{ id | replace("-", "_") }} -->|"{{ o.next_when }}"| {{ o.next | replace("-", "_") }}
+{% endif %}{% endfor %}{% for id, o in outcomes | items %}  style {{ id | replace("-", "_") }} {{ "fill:#fde2e1,stroke:#b42318" if o.result == "refused" else ("fill:#eaecf0,stroke:#475467" if o.result == "not-applicable" else "fill:#dcfae6,stroke:#067647") }}
+{% endfor %}
+```
+

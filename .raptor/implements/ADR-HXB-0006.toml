@@ -1,0 +1,21 @@
+# Whole-file pointers: the gate judges every line of the entry match and this hook against its diagram.
+
+[[pointers]]
+record = "ADR-HXB-0006"
+path_glob = "plugins/hexide-bd/task_close_hook_impl.py"
+language = "python"
+query = "(module) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "84e153570b3bde46e92c056434021e37d71fcf9c28a7e592bc3e9d8ec69e45a9"
+
+[[pointers]]
+record = "ADR-HXB-0006"
+path_glob = "plugins/hexide-bd/qa_task_close.py"
+language = "python"
+query = "(module) @impl"
+capture = "impl"
+expect = "exactly_one"
+kind = "implementation"
+verified_record_hash = "84e153570b3bde46e92c056434021e37d71fcf9c28a7e592bc3e9d8ec69e45a9"

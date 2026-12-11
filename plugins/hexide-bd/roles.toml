@@ -1,0 +1,8 @@
+languages = ["rust"]
+
+[roles]
+lead = "roles/lead.md"
+phase-lead = "roles/lead.md"
+dev = "roles/hexide-bd-dev.md"
+qa = "roles/quality-mgr.hexide-bd-lite.md"
+architect = "roles/hexide-bd-architect.md"
