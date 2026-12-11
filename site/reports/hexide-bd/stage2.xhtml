@@ -27,22 +27,22 @@
 <tr><td>formulas/hexide-wave.formula.toml.j2</td><td>default:step 1</td><td>from=formula:formulas/hexide-wave.formula.toml.j2; to=bead:dev</td></tr>
 <tr><td>formulas/hexide-wave.formula.toml.j2</td><td>default:step 2</td><td>from=formula:formulas/hexide-wave.formula.toml.j2; to=bead:fix</td></tr>
 <tr><td>references/architect-final-review-assignment.xml.j2</td><td>21</td><td>from=agent:architect; to=bead:finding</td></tr>
-<tr><td>references/architect-final-review-assignment.xml.j2</td><td>25</td><td>from=agent:architect; to=message:plugins/hexide-bd/references/report-close.md.j2</td></tr>
-<tr><td>references/architect-hotfix-finalize-assignment.xml.j2</td><td>32</td><td>from=agent:architect; to=message:plugins/hexide-bd/references/report-close.md.j2</td></tr>
-<tr><td>references/architect-hotfix-plan-assignment.xml.j2</td><td>27</td><td>from=agent:architect; to=message:plugins/hexide-bd/references/report-close.md.j2</td></tr>
+<tr><td>references/architect-final-review-assignment.xml.j2</td><td>25</td><td>from=agent:architect; to=message:.claude/references/report-close.md.j2</td></tr>
+<tr><td>references/architect-hotfix-finalize-assignment.xml.j2</td><td>32</td><td>from=agent:architect; to=message:.claude/references/report-close.md.j2</td></tr>
+<tr><td>references/architect-hotfix-plan-assignment.xml.j2</td><td>27</td><td>from=agent:architect; to=message:.claude/references/report-close.md.j2</td></tr>
 <tr><td>references/architect-triage-assignment.xml.j2</td><td>21</td><td>from=agent:architect; to=bead:finding</td></tr>
-<tr><td>references/architect-triage-assignment.xml.j2</td><td>26</td><td>from=agent:architect; to=message:plugins/hexide-bd/references/report-close.md.j2</td></tr>
-<tr><td>references/dev-assignment.xml.j2</td><td>38</td><td>from=agent:dev; to=message:plugins/hexide-bd/references/dev-fixed.md.j2</td></tr>
-<tr><td>references/dev-assignment.xml.j2</td><td>42</td><td>from=agent:dev; to=message:plugins/hexide-bd/references/dev-not-reproducible.md.j2</td></tr>
-<tr><td>references/findings-audit-assignment.xml.j2</td><td>22</td><td>from=agent:qa; to=message:plugins/hexide-bd/references/findings-audit-close.md.j2</td></tr>
-<tr><td>references/hexide-retrospective-assignment.xml.j2</td><td>23</td><td>from=agent:architect; to=message:plugins/hexide-bd/references/report-close.md.j2</td></tr>
-<tr><td>references/land-assignment.xml.j2</td><td>19</td><td>from=agent:lead; to=message:plugins/hexide-bd/references/report-close.md.j2</td></tr>
+<tr><td>references/architect-triage-assignment.xml.j2</td><td>26</td><td>from=agent:architect; to=message:.claude/references/report-close.md.j2</td></tr>
+<tr><td>references/dev-assignment.xml.j2</td><td>38</td><td>from=agent:dev; to=message:.claude/references/dev-fixed.md.j2</td></tr>
+<tr><td>references/dev-assignment.xml.j2</td><td>42</td><td>from=agent:dev; to=message:.claude/references/dev-not-reproducible.md.j2</td></tr>
+<tr><td>references/findings-audit-assignment.xml.j2</td><td>22</td><td>from=agent:qa; to=message:.claude/references/findings-audit-close.md.j2</td></tr>
+<tr><td>references/hexide-retrospective-assignment.xml.j2</td><td>23</td><td>from=agent:architect; to=message:.claude/references/report-close.md.j2</td></tr>
+<tr><td>references/land-assignment.xml.j2</td><td>19</td><td>from=agent:lead; to=message:.claude/references/report-close.md.j2</td></tr>
 <tr><td>references/qa-plan-review-assignment.xml.j2</td><td>25</td><td>from=agent:qa; to=bead:finding</td></tr>
-<tr><td>references/qa-plan-review-assignment.xml.j2</td><td>30</td><td>from=agent:qa; to=message:plugins/hexide-bd/references/qa-close.md.j2</td></tr>
+<tr><td>references/qa-plan-review-assignment.xml.j2</td><td>30</td><td>from=agent:qa; to=message:.claude/references/qa-close.md.j2</td></tr>
 <tr><td>references/quality-wave-review-assignment.xml.j2</td><td>26</td><td>from=agent:qa; to=bead:finding</td></tr>
-<tr><td>references/quality-wave-review-assignment.xml.j2</td><td>30</td><td>from=agent:qa; to=message:plugins/hexide-bd/references/qa-close.md.j2</td></tr>
-<tr><td>references/review-assignment.xml.j2</td><td>40</td><td>from=agent:lead; to=message:plugins/hexide-bd/references/report-close.md.j2</td></tr>
-<tr><td>references/review-assignment.xml.j2</td><td>44</td><td>from=agent:lead; to=message:plugins/hexide-bd/references/report-close.md.j2</td></tr>
+<tr><td>references/quality-wave-review-assignment.xml.j2</td><td>30</td><td>from=agent:qa; to=message:.claude/references/qa-close.md.j2</td></tr>
+<tr><td>references/review-assignment.xml.j2</td><td>40</td><td>from=agent:lead; to=message:.claude/references/report-close.md.j2</td></tr>
+<tr><td>references/review-assignment.xml.j2</td><td>44</td><td>from=agent:lead; to=message:.claude/references/report-close.md.j2</td></tr>
 </table></details>
 <details open="open"><summary><b>DISPATCH</b></summary>
 <table><tr><th>where</th><th>line</th><th>detail</th></tr>
@@ -80,10 +80,10 @@
 </table></details>
 <details><summary><b>POUR</b></summary>
 <table><tr><th>where</th><th>line</th><th>detail</th></tr>
-<tr><td>references/architect-final-review-assignment.xml.j2</td><td>21</td><td>from=agent:architect; to=formula:formulas/hexide-wave.formula.toml.j2</td></tr>
-<tr><td>references/architect-hotfix-finalize-assignment.xml.j2</td><td>27</td><td>from=agent:architect; to=formula:formulas/hexide-wave.formula.toml.j2</td></tr>
-<tr><td>references/architect-triage-assignment.xml.j2</td><td>21</td><td>from=agent:architect; to=formula:formulas/hexide-wave.formula.toml.j2</td></tr>
-<tr><td>roles/lead.md</td><td>10</td><td>from=agent:phase-lead; to=formula:formulas/hexide-hotfix.formula.toml.j2</td></tr>
+<tr><td>references/architect-final-review-assignment.xml.j2</td><td>21</td><td>from=agent:architect; to=formula:--request</td></tr>
+<tr><td>references/architect-hotfix-finalize-assignment.xml.j2</td><td>27</td><td>from=agent:architect; to=formula:--request</td></tr>
+<tr><td>references/architect-triage-assignment.xml.j2</td><td>21</td><td>from=agent:architect; to=formula:--request</td></tr>
+<tr><td>roles/lead.md</td><td>10</td><td>from=agent:phase-lead; to=formula:--request</td></tr>
 </table></details>
 <details><summary><b>CONSUME</b></summary>
 <table><tr><th>where</th><th>line</th><th>detail</th></tr>
@@ -94,18 +94,18 @@
 <tr><td>references/findings-audit-assignment.xml.j2</td><td>18</td><td>from=bead:qa; to=agent:qa</td></tr>
 <tr><td>references/findings-audit-assignment.xml.j2</td><td>18</td><td>from=bead:finding; to=agent:qa</td></tr>
 <tr><td>references/qa-plan-review-assignment.xml.j2</td><td>20</td><td>from=bead:plan; to=agent:qa</td></tr>
-<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:plugins/hexide-bd/references/report-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:plugins/hexide-bd/references/report-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:plugins/hexide-bd/references/report-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:plugins/hexide-bd/references/report-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;dev&#x27;, &#x27;fix&#x27;]</td><td>routes [&#x27;dev&#x27;, &#x27;fix&#x27;]</td><td>from=message:plugins/hexide-bd/references/dev-fixed.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;dev&#x27;, &#x27;fix&#x27;]</td><td>routes [&#x27;dev&#x27;, &#x27;fix&#x27;]</td><td>from=message:plugins/hexide-bd/references/dev-not-reproducible.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>from=message:plugins/hexide-bd/references/findings-audit-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:plugins/hexide-bd/references/report-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>from=message:plugins/hexide-bd/references/report-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>from=message:plugins/hexide-bd/references/qa-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>from=message:plugins/hexide-bd/references/qa-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>from=message:plugins/hexide-bd/references/report-close.md.j2; to=hook:task.close</td></tr>
-<tr><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>from=message:plugins/hexide-bd/references/report-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:.claude/references/report-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:.claude/references/report-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:.claude/references/report-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:.claude/references/report-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;dev&#x27;, &#x27;fix&#x27;]</td><td>routes [&#x27;dev&#x27;, &#x27;fix&#x27;]</td><td>from=message:.claude/references/dev-fixed.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;dev&#x27;, &#x27;fix&#x27;]</td><td>routes [&#x27;dev&#x27;, &#x27;fix&#x27;]</td><td>from=message:.claude/references/dev-not-reproducible.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>from=message:.claude/references/findings-audit-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>routes [&#x27;plan&#x27;, &#x27;review&#x27;, &#x27;triage&#x27;]</td><td>from=message:.claude/references/report-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>from=message:.claude/references/report-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>from=message:.claude/references/qa-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>routes [&#x27;findings-audit&#x27;, &#x27;qa&#x27;]</td><td>from=message:.claude/references/qa-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>from=message:.claude/references/report-close.md.j2; to=hook:task.close</td></tr>
+<tr><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>routes [&#x27;land&#x27;, &#x27;review&#x27;]</td><td>from=message:.claude/references/report-close.md.j2; to=hook:task.close</td></tr>
 </table></details>
 </body></html>

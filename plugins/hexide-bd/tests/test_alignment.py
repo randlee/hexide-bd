@@ -66,9 +66,7 @@ def compose(template, values, tmp_path):
 
 def parse(command):
     args = shlex.split(JINJA.sub("x", command))
-    template = ROOT / args[args.index("--template") + 1].removeprefix(
-        "plugins/hexide-bd/"
-    )
+    template = ROOT / args[args.index("--template") + 1].removeprefix(".claude/")
     return template, json.loads(args[args.index("--vars") + 1])
 
 
