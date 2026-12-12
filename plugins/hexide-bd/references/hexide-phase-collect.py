@@ -274,7 +274,10 @@ for r in crate_rows:
                 "delta": r["delta"],
                 "top_growth": ", ".join(f"{k} (+{v})" for k, v in grow[:3]),
                 "top_title": textwrap.shorten(
-                    (beads.get(grow[0][0]) or {}).get("title", ""), 90, placeholder=""
+                    (beads.get(grow[0][0]) or {}).get("title", ""),
+                    90,
+                    placeholder="",
+                    break_on_hyphens=False,
                 )
                 if grow
                 else "",
@@ -420,7 +423,10 @@ out = {
             "bead": k,
             "findings": v,
             "title": textwrap.shorten(
-                (beads.get(k) or {}).get("title", ""), 80, placeholder=""
+                (beads.get(k) or {}).get("title", ""),
+                80,
+                placeholder="",
+                break_on_hyphens=False,
             ),
         }
         for k, v in caused.most_common(10)
