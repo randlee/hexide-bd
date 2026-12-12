@@ -1,4 +1,4 @@
 name = "hexide-bd-lite"
-version = "0.1.9"
+version = "0.1.10"
 # bd types the cron may close when empty and unassigned (Rand 7 Dec).
 close_types = ["epic", "feature", "task"]
