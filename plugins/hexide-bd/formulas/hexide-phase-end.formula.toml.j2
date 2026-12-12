@@ -3,14 +3,12 @@ name: hexide-phase-end
 version: 1.0.0
 description: hexide-phase-end pour
 format: toml
-required_variables: [phase, waves, phase_lead, qa, architect, final_wave_beads]
+required_variables: [phase, waves, phase_lead, qa, architect, final_wave_beads, integration_branch]
 defaults:
   base: "develop"
   base_commit: ""
   hexide_bd_repo: ""
-  integration_branch: ""
   report_bead: ""
-  worktree: ""
 metadata:
   examples:
     default:
@@ -20,6 +18,7 @@ metadata:
       architect: "arch"
       final_wave_beads: ["dev_1"]
       waves: ["1", "2"]
+      integration_branch: "integrate/phase-bo"
 ---
 {% if not waves %}{{ "waves must list at least one wave" | int }}{% endif %}
 formula = "hexide-phase-end"
@@ -35,7 +34,7 @@ labels = ["stage:land", "phase-{{ phase }}"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
+branch = "{{ integration_branch }}"
 
 [[steps]]
 id = "create_pr"
@@ -46,7 +45,7 @@ needs = ["land_stack"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
+branch = "{{ integration_branch }}"
 base = "{{ base }}"
 
 [[steps]]
@@ -58,7 +57,6 @@ needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/quality-wave-review-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
 base_commit = "{{ base_commit }}"
 branch = "{{ integration_branch }}"
 report_bead = "{{ report_bead }}"
@@ -86,7 +84,6 @@ needs = ["create_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/architect-final-review-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
 base_commit = "{{ base_commit }}"
 branch = "{{ integration_branch }}"
 report_bead = "{{ report_bead }}"
@@ -101,7 +98,6 @@ needs = ["phase_review", "findings_audit", "architect_final_review"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/quality-wave-review-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
 base_commit = "{{ base_commit }}"
 branch = "{{ integration_branch }}"
 report_bead = "{{ report_bead }}"
@@ -133,7 +129,7 @@ needs = ["fixes_re_review", "hexide_retrospective"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
+branch = "{{ integration_branch }}"
 base = "{{ base }}"
 
 [[steps]]
@@ -145,4 +141,4 @@ needs = ["complete_pr"]
 [steps.metadata]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
+branch = "{{ integration_branch }}"

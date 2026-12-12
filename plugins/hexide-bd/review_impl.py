@@ -7,6 +7,11 @@ from typing import NoReturn
 
 from atm_bd_types import ErrorId, Refusal
 
+if __package__:
+    from .hexide_worktree import NoWorktree, worktree_for
+else:
+    from hexide_worktree import NoWorktree, worktree_for
+
 ROOT = Path(__file__).resolve().parent / "assets"
 
 
@@ -27,17 +32,22 @@ def refuse(cause: str = "", *, reason: str = "") -> NoReturn:
     )
 
 
-def launch(path, *, model="sonnet", runner=subprocess.run):
+def launch(path, *, model="sonnet", runner=subprocess.run, lookup=worktree_for):
     task = ET.parse(path).getroot()
     inputs = json.loads(task.findtext("inputs") or "")
     launcher = task.find("launcher")
     if model != "sonnet" or launcher is None or launcher.get("model") != "sonnet":
         refuse("review requires model=sonnet; remove the override")
     aggressive = inputs["mode"] == "aggressive"
-    keys = ["scope", "hexide_root", "worktree_path", "revision"]
+    keys = ["scope", "hexide_root", "branch", "revision"]
     keys += ["repository_name", "reduce"] if aggressive else []
     if missing := [key for key in keys if not inputs.get(key)]:
         refuse(f"review missing {', '.join(missing)}; supply review inputs")
+    try:
+        worktree = lookup(inputs["branch"])
+    except NoWorktree as error:
+        refuse(str(error))
+    inputs["worktree_path"] = worktree  # the reviewer agent reads it
     scopes = inputs["scope"]
     scopes = scopes.get("modules", []) if isinstance(scopes, dict) else scopes
     if not scopes:
@@ -64,7 +74,7 @@ def launch(path, *, model="sonnet", runner=subprocess.run):
         prompt = (ROOT / "references/hexide-review-run-prompt.txt").read_text()
         values = {
             "<agent-path>": str(agent),
-            "<repository-root>": inputs["worktree_path"],
+            "<repository-root>": worktree,
             "<path to hexide checkout at db38b1c>": inputs["hexide_root"],
             "<wave-1 head sha>": inputs["revision"],
             "<scope>": ", ".join(scopes),
@@ -92,7 +102,7 @@ def launch(path, *, model="sonnet", runner=subprocess.run):
     try:
         return runner(
             command + ["--agents", json.dumps({"hexide-review": reviewer}), request],
-            cwd=inputs["worktree_path"],
+            cwd=worktree,
             capture_output=True,
             text=True,
             check=True,

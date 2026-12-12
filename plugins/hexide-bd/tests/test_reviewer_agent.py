@@ -132,12 +132,15 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
 
 
 def load_launcher():
+    import functools
     import importlib.util
 
     path = Path(__file__).parents[1] / "review_impl.py"
     spec = importlib.util.spec_from_file_location("review_launcher", path)
     launcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(launcher)
+    worktrees = {"wave/1": "/source"}
+    launcher.launch = functools.partial(launcher.launch, lookup=worktrees.__getitem__)
     return launcher
 
 
@@ -147,7 +150,7 @@ def rendered_assignment(tmp_path, **updates):
 
     inputs = {
         "hexide_root": "/hexide",
-        "worktree_path": "/source",
+        "branch": "wave/1",
         "revision": "pinned",
         "scope": ["crates/core"],
         "consumers": ["/consumer"],
@@ -254,10 +257,11 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
         "#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\nPath(os.environ['REVIEW_CAPTURE']).write_text(json.dumps(sys.argv[1:]))\nprint('{}')\n"
     )
     fake.chmod(0o755)
+    subprocess.run(["git", "init", "-q", "-b", "wave/1", str(tmp_path)], check=True)
     args = [
         shutil.which("python3"),
         str(root / "skills/hexide-bd/scripts/review.py"),
-        str(rendered_assignment(tmp_path, worktree_path=str(tmp_path))),
+        str(rendered_assignment(tmp_path)),
     ]
     env = {
         **os.environ,
@@ -306,3 +310,33 @@ def test_normal_missing_records_refused_before_launch(tmp_path, key, mode):
         )
     assert failure.value.code == "RECORDS.MISSING"
     assert str(failure.value) == f"RECORDS.MISSING: supply {key} and retry the review."
+
+
+def test_branch_resolves_to_its_worktree_or_holds(tmp_path):
+    import subprocess
+
+    listing = (
+        "worktree /main\nHEAD aaa\nbranch refs/heads/develop\n\n"
+        "worktree /wave\nHEAD bbb\nbranch refs/heads/wave/1\n\n"
+        "worktree /detached\nHEAD ccc\ndetached\n"
+    )
+    calls = []
+
+    def git(args, **kwargs):
+        calls.append(args)
+        return subprocess.CompletedProcess(args, 0, listing, "")
+
+    launcher = load_launcher()
+    assert launcher.worktree_for("wave/1", repo="/r", runner=git) == "/wave"
+    assert calls[0] == ["git", "-C", "/r", "worktree", "list", "--porcelain"]
+    with pytest.raises(launcher.NoWorktree) as held:
+        launcher.worktree_for("wave/2", runner=git)
+    assert str(held.value) == (
+        "no worktree for branch wave/2; create it with the sc-git-worktree skill"
+    )
+    with pytest.raises(launcher.ReviewFailure, match="no worktree for branch wave/2"):
+        launcher.launch(
+            rendered_assignment(tmp_path, branch="wave/2"),
+            lookup=lambda b: launcher.worktree_for(b, runner=git),
+            runner=lambda *a, **k: pytest.fail("held review launched"),
+        )
