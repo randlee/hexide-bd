@@ -12,4 +12,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: mkdir -p typings && curl -sfL "$ATM_BD_STUB" -o typings/atm_bd_types.pyi
-      - run: uv run --no-project --python 3.12 --with "atm-bd>=0.25.8" --with pyright==1.1.414 pyright
+      - run: uv run --no-project --python 3.12 --with "atm-bd>=0.25.10" --with pyright==1.1.414 pyright
