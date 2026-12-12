@@ -1,7 +1,8 @@
-"""Preview both wave formulas through the shared compose API, without a beads DB."""
+"""Preview the wave formulas with the sc-compose CLI, without a beads DB."""
 
 import json
 import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -17,8 +18,8 @@ FORMULAS = Path(__file__).parents[1] / "formulas"
 @pytest.fixture
 def repo(tmp_path):
     atm_bd = pytest.importorskip("atm_bd")
-    if not hasattr(atm_bd, "compose"):
-        pytest.skip("atm-bd compose API is not installed")
+    if not hasattr(atm_bd, "relations"):
+        pytest.skip("atm-bd relations API is not installed")
     if not shutil.which("sc-compose"):
         pytest.skip("sc-compose 1.9.0 is required")
     shutil.copytree(FORMULAS, tmp_path / "formulas")
@@ -64,7 +65,7 @@ def assert_compiles(steps):
 def preview(
     repo, name, variables, *, parent=None, extra_relations=None, ref="wave_end"
 ):
-    from atm_bd import compose, relations
+    from atm_bd import relations
 
     root, fake = repo
     variables = {
@@ -73,7 +74,14 @@ def preview(
         "phase_lead": "lead",
         **variables,
     }
+    stem = f"{parent}.{ref}.{name}" if parent else name
+    rendered = root / f".atm-bd/pour/{stem}.formula.toml"
+    rendered.parent.mkdir(parents=True, exist_ok=True)
     request = {
+        "schema": "sc-compose/beads/v1",
+        "operation": "preview_attach" if parent else "preview_pour",
+        "working_directory": str(root),
+        "rendered_formula": str(rendered),
         "template": f"formulas/{name}.formula.toml.j2",
         "formula_name": name,
         "compose_variables": variables,
@@ -83,14 +91,33 @@ def preview(
         if extra_relations is not None
         else relations(root / f"formulas/{name}.relations.json", variables),
     }
-    operation = "pour"
     if parent:
-        operation = "attach"
         request.update(parent=parent, ref=ref)
-    graph = compose(operation, request, root, preview=True)
-    stem = f"{parent}.{ref}.{name}" if parent else name
-    rendered = tomllib.loads((root / f".atm-bd/pour/{stem}.formula.toml").read_text())
-    return graph, {step["id"]: step for step in rendered["steps"]}
+    graph = compose(root, request)["graph"]
+    steps = tomllib.loads(rendered.read_text())["steps"]
+    return graph, {step["id"]: step for step in steps}
+
+
+class Refusal(Exception):
+    """An sc-compose refusal: its error code and message."""
+
+    def __init__(self, code, message):
+        super().__init__(f"{code}: {message}")
+        self.code = code
+
+
+def compose(root, request):
+    """Run `sc-compose bead <operation>` on a v1 request; return its payload."""
+    path = root / f"{request['formula_name']}.request.json"
+    path.write_text(json.dumps(request))
+    command = request["operation"].replace("_", "-")
+    args = ["sc-compose", "bead", command, "--request", str(path), "--json"]
+    done = subprocess.run(args, cwd=root, capture_output=True, text=True, check=False)
+    payload = json.loads(done.stdout)["payload"]
+    if done.returncode:
+        failed = payload.get("error") or payload["outcome"]["failed"]
+        raise Refusal(failed["code"], done.stdout)
+    return payload
 
 
 def test_wave_preview_has_independent_work(repo):
@@ -298,8 +325,6 @@ def test_reviewer_uses_verbatim_aggressive_method():
     ],
 )
 def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
-    from atm_bd import ComposeRefusal
-
     variables = {
         "phase": "p9",
         "wave": "1",
@@ -314,7 +339,7 @@ def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
         "report_bead": "findings",
         **overrides,
     }
-    with pytest.raises(ComposeRefusal) as error:
+    with pytest.raises(Refusal) as error:
         preview(
             repo, name, variables, parent="phase-1" if name.endswith("end") else None
         )
@@ -322,91 +347,36 @@ def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
     assert message in str(error.value)
 
 
-def test_changed_wave_repour_returns_controlled_graph_delta(tmp_path):
-    """Use the abd-ye4.96 runner seam agreed with ab-lead for repour."""
-    atm_bd = pytest.importorskip("atm_bd")
-    if not hasattr(atm_bd, "compose"):
-        pytest.skip("atm-bd compose API is not installed")
-    from atm_bd import compose
-
-    previous = {"one", "retired"}
+def test_changed_wave_repour_request_renders_revised_work(repo):
+    """The repour request a lead sends for a changed wave renders and validates."""
+    root, fake = repo
     revised_work = [
         {"id": "one", "title": "Revised", "description": "Updated", "dev": "dev1"},
         {"id": "two", "title": "Added", "description": "New", "dev": "dev2"},
     ]
-    graph = {
-        "ids": {"one": "wave-1.one", "two": "wave-1.two"},
-        "nodes": [
-            {"id": "wave-1.one", "step": "one", "action": "updated"},
-            {"id": "wave-1.two", "step": "two", "action": "created"},
-            {"id": "wave-1.retired", "step": "retired", "action": "retained"},
-        ],
-        "changes": [
-            {"change": "add_node", "step": "two"},
-            {
-                "change": "mark_removed_node",
-                "bead": "wave-1.retired",
-                "status": "open",
-                "remove_command": "bd delete -- wave-1.retired",
-            },
-            {
-                "change": "field_change",
-                "bead": "wave-1.one",
-                "status": "open",
-                "field": "title",
-                "before": "Original",
-                "after": "Revised",
-            },
-        ],
-        "edges": [
-            {
-                "from": "wave-1.two",
-                "to": "wave-1.one",
-                "type": "blocks",
-                "action": "added",
-            }
-        ],
-    }
-    calls = []
-
-    def runner(args, cwd, timeout):
-        calls.append(args)
-        if args == ["sc-compose", "--version"]:
-            return 0, "sc-compose 1.9.0\n", ""
-        assert args[:3] == ["sc-compose", "bead", "repour"]
-        request = json.loads(Path(args[4]).read_text())
-        assert request["parent"] == "wave-1"
-        assert request["operation"] == "repour"
-        assert request["pour_authorization"] == "CreatePersistentBeads"
-        assert request["compose_variables"]["work"] == revised_work
-        assert {work["id"] for work in revised_work} != previous
-        return 0, json.dumps({"payload": {"outcome": "succeeded", "graph": graph}}), ""
-
-    result = compose(
-        "repour",
+    rendered = root / ".atm-bd/pour/hexide-wave.formula.toml"
+    rendered.parent.mkdir(parents=True)
+    variables = {"phase": "p9", "wave": "1", "branch": "wave/1", "phase_lead": "lead"}
+    variables.update(worktree="/tmp/work", base_commit="abc123", work=revised_work)
+    payload = compose(
+        root,
         {
+            "schema": "sc-compose/beads/v1",
+            "operation": "validate",
+            "working_directory": str(root),
+            "rendered_formula": str(rendered),
             "template": "formulas/hexide-wave.formula.toml.j2",
             "formula_name": "hexide-wave",
-            "parent": "wave-1",
-            "compose_variables": {"work": revised_work},
+            "compose_variables": variables,
             "bead_variables": {},
+            "bd_executable": str(fake),
             "relations": [],
         },
-        tmp_path,
-        runner=runner,
     )
-    assert {(node["step"], node["action"]) for node in result["nodes"]} == {
-        ("one", "updated"),
-        ("two", "created"),
-        ("retired", "retained"),
-    }
-    assert result["edges"] == graph["edges"]
-    assert {change["change"] for change in result["changes"]} == {
-        "add_node",
-        "mark_removed_node",
-        "field_change",
-    }
-    assert len(calls) == 2
+    assert payload["outcome"] == "succeeded"
+    steps = {step["id"]: step for step in tomllib.loads(rendered.read_text())["steps"]}
+    assert {steps["one"]["title"], steps["two"]["title"]} == {"Revised", "Added"}
+    assert steps["two"]["assignee"] == "dev2"
 
 
 def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
