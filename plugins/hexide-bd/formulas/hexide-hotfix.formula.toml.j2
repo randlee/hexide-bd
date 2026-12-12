@@ -3,7 +3,7 @@ name: hexide-hotfix
 version: 1.0.0
 description: hot-fix front end — clear-issue devs, architect plan, QA plan review, plan finalize
 format: toml
-required_variables: [phase, branch, worktree, base_commit, phase_lead, architect, qa, issues]
+required_variables: [phase, branch, base_commit, phase_lead, architect, qa, issues]
 defaults:
   retry_limit: "10 tries, 1 minute apart"
 metadata:
@@ -11,7 +11,6 @@ metadata:
     default:
       phase: "hf1"
       branch: "phase-hf1"
-      worktree: "/w"
       base_commit: "abc"
       phase_lead: "lead"
       architect: "arch"
@@ -35,10 +34,8 @@ labels = ["stage:dev", "phase-{{ phase }}"]
 phase = "{{ phase }}"
 wave = "1"
 branch = "{{ branch }}"
-worktree = "{{ worktree }}"
 base_commit = "{{ base_commit }}"
 template = "references/dev-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
 phase_lead = "{{ phase_lead }}"
 retry_limit = "{{ retry_limit }}"
 module = "{{ item.module | default(item.id) }}"
@@ -60,7 +57,6 @@ labels = ["stage:plan", "phase-{{ phase }}"]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
 template = "references/architect-hotfix-plan-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
 base_commit = "{{ base_commit }}"
 phase_lead = "{{ phase_lead }}"
 
@@ -75,7 +71,6 @@ needs = ["hotfix_plan"]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
 template = "references/qa-plan-review-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
 base_commit = "{{ base_commit }}"
 phase_lead = "{{ phase_lead }}"
 
@@ -90,7 +85,6 @@ needs = ["hotfix_plan_review"]
 phase = "{{ phase }}"
 branch = "{{ branch }}"
 template = "references/architect-hotfix-finalize-assignment.xml.j2"
-worktree_path = "{{ worktree }}"
 base_commit = "{{ base_commit }}"
 phase_lead = "{{ phase_lead }}"
 report_bead = "hotfix_plan_review"

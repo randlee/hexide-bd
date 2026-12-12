@@ -7,10 +7,10 @@
   "schema": "sc-compose/beads/v1",
   "operation": "pour",
   "working_directory": "<absolute repository root>",
-  "template": ".beads/formulas/hexide-wave.formula.toml.j2",
+  "template": ".claude/skills/hexide-bd-lite/formulas/hexide-wave.formula.toml.j2",
   "rendered_formula": "<absolute repository root>/.atm-bd/hexide-wave-<phase>-<wave>.formula.toml",
   "formula_name": "hexide-wave",
-  "compose_variables": {"phase": "<x>", "wave": "<n>", "branch": "<branch>", "worktree": "<path>", "base_commit": "<sha>", "phase_lead": "<lead>", "work": [{"id": "fix_1", "title": "<title>", "description": "<what>", "dev": "<member>", "stage": "fix"}]},
+  "compose_variables": {"phase": "<x>", "wave": "<n>", "branch": "<branch>", "base_commit": "<sha>", "phase_lead": "<lead>", "work": [{"id": "fix_1", "title": "<title>", "description": "<what>", "dev": "<member>", "stage": "fix"}]},
   "bead_variables": {},
   "pour_authorization": "CreatePersistentBeads"
 }

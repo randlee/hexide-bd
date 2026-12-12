@@ -12,7 +12,7 @@ from pathlib import Path
 
 from atm_bd_types import Hook, Stage, Status
 from test_wave_end_formula import preview, repo  # noqa: F401 - pytest fixture
-from test_simple_cron_diagram import FakeCache, cron, row
+from test_simple_cron_diagram import FakeCache, cron, restore_command, row  # noqa: F401 - autouse fixture restores cron_collect._command
 from test_hexide_close_dispatch import close, envelope
 from test_qa_close_diagram import qa
 from test_task_start_hook import request
@@ -114,7 +114,11 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
         }
 
     def tick(findings_for=None):
-        reply = cron.run(cron_envelope, cache.reader(read_atm))
+        reply = cron.run(
+            cron_envelope,
+            cache.reader(read_atm),
+            lambda bead: cron.worktree_values(bead, lambda b: f"/worktrees/{b}"),
+        )
         for action in reply.get("atm-action", []):
             ident, agent = (
                 action["request"]["task_id"],
@@ -206,7 +210,6 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
         "phase": "bo",
         "wave": "1",
         "branch": "wave/1",
-        "worktree": "/tmp/work",
         "base_commit": SHA,
         "work": [
             {
