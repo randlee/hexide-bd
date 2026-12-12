@@ -12,7 +12,7 @@ from pathlib import Path
 
 from atm_bd_types import Hook, Stage, Status
 from test_wave_end_formula import preview, repo  # noqa: F401 - pytest fixture
-from test_simple_cron_diagram import FakeCache, cron, row
+from test_simple_cron_diagram import FakeCache, cron, restore_command, row  # noqa: F401 - autouse fixture restores cron_collect._command
 from test_hexide_close_dispatch import close, envelope
 from test_qa_close_diagram import qa
 from test_task_start_hook import request
