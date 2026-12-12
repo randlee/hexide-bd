@@ -13,4 +13,4 @@ jobs:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
       - run: cargo install sc-compose --version 1.9.0 --locked
-      - run: uv run --no-project --python 3.12 --with atm-bd==0.25.8 --with pyyaml atm-bd compile hexide-bd-lite
+      - run: uv run --no-project --python 3.12 --with 'atm-bd>=0.25.8' --with pyyaml atm-bd compile hexide-bd-lite
