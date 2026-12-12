@@ -7,6 +7,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from test_simple_cron_diagram import cron, restore_command  # noqa: F401 - autouse fixture restores cron_collect._command
 
 ROOT = Path(__file__).parents[1]
 
@@ -49,6 +50,7 @@ def assert_compiles(steps):
 
     for name, step in steps.items():
         values = {**step["metadata"], "task_id": name}
+        values |= cron.worktree_values(step, lambda branch: f"/worktrees/{branch}")
         with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
             json.dump(values, var_file)
             var_file.flush()
@@ -123,7 +125,6 @@ def test_wave_preview_has_independent_work(repo):
         "phase": "p9",
         "wave": "1",
         "branch": "wave/1",
-        "worktree": "/tmp/work",
         "base_commit": "abc123",
         "work": [
             {
@@ -154,7 +155,6 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
         "phase": "p9",
         "wave": "1",
         "branch": "wave/1",
-        "worktree": "/tmp/work",
         "base_commit": "abc123",
         "work": [
             {
@@ -329,7 +329,6 @@ def test_invalid_wave_or_mode_refuses(repo, name, overrides, message):
         "phase": "p9",
         "wave": "1",
         "branch": "b",
-        "worktree": "/tmp/w",
         "base_commit": "base",
         "work": [],
         "mode": "normal",
@@ -463,7 +462,9 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         )
         task.find("inputs").text = json.dumps(inputs)
         ET.ElementTree(task).write(assignment)
-        launcher.launch(assignment, runner=capture)
+        launcher.launch(
+            assignment, runner=capture, lookup={"wave/1": "/source"}.__getitem__
+        )
         prompt = json.JSONDecoder().raw_decode(calls[0][-1].split("verbatim: ", 1)[1])[
             0
         ]
@@ -580,7 +581,6 @@ def test_wave_formula_preserves_fix_stage(repo):
         "phase": "p9",
         "wave": "2",
         "branch": "wave/2",
-        "worktree": "/work",
         "base_commit": "base",
         "work": [
             {
@@ -607,6 +607,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         "architect": "architect",
         "final_wave_beads": ["dev-1"],
         "waves": ["1", "2"],
+        "integration_branch": "integrate/phase-p9",
     }
     graph, steps = preview(
         repo, "hexide-phase-end", variables, parent="phase-1", ref="phase_end"
