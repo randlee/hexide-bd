@@ -9,7 +9,7 @@ Wave points are each wave-<n>/*.json frozen_head; final is origin/integrate/phas
 Everything is read from the sources; nothing is estimated. Missing data stays absent.
 """
 
-import argparse, collections, datetime as dt, json, re, subprocess, tomllib
+import argparse, collections, textwrap, datetime as dt, json, re, subprocess, tomllib
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
@@ -38,12 +38,6 @@ def git(*a):
 
 def ts(s):
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
-
-
-def short(text, n):  # cut at a word boundary, never mid-word
-    if len(text) <= n:
-        return text
-    return text[: n + 1].rsplit(" ", 1)[0] if " " in text[: n + 1] else text[:n]
 
 
 def hours(a, b):
@@ -279,7 +273,7 @@ for r in crate_rows:
                 "crate": r["crate"],
                 "delta": r["delta"],
                 "top_growth": ", ".join(f"{k} (+{v})" for k, v in grow[:3]),
-                "top_title": short((beads.get(grow[0][0]) or {}).get("title", ""), 90)
+                "top_title": textwrap.shorten((beads.get(grow[0][0]) or {}).get("title", ""), 90, placeholder="")
                 if grow
                 else "",
             }
@@ -423,7 +417,7 @@ out = {
         {
             "bead": k,
             "findings": v,
-            "title": short((beads.get(k) or {}).get("title", ""), 80),
+            "title": textwrap.shorten((beads.get(k) or {}).get("title", ""), 80, placeholder=""),
         }
         for k, v in caused.most_common(10)
     ],
