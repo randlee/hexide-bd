@@ -8,11 +8,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: randlee/atm-bd
-          ref: c74cc67187ebd776f94602eecc52ce67f240db0c  # prerelease/v0.25.4 (atm_bd.relations); install from PyPI once published
-          path: .ci-atm-bd
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -22,8 +17,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: cargo install sc-compose --version 1.9.0 --locked
       - run: sc-compose --version
-      - run: uv run --no-project --with pytest --with ./.ci-atm-bd/crates/atm-bd-types python -c "from atm_bd import relations"
-      - run: uv run --no-project --with pytest --with pyyaml --with ./.ci-atm-bd/crates/atm-bd-types pytest plugins/hexide-bd/tests/test_wave_end_formula.py plugins/hexide-bd/tests/test_removal_accounting.py tests/test_diagram_adrs.py plugins/hexide-bd/tests/test_alignment.py -q
+      - run: uv run --no-project --with pytest --with atm-bd==0.25.8 python -c "from atm_bd import relations"
+      - run: uv run --no-project --with pytest --with pyyaml --with atm-bd==0.25.8 pytest plugins/hexide-bd/tests/test_wave_end_formula.py plugins/hexide-bd/tests/test_removal_accounting.py tests/test_diagram_adrs.py plugins/hexide-bd/tests/test_alignment.py -q
       - name: Regenerate diagram ADRs from YAML and reject drift
         run: |
           uv run --no-project --with pyyaml sh plugins/hexide-bd/diagrams/render.sh
