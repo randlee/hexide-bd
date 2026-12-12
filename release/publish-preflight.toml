@@ -2,3 +2,25 @@
 # .github/scripts/run-consumer-preflight.sh (fail-closed before release dispatch).
 
 schema_version = 1
+
+[[checks]]
+id = "atm-bd-floor-is-latest"
+# Rand 16:11 PT: the atm-bd floor in pyproject.toml equals the latest atm-bd published on PyPI.
+run = '''python3 -c '
+import json, re, sys, tomllib, urllib.request
+deps = tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]
+floor = next(m.group(1) for d in deps if (m := re.fullmatch(r"atm-bd>=([^,;\s]+)", d)))
+latest = json.load(urllib.request.urlopen("https://pypi.org/pypi/atm-bd/json", timeout=30))["info"]["version"]
+sys.exit(0 if floor == latest else f"atm-bd floor {floor} in pyproject.toml is not the latest published atm-bd {latest}")
+' '''
+
+[[checks]]
+id = "wheel-has-readme"
+# Rand 11 Dec: the profile README ships in the package and is the PyPI readme.
+run = '''d=$(mktemp -d) && uv build -q -o "$d" . && python3 -c '
+import sys, zipfile, glob
+w = zipfile.ZipFile(glob.glob(sys.argv[1] + "/*.whl")[0])
+meta = next(w.read(n).decode() for n in w.namelist() if n.endswith(".dist-info/METADATA"))
+missing = [m for m, ok in (("hexide_bd/README.md", "hexide_bd/README.md" in w.namelist()), ("README as PyPI description", "Description-Content-Type: text/markdown" in meta)) if not ok]
+sys.exit("wheel is missing: " + ", ".join(missing) if missing else 0)
+' "$d"'''

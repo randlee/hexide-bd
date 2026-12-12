@@ -239,7 +239,7 @@ def test_qa_roster_max_three_allows_six_assignments():
 def test_cron_assigns_through_pour_template(tmp_path):
     metadata = {
         "template": "references/dev-assignment.xml.j2",
-        "worktree_path": "/wave",
+        "branch": "wave/1",
         "base_commit": "abc",
         "module": "m",
         "paths": "src",
@@ -258,6 +258,7 @@ def test_cron_assigns_through_pour_template(tmp_path):
     result = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
         fake.reader(read),
+        lambda bead: cron.worktree_values(bead, {"wave/1": "/wave"}.__getitem__),
     )
     source = result["atm-action"][0]["request"]["message_source"]["Template"]
     template = Path(source["canonical_template_path"])
@@ -266,6 +267,7 @@ def test_cron_assigns_through_pour_template(tmp_path):
     values = source["explicit_values"]
     assert values["assigned_by"] == "hexide-bd-lite.cron"
     assert values["task_id"] == "work"
+    assert values["worktree_path"] == "/wave"
     var_file = tmp_path / "vars.json"
     var_file.write_text(json.dumps(values))
     check = ["sc-compose", "validate", "--file", str(template), "--var-file"]
@@ -374,3 +376,32 @@ def test_cron_calls_share_one_tick_deadline(monkeypatch):
     reply = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
     assert timeouts == [28, 19, 10, 1]
     assert reply == {"result": "pass-through"}
+
+
+def test_cron_holds_assign_when_branch_has_no_worktree(capsys):
+    import subprocess
+
+    def git(args, **kwargs):
+        listing = "worktree /main\nHEAD a\nbranch refs/heads/develop\n"
+        return subprocess.CompletedProcess(args, 0, listing, "")
+
+    metadata = {"template": "references/dev-assignment.xml.j2", "branch": "wave/2"}
+    fake = FakeCache([replace(row("work"), metadata=metadata)])
+
+    def read(*args):
+        return (
+            {"members": [{"name": "dev", "extra": {}}]} if args[1] == "members" else []
+        )
+
+    result = cron.run(
+        {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
+        fake.reader(read),
+        lambda bead: cron.worktree_values(
+            bead, lambda b: cron.worktree_for(b, runner=git)
+        ),
+    )
+    assert result == {"result": "pass-through"}
+    assert capsys.readouterr().err == (
+        "cron skipped work: no worktree for branch wave/2; "
+        "create it with the sc-git-worktree skill\n"
+    )

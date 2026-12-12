@@ -8,6 +8,11 @@ from pathlib import Path
 
 from atm_bd import cron_collect
 
+if __package__:
+    from .hexide_worktree import worktree_for
+else:
+    from hexide_worktree import worktree_for
+
 ROOT = Path(__file__).parent / "assets"
 TEMPLATES = (ROOT / "references").resolve().parent  # real dir, in source or wheel
 AUDIT = "hexide-bd-lite.cron"
@@ -21,7 +26,13 @@ def command(*args, timeout):
     return json.loads(result.stdout)
 
 
-def run(envelope, read=None):
+def worktree_values(bead, lookup=worktree_for):
+    """worktree_path at assign time, from the bead's branch; NoWorktree holds it."""
+    branch = (bead.get("metadata") or {}).get("branch")
+    return {"worktree_path": lookup(branch)} if branch else {}
+
+
+def run(envelope, read=None, values=worktree_values):
     end = time.monotonic() + BUDGET_S
     read = read or (lambda *a: command(*a, timeout=max(end - time.monotonic(), 0)))
     step = "close"
@@ -33,7 +44,7 @@ def run(envelope, read=None):
         ready = read("bd", "ready", *scope, "--json")
         step = "assign"
         actions, skips = cron_collect.assign_actions(
-            envelope, ready, TEMPLATES, AUDIT, deadline=end
+            envelope, ready, TEMPLATES, AUDIT, values, deadline=end
         )
         for skip in skips:  # a skip, not a failure: the tick continues
             print(f"cron {skip['body']}", file=sys.stderr)
