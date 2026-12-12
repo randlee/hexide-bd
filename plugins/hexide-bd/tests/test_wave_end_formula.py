@@ -357,7 +357,7 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
     rendered = root / ".atm-bd/pour/hexide-wave.formula.toml"
     rendered.parent.mkdir(parents=True)
     variables = {"phase": "p9", "wave": "1", "branch": "wave/1", "phase_lead": "lead"}
-    variables.update(worktree="/tmp/work", base_commit="abc123", work=revised_work)
+    variables.update(base_commit="abc123", work=revised_work)
     payload = compose(
         root,
         {

@@ -9,7 +9,6 @@ description = "Hexide BD skills and agents"
 requires-python = ">=3.11"
 dependencies = ["atm-bd>=0.25.3", "PyYAML>=6"]
 license = {text = "MIT"}
-readme = "plugins/hexide-bd/README.md"
 
 [project.entry-points."atm_bd.plugins"]
 hexide-bd-lite = "hexide_bd:PhaseProfile"
@@ -19,4 +18,4 @@ packages = ["hexide_bd"]
 package-dir = {hexide_bd = "plugins/hexide-bd"}
 
 [tool.setuptools.package-data]
-hexide_bd = ["README.md", "assets/profile.toml", "assets/roles.toml", "assets/roles/*", "assets/skills/*/*", "assets/skills/*/references/*", "assets/skills/*/modes/*", "assets/skills/*/scripts/*", "assets/diagrams/*", "assets/agents/*", "assets/references/*", "assets/formulas/*"]
+hexide_bd = ["assets/profile.toml", "assets/roles.toml", "assets/roles/*", "assets/skills/*/*", "assets/skills/*/references/*", "assets/skills/*/modes/*", "assets/skills/*/scripts/*", "assets/diagrams/*", "assets/agents/*", "assets/references/*", "assets/formulas/*"]
