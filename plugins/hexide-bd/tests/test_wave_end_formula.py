@@ -17,11 +17,9 @@ FORMULAS = Path(__file__).parents[1] / "formulas"
 
 @pytest.fixture
 def repo(tmp_path):
-    atm_bd = pytest.importorskip("atm_bd")
-    if not hasattr(atm_bd, "relations"):
-        pytest.skip("atm-bd relations API is not installed")
-    if not shutil.which("sc-compose"):
-        pytest.skip("sc-compose 1.9.0 is required")
+    from atm_bd import relations  # noqa: F401 - fails when the API is missing
+
+    assert shutil.which("sc-compose"), "sc-compose 1.9.0 is required"
     shutil.copytree(FORMULAS, tmp_path / "formulas")
     (tmp_path / ".beads").mkdir()
     fake = tmp_path / "bd-fake"
@@ -57,7 +55,10 @@ def assert_compiles(steps):
             check = ["sc-compose", "validate", "--file"]
             check += [str(ROOT / values["template"]), "--var-file", var_file.name]
             result = subprocess.run(
-                check + ["--check-render", "--strict"], capture_output=True, text=True
+                check + ["--check-render", "--strict"],
+                check=False,
+                capture_output=True,
+                text=True,
             )
         assert result.returncode == 0, f"{name}: {result.stdout}{result.stderr}"
 
@@ -452,7 +453,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         )
         calls = []
 
-        def capture(args, **kwargs):
+        def capture(args, calls=calls, **kwargs):
             calls.append(args)
             return subprocess.CompletedProcess(args, 0, "{}", "")
 
