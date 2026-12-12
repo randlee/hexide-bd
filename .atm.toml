@@ -86,14 +86,3 @@ layout = "even-horizontal"
 name = "terminal"
 command = ""
 dir = "/Users/randlee/github/hexide-bd"
-
-[[rmux.windows]]
-name = "arch-hex"
-layout = "tiled"
-
-[[rmux.windows.panes]]
-name = "arch-hex"
-model = "opus"
-color = "blue"
-dir = "/Users/randlee/github/hexide-bd"
-env = { ATM_IDENTITY = "arch-hex", ATM_TEAM = "hexide-bd", BEADS_ACTOR = "arch-hex", CLAUDE_CODE_TASK_LIST_ID = "hexide-bd" }
