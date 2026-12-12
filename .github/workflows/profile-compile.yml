@@ -8,11 +8,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # atm-bd from develop until 0.25.0 is on PyPI; then install the release.
       - uses: actions/checkout@v4
         with:
           repository: randlee/atm-bd
-          ref: develop
+          ref: c74cc67187ebd776f94602eecc52ce67f240db0c  # prerelease/v0.25.4; install from PyPI once published
           path: .ci-atm-bd
       - uses: dtolnay/rust-toolchain@master
         with:

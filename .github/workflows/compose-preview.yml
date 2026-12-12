@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: randlee/atm-bd
-          ref: 2e899e1ed30fc6bbc5b169326393310c43835d22
+          ref: c74cc67187ebd776f94602eecc52ce67f240db0c  # prerelease/v0.25.4 (atm_bd.relations); install from PyPI once published
           path: .ci-atm-bd
       - uses: actions/setup-python@v5
         with:
