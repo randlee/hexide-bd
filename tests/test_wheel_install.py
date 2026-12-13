@@ -70,7 +70,7 @@ def wheel(tmp_path, package_source):
         ],
         check=True,
     )
-    wheel = next(wheels.glob("hexide_bd_lite-*.whl"))
+    wheel = next(wheels.glob("hexide_bd-*.whl"))
     return wheel
 
 

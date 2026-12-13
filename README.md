@@ -16,9 +16,11 @@ The plan is captured as beads, and agents are dispatched from the ready set. Eve
 Install the wheel and then its assets into the repository:
 
 ```sh
-python -m pip install hexide-bd-lite
+python -m pip install hexide-bd
 atm-bd install hexide-bd-lite
 ```
+
+To upgrade from `hexide-bd-lite`, first run `python -m pip uninstall hexide-bd-lite`, then run `python -m pip install hexide-bd` before installing the profile.
 
 ## Compatibility with atm-bd
 
