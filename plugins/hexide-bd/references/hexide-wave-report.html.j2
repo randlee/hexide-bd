@@ -70,7 +70,9 @@ defaults:
 {% endif %}
       <div class="card"><div class="big">{{ ph.headline.dev_hours | e }} h</div>agent dev/fix time</div>
       <div class="card"><div class="big">{{ ph.wall_h | e }} h</div>wall time ({{ ph.start | e }} &rarr; {{ ph.end | e }})</div>
+{% if 'findings' in ph.headline %}
       <div class="card"><div class="big">{{ ph.headline.fixed | e }} / {{ ph.headline.findings | e }}</div>findings fixed, in {{ ph.headline.fix_beads | e }} fix beads</div>
+{% endif %}
     </div>
     <table>
       <thead><tr><th scope="col">Item</th><th scope="col">Wave</th><th scope="col">What</th><th scope="col">Status</th></tr></thead>
@@ -136,6 +138,7 @@ defaults:
   </section>
 {% endif %}
 
+{% if 'findings' in ph.headline %}
   <section class="section">
     <h2>Review signal</h2>
     <table>
@@ -167,6 +170,7 @@ defaults:
     </table>
     </details>
   </section>
+{% endif %}
   <h2>Wave panels</h2>
 {% endfor %}
   <table>

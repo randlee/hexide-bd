@@ -1,0 +1,76 @@
+{
+ "phase": "h1w3",
+ "pr": {
+  "url": "https://github.com/randlee/hexide-bd/pull/238",
+  "number": "238"
+ },
+ "base": "3335211",
+ "final": "090d3ba",
+ "start": "2026-12-13 11:21 UTC",
+ "end": "2026-12-13 11:36 UTC",
+ "wall_h": 0.2,
+ "headline": {
+  "dev_hours": 0.1,
+  "fix_beads": 0
+ },
+ "deliverables": [],
+ "agents": [
+  {
+   "agent": "hexad",
+   "dev_h": 0.1
+  }
+ ],
+ "waves": [],
+ "points": [
+  "base",
+  "final"
+ ],
+ "crates": [],
+ "totals": [],
+ "growth": [],
+ "reviewers": [],
+ "repeats": [],
+ "verify": {},
+ "caused": [],
+ "gantt": {
+  "width": 1040,
+  "height": 64,
+  "rows": [
+   {
+    "agent": "hexad",
+    "y": 20
+   }
+  ],
+  "ticks": [],
+  "bars": [
+   {
+    "x": 140.0,
+    "w": 371.2,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-h0jw (dev, 0.1 h)"
+   },
+   {
+    "x": 559.4,
+    "w": 142.5,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-hnix (dev, 0.0 h)"
+   },
+   {
+    "x": 741.0,
+    "w": 139.5,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-6a3k (dev, 0.0 h)"
+   },
+   {
+    "x": 922.6,
+    "w": 117.4,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-dadj (dev, 0.0 h)"
+   }
+  ]
+ }
+}

@@ -381,12 +381,8 @@ url = A.pr or next(
 )
 pr = [{"url": url, "number": url.rstrip("/").rsplit("/", 1)[-1]}] if url else []
 fixes = [x for x in bars if x["stage"] == "fix"]
-allf = [
-    f
-    for w in sorted(site.glob("wave-*"))
-    for p in reports(w)
-    for f in json.loads(p.read_text())["findings"]
-]
+wave_reports = [p for w in sorted(site.glob("wave-*")) for p in reports(w)]
+allf = [f for p in wave_reports for f in json.loads(p.read_text())["findings"]]
 rows = []
 for line in intent.splitlines():
     m = re.match(r"\|\s*(H\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", line)
@@ -418,8 +414,16 @@ out = {
             else {}
         ),
         "dev_hours": round(sum(agent_h.values()), 1),
-        "findings": len(allf),
-        "fixed": sum(1 for f in allf if (f.get("outcome") or "").startswith("fixed")),
+        **(
+            {
+                "findings": len(allf),
+                "fixed": sum(
+                    1 for f in allf if (f.get("outcome") or "").startswith("fixed")
+                ),
+            }
+            if wave_reports
+            else {}
+        ),
         "fix_beads": len(fixes),
     },
     "deliverables": rows,

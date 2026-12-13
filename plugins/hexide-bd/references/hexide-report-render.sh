@@ -18,7 +18,11 @@ for file in "$@"; do
   (cd "$tmp" && sc-compose render --root "$here" --strict --check-render \
     --file "$here/hexide-wave-report.xhtml.j2" --var-file "$id.json" --output "$id.xhtml")
 done
-for panel in "$tmp"/panel-*.xhtml; do jq -Rs . "$panel"; done | jq -s . >"$tmp/sections.json"
+if [ "$n" -eq 0 ]; then
+  printf '[]\n' >"$tmp/sections.json"
+else
+  for panel in "$tmp"/panel-*.xhtml; do jq -Rs . "$panel"; done | jq -s . >"$tmp/sections.json"
+fi
 phase=null
 [ "$(basename "$out")" = index.html ] && [ -f phase.json ] && phase=$(cat phase.json)
 jq -n --arg title "$title" --arg index "$(basename "$out")" --argjson phase "$phase" --slurpfile sections "$tmp/sections.json" '
