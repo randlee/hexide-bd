@@ -21,3 +21,5 @@
 {"id": "REQ-HXB-0015", "sha256": "94bddc99005dc9e6e3e1a215352fefb3119b1f19158d25433b86a36785bc2389", "runs": ["hxd-w1ss-definition-recheck"], "lowest": 0.97}
 {"id": "REQ-HXB-0016", "sha256": "37ce869a64741e574da1949730b5708e7dec9374ac955b26233d0a3977b0f6c5", "runs": ["hxd-w1ss-definition-recheck"], "lowest": 0.98}
 {"id": "REQ-HXB-0017", "sha256": "2e724411706eec761fb6d399c5002500adfa805a9f054583625fe62ee2fa311b", "runs": ["hxd-w1ss-definition-recheck"], "lowest": 0.91}
+{"id": "ADR-HXB-0004", "sha256": "2aa455b1a9dde13e175fb6d47815dd1d98eba49304f19255b1ba350942ce983d", "runs": [".sc/judge-jev/hxd-r67e/r67e-r1.json"], "lowest": 0.80}
+{"id": "REQ-HXB-0012", "sha256": "a248739157619699b19e116c525c2beea84f40d39a78e0951f171effca4718e4", "runs": [".sc/judge-jev/hxd-ctle/ctle-rejudge-r1.json"], "lowest": 0.94}
