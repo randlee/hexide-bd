@@ -249,7 +249,7 @@ def test_report_renderer_accepts_zero_panels(tmp_path):
         cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
     )
     render = SCRIPT.parent / "hexide-report-render.sh"
-    subprocess.run(
+    result = subprocess.run(
         ["sh", str(render), "index.html", "Phase h report"],
         cwd=tmp_path,
         env=env,
@@ -257,6 +257,7 @@ def test_report_renderer_accepts_zero_panels(tmp_path):
         text=True,
         check=True,
     )
+    assert "panel-*.xhtml" not in result.stderr
     page = (tmp_path / "index.html").read_text()
     assert "Phase h: what got done" in page
     assert "Phase h report" in page
