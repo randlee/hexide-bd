@@ -19,7 +19,7 @@ metadata:
       hexide_bd_repo: "/hexide-bd"
 ---
 <atm-task id="{{ task_id }}" mode="hexide-retrospective">
-  <reports><![CDATA[<repo>-worktrees/hexide-report/phase-{{ phase | string | cdata_escape }}/site/reports/v<V>/hexide-bd-lite/phase-{{ phase | string | cdata_escape }}/ (skills/hexide-bd/SKILL.md, Reports)]]></reports>
+  <reports><![CDATA[<reports> (skills/hexide-bd/modes/wave.md, Reports)]]></reports>
   <steps>
     <step id="a"><![CDATA[`bd update {{ task_id | string | cdata_escape }} --claim`, then `atm task start {{ task_id | string | cdata_escape }}`.]]></step>
     <step id="b"><![CDATA[Read every wave's hexide-review report JSON under the reports folder, the quality-mgr findings audit, the phase review and the architect final review beads. Evaluate critically how hexide performed this phase; use background explore agents to check claims against code and beads. Do not restate reports.]]></step>
