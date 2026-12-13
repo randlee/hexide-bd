@@ -47,12 +47,7 @@ def run(envelope, read=None, values=worktree_values):
         ready = read("bd", "ready", *scope, "--json")
         step = "assign"
         actions, skips = cron_collect.assign_actions(
-            envelope,
-            ready,
-            TEMPLATES,
-            AUDIT,
-            values,
-            deadline=end,
+            envelope, ready, TEMPLATES, AUDIT, values, deadline=end
         )
         for skip in skips:  # a skip, not a failure: the tick continues
             print(f"cron {skip['body']}", file=sys.stderr)

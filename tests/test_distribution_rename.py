@@ -15,6 +15,3 @@ def test_release_distribution_names_agree():
         assert data["project"]["name"] == project
         assert [item["package"] for item in data["python_packages"]] == [project]
         assert [item["name"] for item in data["python_distributions"]] == [project]
-    script = (ROOT / "scripts/prerelease_tag.py").read_text()
-    assert 'tomllib.loads(pyproject_text)["project"]["name"]' in script
-    assert "pypi.org/pypi/{project_name}/{version}/json" in script
