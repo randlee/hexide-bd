@@ -21,6 +21,13 @@ DIAGRAM = yaml.safe_load((ROOT / "diagrams/cron.yaml").read_text())
 EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
 
 
+def install_close_templates(repo):
+    installed = repo / ".claude/references"
+    installed.mkdir(parents=True)
+    for name in ("dev-fixed.md.j2", "dev-not-reproducible.md.j2"):
+        (installed / name).write_bytes((ROOT / "references" / name).read_bytes())
+
+
 @dataclass(frozen=True)
 class Row:
     id: str
@@ -81,6 +88,16 @@ def row(
 
 BD = cron.cron_collect.Bd
 SCOPE = ("-l", "phase-p", "--exclude-label", "anchor", "-n", "0", "--json")
+
+
+def test_worktree_values_uses_injected_repository_path(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    repo = tmp_path / "installed-repo"
+    bead = {"metadata": {"branch": "wave/1"}}
+    assert cron.worktree_values(bead, lambda branch: "/wave", cwd=repo) == {
+        "beads_repo": str(repo),
+        "worktree_path": "/wave",
+    }
 
 
 class FakeCache:
@@ -272,10 +289,7 @@ def test_qa_roster_max_three_allows_six_assignments():
 
 def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    installed = tmp_path / ".claude/references"
-    installed.mkdir(parents=True)
-    for name in ("dev-fixed.md.j2", "dev-not-reproducible.md.j2"):
-        (installed / name).write_bytes((ROOT / "references" / name).read_bytes())
+    install_close_templates(tmp_path)
     metadata = {
         "template": "references/dev-assignment.xml.j2",
         "branch": "wave/1",
@@ -297,7 +311,9 @@ def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     result = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
         fake.reader(read),
-        lambda bead: cron.worktree_values(bead, {"wave/1": "/wave"}.__getitem__),
+        lambda bead: cron.worktree_values(
+            bead, {"wave/1": "/wave"}.__getitem__, cwd=tmp_path
+        ),
     )
     source = result["atm-action"][0]["request"]["message_source"]["Template"]
     template = Path(source["canonical_template_path"])
@@ -441,7 +457,7 @@ def test_cron_calls_share_one_tick_deadline(monkeypatch):
     assert reply == {"result": "pass-through"}
 
 
-def test_cron_holds_assign_when_branch_has_no_worktree(capsys):
+def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys):
     import subprocess
 
     def git(args, **kwargs):
@@ -460,7 +476,7 @@ def test_cron_holds_assign_when_branch_has_no_worktree(capsys):
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
         fake.reader(read),
         lambda bead: cron.worktree_values(
-            bead, lambda b: cron.worktree_for(b, runner=git)
+            bead, lambda b: cron.worktree_for(b, runner=git), cwd=tmp_path
         ),
     )
     assert result == {"result": "pass-through"}

@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from test_simple_cron_diagram import cron, restore_command  # noqa: F401 - autouse fixture restores cron_collect._command
+from test_simple_cron_diagram import cron, install_close_templates, restore_command  # noqa: F401 - autouse fixture restores cron_collect._command
 
 ROOT = Path(__file__).parents[1]
 
@@ -47,15 +47,12 @@ def assert_compiles(steps):
     import tempfile
 
     with tempfile.TemporaryDirectory() as repo:
-        references = Path(repo) / ".claude/references"
-        references.mkdir(parents=True)
-        for template in ("dev-fixed.md.j2", "dev-not-reproducible.md.j2"):
-            (references / template).write_bytes(
-                (ROOT / "references" / template).read_bytes()
-            )
+        install_close_templates(Path(repo))
         for name, step in steps.items():
             values = {**step["metadata"], "task_id": name}
-            values |= cron.worktree_values(step, lambda branch: f"/worktrees/{branch}")
+            values |= cron.worktree_values(
+                step, lambda branch: f"/worktrees/{branch}", cwd=repo
+            )
             values["beads_repo"] = repo
             with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
                 json.dump(values, var_file)

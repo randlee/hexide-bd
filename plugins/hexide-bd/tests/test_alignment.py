@@ -115,16 +115,21 @@ def test_every_source_is_scanned():
 
 
 def test_assignment_closes_pass_vars_on_stdin():
-    for path in ROOT.glob("references/*-assignment.xml.j2"):
-        for line in path.read_text().splitlines():
-            if "atm task close " in line and "--vars" in line:
-                assert "--vars -" in line, f"{path.name}: {line}"
-                assert "printf " in line and " | atm task close " in line
-                producer = line.split(" | atm task close ", 1)[0]
-                output = subprocess.run(
-                    ["sh", "-c", producer], capture_output=True, text=True, check=True
-                ).stdout
-                assert json.loads(output) == parse(line)[1]
+    closes = [
+        (path, line)
+        for path in ROOT.glob("references/*-assignment.xml.j2")
+        for line in path.read_text().splitlines()
+        if "atm task close " in line and "--vars" in line
+    ]
+    assert closes
+    for path, line in closes:
+        assert "--vars -" in line, f"{path.name}: {line}"
+        assert "printf " in line and " | atm task close " in line
+        producer = line.split(" | atm task close ", 1)[0]
+        output = subprocess.run(
+            ["sh", "-c", producer], capture_output=True, text=True, check=True
+        ).stdout
+        assert json.loads(output) == parse(line)[1]
 
 
 @pytest.mark.parametrize("path,command", commands())

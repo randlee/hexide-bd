@@ -26,18 +26,21 @@ def command(*args, timeout):
     return json.loads(result.stdout)
 
 
-def worktree_values(bead, lookup=worktree_for):
-    """worktree_path at assign time, from the bead's branch; NoWorktree holds it."""
+def worktree_values(bead, lookup=worktree_for, *, cwd):
+    """Supply the beads repository and resolve the bead's worktree when named."""
     branch = (bead.get("metadata") or {}).get("branch")
     return {
-        "beads_repo": str(Path.cwd()),
+        # Remove when atm-bd supplies this: https://github.com/randlee/atm-bd/issues/324
+        "beads_repo": str(cwd),
         **({"worktree_path": lookup(branch)} if branch else {}),
     }
 
 
-def run(envelope, read=None, values=worktree_values):
+def run(envelope, read=None, values=None):
     end = time.monotonic() + BUDGET_S
     read = read or (lambda *a: command(*a, timeout=max(end - time.monotonic(), 0)))
+    cwd = Path.cwd()
+    values = values or (lambda bead: worktree_values(bead, cwd=cwd))
     step = "close"
     try:
         phase = envelope["phase"]
