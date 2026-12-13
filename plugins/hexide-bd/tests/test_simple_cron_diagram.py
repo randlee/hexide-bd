@@ -58,7 +58,24 @@ def row(
     issue_type="task",
 ):
     return Row(
-        id, status, 1, Stage.DEV, assignee, parent, blockers, template, issue_type
+        id,
+        status,
+        1,
+        Stage.DEV,
+        assignee,
+        parent,
+        blockers,
+        template,
+        issue_type,
+        metadata={
+            "worktree_path": "/worktree",
+            "base_commit": "abc123",
+            "module": "example",
+            "paths": "src/example",
+            "commands": "pytest",
+            "phase_lead": "lead",
+            "retry_limit": "10 tries",
+        },
     )
 
 
