@@ -29,7 +29,10 @@ def command(*args, timeout):
 def worktree_values(bead, lookup=worktree_for):
     """worktree_path at assign time, from the bead's branch; NoWorktree holds it."""
     branch = (bead.get("metadata") or {}).get("branch")
-    return {"worktree_path": lookup(branch)} if branch else {}
+    return {
+        "beads_repo": str(Path.cwd()),
+        **({"worktree_path": lookup(branch)} if branch else {}),
+    }
 
 
 def run(envelope, read=None, values=worktree_values):
@@ -44,7 +47,12 @@ def run(envelope, read=None, values=worktree_values):
         ready = read("bd", "ready", *scope, "--json")
         step = "assign"
         actions, skips = cron_collect.assign_actions(
-            envelope, ready, TEMPLATES, AUDIT, values, deadline=end
+            envelope,
+            ready,
+            TEMPLATES,
+            AUDIT,
+            values,
+            deadline=end,
         )
         for skip in skips:  # a skip, not a failure: the tick continues
             print(f"cron {skip['body']}", file=sys.stderr)

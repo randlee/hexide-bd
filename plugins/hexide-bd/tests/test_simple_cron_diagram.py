@@ -270,7 +270,12 @@ def test_qa_roster_max_three_allows_six_assignments():
     assert all(a["request"]["to"]["agent"] == "qa" for a in reply["atm-action"])
 
 
-def test_cron_assigns_through_pour_template(tmp_path):
+def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    installed = tmp_path / ".claude/references"
+    installed.mkdir(parents=True)
+    for name in ("dev-fixed.md.j2", "dev-not-reproducible.md.j2"):
+        (installed / name).write_bytes((ROOT / "references" / name).read_bytes())
     metadata = {
         "template": "references/dev-assignment.xml.j2",
         "branch": "wave/1",
@@ -302,11 +307,35 @@ def test_cron_assigns_through_pour_template(tmp_path):
     assert values["assigned_by"] == "hexide-bd-lite.cron"
     assert values["task_id"] == "work"
     assert values["worktree_path"] == "/wave"
+    assert values["beads_repo"] == str(tmp_path.resolve())
     var_file = tmp_path / "vars.json"
     var_file.write_text(json.dumps(values))
     check = ["sc-compose", "validate", "--file", str(template), "--var-file"]
     check += [str(var_file), "--check-render", "--strict"]
-    assert subprocess.run(check, capture_output=True).returncode == 0
+    assert (
+        subprocess.run(check, capture_output=True, cwd=ROOT.parent.parent).returncode
+        == 0
+    )
+    rendered = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(template),
+            "--var-file",
+            str(var_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=ROOT.parent.parent,
+    ).stdout
+    assert f"{tmp_path.resolve()}/.claude/references/dev-fixed.md.j2" in rendered
+    assert (
+        f"{tmp_path.resolve()}/.claude/references/dev-not-reproducible.md.j2"
+        in rendered
+    )
 
 
 def test_cron_never_sends_description_as_prompt():

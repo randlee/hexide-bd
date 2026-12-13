@@ -46,21 +46,29 @@ def assert_compiles(steps):
     import subprocess
     import tempfile
 
-    for name, step in steps.items():
-        values = {**step["metadata"], "task_id": name}
-        values |= cron.worktree_values(step, lambda branch: f"/worktrees/{branch}")
-        with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
-            json.dump(values, var_file)
-            var_file.flush()
-            check = ["sc-compose", "validate", "--file"]
-            check += [str(ROOT / values["template"]), "--var-file", var_file.name]
-            result = subprocess.run(
-                check + ["--check-render", "--strict"],
-                check=False,
-                capture_output=True,
-                text=True,
+    with tempfile.TemporaryDirectory() as repo:
+        references = Path(repo) / ".claude/references"
+        references.mkdir(parents=True)
+        for template in ("dev-fixed.md.j2", "dev-not-reproducible.md.j2"):
+            (references / template).write_bytes(
+                (ROOT / "references" / template).read_bytes()
             )
-        assert result.returncode == 0, f"{name}: {result.stdout}{result.stderr}"
+        for name, step in steps.items():
+            values = {**step["metadata"], "task_id": name}
+            values |= cron.worktree_values(step, lambda branch: f"/worktrees/{branch}")
+            values["beads_repo"] = repo
+            with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
+                json.dump(values, var_file)
+                var_file.flush()
+                check = ["sc-compose", "validate", "--file"]
+                check += [str(ROOT / values["template"]), "--var-file", var_file.name]
+                result = subprocess.run(
+                    check + ["--check-render", "--strict"],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+            assert result.returncode == 0, f"{name}: {result.stdout}{result.stderr}"
 
 
 def preview(
