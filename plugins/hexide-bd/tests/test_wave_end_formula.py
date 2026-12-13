@@ -77,6 +77,9 @@ def preview(
         "phase": "p9",
         "branch": "wave/1",
         "phase_lead": "lead",
+        "scope": ["crates/core"],
+        "hexide_root": "/hexide",
+        "records_root": "/hexide/docs",
         **variables,
     }
     stem = f"{parent}.{ref}.{name}" if parent else name
@@ -422,6 +425,8 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
     ):
         metadata = steps[step_id]["metadata"]
         assert metadata["scope"] == metadata["reduce"] == [scope]
+        assert metadata["hexide_root"] == "/hexide"
+        assert metadata["records_root"] == "/hexide/docs"
         assert metadata["frozen_commit"] == "frozen"
         context = {
             **variables,
@@ -501,7 +506,7 @@ def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
     metadata = reviews[0]["metadata"]
     inherited = mode != "aggressive" or not reduce
     if inherited:
-        assert "scope" not in metadata
+        assert metadata["scope"] == ["crates/core"]
         assert metadata["reduce"] == (
             [reduce] if isinstance(reduce, str) and reduce else list(reduce or [])
         )
@@ -661,3 +666,44 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         (e["from"], e["to"], e["type"]) for e in graph["edges"]
     }
     assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)
+
+
+@pytest.mark.parametrize("missing", ["scope", "hexide_root", "records_root"])
+def test_wave_end_requires_review_inputs(repo, missing):
+    root, _ = repo
+    variables = {
+        "phase": "p",
+        "wave": "1",
+        "branch": "wave/1",
+        "mode": "normal",
+        "qa": "qa",
+        "reduce": [],
+        "base_commit": "abc",
+        "architect": "arch",
+        "phase_lead": "lead",
+        "report_bead": "report",
+        "scope": ["src"],
+        "hexide_root": "/hexide",
+        "records_root": "/hexide/docs",
+    }
+    del variables[missing]
+    path = root / "vars.json"
+    path.write_text(json.dumps(variables))
+    result = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(root / "formulas/hexide-wave-end.formula.toml.j2"),
+            "--var-file",
+            str(path),
+            "--output",
+            str(root / "render.toml"),
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert missing in result.stderr

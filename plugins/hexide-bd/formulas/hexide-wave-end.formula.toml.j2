@@ -3,12 +3,15 @@ name: hexide-wave-end
 version: 1.0.0
 description: hexide-wave-end pour
 format: toml
-required_variables: [phase, wave, branch, mode, qa, reduce, base_commit, architect, phase_lead, report_bead]
+required_variables: [phase, wave, branch, mode, qa, reduce, base_commit, architect, phase_lead, report_bead, scope, hexide_root, records_root]
 defaults:
   frozen_commit: ""
 metadata:
   examples:
     default:
+      scope: ["crates/core"]
+      hexide_root: "/hexide"
+      records_root: "/hexide/docs"
       mode: "normal"
       phase: "bo"
       branch: "wave/1"
@@ -34,21 +37,21 @@ type = "workflow"
 {% set parts = target | split(":") | list %}
 {% set crate = parts[0] if "/" in parts[0] else "crates/" ~ parts[0] %}
 {% set module = parts[1] if parts | length > 1 and (parts[1] | list | reject("in", "0123456789") | list | length > 0) else "" %}
-{% set scope = crate ~ "/" ~ module if module else crate %}
-{{ scope }}
+{% set target_scope = crate ~ "/" ~ module if module else crate %}
+{{ target_scope }}
 
 {% endfor %}
 {% endif %}
 {% endset %}
 {% set unique_scopes = selected | split("\n") | reject("equalto", "") | unique | list %}
 {% set scopes = unique_scopes if unique_scopes else [""] %}
-{% for scope in scopes %}
+{% for review_scope in scopes %}
 [[steps]]
 id = "hexide_wave_review_{{ loop.index }}"
-title = "hexide-wave-review{% if scope %} {{ scope }}{% endif %}"
+title = "hexide-wave-review{% if review_scope %} {{ review_scope }}{% endif %}"
 description = """
 Assignee: {{ phase_lead }} (phase lead). Mode: {{ mode }}.
-{% if scope %}Review the entire listed scope {{ scope }} at frozen commit {{ frozen_commit }}, not the wave diff or an earlier review. Report lines reviewed per crate.{% else %}Inherit scope and reduction targets from the phase; preserve the selected mode.{% endif %}
+{% if review_scope %}Review the entire listed scope {{ review_scope }} at frozen commit {{ frozen_commit }}, not the wave diff or an earlier review. Report lines reviewed per crate.{% else %}Inherit scope and reduction targets from the phase; preserve the selected mode.{% endif %}
 Base commit: {{ base_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ phase_lead }}"
@@ -60,10 +63,13 @@ template = "references/review-assignment.xml.j2"
 phase_lead = "{{ phase_lead }}"
 report = "wave-{{ wave }}/hexide_wave_review_{{ loop.index }}.json"
 mode = "{{ mode }}"
-{% if scope %}reduce = ["{{ scope }}"]
-scope = ["{{ scope }}"]
-{% else %}reduce = [{% for target in targets %}"{{ target }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+{% if review_scope %}reduce = ["{{ review_scope }}"]
+scope = ["{{ review_scope }}"]
+{% else %}scope = [{% for item in scope %}"{{ item }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+reduce = [{% for target in targets %}"{{ target }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 {% endif %}
+hexide_root = "{{ hexide_root }}"
+records_root = "{{ records_root }}"
 base_commit = "{{ base_commit }}"
 frozen_commit = "{{ frozen_commit }}"
 report_bead = "{{ report_bead }}"
