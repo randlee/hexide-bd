@@ -21,6 +21,13 @@ DIAGRAM = yaml.safe_load((ROOT / "diagrams/cron.yaml").read_text())
 EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
 
 
+def install_close_templates(repo):
+    installed = repo / ".claude/references"
+    installed.mkdir(parents=True)
+    for name in ("dev-fixed.md.j2", "dev-not-reproducible.md.j2"):
+        (installed / name).write_bytes((ROOT / "references" / name).read_bytes())
+
+
 @dataclass(frozen=True)
 class Row:
     id: str
@@ -282,10 +289,7 @@ def test_qa_roster_max_three_allows_six_assignments():
 
 def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    installed = tmp_path / ".claude/references"
-    installed.mkdir(parents=True)
-    for name in ("dev-fixed.md.j2", "dev-not-reproducible.md.j2"):
-        (installed / name).write_bytes((ROOT / "references" / name).read_bytes())
+    install_close_templates(tmp_path)
     metadata = {
         "template": "references/dev-assignment.xml.j2",
         "branch": "wave/1",

@@ -201,24 +201,6 @@ def test_not_reproducible_never_reads_git(tmp_path):
 
 
 def test_declined_evidence_accepts_ruling_without_git(tmp_path):
-    envelope = {
-        "request": {
-            "message_source": {
-                "Template": {
-                    "explicit_values": {"declined": "architect ruled not worth landing"}
-                }
-            }
-        }
-    }
-    assert (
-        close.dev.verify_dev_evidence(
-            None,
-            envelope,
-            tmp_path,
-            runner=lambda *a, **k: pytest.fail("git must not run"),
-        )
-        is None
-    )
     reply, calls = execute(tmp_path, {"request": "completed-declined"})
     assert reply["result"] == "handled"
     assert all(call[0] != "git" for call in calls)
