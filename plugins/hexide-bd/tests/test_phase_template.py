@@ -173,3 +173,27 @@ def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
         ["register", "task.start"],
     ]
     assert all("cron" not in command for command in commands)
+
+
+def test_rendered_phase_writes_tables_in_reduce_and_consumers_as_toml(tmp_path):
+    values = {
+        "phase": "t",
+        "team": "team",
+        "root": "root",
+        "phase_lead": "lead",
+        "reduce": [{"crate": "core", "limit": 20, "kinds": ["a", "b"]}, "api:10"],
+        "consumers": [{"repo": "/consumer", "nested": {"on": True}}],
+    }
+    variables = tmp_path / "vars.json"
+    variables.write_text(json.dumps(values))
+    path = tmp_path / "phase.toml"
+    template = tmp_path / "phase.toml.j2"
+    template.write_bytes(TEMPLATE.read_bytes())
+    subprocess.run(
+        ["sc-compose", "render", "--strict", "--file", str(template),
+         "--var-file", str(variables), "--output", str(path)],
+        cwd=tmp_path, check=True, capture_output=True, text=True,
+    )
+    plugin = tomllib.loads(path.read_text())["plugin"]
+    assert plugin["reduce"] == values["reduce"]
+    assert plugin["consumers"] == values["consumers"]
