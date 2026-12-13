@@ -3,7 +3,13 @@
 import shutil, subprocess, sys
 from pathlib import Path
 
-LAUNCHER = Path(__file__).resolve().parents[1] / "skills" / "hexide-bd" / "scripts" / "review.py"
+LAUNCHER = (
+    Path(__file__).resolve().parents[1]
+    / "skills"
+    / "hexide-bd"
+    / "scripts"
+    / "review.py"
+)
 
 
 def test_installed_launcher_runs_package_review_impl(tmp_path):
@@ -16,15 +22,25 @@ def test_installed_launcher_runs_package_review_impl(tmp_path):
     pkg = tmp_path / "site" / "hexide_bd"
     pkg.mkdir(parents=True)
     (pkg / "__init__.py").write_text("")
-    (pkg / "review_impl.py").write_text("import sys\nprint('IMPL', __file__.endswith('review_impl.py'), sys.argv[1:])\n")
+    (pkg / "review_impl.py").write_text(
+        "import sys\nprint('IMPL', __file__.endswith('review_impl.py'), sys.argv[1:])\n"
+    )
     r = subprocess.run(
         [sys.executable, str(scripts / "review.py"), "a.xml"],
-        cwd=repo, capture_output=True, text=True, env={"PYTHONPATH": str(tmp_path / "site")},
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        env={"PYTHONPATH": str(tmp_path / "site")},
     )
     assert r.returncode == 0, r.stderr
     assert r.stdout.strip() == "IMPL True ['a.xml']"
 
 
 def test_missing_recorded_interpreter_names_the_remedy(tmp_path):
-    r = subprocess.run([sys.executable, str(LAUNCHER), "a.xml"], cwd=tmp_path, capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, str(LAUNCHER), "a.xml"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
     assert r.returncode == 1 and "PHASE_CONFIG_INVALID" in r.stderr

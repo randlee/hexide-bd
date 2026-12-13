@@ -17,7 +17,9 @@ RUN = (
 
 if __name__ == "__main__":
     recorded = Path.cwd() / ".atm-bd" / "python"
-    interpreter = recorded.read_text(encoding="utf-8").strip() if recorded.is_file() else ""
+    interpreter = (
+        recorded.read_text(encoding="utf-8").strip() if recorded.is_file() else ""
+    )
     if not os.path.isabs(interpreter) or not os.access(interpreter, os.X_OK):
         raise SystemExit(
             f"PHASE_CONFIG_INVALID: {recorded} has no runnable interpreter; "
