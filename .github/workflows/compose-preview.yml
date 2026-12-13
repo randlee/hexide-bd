@@ -15,11 +15,18 @@ jobs:
         with:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
+      - name: Install old Python for launcher tests
+        id: old-python
+        run: |
+          uv python install 3.10
+          echo "python-path=$(uv python find 3.10)" >> "$GITHUB_OUTPUT"
       - run: cargo install sc-compose --version 1.9.0 --locked
       - run: sc-compose --version
-      - run: uv run --no-project --with pytest --with 'atm-bd>=0.25.19' python -c "from atm_bd import relations"
-      - run: uv run --no-project --with pytest --with pyyaml --with 'setuptools>=69' --with 'atm-bd==0.25.19' pytest tests plugins/hexide-bd/tests -v
+      - run: uv run --python 3.12 --no-project --with pytest --with 'atm-bd>=0.25.19' python -c "from atm_bd import relations"
+      - run: uv run --python 3.12 --no-project --with pytest --with pyyaml --with 'setuptools>=69' --with 'atm-bd==0.25.19' pytest tests plugins/hexide-bd/tests -v
+        env:
+          ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
       - name: Regenerate diagram ADRs from YAML and reject drift
         run: |
-          uv run --no-project --with pyyaml sh plugins/hexide-bd/diagrams/render.sh
+          uv run --python 3.12 --no-project --with pyyaml sh plugins/hexide-bd/diagrams/render.sh
           git diff --exit-code -- plugins/hexide-bd/diagrams docs/hexide-bd/adr site/diagrams
