@@ -22,12 +22,12 @@ Hexide, run on existing code, should shrink sc-runtime to a baseline that can't 
 
 ## Running the collector
 
-Save run-lead's wave-end message as JSON, with `root` (the run's root bead; the
-collector reads only it and its descendants, ANC-143), `wave` (integer), `base`, `head`,
+Save run-lead's wave-end message as JSON, with `phase` (the collector reads only
+beads labelled `phase-<phase>`, ANC-143), `wave` (integer), `base`, `head`,
 `final` (boolean), `prs` (merged PR numbers) and optional `countermetrics`:
 
 ```json
-{"root": "<run root bead>", "wave": 0, "base": "<start sha>", "head": "<end sha>", "final": false, "prs": [123], "countermetrics": {"bench": "run-lead's result"}}
+{"phase": "<phase>", "wave": 0, "base": "<start sha>", "head": "<end sha>", "final": false, "prs": [123], "countermetrics": {"bench": "run-lead's result"}}
 ```
 
 ```sh
@@ -97,7 +97,7 @@ Every field has exactly one source. The collector reads nothing else. With two s
 | Field | Source |
 |---|---|
 | `baseline.json` (`head`, `lines`) | written on the collector's first run, when it doesn't exist: `head` is wave 0's `base` from run-lead's wave-end message; `lines` from sc-lint run in a checkout of that sha |
-| `root`, `wave`, `base`, `head`, `final` | run-lead's wave-end message |
+| `phase`, `wave`, `base`, `head`, `final` | run-lead's wave-end message |
 | `lines.prod`, `lines.test` | `uvx --from sc-lint==0.8.9 python -m sc_lint.lint_line_counts --json` run in a checkout of `head`: each `data.crate_totals[]` entry's `prod` and `test`, keyed by its `crate`, plus their sum as `total` |
 | `findings.hexide`, `findings.quality-mgr` | finding beads labelled `wave:<n>`, counted by their `reviewer:hexide\|quality-mgr` label and their `class:real-bug\|spec-gap\|simplification\|churn` label |
 | `findings.repeated` | finding beads labelled `repeated` (set at triage when the finding repeats an earlier one) |

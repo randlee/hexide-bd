@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from atm_bd.bd import Bd
+
 SC_LINT_VERSION = "0.8.9"
 LINT = (
     "uvx",
@@ -85,23 +87,6 @@ def line_changes(base, head):
         deleted += fall - transfer
         new_test += rise - transfer
     return {"deleted": deleted, "moved_to_test": moved}, new_test
-
-
-def phase_beads(root, repo, runner):
-    """ANC-143: the root bead and its descendants only, never the whole database."""
-
-    def bd_list(*scope):
-        argv = ["bd", "list", "--all", "--limit", "0", "--json", *scope]
-        return json.loads(runner(argv, cwd=repo))
-
-    beads = {b["id"]: b for b in bd_list("--id", root)}
-    todo = list(beads)
-    while todo:
-        for b in bd_list("--parent", todo.pop()):
-            if b["id"] not in beads:
-                beads[b["id"]] = b
-                todo.append(b["id"])
-    return list(beads.values())
 
 
 def finding_counts(beads, wave, final):
@@ -235,8 +220,10 @@ def collect(message, repo, output, runner=run):
             or message[key].startswith("-")
         ):
             raise ValueError(f"invalid {key} revision")
-    if not isinstance(message.get("root"), str) or not message["root"]:
-        raise ValueError("root must name the run's root bead")
+    if not isinstance(message.get("phase"), str) or not message["phase"]:
+        raise ValueError(
+            "phase must name the run's phase (beads labelled phase-<phase>)"
+        )
     if type(message["final"]) is not bool:
         raise ValueError("final must be a boolean")
     waves = output / "waves"
@@ -273,7 +260,13 @@ def collect(message, repo, output, runner=run):
         return cache[sha]
 
     base, head = lint(message["base"]), lint(message["head"])
-    beads = phase_beads(message["root"], repo, runner)
+    # ANC-143/145: only the phase's beads, through atm-bd's phase-scoped reader.
+    beads = Bd(
+        repo,
+        runner=lambda argv, *, cwd, **_: subprocess.CompletedProcess(
+            argv, 0, runner(argv, cwd=cwd), ""
+        ),
+    ).phase(message["phase"], include_closed=True)
     changes, test_lines = line_changes(base, head)
     prs = []
     for number in message["prs"]:
