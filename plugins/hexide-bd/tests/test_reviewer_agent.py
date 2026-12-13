@@ -269,7 +269,11 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
         "PYTHONNOUSERSITE": "1",
         "REVIEW_CAPTURE": str(capture),
     }
-    env.pop("PYTHONPATH", None)
+    # As installed: the recorded interpreter imports the hexide_bd package (hxd-r0v6).
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "hexide_bd").symlink_to(root, target_is_directory=True)
+    env["PYTHONPATH"] = str(site)
     result = subprocess.run(args, cwd=tmp_path, env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     command = json.loads(capture.read_text())
