@@ -76,11 +76,15 @@ def envelope(values):
 
 def runner(cmd, **_):
     if tuple(cmd[:2]) == ("bd", "show"):
-        bead = {
-            "labels": ["stage:finding"],
-            "dependencies": [{"type": "parent-child", "depends_on_id": "T"}],
-        }
-        return SimpleNamespace(returncode=0, stdout=json.dumps([bead]), stderr="")
+        beads = [
+            {
+                "id": ident,
+                "labels": ["stage:finding"],
+                "dependencies": [{"type": "parent-child", "depends_on_id": "T"}],
+            }
+            for ident in cmd[2:-1]
+        ]
+        return SimpleNamespace(returncode=0, stdout=json.dumps(beads), stderr="")
     return SimpleNamespace(returncode=0, stdout="", stderr="")
 
 
