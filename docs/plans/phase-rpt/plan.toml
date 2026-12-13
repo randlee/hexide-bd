@@ -1,0 +1,18 @@
+phase = "rpt"
+phase-lead = "hex-lead"
+architect = "arch-hex"
+integration_branch = "integrate/phase-rpt"
+base = "develop"
+ceiling = "aggressive"
+reduce = []
+
+[[waves]]
+n = 1
+title = "S1 report path and backfill; S2 by this pour"
+work = ["s1_report_path"]
+
+[[waves]]
+n = 2
+title = "after the atm-bd prerelease: S3, S4, H7-0..H7-3, H7b"
+work = []
+blocked_on = "atm-bd prerelease (abd-twsj, atm-bd#331)"
