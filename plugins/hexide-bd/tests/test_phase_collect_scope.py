@@ -298,3 +298,36 @@ def test_non_row_notes_are_rendered(tmp_path):
     page = (tmp_path / "index.html").read_text()
     assert "Unavailable: no wave reports." in page
     assert "QA bead hxd-example" in page
+
+
+def test_headline_counts_match_reviewer_signal(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    wave = tmp_path / "wave-1"
+    wave.mkdir()
+    (wave / "hexide_wave_review_1.json").write_text(
+        json.dumps(
+            {
+                "findings": [
+                    {"id": "finding-1", "outcome": "fixed abc123"},
+                    {"id": "finding-2", "outcome": "declined"},
+                ]
+            }
+        )
+    )
+    (wave / "quality_wave_review.json").write_text(
+        json.dumps({"findings": [{"id": "finding-3", "outcome": "fixed def456"}]})
+    )
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert (
+        report["headline"]["findings"]
+        == sum(row["findings"] for row in report["reviewers"])
+        == 3
+    )
+    assert (
+        report["headline"]["fixed"]
+        == sum(row["fixed"] for row in report["reviewers"])
+        == 2
+    )
