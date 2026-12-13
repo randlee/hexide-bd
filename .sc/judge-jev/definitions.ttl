@@ -18,7 +18,7 @@ d:wave-table a jj:Definition ; jj:term "wave table" ; jj:text "The wave table is
     jj:source "case-studies/sc-runtime/README.md" ; jj:attachedTo a:wave-table-0006 .
 a:wave-table-0006 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0006> .
 
-d:profile a jj:Definition ; jj:term "profile" ; jj:text "A profile is one of the two hexide-bd orchestration profiles, hexide-lite and hexide-swarm." ;
+d:profile a jj:Definition ; jj:term "profile" ; jj:text "A profile is one of the two hexide-bd orchestration profiles, hexide-bd-lite and hexide-bd-swarm." ;
     jj:source "docs/hexide-bd/requirements/REQ-HXB-0001.md" ; jj:attachedTo a:profile-0001 .
 a:profile-0001 a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0001> .
 

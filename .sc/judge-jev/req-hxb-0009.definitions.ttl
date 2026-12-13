@@ -1,0 +1,3 @@
+@prefix jj: <urn:judge-jev:ontology#> .
+<urn:judge-jev:definition:profile-base-0009> a jj:Definition ; jj:term "profile-base" ; jj:text "A profile-base consists of files and has no class; a profile declares its base in profile.toml." ; jj:source ".sc/plan-anchor/h1/anchors.json" ; jj:attachedTo <urn:judge-jev:attachment:profile-base-0009> .
+<urn:judge-jev:attachment:profile-base-0009> a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0009> .
