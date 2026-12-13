@@ -1,0 +1,40 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "7a1272726eb3bf9f613af553e3ea3b5803fe417c",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.5",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:395",
+   "summary": "notes.json entries whose key is not an intent H-id are silently dropped from the backfilled pages",
+   "net_line_delta": 3
+  },
+  {
+   "id": "hxd-phase-rpt.6",
+   "severity": "important",
+   "location": "plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22",
+   "summary": "report path restated in four assignment templates and naming.md with an unexplained <V>",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.7",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:384",
+   "summary": "headline findings and fixed counts re-read and re-parse every wave report",
+   "net_line_delta": -3
+  },
+  {
+   "id": "hxd-phase-rpt.8",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-report-render.sh:21",
+   "summary": "zero-panel if/else can be one guarded loop",
+   "net_line_delta": -4
+  }
+ ],
+ "net_line_delta": -4
+}
