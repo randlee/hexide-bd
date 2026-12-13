@@ -198,17 +198,32 @@ else:
     points.append(["final", final.strip()])
 sizes = {}
 for name, sha in points:
+    sh("git", "rev-parse", "--verify", f"{sha}^{{commit}}", cwd=REPO)
+    # A point without the repository's sc-lint configuration or Cargo root has no size data.
+    if any(
+        subprocess.run(
+            ["git", "cat-file", "-e", f"{sha}:{path}"], cwd=REPO, capture_output=True
+        ).returncode
+        for path in ("sc-lint.toml", "Cargo.toml")
+    ):
+        continue
     wt = Path(f"/tmp/hexide-collect-{name}")
-    git("worktree", "add", "-q", "--detach", str(wt), sha)
-    venv = Path(A.sc_lint_cwd or REPO) / ".sc-lint" / "venv"
-    if venv.exists():
-        (wt / ".sc-lint").mkdir(exist_ok=True)
-        if not (wt / ".sc-lint" / "venv").exists():
-            (wt / ".sc-lint" / "venv").symlink_to(venv)
-    cmd = "sc-lint lint line-counts --root . --config sc-lint.toml --json".split()
-    totals = json.loads(sh(*cmd, cwd=wt))["data"]["crate_totals"]
-    sizes[name] = {r["crate"]: r["prod"] for r in totals}
-    git("worktree", "remove", "--force", str(wt))
+    sh("git", "worktree", "add", "-q", "--detach", str(wt), sha, cwd=REPO)
+    try:
+        venv = Path(A.sc_lint_cwd or REPO) / ".sc-lint" / "venv"
+        if venv.exists():
+            (wt / ".sc-lint").mkdir(exist_ok=True)
+            if not (wt / ".sc-lint" / "venv").exists():
+                (wt / ".sc-lint" / "venv").symlink_to(venv)
+        cmd = "sc-lint lint line-counts --root . --config sc-lint.toml --json".split()
+        totals = json.loads(sh(*cmd, cwd=wt))["data"]["crate_totals"]
+        sizes[name] = {r["crate"]: r["prod"] for r in totals}
+    finally:
+        sh("git", "worktree", "remove", "--force", str(wt), cwd=REPO)
+# Partial snapshots cannot support a truthful across-point size comparison.
+if len(sizes) != len(points):
+    sizes.clear()
+
 limits = {r["crate"]: r.get("target") for r in plan.get("reduce", [])}
 limits.update(
     {
@@ -217,7 +232,7 @@ limits.update(
         if isinstance(v, dict) and "crate" not in v and k != "removed"
     }
 )
-crates = sorted({c for s in sizes.values() for c in s} | set(limits))
+crates = sorted({c for s in sizes.values() for c in s} | set(limits)) if sizes else []
 crate_rows = [
     {
         "crate": c,
@@ -228,7 +243,7 @@ crate_rows = [
     }
     for c in crates
 ]
-total = {n: sum(sizes[n].values()) for n, _ in points}
+total = {n: sum(sizes[n].values()) for n, _ in points} if sizes else {}
 
 # Growth contributors: src lines per crate per bead id from commit subjects, base..final.
 contrib = collections.defaultdict(lambda: collections.Counter())
@@ -393,9 +408,15 @@ out = {
     "end": t1.strftime("%Y-%m-%d %H:%M UTC"),
     "wall_h": hours(t0, t1),
     "headline": {
-        "prod_base": total[points[0][0]],
-        "prod_final": total[points[-1][0]],
-        "prod_delta": total[points[-1][0]] - total[points[0][0]],
+        **(
+            {
+                "prod_base": total[points[0][0]],
+                "prod_final": total[points[-1][0]],
+                "prod_delta": total[points[-1][0]] - total[points[0][0]],
+            }
+            if sizes
+            else {}
+        ),
         "dev_hours": round(sum(agent_h.values()), 1),
         "findings": len(allf),
         "fixed": sum(1 for f in allf if (f.get("outcome") or "").startswith("fixed")),
@@ -406,7 +427,7 @@ out = {
     "waves": wrows,
     "points": [n for n, _ in points],
     "crates": crate_rows,
-    "totals": [total[n] for n, _ in points],
+    "totals": [total[n] for n, _ in points] if sizes else [],
     "growth": growth,
     "reviewers": reviewers,
     "repeats": repeats[:40],

@@ -65,7 +65,9 @@ defaults:
     <p><strong>Phase PR:</strong> <span class="status status-fail">none recorded</span> (no <code>pr_url</code> on the phase-end <code>create_pr</code> bead)</p>
 {% endif %}
     <div class="cards">
+{% if 'prod_delta' in ph.headline %}
       <div class="card"><div class="big">{{ ph.headline.prod_delta | e }}</div>production lines ({{ ph.headline.prod_base | e }} &rarr; {{ ph.headline.prod_final | e }}, sc-lint)</div>
+{% endif %}
       <div class="card"><div class="big">{{ ph.headline.dev_hours | e }} h</div>agent dev/fix time</div>
       <div class="card"><div class="big">{{ ph.wall_h | e }} h</div>wall time ({{ ph.start | e }} &rarr; {{ ph.end | e }})</div>
       <div class="card"><div class="big">{{ ph.headline.fixed | e }} / {{ ph.headline.findings | e }}</div>findings fixed, in {{ ph.headline.fix_beads | e }} fix beads</div>
@@ -110,6 +112,7 @@ defaults:
     <p class="legend"><span class="bar-dev">dev</span> <span class="bar-fix">fix</span> <span class="bar-review">review</span> <span class="bar-qa">QA</span> <span class="bar-triage">triage</span> <span class="bar-land">land</span> <span class="bar-decision">decision</span></p>
   </section>
 
+{% if 'prod_delta' in ph.headline %}
   <section class="section">
     <h2>Crate size (sc-lint production lines)</h2>
     <table>
@@ -131,6 +134,7 @@ defaults:
       </tbody>
     </table>
   </section>
+{% endif %}
 
   <section class="section">
     <h2>Review signal</h2>
