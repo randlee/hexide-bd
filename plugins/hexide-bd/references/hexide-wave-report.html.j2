@@ -14,7 +14,6 @@ required_variables:
 defaults:
   subtitle: ""
   phase: null
-  decision_log: false
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -91,7 +90,7 @@ defaults:
 {% endfor %}
       </tbody>
     </table>
-    <p class="subtitle">Base <code>{{ ph.base | e }}</code> &rarr; final <code>{{ ph.final | e }}</code>.{% if decision_log | default(false) %} Detail: <a href="decision-log.md">decision log</a>.{% endif %}</p>
+    <p class="subtitle">Base <code>{{ ph.base | e }}</code> &rarr; final <code>{{ ph.final | e }}</code>.</p>
   </section>
 
   <section class="section">

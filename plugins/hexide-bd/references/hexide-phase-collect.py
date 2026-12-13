@@ -393,7 +393,7 @@ for line in intent.splitlines():
         rows.append({"id": m.group(1), "what": what, "wave": wn})
 notes = json.loads(Path(A.notes).read_text()) if A.notes else {}
 for r in rows:
-    r["status"] = notes.get(r["id"], "")
+    r["status"] = notes.pop(r["id"], "")
 out = {
     "phase": PH,
     "pr": pr[0] if pr else None,
@@ -424,11 +424,7 @@ out = {
         "fix_beads": len(fixes),
     },
     "deliverables": rows,
-    "notes": {
-        key: value
-        for key, value in notes.items()
-        if key not in {row["id"] for row in rows}
-    },
+    "notes": notes,
     "agents": [{"agent": a, "dev_h": round(v, 1)} for a, v in agent_h.most_common()],
     "waves": wrows,
     "points": [n for n, _ in points],

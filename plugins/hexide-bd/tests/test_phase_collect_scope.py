@@ -264,12 +264,6 @@ def test_report_renderer_accepts_zero_panels(tmp_path):
     assert "Crate size (sc-lint production lines)" not in page
     assert 'href="decision-log.md"' not in page
 
-    (tmp_path / "decision-log.md").write_text("Decision log")
-    subprocess.run(
-        ["sh", str(render), "index.html", "Phase h report"],
-        cwd=tmp_path, env=env, capture_output=True, text=True, check=True,
-    )
-    assert 'href="decision-log.md"' in (tmp_path / "index.html").read_text()
 
 
 def test_non_row_notes_are_rendered(tmp_path):
