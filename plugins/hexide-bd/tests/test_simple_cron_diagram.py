@@ -62,6 +62,7 @@ def row(
     )
 
 
+BD = cron.cron_collect.Bd
 SCOPE = ("-l", "phase-p", "--exclude-label", "anchor", "-n", "0", "--json")
 
 
@@ -79,6 +80,7 @@ class FakeCache:
             if self.fail:
                 raise RuntimeError("controlled read failure")
             closed = {b.id for b in self.rows if b.status == Status.CLOSED}
+            args = args[:1] + args[2:] if args[1:2] == ("--readonly",) else args
             if args[1] == "close":
                 self.closes.append(args[2])
                 return {"id": args[2]}
@@ -93,13 +95,21 @@ class FakeCache:
         def command(args, repo, timeout=None):  # atm-bd cron_collect calls
             return json.dumps(read(*args))
 
+        def bd_runner(cmd, **_):  # atm-bd's Bd (bd.py) runs bd through its runner
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(read(*cmd)), "")
+
+        real_bd = BD
         cron.cron_collect._command = command
+        cron.cron_collect.Bd = lambda cwd=None, **kw: real_bd(
+            cwd, **kw, runner=bd_runner
+        )
         return read
 
 
 @pytest.fixture(autouse=True)
 def restore_command(monkeypatch):
     monkeypatch.setattr(cron.cron_collect, "_command", cron.cron_collect._command)
+    monkeypatch.setattr(cron.cron_collect, "Bd", BD)
 
 
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
@@ -169,7 +179,14 @@ def test_diagram_edges_match_cron(edge, capsys):
     else:
         assert "work" in assignments
     if edge["id"] != "cache.fails":
-        assert cache.calls[0] == ("bd", "list", *SCOPE[:4], "--all", *SCOPE[4:])
+        assert cache.calls[0] == (
+            "bd",
+            "--readonly",
+            "list",
+            *SCOPE[:4],
+            "--all",
+            *SCOPE[4:],
+        )
         assert cache.calls[-1] == ("bd", "ready", *SCOPE)
 
 
@@ -354,10 +371,10 @@ def test_failed_bd_call_names_step_command_and_reason(monkeypatch, capsys):
     with pytest.raises(SystemExit) as failed:
         cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
     assert failed.value.code == 1
-    command = "bd list -l phase-p --exclude-label anchor --all -n 0 --json"
+    command = "bd --readonly list -l phase-p --exclude-label anchor --all -n 0 --json"
     assert capsys.readouterr().err == (
-        f"CRON_FAILED step=close: CronFailure('bd command failed: {command}: "
-        f"bd list -l: database locked. Run `{command}` in the repo; "
+        f"CRON_FAILED step=close: BdError('bd command failed: {command}: "
+        f"database locked. Run `{command}` in the repo; "
         "check bd is on PATH and the phase beads db opens.')\n"
     )
 
