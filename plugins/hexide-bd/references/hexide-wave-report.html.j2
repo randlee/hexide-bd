@@ -74,6 +74,14 @@ defaults:
       <div class="card"><div class="big">{{ ph.headline.fixed | e }} / {{ ph.headline.findings | e }}</div>findings fixed, in {{ ph.headline.fix_beads | e }} fix beads</div>
 {% endif %}
     </div>
+{% if ph.notes | default({}) %}
+    <h3>Notes</h3>
+    <ul>
+{% for key, value in (ph.notes | default({})) | items %}
+      <li><strong>{{ key | e }}:</strong> {{ value | e }}</li>
+{% endfor %}
+    </ul>
+{% endif %}
     <table>
       <thead><tr><th scope="col">Item</th><th scope="col">Wave</th><th scope="col">What</th><th scope="col">Status</th></tr></thead>
       <tbody>

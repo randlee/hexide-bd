@@ -261,3 +261,40 @@ def test_report_renderer_accepts_zero_panels(tmp_path):
     assert "Phase h: what got done" in page
     assert "Phase h report" in page
     assert "Crate size (sc-lint production lines)" not in page
+
+
+def test_non_row_notes_are_rendered(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    notes = tmp_path / "notes.json"
+    notes.write_text(
+        json.dumps(
+            {
+                "wave_reports": "Unavailable: no wave reports.",
+                "qa": "QA bead hxd-example",
+            }
+        )
+    )
+    subprocess.run(
+        cmd + ["--notes", str(notes)],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    subprocess.run(
+        [
+            "sh",
+            str(SCRIPT.parent / "hexide-report-render.sh"),
+            "index.html",
+            "Phase h report",
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    page = (tmp_path / "index.html").read_text()
+    assert "Unavailable: no wave reports." in page
+    assert "QA bead hxd-example" in page

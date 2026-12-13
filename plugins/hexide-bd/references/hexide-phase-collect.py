@@ -427,6 +427,11 @@ out = {
         "fix_beads": len(fixes),
     },
     "deliverables": rows,
+    "notes": {
+        key: value
+        for key, value in notes.items()
+        if key not in {row["id"] for row in rows}
+    },
     "agents": [{"agent": a, "dev_h": round(v, 1)} for a, v in agent_h.most_common()],
     "waves": wrows,
     "points": [n for n, _ in points],
