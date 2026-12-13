@@ -13,14 +13,7 @@ The plan is captured as beads, and agents are dispatched from the ready set. Eve
 
 ## Installation
 
-Install the wheel and then its assets into the repository:
-
-```sh
-python -m pip install hexide-bd
-atm-bd install hexide-bd-lite
-```
-
-To upgrade from `hexide-bd-lite`, first run `python -m pip uninstall hexide-bd-lite`, then run `python -m pip install hexide-bd` before installing the profile.
+See the [installation and upgrade instructions](plugins/hexide-bd/README.md#quick-start).
 
 ## Compatibility with atm-bd
 
@@ -49,7 +42,7 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 ## Status
 
-0.1.0, early. Skills, agents, the own close hook and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete. See `plugins/hexide-bd/references/scripts-needed.md`.
+Skills, agents, the close hook and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete. See `plugins/hexide-bd/references/scripts-needed.md`.
 
 ## License
 

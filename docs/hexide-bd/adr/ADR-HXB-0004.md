@@ -16,6 +16,8 @@
 ### Context
 How can ADR-HXB-0004 show the dev/fix task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/dev-fix-close.yaml` after `hxd-ajm.50`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `render.sh` produces from that YAML.
 
+A completed dev/fix task close carries exactly one evidence form: `fixed`, `not_reproducible`, or `declined` (the architect’s ruling on a reproduced and measured fix).
+
 Use `plugins/hexide-bd/diagrams/dev-fix-close.yaml` as the single source for the dev/fix task.close diagram. From that source, `render.sh` regenerates the following embedded Mermaid in the Decision of ADR-HXB-0004. The embedded diagram and the renderer’s Mermaid output must match byte for byte.
 
 ### Decision

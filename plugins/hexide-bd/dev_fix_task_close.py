@@ -15,11 +15,13 @@ else:
 def verify_dev_evidence(req, envelope, cwd, runner=subprocess.run):
     source = envelope["request"]["message_source"].get("Template") or {}
     values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
-    evidence = {k: values[k] for k in ("fixed", "not_reproducible") if k in values}
+    evidence = {
+        k: values[k] for k in ("fixed", "not_reproducible", "declined") if k in values
+    }
     if len(evidence) != 1 or not all(
         isinstance(v, str) and v for v in evidence.values()
     ):
-        return Refusal(E.FIX_EVIDENCE, cause="fixed or not_reproducible")
+        return Refusal(E.FIX_EVIDENCE, cause="fixed, not_reproducible or declined")
     ((key, value),) = evidence.items()
     if key == "fixed":
         cmd = ["git", "rev-parse", "--verify", "--quiet", f"{value}^{{commit}}"]

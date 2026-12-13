@@ -1,0 +1,62 @@
+{
+  "complete": true,
+  "run": "REQ-HXB-0012-hxd-ctle-review",
+  "pairs": 43,
+  "skipped": [],
+  "compared_records": [
+    "ADR-HXB-0001",
+    "ADR-HXB-0002",
+    "ADR-HXB-0003",
+    "ADR-HXB-0004",
+    "ADR-HXB-0005",
+    "ADR-HXB-0006",
+    "NFR-HXB-0001",
+    "REQ-HXB-0001",
+    "REQ-HXB-0002",
+    "REQ-HXB-0003",
+    "REQ-HXB-0005",
+    "REQ-HXB-0006",
+    "REQ-HXB-0007",
+    "REQ-HXB-0008",
+    "REQ-HXB-0009",
+    "REQ-HXB-0010",
+    "REQ-HXB-0011",
+    "REQ-HXB-0013",
+    "REQ-HXB-0014",
+    "REQ-HXB-0015",
+    "REQ-HXB-0016",
+    "REQ-HXB-0017"
+  ],
+  "findings": [
+    {
+      "kind": "overlap",
+      "records": [
+        "REQ-HXB-0012",
+        "REQ-HXB-0009"
+      ],
+      "shared_concern": "Shared formula locations",
+      "status": "resolved",
+      "resolution": "REQ-HXB-0009 sets the exact installed formula and template path; REQ-HXB-0012 states the broader profile-base-name path condition for shared roles and formulas. Both are compatible (ANC-054 and file-reorg-plan.md:139)."
+    },
+    {
+      "kind": "overlap",
+      "records": [
+        "REQ-HXB-0012",
+        "REQ-HXB-0011"
+      ],
+      "shared_concern": "Installed role and formula paths",
+      "status": "resolved",
+      "resolution": "REQ-HXB-0011 requires conflict reporting; REQ-HXB-0012 specifies locations. These are distinct duties."
+    },
+    {
+      "kind": "overlap",
+      "records": [
+        "REQ-HXB-0012",
+        "REQ-HXB-0015"
+      ],
+      "shared_concern": "Role files and instructions",
+      "status": "resolved",
+      "resolution": "REQ-HXB-0015 separately requires inclusion of repository-wide role additions under .atm/roles; those are not owned by one profile or shared through a profile-base and therefore are outside the new location conditions."
+    }
+  ]
+}

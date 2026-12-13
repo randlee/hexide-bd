@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+import tomllib
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -37,6 +38,7 @@ def main():
     root = Path(run("git", "rev-parse", "--show-toplevel"))
     pyproject = root / "pyproject.toml"
     pyproject_text = pyproject.read_text()
+    project_name = tomllib.loads(pyproject_text)["project"]["name"]
     match = re.search(
         r'(?ms)^\[project\]\n.*?^version = "(\d+)\.(\d+)\.(\d+)"', pyproject_text
     )
@@ -73,7 +75,7 @@ def main():
         if (
             not tags
             and not local_tags
-            and not registry_has(f"https://pypi.org/pypi/hexide-bd-lite/{version}/json")
+            and not registry_has(f"https://pypi.org/pypi/{project_name}/{version}/json")
         ):
             break
         patch += 1

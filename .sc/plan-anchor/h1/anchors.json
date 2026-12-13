@@ -1020,7 +1020,7 @@
       "id": "ANC-025",
       "source_type": "ANC",
       "source_ref": null,
-      "statement": "Every formula file and role file installed or read by atm-bd must sit under a directory path that contains the name of the profile that owns it.",
+      "statement": "Every formula file and role file installed or read by atm-bd must sit under a directory path that contains the name of the profile, or of the profile-base (ANC-146), that owns it.",
       "quote": "we do not want any formulas, roles, outside of a directory structure that includes <profile> in path.",
       "kind": "directive",
       "stated_by": "Rand Lee",
@@ -1034,7 +1034,7 @@
         "fail": []
       },
       "question_overrides": {},
-      "version": 1,
+      "version": 2,
       "status": "locked",
       "promoted_to": null,
       "beads": {
@@ -1047,6 +1047,14 @@
           "at": "2026-12-12T21:04:19+00:00",
           "event": "created",
           "status": "locked"
+        },
+        {
+          "at": "2026-12-13T07:28:49+00:00",
+          "event": "updated",
+          "fields": [
+            "statement"
+          ],
+          "previous_statement": "Every formula file and role file installed or read by atm-bd must sit under a directory path that contains the name of the profile that owns it."
         }
       ]
     },
