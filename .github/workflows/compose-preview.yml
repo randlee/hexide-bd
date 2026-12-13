@@ -9,16 +9,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        id: old-python
-        with:
-          python-version: '3.10.16'
-      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
+      - name: Install old Python for launcher tests
+        id: old-python
+        run: |
+          uv python install 3.10
+          echo "python-path=$(uv python find 3.10)" >> "$GITHUB_OUTPUT"
       - run: cargo install sc-compose --version 1.9.0 --locked
       - run: sc-compose --version
       - run: uv run --no-project --with pytest --with 'atm-bd>=0.25.19' python -c "from atm_bd import relations"
