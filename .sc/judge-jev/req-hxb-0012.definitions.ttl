@@ -1,0 +1,2 @@
+@prefix jj: <urn:judge-jev:ontology#> .
+<urn:judge-jev:attachment:profile-base-0012> a jj:Attachment ; jj:definition <urn:judge-jev:definition:profile-base-0009> ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0012> .

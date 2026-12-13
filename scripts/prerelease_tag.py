@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+import tomllib
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -37,12 +38,10 @@ def main():
     root = Path(run("git", "rev-parse", "--show-toplevel"))
     pyproject = root / "pyproject.toml"
     pyproject_text = pyproject.read_text()
-    match = re.search(
-        r'(?ms)^\[project\]\n.*?^version = "(\d+)\.(\d+)\.(\d+)"', pyproject_text
-    )
-    if not match:
-        raise SystemExit("Project version not found")
-    version = ".".join(match.groups())
+    project = tomllib.loads(pyproject_text)["project"]
+    project_name, version = project["name"], project.get("version", "")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise SystemExit(f"Project version {version!r} is not X.Y.Z")
     if args.dry_run:
         print(
             f"Would select an unpublished version starting at {version}, update version files, and push its prerelease tag"
@@ -56,7 +55,8 @@ def main():
     ):
         raise SystemExit("A clean, attached, non-protected branch is required")
     run("git", "fetch", "origin", "--tags")
-    major, minor, patch = map(int, match.groups())
+    old_version = version
+    major, minor, patch = map(int, version.split("."))
     while True:
         version = f"{major}.{minor}.{patch}"
         tags = run(
@@ -73,14 +73,18 @@ def main():
         if (
             not tags
             and not local_tags
-            and not registry_has(f"https://pypi.org/pypi/hexide-bd-lite/{version}/json")
+            and not registry_has(f"https://pypi.org/pypi/{project_name}/{version}/json")
         ):
             break
         patch += 1
-    old_version = ".".join(match.groups())
     if version != old_version:
         pyproject.write_text(
-            pyproject_text[: match.start(1)] + version + pyproject_text[match.end(3) :]
+            re.sub(
+                r'(?ms)(^\[project\]\n(?:(?!^\[).)*?^version\s*=\s*)"[^"]+"',
+                lambda match: f'{match.group(1)}"{version}"',
+                pyproject_text,
+                count=1,
+            )
         )
         profile = root / "plugins/hexide-bd/profile.toml"
         profile.write_text(
@@ -91,7 +95,11 @@ def main():
                 count=1,
             )
         )
-        run("git", "add", str(pyproject), str(profile))
+        plugin = root / "plugins/hexide-bd/.claude-plugin/plugin.json"
+        metadata = json.loads(plugin.read_text())
+        metadata["version"] = version
+        plugin.write_text(json.dumps(metadata, indent=2) + "\n")
+        run("git", "add", str(pyproject), str(profile), str(plugin))
         run("git", "commit", "-m", f"chore: prepare prerelease {version}")
     run("git", "push", "origin", f"HEAD:refs/heads/{branch}")
     tag = f"prerelease/v{version}"

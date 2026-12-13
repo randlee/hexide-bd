@@ -1,0 +1,17 @@
+@prefix jj: <urn:judge-jev:ontology#> .
+@prefix d: <urn:judge-jev:definition:> .
+@prefix a: <urn:judge-jev:attachment:> .
+
+d:hxb-0013-phase-file a jj:Definition ;
+  jj:term "phase file" ;
+  jj:text "A configuration file at .atm-bd/phase-<phase>.toml, read by atm-bd start and stop for that phase." ;
+  jj:source ".sc/judge-jev/author/REQ-HXB-0013/phase-file-source.txt" ;
+  jj:attachedTo a:hxb-0013-phase-file .
+a:hxb-0013-phase-file a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0013> .
+
+d:hxb-0013-phase-files a jj:Definition ;
+  jj:term "Phase files" ;
+  jj:text "Configuration files at .atm-bd/phase-<phase>.toml, read by atm-bd start and stop for their phases." ;
+  jj:source ".sc/judge-jev/author/REQ-HXB-0013/phase-file-source.txt" ;
+  jj:attachedTo a:hxb-0013-phase-files .
+a:hxb-0013-phase-files a jj:Attachment ; jj:record <urn:raptor:repo:hexide-bd#REQ-HXB-0013> .

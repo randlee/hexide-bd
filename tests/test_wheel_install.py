@@ -1,5 +1,9 @@
-"""Exercise the published asset contract with a locally built atm-bd wheel."""
+"""Exercise the published asset contract with a locally built atm-bd wheel.
 
+The wheel fixture builds with --no-build-isolation, so the interpreter running
+pytest needs setuptools>=69 (CI: --with 'setuptools>=69')."""
+
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -57,12 +61,16 @@ def asset_inventory(package_source):
 
 @pytest.fixture
 def wheel(tmp_path, package_source):
+    assert importlib.util.find_spec("setuptools") is not None, (
+        "setuptools is required; see this module’s docstring"
+    )
     wheels = tmp_path / "wheels"
     subprocess.run(
         [
             "uv",
             "build",
             "--offline",
+            "--no-build-isolation",
             "--wheel",
             "--out-dir",
             str(wheels),
@@ -70,7 +78,7 @@ def wheel(tmp_path, package_source):
         ],
         check=True,
     )
-    wheel = next(wheels.glob("hexide_bd_lite-*.whl"))
+    wheel = next(wheels.glob("hexide_bd-*.whl"))
     return wheel
 
 

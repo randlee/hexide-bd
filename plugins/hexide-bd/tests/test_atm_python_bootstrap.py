@@ -1,4 +1,7 @@
-"""Controlled tests for ATM's cleared-environment Python launchers."""
+"""Controlled tests for ATM's cleared-environment Python launchers.
+
+The old-Python launcher test needs ATM_TEST_OLD_PYTHON set to a Python 3.8-3.10
+(e.g. `uv python find 3.10`); CI sets it."""
 
 import importlib.util
 import io
@@ -87,17 +90,18 @@ def test_entrypoint_runs_with_recorded_python_from_cleared_env(tmp_path, entry):
 
 @pytest.mark.parametrize("entry", ["task_start_hook.py", "task_close_hook.py"])
 def test_launcher_works_with_old_system_python(tmp_path, entry):
-    system_python = Path("/usr/bin/python3")
-    if not system_python.exists():
-        pytest.skip("system Python is unavailable")
+    old_python = os.environ.get("ATM_TEST_OLD_PYTHON")
+    assert old_python, (
+        "set ATM_TEST_OLD_PYTHON to a Python 3.8-3.10, e.g. `uv python find 3.10`; CI sets it"
+    )
+    system_python = Path(old_python)
     version = subprocess.run(
         [str(system_python), "-c", "import sys; print(sys.version_info[:2])"],
         text=True,
         capture_output=True,
         check=True,
     ).stdout
-    if version.strip() not in ("(3, 8)", "(3, 9)", "(3, 10)"):
-        pytest.skip("system Python is not 3.8-3.10")
+    assert version.strip() in ("(3, 8)", "(3, 9)", "(3, 10)")
     record = tmp_path / ".atm-bd/python"
     record.parent.mkdir()
     record.write_text(str(Path(sys.executable).absolute()) + "\n")

@@ -21,6 +21,13 @@ DIAGRAM = yaml.safe_load((ROOT / "diagrams/cron.yaml").read_text())
 EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
 
 
+def install_close_templates(repo):
+    installed = repo / ".claude/references"
+    installed.mkdir(parents=True)
+    for name in ("dev-fixed.md.j2", "dev-not-reproducible.md.j2"):
+        (installed / name).write_bytes((ROOT / "references" / name).read_bytes())
+
+
 @dataclass(frozen=True)
 class Row:
     id: str
@@ -58,12 +65,39 @@ def row(
     issue_type="task",
 ):
     return Row(
-        id, status, 1, Stage.DEV, assignee, parent, blockers, template, issue_type
+        id,
+        status,
+        1,
+        Stage.DEV,
+        assignee,
+        parent,
+        blockers,
+        template,
+        issue_type,
+        metadata={
+            "worktree_path": "/worktree",
+            "base_commit": "abc123",
+            "module": "example",
+            "paths": "src/example",
+            "commands": "pytest",
+            "phase_lead": "lead",
+            "retry_limit": "10 tries",
+        },
     )
 
 
 BD = cron.cron_collect.Bd
 SCOPE = ("-l", "phase-p", "--exclude-label", "anchor", "-n", "0", "--json")
+
+
+def test_worktree_values_uses_injected_repository_path(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    repo = tmp_path / "installed-repo"
+    bead = {"metadata": {"branch": "wave/1"}}
+    assert cron.worktree_values(bead, lambda branch: "/wave", cwd=repo) == {
+        "beads_repo": str(repo),
+        "worktree_path": "/wave",
+    }
 
 
 class FakeCache:
@@ -253,7 +287,9 @@ def test_qa_roster_max_three_allows_six_assignments():
     assert all(a["request"]["to"]["agent"] == "qa" for a in reply["atm-action"])
 
 
-def test_cron_assigns_through_pour_template(tmp_path):
+def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    install_close_templates(tmp_path)
     metadata = {
         "template": "references/dev-assignment.xml.j2",
         "branch": "wave/1",
@@ -275,7 +311,9 @@ def test_cron_assigns_through_pour_template(tmp_path):
     result = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
         fake.reader(read),
-        lambda bead: cron.worktree_values(bead, {"wave/1": "/wave"}.__getitem__),
+        lambda bead: cron.worktree_values(
+            bead, {"wave/1": "/wave"}.__getitem__, cwd=tmp_path
+        ),
     )
     source = result["atm-action"][0]["request"]["message_source"]["Template"]
     template = Path(source["canonical_template_path"])
@@ -285,11 +323,35 @@ def test_cron_assigns_through_pour_template(tmp_path):
     assert values["assigned_by"] == "hexide-bd-lite.cron"
     assert values["task_id"] == "work"
     assert values["worktree_path"] == "/wave"
+    assert values["beads_repo"] == str(tmp_path.resolve())
     var_file = tmp_path / "vars.json"
     var_file.write_text(json.dumps(values))
     check = ["sc-compose", "validate", "--file", str(template), "--var-file"]
     check += [str(var_file), "--check-render", "--strict"]
-    assert subprocess.run(check, capture_output=True).returncode == 0
+    assert (
+        subprocess.run(check, capture_output=True, cwd=ROOT.parent.parent).returncode
+        == 0
+    )
+    rendered = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(template),
+            "--var-file",
+            str(var_file),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=ROOT.parent.parent,
+    ).stdout
+    assert f"{tmp_path.resolve()}/.claude/references/dev-fixed.md.j2" in rendered
+    assert (
+        f"{tmp_path.resolve()}/.claude/references/dev-not-reproducible.md.j2"
+        in rendered
+    )
 
 
 def test_cron_never_sends_description_as_prompt():
@@ -395,7 +457,7 @@ def test_cron_calls_share_one_tick_deadline(monkeypatch):
     assert reply == {"result": "pass-through"}
 
 
-def test_cron_holds_assign_when_branch_has_no_worktree(capsys):
+def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys):
     import subprocess
 
     def git(args, **kwargs):
@@ -414,7 +476,7 @@ def test_cron_holds_assign_when_branch_has_no_worktree(capsys):
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
         fake.reader(read),
         lambda bead: cron.worktree_values(
-            bead, lambda b: cron.worktree_for(b, runner=git)
+            bead, lambda b: cron.worktree_for(b, runner=git), cwd=tmp_path
         ),
     )
     assert result == {"result": "pass-through"}

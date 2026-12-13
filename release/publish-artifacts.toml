@@ -16,7 +16,7 @@ binaries = []
 protected_branches = ["develop", "main"]
 selector_dir = { darwin = "~/.hexide-bd-builds/selectors/darwin", linux = "~/.hexide-bd-builds/selectors/linux", windows = "%LOCALAPPDATA%\\hexide-bd\\prerelease-selectors" }
 post_install = "{python} -m pip install --force-reinstall {wheels}"
-verify = "{python} -m pip show hexide-bd-lite"
+verify = "{python} -m pip show hexide-bd"
 
 [[release_targets]]
 target = "x86_64-unknown-linux-gnu"
@@ -26,14 +26,14 @@ archive = "tar.gz"
 
 
 [[python_packages]]
-artifact = "hexide-bd-lite-wheel"
-package = "hexide-bd-lite"
+artifact = "hexide-bd-wheel"
+package = "hexide-bd"
 manifest = "pyproject.toml"
 module = "hexide_bd"
 publish = "pypi"
 
 [[python_distributions]]
-name = "hexide-bd-lite"
+name = "hexide-bd"
 source = "."
 build_system = "setuptools"
 module_path = "plugins/hexide-bd"

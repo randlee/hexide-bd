@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from test_simple_cron_diagram import cron, restore_command  # noqa: F401 - autouse fixture restores cron_collect._command
+from test_simple_cron_diagram import cron, install_close_templates, restore_command  # noqa: F401 - autouse fixture restores cron_collect._command
 
 ROOT = Path(__file__).parents[1]
 
@@ -46,21 +46,25 @@ def assert_compiles(steps):
     import subprocess
     import tempfile
 
-    for name, step in steps.items():
-        values = {**step["metadata"], "task_id": name}
-        values |= cron.worktree_values(step, lambda branch: f"/worktrees/{branch}")
-        with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
-            json.dump(values, var_file)
-            var_file.flush()
-            check = ["sc-compose", "validate", "--file"]
-            check += [str(ROOT / values["template"]), "--var-file", var_file.name]
-            result = subprocess.run(
-                check + ["--check-render", "--strict"],
-                check=False,
-                capture_output=True,
-                text=True,
+    with tempfile.TemporaryDirectory() as repo:
+        install_close_templates(Path(repo))
+        for name, step in steps.items():
+            values = {**step["metadata"], "task_id": name}
+            values |= cron.worktree_values(
+                step, lambda branch: f"/worktrees/{branch}", cwd=repo
             )
-        assert result.returncode == 0, f"{name}: {result.stdout}{result.stderr}"
+            with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
+                json.dump(values, var_file)
+                var_file.flush()
+                check = ["sc-compose", "validate", "--file"]
+                check += [str(ROOT / values["template"]), "--var-file", var_file.name]
+                result = subprocess.run(
+                    check + ["--check-render", "--strict"],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+            assert result.returncode == 0, f"{name}: {result.stdout}{result.stderr}"
 
 
 def preview(

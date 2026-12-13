@@ -29,6 +29,8 @@ def envelope(scenario):
     values = {"fixed": SHA}
     if kind == "completed-not-reproducible":
         values = {"not_reproducible": "controlled test"}
+    if kind == "completed-declined":
+        values = {"declined": "architect ruled not worth landing"}
     if kind == "completed-no-evidence":
         values = {}
     if kind == "completed-bad-evidence":
@@ -196,6 +198,28 @@ def test_not_reproducible_never_reads_git(tmp_path):
     reply, calls = execute(tmp_path, {"request": "completed-not-reproducible"})
     assert reply["result"] == "handled"
     assert all(call[0] != "git" for call in calls)
+
+
+def test_declined_evidence_accepts_ruling_without_git(tmp_path):
+    reply, calls = execute(tmp_path, {"request": "completed-declined"})
+    assert reply["result"] == "handled"
+    assert all(call[0] != "git" for call in calls)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"declined": ""},
+        {"declined": 3},
+        {"declined": "ruling", "fixed": SHA},
+        {"declined": "ruling", "not_reproducible": "reason"},
+    ],
+)
+def test_declined_evidence_must_be_nonempty_and_exclusive(tmp_path, values):
+    envelope = {
+        "request": {"message_source": {"Template": {"explicit_values": values}}}
+    }
+    assert close.dev.verify_dev_evidence(None, envelope, tmp_path) is not None
 
 
 def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_path):

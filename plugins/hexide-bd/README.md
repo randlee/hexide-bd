@@ -28,10 +28,12 @@ The modes differ only in roster; both run the same wave flow, reviews and gates.
 ## Quick start
 
 ```sh
-python -m pip install hexide-bd-lite
+python -m pip install hexide-bd
 atm-bd install hexide-bd-lite
 atm-bd start --phase <x>
 ```
+
+To upgrade from `hexide-bd-lite`, first run `python -m pip uninstall hexide-bd-lite`, then `python -m pip install hexide-bd`.
 
 `atm-bd install` copies the profile's skills, roles and hooks into the repository. The phase file `.atm-bd/phase-<x>.toml` selects `hexide_bd:PhaseProfile`, the team and the phase root. `atm-bd stop --phase <x>` disables the phase hooks and schedule.
 
