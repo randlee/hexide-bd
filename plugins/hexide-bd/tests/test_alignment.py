@@ -42,8 +42,12 @@ def commands():
     for path in SOURCES:
         for block in FENCE.findall(path.read_text()):
             for match in COMMAND.finditer(block):
+                start = block.rfind("\n", 0, match.start()) + 1
+                prefix = block[start : match.start()].strip()
                 yield pytest.param(
-                    path, match.group(0), id=f"{path.name}:{match.group(1)}"
+                    path,
+                    (prefix + " " if prefix else "") + match.group(0),
+                    id=f"{path.name}:{match.group(1)}",
                 )
 
 
@@ -68,7 +72,8 @@ def parse(command):
     args = shlex.split(JINJA.sub("x", command))
     name = args[args.index("--template") + 1]
     template = ROOT / name[name.index(".claude/") + len(".claude/") :]
-    return template, json.loads(args[args.index("--vars") + 1])
+    value = args[args.index("--vars") + 1]
+    return template, json.loads(args[2] if value == "-" else value)
 
 
 def envelope(values):
@@ -107,6 +112,19 @@ HOOK_READS = {
 def test_every_source_is_scanned():
     assert any(p.name == "dev-assignment.xml.j2" for p in SOURCES)
     assert len(list(commands())) >= 8
+
+
+def test_assignment_closes_pass_vars_on_stdin():
+    for path in ROOT.glob("references/*-assignment.xml.j2"):
+        for line in path.read_text().splitlines():
+            if "atm task close " in line and "--vars" in line:
+                assert "--vars -" in line, f"{path.name}: {line}"
+                assert "printf " in line and " | atm task close " in line
+                producer = line.split(" | atm task close ", 1)[0]
+                output = subprocess.run(
+                    ["sh", "-c", producer], capture_output=True, text=True, check=True
+                ).stdout
+                assert json.loads(output) == parse(line)[1]
 
 
 @pytest.mark.parametrize("path,command", commands())
