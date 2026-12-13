@@ -1,0 +1,51 @@
+{
+  "record": "REQ-HXB-0002",
+  "run": "REQ-HXB-0002-hxd-6a3k-review",
+  "complete": true,
+  "pairs": 44,
+  "skipped": [],
+  "compared_records": [
+    "ADR-HXB-0001",
+    "ADR-HXB-0002",
+    "ADR-HXB-0003",
+    "ADR-HXB-0004",
+    "ADR-HXB-0005",
+    "ADR-HXB-0006",
+    "NFR-HXB-0001",
+    "REQ-HXB-0001",
+    "REQ-HXB-0003",
+    "REQ-HXB-0005",
+    "REQ-HXB-0006",
+    "REQ-HXB-0007",
+    "REQ-HXB-0008",
+    "REQ-HXB-0009",
+    "REQ-HXB-0010",
+    "REQ-HXB-0011",
+    "REQ-HXB-0012",
+    "REQ-HXB-0013",
+    "REQ-HXB-0014",
+    "REQ-HXB-0015",
+    "REQ-HXB-0016",
+    "REQ-HXB-0017"
+  ],
+  "findings": [
+    {
+      "kind": "overlap",
+      "records": [
+        "REQ-HXB-0002",
+        "ADR-HXB-0004"
+      ],
+      "status": "resolved",
+      "resolution": "Rule 4 and the requirement both refuse completed closes when an unclosed bead is assigned to the caller; non-assignee case proceeds to other checks."
+    },
+    {
+      "kind": "overlap",
+      "records": [
+        "REQ-HXB-0002",
+        "ADR-HXB-0006"
+      ],
+      "status": "resolved",
+      "resolution": "The QA close diagram likewise applies the bead-closed refusal only to the assignee; other close checks remain independent."
+    }
+  ]
+}
