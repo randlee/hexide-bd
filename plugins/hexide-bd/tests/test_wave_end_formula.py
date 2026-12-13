@@ -53,7 +53,6 @@ def assert_compiles(steps):
             values |= cron.worktree_values(
                 step, lambda branch: f"/worktrees/{branch}", cwd=repo
             )
-            values["beads_repo"] = repo
             with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
                 json.dump(values, var_file)
                 var_file.flush()

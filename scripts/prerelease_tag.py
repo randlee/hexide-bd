@@ -39,9 +39,9 @@ def main():
     pyproject = root / "pyproject.toml"
     pyproject_text = pyproject.read_text()
     project = tomllib.loads(pyproject_text)["project"]
-    project_name, version = project["name"], project["version"]
+    project_name, version = project["name"], project.get("version", "")
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        raise SystemExit("Project version not found")
+        raise SystemExit(f"Project version {version!r} is not X.Y.Z")
     if args.dry_run:
         print(
             f"Would select an unpublished version starting at {version}, update version files, and push its prerelease tag"
