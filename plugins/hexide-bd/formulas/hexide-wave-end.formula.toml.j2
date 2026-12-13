@@ -51,7 +51,7 @@ id = "hexide_wave_review_{{ loop.index }}"
 title = "hexide-wave-review{% if review_scope %} {{ review_scope }}{% endif %}"
 description = """
 Assignee: {{ phase_lead }} (phase lead). Mode: {{ mode }}.
-{% if review_scope %}Review the entire listed scope {{ review_scope }} at frozen commit {{ frozen_commit }}, not the wave diff or an earlier review. Report lines reviewed per crate.{% else %}Inherit scope and reduction targets from the phase; preserve the selected mode.{% endif %}
+{% if review_scope %}Review the entire listed scope {{ review_scope }} at frozen commit {{ frozen_commit }}, not the wave diff or an earlier review. Report lines reviewed per crate.{% else %}Use scope and reduction targets from the pour; preserve the selected mode.{% endif %}
 Base commit: {{ base_commit }}. Report bead: {{ report_bead }}.
 """
 assignee = "{{ phase_lead }}"

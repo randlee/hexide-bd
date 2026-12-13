@@ -13,8 +13,6 @@ defaults:
   external_repo: ""
   retry_limit: "10 tries, 1 minute apart"
   reduce: []
-  scope: []
-  hexide_root: ""
   consumers: []
 metadata:
   examples:
@@ -39,7 +37,5 @@ external_repo = {{ external_repo | tojson }}
 profile = "hexide-bd-lite"
 root = {{ root | tojson }}
 reduce = {{ reduce | tojson }}
-scope = {{ scope | tojson }}
-hexide_root = {{ hexide_root | tojson }}
 consumers = {{ consumers | tojson }}
 retry_limit = {{ retry_limit | tojson }}
