@@ -20,12 +20,17 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=Fals
         for f in findings
     ):
         return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
+    ids = [f["id"] for f in findings]
+    try:  # one batched read: bd omits ids it cannot find, and fails only if none exist
+        shown = (
+            read("bd", "show", *ids, "--json", cwd=cwd, runner=runner) if ids else []
+        )
+    except BeadNotFound:
+        shown = []
+    records = {r["id"]: r for r in shown}
     missing = []
-    for finding_id in (f["id"] for f in findings):
-        try:
-            record = read("bd", "show", finding_id, "--json", cwd=cwd, runner=runner)[0]
-        except BeadNotFound:
-            record = {}
+    for finding_id in ids:
+        record = records.get(finding_id, {})
         if open_only and record.get("status") == "closed":  # findings audit
             record = {}
         if "stage:finding" not in record.get("labels", []):

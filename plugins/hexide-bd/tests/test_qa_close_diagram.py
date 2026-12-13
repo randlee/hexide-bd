@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from atm_bd_types import HookReply as Reply
@@ -45,6 +46,7 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
     def read(*args, **kwargs):
         if args[:3] == ("bd", "show", "p-1"):
             record = json.loads(FINDING.read_text())[0]  # real bd show --json
+            record["id"] = "p-1"  # bd show returns the requested id
             if scenario["findings"] != "closed":
                 record["status"] = "open"
             if scenario["findings"] == "not-poured":
@@ -128,3 +130,56 @@ def test_qa_close_rejects_invalid_findings_schema(source):
 
     refusal = qa.verify_qa_findings(Req(), {"request": {"message_source": source}}, ".")
     assert isinstance(refusal, Refusal) and "REQUEST_INVALID" in repr(refusal)
+
+
+def test_findings_read_in_one_bd_show():
+    """40 findings are one bd show call (hxd-bu7p: 40 calls took 4.2 s > 2.5 s)."""
+    from atm_bd_types import Refusal
+
+    class Req:
+        task_id = "bo-3"
+
+    ids = [f"f-{n}" for n in range(40)]
+    poured = set(ids[:38])  # f-38 never poured, f-39 not a finding
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(tuple(args))
+        beads = [
+            {"id": i, "labels": ["stage:finding"] if i in poured else []}
+            for i in args[2:-1]
+            if i != "f-38"  # bd omits an id it cannot find
+        ]
+        return SimpleNamespace(returncode=0, stdout=json.dumps(beads), stderr="")
+
+    values = {"findings": [{"id": i} for i in ids]}
+    source = {"Template": {"explicit_values": values}}
+    refusal = qa.verify_qa_findings(
+        Req(), {"request": {"message_source": source}}, ".", runner
+    )
+    assert calls == [("bd", "show", *ids, "--json")]
+    assert isinstance(refusal, Refusal)
+    assert (
+        "f-38" in repr(refusal)
+        and "f-39" in repr(refusal)
+        and "f-37" not in repr(refusal)
+    )
+
+
+def test_no_finding_exists_is_not_poured():
+    from atm_bd_types import Refusal
+
+    class Req:
+        task_id = "bo-3"
+
+    def runner(args, **kwargs):  # real bd: exit 1 when none of the ids exist
+        out = '{"error": "no issues found matching the provided IDs"}'
+        return SimpleNamespace(returncode=1, stdout=out, stderr="")
+
+    source = {
+        "Template": {"explicit_values": {"findings": [{"id": "x-1"}, {"id": "x-2"}]}}
+    }
+    refusal = qa.verify_qa_findings(
+        Req(), {"request": {"message_source": source}}, ".", runner
+    )
+    assert isinstance(refusal, Refusal) and "FINDINGS_NOT_POURED" in repr(refusal)
