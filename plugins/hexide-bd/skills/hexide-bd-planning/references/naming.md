@@ -21,7 +21,7 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | Hexide and quality-mgr review beads | Wave children blocked by that wave's dev beads (ADR-HXB-0001) | proposal |
 | Finding bead | Child of discovering wave (ADR-HXB-0001) | proposal |
 | Phase landing | LandStack → conservative phase review → findings audit and any integration fixes/re-review → LandPhase; `../../../references/phase-lifecycle.md` | owner |
-| Report folder `<reports>` | `<repo>-worktrees/hexide-report/phase-<x>/<report_dir>/phase-<x>/`; `report_dir` from `.hexide/config.toml`, default `site/hexide`; `../../hexide-bd/SKILL.md` Reports | owner (Rand 6 Dec) |
+| Report folder `<reports>` | `<repo>-worktrees/hexide-report/phase-<x>/site/reports/v<V>/hexide-bd-lite/phase-<x>/`, with `V` from hexide-bd’s `[project].version`; `../../hexide-bd/SKILL.md` Reports | owner (Rand 6 Dec) |
 | hexide-review report | `<reports>/hexide-wave-<n>-report.html`: a panel per hexide reviewer, the quality review and the architect, from `<reports>/wave-<n>/<step-id>.json` (`architect.json` for triage); wave-end step `hexide_wave_report` PRs both to `develop` | owner (Rand 6 Dec) |
 | Phase hexide report | `<reports>/index.html`: the architect's critical evaluation of how hexide performed, from `<reports>/retrospective.json`; phase-end step `hexide_retrospective` | owner (Rand 6 Dec) |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, first stack layer on integration branch | as run |

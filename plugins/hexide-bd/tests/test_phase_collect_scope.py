@@ -179,6 +179,7 @@ def test_report_without_sc_lint_has_no_crate_sizes(tmp_path):
         key in report["headline"] for key in ("prod_base", "prod_final", "prod_delta")
     )
     assert report["totals"] == []
+    assert "findings" not in report["headline"] and "fixed" not in report["headline"]
     variables = tmp_path / "render-vars.json"
     variables.write_text(
         json.dumps(
@@ -203,6 +204,8 @@ def test_report_without_sc_lint_has_no_crate_sizes(tmp_path):
     assert "Phase h: what got done" in rendered
     assert "Crate size (sc-lint production lines)" not in rendered
     assert "production lines (" not in rendered
+    assert "findings fixed, in" not in rendered
+    assert "Repeat findings" not in rendered
 
 
 def test_sc_lint_failure_cleans_up_worktree(tmp_path):
@@ -238,3 +241,23 @@ def test_report_keeps_measured_sc_lint_sizes(tmp_path):
         len([line for line in worktrees.splitlines() if line.startswith("worktree ")])
         == 1
     )
+
+
+def test_report_renderer_accepts_zero_panels(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    render = SCRIPT.parent / "hexide-report-render.sh"
+    subprocess.run(
+        ["sh", str(render), "index.html", "Phase h report"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    page = (tmp_path / "index.html").read_text()
+    assert "Phase h: what got done" in page
+    assert "Phase h report" in page
+    assert "Crate size (sc-lint production lines)" not in page
