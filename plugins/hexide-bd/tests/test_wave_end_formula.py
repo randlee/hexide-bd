@@ -80,6 +80,7 @@ def preview(
         "scope": ["crates/core"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
+        "repository_name": "example-repo",
         **variables,
     }
     stem = f"{parent}.{ref}.{name}" if parent else name
@@ -425,6 +426,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
     ):
         metadata = steps[step_id]["metadata"]
         assert metadata["scope"] == metadata["reduce"] == [scope]
+        assert metadata["repository_name"] == "example-repo"
         assert metadata["hexide_root"] == "/hexide"
         assert metadata["records_root"] == "/hexide/docs"
         assert metadata["frozen_commit"] == "frozen"
@@ -668,7 +670,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
     assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)
 
 
-@pytest.mark.parametrize("missing", ["scope", "hexide_root", "records_root"])
+@pytest.mark.parametrize("missing", ["scope", "hexide_root", "records_root", "repository_name"])
 def test_wave_end_requires_review_inputs(repo, missing):
     root, _ = repo
     variables = {
@@ -685,6 +687,7 @@ def test_wave_end_requires_review_inputs(repo, missing):
         "scope": ["src"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
+        "repository_name": "example-repo",
     }
     del variables[missing]
     path = root / "vars.json"
