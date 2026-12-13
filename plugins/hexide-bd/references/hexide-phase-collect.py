@@ -51,12 +51,6 @@ plan = tomllib.loads(
     else git("show", f"HEAD:{A.plan}")
 )
 intent = git("show", f"HEAD:{A.intent}")
-beads = {
-    b["id"]: b
-    for b in json.loads(
-        sh("bd", "list", "--all", "--json", "--limit", "0", cwd=A.beads)
-    )
-}
 waves = {w["n"]: w for w in plan.get("waves", [])}
 # Wave roots: plan [beads] waves, in wave order; else the phase file's [plugin] root (hot-fix).
 cfg = REPO / ".atm-bd" / f"phase-{PH}.toml"
@@ -64,6 +58,20 @@ root = cfg.exists() and tomllib.loads(cfg.read_text())["plugin"]["root"]
 order = plan.get("beads", {}).get("waves") or [root]
 roots = {r: n for n, r in enumerate(order, start=1)}
 epic = f"run-phase-{PH}"
+
+
+def bd_list(*scope):
+    return json.loads(sh("bd", "list", "--all", "--json", "--limit", "0", *scope, cwd=A.beads))
+
+
+# ANC-143: read only the phase's beads, the epic and wave roots and their descendants, never the whole database.
+beads = {b["id"]: b for b in bd_list("--id", ",".join([epic, *roots]))}
+todo = list(beads)
+while todo:
+    for b in bd_list("--parent", todo.pop()):
+        if b["id"] not in beads:
+            beads[b["id"]] = b
+            todo.append(b["id"])
 
 
 def wave_of(i):

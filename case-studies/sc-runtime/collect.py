@@ -87,6 +87,23 @@ def line_changes(base, head):
     return {"deleted": deleted, "moved_to_test": moved}, new_test
 
 
+def phase_beads(root, repo, runner):
+    """ANC-143: the root bead and its descendants only, never the whole database."""
+
+    def bd_list(*scope):
+        argv = ["bd", "list", "--all", "--limit", "0", "--json", *scope]
+        return json.loads(runner(argv, cwd=repo))
+
+    beads = {b["id"]: b for b in bd_list("--id", root)}
+    todo = list(beads)
+    while todo:
+        for b in bd_list("--parent", todo.pop()):
+            if b["id"] not in beads:
+                beads[b["id"]] = b
+                todo.append(b["id"])
+    return list(beads.values())
+
+
 def finding_counts(beads, wave, final):
     tagged = f"wave:{wave}"
     findings = {
@@ -218,6 +235,8 @@ def collect(message, repo, output, runner=run):
             or message[key].startswith("-")
         ):
             raise ValueError(f"invalid {key} revision")
+    if not isinstance(message.get("root"), str) or not message["root"]:
+        raise ValueError("root must name the run's root bead")
     if type(message["final"]) is not bool:
         raise ValueError("final must be a boolean")
     waves = output / "waves"
@@ -254,9 +273,7 @@ def collect(message, repo, output, runner=run):
         return cache[sha]
 
     base, head = lint(message["base"]), lint(message["head"])
-    beads = json.loads(
-        runner(["bd", "list", "--all", "--limit", "0", "--json"], cwd=repo)
-    )
+    beads = phase_beads(message["root"], repo, runner)
     changes, test_lines = line_changes(base, head)
     prs = []
     for number in message["prs"]:

@@ -40,8 +40,10 @@ class Commands:
             "--json",
         ):
             return json.dumps(self.fixtures["lint"][self.checkouts[Path(cwd)]])
-        if argv == ("bd", "list", "--all", "--limit", "0", "--json"):
-            return json.dumps(self.fixtures["beads"])
+        if argv[:6] == ("bd", "list", "--all", "--limit", "0", "--json"):
+            flag, value = argv[6:]
+            key = {"--id": "id", "--parent": "parent"}[flag]
+            return json.dumps([b for b in self.fixtures["beads"] if b.get(key) == value])
         if argv == (
             "gh",
             "pr",
