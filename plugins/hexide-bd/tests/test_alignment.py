@@ -125,6 +125,11 @@ def test_assignment_closes_pass_vars_on_stdin():
     for path, line in closes:
         assert "--vars -" in line, f"{path.name}: {line}"
         assert "printf " in line and " | atm task close " in line
+        producer = line.split(" | atm task close ", 1)[0]
+        output = subprocess.run(
+            ["sh", "-c", producer], capture_output=True, text=True, check=True
+        ).stdout
+        assert json.loads(output) == parse(line)[1]
 
 
 @pytest.mark.parametrize("path,command", commands())

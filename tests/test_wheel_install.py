@@ -1,4 +1,7 @@
-"""Exercise the published asset contract with a locally built atm-bd wheel."""
+"""Exercise the published asset contract with a locally built atm-bd wheel.
+
+The wheel fixture builds with --no-build-isolation, so the interpreter running
+pytest needs setuptools>=69 (CI: --with 'setuptools>=69')."""
 
 import json
 import os
