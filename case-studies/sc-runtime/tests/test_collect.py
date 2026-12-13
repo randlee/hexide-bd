@@ -40,8 +40,18 @@ class Commands:
             "--json",
         ):
             return json.dumps(self.fixtures["lint"][self.checkouts[Path(cwd)]])
-        if argv == ("bd", "list", "--all", "--limit", "0", "--json"):
-            return json.dumps(self.fixtures["beads"])
+        if argv[:5] == ("bd", "--readonly", "list", "-l", "phase-sc"):
+            assert argv[5:] == (
+                "--exclude-label",
+                "anchor",
+                "--all",
+                "-n",
+                "0",
+                "--json",
+            )
+            return json.dumps(
+                [b for b in self.fixtures["beads"] if "phase-sc" in b["labels"]]
+            )
         if argv == (
             "gh",
             "pr",
@@ -206,7 +216,11 @@ class CollectorTests(unittest.TestCase):
             or b["id"] == "qa-related"
         ]
         self.fixtures["beads"].append(
-            {"id": "unrelated-dev", "labels": ["wave:0", "stage:dev"], "status": "open"}
+            {
+                "id": "unrelated-dev",
+                "labels": ["phase-sc", "wave:0", "stage:dev"],
+                "status": "open",
+            }
         )
         counts = self.collect()["findings"]
         self.assertEqual(counts["fixed"], 0)
@@ -216,7 +230,7 @@ class CollectorTests(unittest.TestCase):
         self.fixtures["beads"].append(
             {
                 "id": "unknown-dev",
-                "labels": ["wave:0"],
+                "labels": ["phase-sc", "wave:0"],
                 "status": "closed",
                 "dependencies": [{"depends_on_id": "f1", "type": "related"}],
             }
@@ -232,13 +246,53 @@ class CollectorTests(unittest.TestCase):
             self.collect()
         self.assertFalse((self.output / "waves").exists())
 
+    def test_only_the_phase_beads_are_read_from_a_shared_database(self):
+        # ANC-143: 10k closed beads of other phases, some with matching wave and class labels.
+        self.fixtures["beads"] += [
+            {
+                "id": f"other-{n}",
+                "labels": [
+                    f"phase-o{n % 7}",
+                    "wave:0",
+                    "class:real-bug",
+                    "reviewer:hexide",
+                ],
+                "status": "closed",
+            }
+            for n in range(10000)
+        ]
+        counts = self.collect()["findings"]
+        self.assertEqual(counts["hexide"]["real-bug"], 1)
+        bd_calls = [c for c in self.runner.calls if c[0] == "bd"]
+        self.assertEqual(
+            bd_calls,
+            [
+                (
+                    "bd",
+                    "--readonly",
+                    "list",
+                    "-l",
+                    "phase-sc",
+                    "--exclude-label",
+                    "anchor",
+                    "--all",
+                    "-n",
+                    "0",
+                    "--json",
+                )
+            ],
+        )
+
     def test_non_final_excludes_fix_children(self):
         self.fixtures["message"]["final"] = False
         self.assertEqual(self.collect()["findings"]["fixed"], 1)
 
     def test_class_bug_and_named_reviewers_map_to_approved_buckets(self):
         self.fixtures["beads"] = [
-            {"id": name, "labels": ["wave:0", "class:bug", f"reviewer:{name}"]}
+            {
+                "id": name,
+                "labels": ["phase-sc", "wave:0", "class:bug", f"reviewer:{name}"],
+            }
             for name in ("run-qa", "apyr", "pyr-trace", "runs-independent")
         ]
         # Alias and canonical labels on the same finding still count once.

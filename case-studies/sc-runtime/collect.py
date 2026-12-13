@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from atm_bd.bd import Bd
+
 SC_LINT_VERSION = "0.8.9"
 LINT = (
     "uvx",
@@ -218,6 +220,10 @@ def collect(message, repo, output, runner=run):
             or message[key].startswith("-")
         ):
             raise ValueError(f"invalid {key} revision")
+    if not isinstance(message.get("phase"), str) or not message["phase"]:
+        raise ValueError(
+            "phase must name the run's phase (beads labelled phase-<phase>)"
+        )
     if type(message["final"]) is not bool:
         raise ValueError("final must be a boolean")
     waves = output / "waves"
@@ -254,9 +260,13 @@ def collect(message, repo, output, runner=run):
         return cache[sha]
 
     base, head = lint(message["base"]), lint(message["head"])
-    beads = json.loads(
-        runner(["bd", "list", "--all", "--limit", "0", "--json"], cwd=repo)
-    )
+    # ANC-143/145: only the phase's beads, through atm-bd's phase-scoped reader.
+    beads = Bd(
+        repo,
+        runner=lambda argv, *, cwd, **_: subprocess.CompletedProcess(
+            argv, 0, runner(argv, cwd=cwd), ""
+        ),
+    ).phase(message["phase"], include_closed=True)
     changes, test_lines = line_changes(base, head)
     prs = []
     for number in message["prs"]:
