@@ -63,6 +63,7 @@ def wheel(tmp_path, package_source):
             "uv",
             "build",
             "--offline",
+            "--no-build-isolation",
             "--wheel",
             "--out-dir",
             str(wheels),
