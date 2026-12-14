@@ -44,6 +44,7 @@ def test_committed_profile_assets_match_fresh_install(tmp_path, monkeypatch):
     monkeypatch.setattr(
         plugins, "registry", lambda: {"hexide-bd-lite": unpacked / "hexide_bd/assets"}
     )
+    # Offline/no-language install: https://github.com/randlee/atm-bd/issues/360
     monkeypatch.setattr(plugins, "_declared_languages", lambda *_: set())
     target = tmp_path / "repo"
     target.mkdir()
