@@ -1,0 +1,108 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-14, 182e04c..4a00b91",
+ "frozen_head": "4a00b910f80ab816b5e6517281962363c9e2a8cf",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.46",
+   "severity": "blocking",
+   "location": "plugins/hexide-bd/references/dev-assignment.xml.j2:51",
+   "summary": "shipped text points at .claude/references/, which a fresh 0.25.24 install no longer writes",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.47",
+   "severity": "important",
+   "location": ".claude/references/",
+   "summary": "108 duplicate reference files committed per harness",
+   "net_line_delta": -5680,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.49",
+   "severity": "important",
+   "location": "tests/test_simple_cron_diagram.py:136",
+   "summary": "tests still replace the atm-bd private cron_collect._command",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.45",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_installed_assets_current.py",
+   "summary": "install fixture written twice",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.48",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_phase_simulation.py:45",
+   "summary": "rebuilds atm-bd's venv layout by hand",
+   "net_line_delta": -4,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector field not yet written",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -5684,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.46",
+   "call": "fix",
+   "reason": "Agents would read stale or missing files; it blocks land.",
+   "fix_bead": "hxd-phase-rpt.wave15-fix_installed_reference_paths"
+  },
+  {
+   "finding": "hxd-phase-rpt.47",
+   "call": "fix",
+   "reason": "Single source of truth; done after .46 in the same bead.",
+   "fix_bead": "hxd-phase-rpt.wave15-fix_installed_reference_paths"
+  },
+  {
+   "finding": "hxd-phase-rpt.49",
+   "call": "fix",
+   "reason": "Wave-14 rule: public contract only.",
+   "fix_bead": "hxd-phase-rpt.wave15-fix_cron_test_public_runner"
+  },
+  {
+   "finding": "hxd-phase-rpt.45",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave15-fix_test_fixture_once"
+  },
+  {
+   "finding": "hxd-phase-rpt.48",
+   "call": "fix",
+   "reason": "Use the public venvs.environment.",
+   "fix_bead": "hxd-phase-rpt.wave15-fix_test_fixture_once"
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Moves to the next phase with the held work (hex-lead)."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 5948,
+   "landed": 209,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 5689
+  }
+ ],
+ "summary": "Wave 14 moved hexide to atm-bd 0.25.24 (#265 green on the published wheel). Its fresh install exposed a blocking issue: atm-bd 0.25.24 now installs references under .claude/skills/hexide-bd-lite/references/, but hexide's shipped text still names .claude/references/, and the old copies stayed committed (108 duplicate files). Wave 15 repoints the paths, then deletes the copies (about -5685 lines). It also removes the last test patch of an atm-bd private function and folds the duplicated test fixtures into one."
+}
