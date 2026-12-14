@@ -83,7 +83,7 @@ Return fenced JSON:
 
 ## Pours
 
-Pour each wave and its wave-end graph; pour the phase-end graph once, at plan time (request: `.claude/references/pour-request.md`):
+Pour each wave and its wave-end graph; pour the phase-end graph once, at plan time (request: `.claude/skills/hexide-bd-lite/references/pour-request.md`):
 
 ```
 sc-compose bead pour --request <hexide-wave.request.json> --json

@@ -56,10 +56,10 @@ intent = git("show", f"HEAD:{A.intent}")
 waves = {w["n"]: w for w in plan.get("waves", [])}
 # Wave roots: plan [beads] waves, in wave order; else the phase file's [plugin] root (hot-fix).
 cfg = REPO / ".atm-bd" / f"phase-{PH}.toml"
-root = cfg.exists() and tomllib.loads(cfg.read_text())["plugin"]["root"]
+root = tomllib.loads(cfg.read_text())["plugin"]["root"]
 order = plan.get("beads", {}).get("waves") or [root]
 roots = {r: n for n, r in enumerate(order, start=1)}
-epic = f"run-phase-{PH}"
+bead_prefix = re.escape(root.split("-", 1)[0])
 
 
 # ANC-143/145: read only the phase's beads through atm-bd's phase-scoped reader, never the whole database.
@@ -71,7 +71,7 @@ def wave_of(i):
     while i and seen < 12:
         if i in roots:
             return roots[i]
-        if i == epic:
+        if i == root:
             return 0
         i = (beads.get(i) or {}).get("parent")
         seen += 1
@@ -262,7 +262,7 @@ log = sh(
 bead = None
 for line in log.splitlines():
     if line.startswith("@"):
-        m = re.match(r"@(run-[\w.-]+?):", line)
+        m = re.match(rf"@({bead_prefix}-[\w.-]+?):", line)
         bead = m.group(1) if m else line[1:60]
     elif line.strip():
         a, d, path = line.split("\t")
@@ -345,7 +345,7 @@ for wdir in sorted(site.glob("wave-*")):
                         subj = git(
                             "log", "-1", "--format=%s", bl.split()[0].lstrip("^")
                         )
-                        mm = re.match(r"(run-[\w.-]+?):", subj)
+                        mm = re.match(rf"({bead_prefix}-[\w.-]+?):", subj)
                         caused[mm.group(1) if mm else "pre-phase or unlabelled"] += 1
 reviewers = [
     {
@@ -381,12 +381,7 @@ url = A.pr or next(
 )
 pr = [{"url": url, "number": url.rstrip("/").rsplit("/", 1)[-1]}] if url else []
 fixes = [x for x in bars if x["stage"] == "fix"]
-allf = [
-    f
-    for w in sorted(site.glob("wave-*"))
-    for p in reports(w)
-    for f in json.loads(p.read_text())["findings"]
-]
+wave_reports = [p for w in sorted(site.glob("wave-*")) for p in reports(w)]
 rows = []
 for line in intent.splitlines():
     m = re.match(r"\|\s*(H\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", line)
@@ -398,7 +393,7 @@ for line in intent.splitlines():
         rows.append({"id": m.group(1), "what": what, "wave": wn})
 notes = json.loads(Path(A.notes).read_text()) if A.notes else {}
 for r in rows:
-    r["status"] = notes.get(r["id"], "")
+    r["status"] = notes.pop(r["id"], "")
 out = {
     "phase": PH,
     "pr": pr[0] if pr else None,
@@ -418,11 +413,18 @@ out = {
             else {}
         ),
         "dev_hours": round(sum(agent_h.values()), 1),
-        "findings": len(allf),
-        "fixed": sum(1 for f in allf if (f.get("outcome") or "").startswith("fixed")),
+        **(
+            {
+                "findings": sum(c["total"] for c in fam.values()),
+                "fixed": sum(c["fixed"] for c in fam.values()),
+            }
+            if wave_reports
+            else {}
+        ),
         "fix_beads": len(fixes),
     },
     "deliverables": rows,
+    "notes": notes,
     "agents": [{"agent": a, "dev_h": round(v, 1)} for a, v in agent_h.most_common()],
     "waves": wrows,
     "points": [n for n, _ in points],

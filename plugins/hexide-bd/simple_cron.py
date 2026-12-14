@@ -27,11 +27,10 @@ def command(*args, timeout):
 
 
 def worktree_values(bead, lookup=worktree_for, *, cwd):
-    """Supply the beads repository and resolve the bead's worktree when named."""
+    """Supply templates and resolve the bead's worktree when named."""
     branch = (bead.get("metadata") or {}).get("branch")
     return {
-        # Remove when atm-bd supplies this: https://github.com/randlee/atm-bd/issues/324
-        "beads_repo": str(cwd),
+        "templates": str((ROOT / "references").resolve()),
         **({"worktree_path": lookup(branch)} if branch else {}),
     }
 

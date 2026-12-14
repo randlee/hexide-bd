@@ -5,6 +5,9 @@ on:
     branches: [main, develop]
 jobs:
   preview:
+    strategy:
+      matrix:
+        atm_bd: [latest, minimum]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,6 +18,11 @@ jobs:
         with:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
+      - name: Read atm-bd minimum
+        env:
+          ATM_BD_VARIANT: ${{ matrix.atm_bd }}
+        run: |
+          python3 -c 'import os, pathlib, re, tomllib; deps = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["dependencies"]; matches = [m.group(1) for d in deps if (m := re.fullmatch(r"atm-bd>=([^,;\s]+)", d))]; assert len(matches) == 1, "expected one atm-bd minimum"; print("ATM_BD_REQUIREMENT=" + ("." if os.environ["ATM_BD_VARIANT"] == "latest" else "atm-bd==" + matches[0]))' >> "$GITHUB_ENV"
       - name: Install old Python for launcher tests
         id: old-python
         run: |
@@ -22,11 +30,17 @@ jobs:
           echo "python-path=$(uv python find 3.10)" >> "$GITHUB_OUTPUT"
       - run: cargo install sc-compose --version 1.9.0 --locked
       - run: sc-compose --version
-      - run: uv run --python 3.12 --no-project --with pytest --with 'atm-bd>=0.25.19' python -c "from atm_bd import relations"
-      - run: uv run --python 3.12 --no-project --with pytest --with pyyaml --with 'setuptools>=69' --with 'atm-bd==0.25.19' pytest tests plugins/hexide-bd/tests -v
+      - run: uv run --python 3.12 --no-project --with pytest --with "$ATM_BD_REQUIREMENT" python -c "from atm_bd import relations"
+      - name: Download the selected atm-bd wheel
+        run: |
+          version=$(uv run --python 3.12 --no-project --with "$ATM_BD_REQUIREMENT" python -c 'from importlib.metadata import version; print(version("atm-bd"))')
+          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/atm-bd-wheel" "atm-bd==$version"
+          printf 'ATM_BD_WHEEL=%s\n' "$RUNNER_TEMP"/atm-bd-wheel/*.whl >> "$GITHUB_ENV"
+      - run: uv run --python 3.12 --no-project --with-requirements plugins/hexide-bd/tests/requirements.txt --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v
         env:
           ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
       - name: Regenerate diagram ADRs from YAML and reject drift
+        if: matrix.atm_bd == 'latest'
         run: |
           uv run --python 3.12 --no-project --with pyyaml sh plugins/hexide-bd/diagrams/render.sh
           git diff --exit-code -- plugins/hexide-bd/diagrams docs/hexide-bd/adr site/diagrams

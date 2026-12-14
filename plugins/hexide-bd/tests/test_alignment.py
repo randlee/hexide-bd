@@ -71,7 +71,7 @@ def compose(template, values, tmp_path):
 def parse(command):
     args = shlex.split(JINJA.sub("x", command))
     name = args[args.index("--template") + 1]
-    template = ROOT / name[name.index(".claude/") + len(".claude/") :]
+    template = ROOT / "references" / Path(name).name
     value = args[args.index("--vars") + 1]
     return template, json.loads(args[2] if value == "-" else value)
 
@@ -156,11 +156,8 @@ def test_no_free_text_message(path):
     assert not INLINE.findall(outside), f"{path.name}: unfenced atm task command"
 
 
-def test_installed_roles_toml_names_existing_files(tmp_path):
-    subprocess.run(
-        ["uv", "build", "-q", "--wheel", "-o", tmp_path, ROOT.parents[1]], check=True
-    )
-    (wheel,) = tmp_path.glob("*.whl")
+def test_installed_roles_toml_names_existing_files(staged_source, build_wheel):
+    wheel = build_wheel(staged_source)
     names = set(zipfile.ZipFile(wheel).namelist())
     roles = tomllib.loads(
         zipfile.Path(wheel, "hexide_bd/assets/roles.toml").read_text()

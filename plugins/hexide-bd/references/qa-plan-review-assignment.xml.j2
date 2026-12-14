@@ -4,6 +4,7 @@ version: 0.1.0
 description: Hot-fix QA plan review assignment
 format: xml
 required_variables:
+  - templates
   - task_id
   - worktree_path
   - branch
@@ -13,6 +14,7 @@ defaults:
 metadata:
   examples:
     default:
+      templates: "/wheel/references"
       task_id: "hxd-123"
       worktree_path: "/repo-worktrees/phase-a"
       branch: "phase-a"
@@ -34,7 +36,7 @@ bd create "<title>" --parent <phase root> -l phase-<x> -l stage:finding --metada
 ]]></step>
     <step id="c"><![CDATA[Read and acknowledge all inbox messages. `bd close {{ task_id | string | cdata_escape }}`, then
 ```
-printf '%s\n' '{"findings":[{"id":"<finding bead id>"}],"identity":"<ATM_IDENTITY>","team":"<ATM_TEAM>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template .claude/references/qa-close.md.j2 --vars -
+printf '%s\n' '{"findings":[{"id":"<finding bead id>"}],"identity":"<ATM_IDENTITY>","team":"<ATM_TEAM>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/qa-close.md.j2 --vars -
 ```
 listing every finding; use `{"findings":[]}` when none.]]></step>
   </steps>
