@@ -1,0 +1,12 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd",
+    "installed assets"
+  ],
+  "frozen_head": "8d9d016c0608c8ba2864217813ed235299e8c1a4",
+  "crates": [],
+  "findings": [],
+  "net_line_delta": 0
+}
