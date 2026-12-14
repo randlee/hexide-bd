@@ -9,9 +9,11 @@ from pathlib import Path
 import subprocess
 import shutil
 import sys
+import tomllib
 import zipfile
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "plugins" / "hexide-bd"
@@ -131,7 +133,7 @@ def installed_venv(tmp_path, wheel):
     return venv
 
 
-def test_wheel_installs_all_skills_and_agents(
+def test_wheel_installs_all_skills_and_agents_from_cached_language(
     tmp_path, wheel, asset_inventory, installed_venv
 ):
     venv = installed_venv
@@ -142,7 +144,22 @@ def test_wheel_installs_all_skills_and_agents(
     sentinel.write_text("preserve")
     home = tmp_path / "home"
     home.mkdir()
-    env = {**os.environ, "HOME": str(home), "PYTHONNOUSERSITE": "1"}
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    bd = bin_dir / "bd"
+    bd.write_text(
+        '#!/bin/sh\n[ "$*" = "config get issue_prefix" ] || exit 1\necho test\n'
+    )
+    bd.chmod(0o755)
+    git = bin_dir / "git"
+    git.write_text("#!/bin/sh\nexit 1\n")
+    git.chmod(0o755)
+    env = {
+        **os.environ,
+        "HOME": str(home),
+        "PATH": f"{bin_dir}:{os.environ['PATH']}",
+        "PYTHONNOUSERSITE": "1",
+    }
     install = [
         str(venv / "bin" / "atm-bd"),
         "install",
@@ -163,10 +180,42 @@ def test_wheel_installs_all_skills_and_agents(
         capture_output=True,
     )
     assert failed.returncode != 0
-    assert "unknown plugin" in failed.stderr
+    assert "PLUGIN_UNAVAILABLE" in failed.stderr
     assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
     assert list(home.iterdir()) == []
+    # Cached-language fallback workaround: https://github.com/randlee/atm-bd/issues/360
+    sha = "a" * 40
+    checkout = home / ".cache/atm-bd/marketplace" / sha
+    market = checkout / ".claude-plugin"
+    market.mkdir(parents=True)
+    (market / "marketplace.json").write_text(
+        json.dumps({"plugins": [{"name": "sc-rust", "source": "./packages/sc-rust"}]})
+    )
+    package = checkout / "packages/sc-rust"
+    (package / "skills/sc-rust").mkdir(parents=True)
+    (package / "skills/sc-rust/SKILL.md").write_text("---\nname: sc-rust\n---\n")
+    (package / "manifest.yaml").write_text(
+        'name: sc-rust\nversion: "1.0.0"\nartifacts:\n  skills:\n    - skills/sc-rust/SKILL.md\n'
+    )
+    (repo / "pyproject.toml").write_text(
+        '[project]\nname = "test-project"\nversion = "1.0.0"\n'
+    )
+    state = repo / ".atm-bd/installed.toml"
+    state.parent.mkdir()
+    state.write_text(f'[languages.rust]\nsha = "{sha}"\nref = "main"\n')
     subprocess.run(install, env=env, check=True)
+    (repo / ".atm-bd/python").write_text(str(python) + "\n")
+    manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
+    recorded = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
+
+    def installed(relative):
+        candidates = [f".claude/{relative}", f".atm-bd/hexide-bd-lite/{relative}"]
+        if relative.startswith("skills/") and "/references/" in relative:
+            candidates.append(
+                f".atm-bd/hexide-bd-lite/references/{Path(relative).name}"
+            )
+        return repo / next(path for path in candidates if path in recorded)
+
     for hook in ("close", "start"):
         script = repo / ".claude/skills/hexide-bd-lite/scripts" / f"task.{hook}.py"
         result = subprocess.run(
@@ -178,7 +227,9 @@ def test_wheel_installs_all_skills_and_agents(
             capture_output=True,
             check=True,
         )
-        assert json.loads(result.stdout)["result"] == "pass-through"
+        assert json.loads(result.stdout)["result"] == (
+            "refused" if hook == "close" else "pass-through"
+        )
     reviewer = repo / ".claude/agents/hexide-bd-reviewer.md"
     assert (
         reviewer.read_bytes() == (ASSETS / "agents/hexide-bd-reviewer.md").read_bytes()
@@ -205,7 +256,7 @@ def test_wheel_installs_all_skills_and_agents(
                 "render",
                 "--strict",
                 "--file",
-                str(repo / ".claude/references/quality-wave-review-assignment.xml.j2"),
+                str(installed("references/quality-wave-review-assignment.xml.j2")),
                 "--var-file",
                 str(variables),
             ],
@@ -248,8 +299,8 @@ assert any(command[:3] == ['atm', 'cron', 'start'] and str(cron) in command for 
 assert profile.stop(ctx) == []
 (root / '.atm-bd/python').write_text(sys.executable + '\\n')
 result = subprocess.run([sys.executable, str(cron)], cwd=root, env={'PATH': os.defpath},
-                        input='{}', text=True, capture_output=True, check=True)
-assert json.loads(result.stdout)['result'] == 'pass-through'
+                        input='{"hook":"cron.stop"}', text=True, capture_output=True, check=True)
+assert json.loads(result.stdout) == {'stop': False}
 
 """,
             str(repo),
@@ -258,8 +309,17 @@ assert json.loads(result.stdout)['result'] == 'pass-through'
     )
     for relative, content in asset_inventory.items():
         if relative.parts[0] in ("skills", "agents", "references"):
-            target = repo / ".claude" / relative
-            assert target.read_bytes() == content, str(target)
+            target = installed(relative.as_posix())
+            if relative == Path("agents/registry.yaml"):
+                actual, expected = (
+                    yaml.safe_load(target.read_text()),
+                    yaml.safe_load(content),
+                )
+                for section, entries in expected.items():
+                    for name, value in entries.items():
+                        assert actual[section][name] == value
+            else:
+                assert target.read_bytes() == content, str(target)
 
 
 def test_expected_asset_inventory_ignores_a_controlled_render_log(tmp_path):

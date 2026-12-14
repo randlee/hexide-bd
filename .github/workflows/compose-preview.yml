@@ -31,6 +31,11 @@ jobs:
       - run: cargo install sc-compose --version 1.9.0 --locked
       - run: sc-compose --version
       - run: uv run --python 3.12 --no-project --with pytest --with "$ATM_BD_REQUIREMENT" python -c "from atm_bd import relations"
+      - name: Download the selected atm-bd wheel
+        run: |
+          version=$(uv run --python 3.12 --no-project --with "$ATM_BD_REQUIREMENT" python -c 'from importlib.metadata import version; print(version("atm-bd"))')
+          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/atm-bd-wheel" "atm-bd==$version"
+          printf 'ATM_BD_WHEEL=%s\n' "$RUNNER_TEMP"/atm-bd-wheel/*.whl >> "$GITHUB_ENV"
       - run: uv run --python 3.12 --no-project --with-requirements plugins/hexide-bd/tests/requirements.txt --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v
         env:
           ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
