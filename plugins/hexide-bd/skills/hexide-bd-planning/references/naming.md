@@ -1,6 +1,6 @@
 # Naming: what lands where
 
-`<p>` = project bead prefix; `<x>` = phase letter/name; `<repo>` = repository directory.
+`<p>` = project bead prefix; `<x>` = phase letter; `<repo>` = repository directory.
 
 Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal** = undecided.
 

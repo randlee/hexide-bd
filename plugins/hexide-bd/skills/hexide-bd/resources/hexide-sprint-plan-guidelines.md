@@ -29,6 +29,10 @@ Plan the smallest code that meets the records.
 - Every deliverable traces to a record. A plan adds a process artifact only with a named consumer, the observed defect it prevents and its retirement.
 - Line budgets and counting: hexide's `docs/guidelines/code-growth.md` (Proposed, not approved).
 
+## Naming
+
+Phase ids are always lower case (`phase-m`) and run in order a, b, c, ... z, aa, ab, ac, ...; the next phase takes the letter after the last `docs/plans/phase-<x>`, never a name.
+
 ## Mandatory wave review
 
 Every wave, including fix waves, pours a `hexide-bd-reviewer` review bead; no mode or wave size waives it. It removes unnecessary growth: each finding carries `removes` (expected lines), or the report records no supported candidate. The architect triages every removal finding into a next-wave fix bead or a decline with its reason (ADR-HXB-0001).
