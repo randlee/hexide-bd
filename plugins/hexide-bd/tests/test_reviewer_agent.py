@@ -247,9 +247,9 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
     import sys
 
     root = Path(__file__).parents[1]
-    phase = tmp_path / ".atm-bd"
-    phase.mkdir()
-    (phase / "python").write_text(sys.executable)
+    from conftest import fake_selector
+
+    fake_selector(tmp_path, sys.executable)
     binary = tmp_path / "bin"
     binary.mkdir()
     capture = tmp_path / "called.json"

@@ -97,3 +97,10 @@ def build_wheel(tmp_path):
         return next(wheels.glob("hexide_bd-*.whl"))
 
     return build
+
+
+def fake_selector(repo, python):
+    """Install a stand-in for atm-bd's profile-python.py that selects `python` for any profile."""
+    script = repo / ".claude/skills/atm-beads/scripts/profile-python.py"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text(f"def selected(root, profile):\n    return {str(python)!r}\n")
