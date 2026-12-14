@@ -14,7 +14,7 @@ work = ["hxd-phase-rpt.60", "hxd-phase-rpt.58", "hxd-phase-rpt.59"]
 [[waves]]
 n = 2
 title = "installed reference text (.55-.57) and retrospective cancelled-bead step (.27)"
-work = ["hxd-phase-rpt.55", "hxd-phase-rpt.56", "hxd-phase-rpt.57", "hxd-phase-rpt.27"]
+work = ["hxd-phase-rpt.55", "hxd-phase-rpt.56", "hxd-phase-rpt.57", "hxd-phase-rpt.27", "hxd-phase-b.4"]
 
 [[waves]]
 n = 3
