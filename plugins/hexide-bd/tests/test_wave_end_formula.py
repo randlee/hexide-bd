@@ -659,6 +659,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         name: needs.get(name, []) for name in owners
     }
     assert len([name for name in steps if name == "findings_audit"]) == 1
+    assert steps["hexide_retrospective"]["metadata"]["action"] == "phase_report"
     assert steps["hexide_retrospective"]["metadata"]["report_files"] == [
         "wave-1/architect.json",
         "wave-2/architect.json",
