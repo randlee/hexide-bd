@@ -56,11 +56,10 @@ intent = git("show", f"HEAD:{A.intent}")
 waves = {w["n"]: w for w in plan.get("waves", [])}
 # Wave roots: plan [beads] waves, in wave order; else the phase file's [plugin] root (hot-fix).
 cfg = REPO / ".atm-bd" / f"phase-{PH}.toml"
-root = cfg.exists() and tomllib.loads(cfg.read_text())["plugin"]["root"]
+root = tomllib.loads(cfg.read_text())["plugin"]["root"]
 order = plan.get("beads", {}).get("waves") or [root]
 roots = {r: n for n, r in enumerate(order, start=1)}
-epic = root
-bead_prefix = re.escape(root.split("-", 1)[0]) if root else r"(?!)"
+bead_prefix = re.escape(root.split("-", 1)[0])
 
 
 # ANC-143/145: read only the phase's beads through atm-bd's phase-scoped reader, never the whole database.
@@ -72,7 +71,7 @@ def wave_of(i):
     while i and seen < 12:
         if i in roots:
             return roots[i]
-        if i == epic:
+        if i == root:
             return 0
         i = (beads.get(i) or {}).get("parent")
         seen += 1

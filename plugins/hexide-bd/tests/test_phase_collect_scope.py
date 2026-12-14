@@ -113,6 +113,8 @@ def test_reads_only_phase_beads(tmp_path):
 def collector_fixture(tmp_path, with_lint=False):
     repo = tmp_path / "repo"
     repo.mkdir()
+    (repo / ".atm-bd").mkdir()
+    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "run-phase-h"\n')
     (repo / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n')
     if with_lint:
         (repo / "sc-lint.toml").write_text("")
@@ -339,7 +341,6 @@ def test_headline_counts_match_reviewer_signal(tmp_path):
 
 def test_collector_includes_non_run_phase_root(tmp_path):
     repo, env, cmd = collector_fixture(tmp_path)
-    (repo / ".atm-bd").mkdir()
     (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "hxd-phase-h"\n')
     db = json.loads((tmp_path / "db.json").read_text())
     db.extend(
@@ -367,3 +368,11 @@ def test_collector_includes_non_run_phase_root(tmp_path):
     ]
     query = next(call[1] for call in calls if call[0] == "sql")
     assert "'hxd-phase-h'" in query and "'hxd-phase-h.direct'" in query
+
+
+def test_missing_phase_file_fails(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / ".atm-bd/phase-h.toml").unlink()
+    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "phase-h.toml" in result.stderr
