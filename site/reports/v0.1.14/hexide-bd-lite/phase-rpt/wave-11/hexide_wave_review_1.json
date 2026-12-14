@@ -1,0 +1,47 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "21af7b953ad9af9fe0fb11a05d53bd280da6af8b",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.36",
+   "severity": "important",
+   "location": "tests/test_wheel_install.py:115-118,281-284",
+   "summary": "the ATM_BD_WHEEL-gated wheel install and runtime lookup cases are skipped in CI, and the wave 11 quality run that enabled them reports 2 failures with no bead tracking them.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.37",
+   "severity": "minor",
+   "location": "hexide-bd/tests/requirements.txt:1-3",
+   "summary": "the test dependency list is unread by CI and has drifted from CI's own list, which also needs setuptools>=69 and atm-bd.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.38",
+   "severity": "minor",
+   "location": "conftest.py:42-43",
+   "summary": "the shared build_wheel fixture captures uv's output, so a failed wheel build no longer shows its cause in any of the four test modules using it.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.39",
+   "severity": "minor",
+   "location": "tests/test_wheel_install.py:49-62",
+   "summary": "asset_inventory reimplements setup.py's SKILL.md version stamping line for line.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.40",
+   "severity": "minor",
+   "location": "tests/test_wheel_install.py:119-136,285-306",
+   "summary": "both ATM_BD_WHEEL tests build the same offline venv and install the atm-bd wheel with their own copy of the commands.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}
