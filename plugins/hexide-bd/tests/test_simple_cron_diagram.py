@@ -90,16 +90,6 @@ SCOPE = ("-l", "phase-p", "--exclude-label", "anchor", "-n", "0", "--json")
 ACTIVE_READER = [None]
 
 
-def test_worktree_values_uses_injected_repository_path(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    repo = tmp_path / "installed-repo"
-    bead = {"metadata": {"branch": "wave/1"}}
-    assert cron.worktree_values(bead, lambda branch: "/wave", cwd=repo) == {
-        "templates": str((cron.ROOT / "references").resolve()),
-        "worktree_path": "/wave",
-    }
-
-
 class FakeCache:
     """Controlled bd: list --all, ready (open, blockers closed) and close."""
 
@@ -311,9 +301,7 @@ def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     result = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
         fake.reader(read),
-        lambda bead: cron.worktree_values(
-            bead, {"wave/1": "/wave"}.__getitem__, cwd=tmp_path
-        ),
+        lambda bead: cron.worktree_values(bead, {"wave/1": "/wave"}.__getitem__),
     )
     source = result["atm-action"][0]["request"]["message_source"]["Template"]
     template = Path(source["canonical_template_path"])
@@ -473,7 +461,7 @@ def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys):
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
         fake.reader(read),
         lambda bead: cron.worktree_values(
-            bead, lambda b: cron.worktree_for(b, runner=git), cwd=tmp_path
+            bead, lambda b: cron.worktree_for(b, runner=git)
         ),
     )
     assert result == {"result": "pass-through"}

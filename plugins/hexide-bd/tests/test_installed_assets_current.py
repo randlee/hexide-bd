@@ -29,12 +29,8 @@ def test_committed_profile_assets_match_fresh_install(
     manifest = tomllib.loads((target / ".atm-bd/installed.toml").read_text())
     paths = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
     assert ".claude/skills/hexide-bd-lite/SKILL.md" in paths
-    for source in (ROOT / "plugins/hexide-bd/references").iterdir():
-        if source.is_file():
-            for harness in (".claude", ".codex", ".cursor"):
-                old = f"{harness}/references/{source.name}"
-                assert not (ROOT / old).exists() or old in paths, old
     for kind, old_dir in (
+        ("references", "references"),
         ("roles", "roles"),
         ("formulas", "skills/hexide-bd-lite/formulas"),
     ):
