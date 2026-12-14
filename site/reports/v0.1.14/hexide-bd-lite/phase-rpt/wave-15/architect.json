@@ -1,0 +1,94 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-15, 4a00b91..db735b9",
+ "frozen_head": "db735b9bbedf61bdd40587e88612f04f833ca9f6",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.51",
+   "severity": "blocking",
+   "location": "plugins/hexide-bd/skills/hexide-bd/modes/wave.md:7",
+   "summary": "installed skills link to the deleted .claude/references",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.53",
+   "severity": "important",
+   "location": ".claude/skills/hexide-bd-lite/formulas",
+   "summary": "stale formula and role copies remain in all three harnesses",
+   "net_line_delta": -1839,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.52",
+   "severity": "important",
+   "location": "plugins/hexide-bd/__init__.py:12",
+   "summary": "queue_warnings renders without the cron's values",
+   "net_line_delta": 2,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.54",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/dev-assignment.xml.j2:16",
+   "summary": "unused required variable beads_repo",
+   "net_line_delta": -12,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector field not yet written",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -1849,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.51",
+   "call": "fix",
+   "reason": "Skills can't open their references; blocks land. Plus hex-lead's link-resolution contract test.",
+   "fix_bead": "hxd-phase-rpt.wave16-fix_installed_links"
+  },
+  {
+   "finding": "hxd-phase-rpt.53",
+   "call": "fix",
+   "reason": "Single source of truth; same layout move as .47.",
+   "fix_bead": "hxd-phase-rpt.wave16-fix_installed_links"
+  },
+  {
+   "finding": "hxd-phase-rpt.52",
+   "call": "fix",
+   "reason": "Every ready dev bead is falsely reported; plus hex-lead's render contract test.",
+   "fix_bead": "hxd-phase-rpt.wave16-fix_queue_warnings_values"
+  },
+  {
+   "finding": "hxd-phase-rpt.54",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave16-fix_drop_beads_repo"
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Next phase, with the held work."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 7802,
+   "landed": 5736,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 1854
+  }
+ ],
+ "summary": "Wave 15 landed all three fixes: the reference paths now point at the 0.25.24 layout, and the 108 duplicates are deleted (-5523). The last private-function patch is gone; the public runner request is filed as atm-bd#369. The test fixtures are folded into one. The same layout move left two more gaps: skill links still point at the deleted folder (.51, blocking), and stale formula and role copies remain (.53). queue_warnings also renders without the cron's values (.52). Wave 16 fixes all three and adds hex-lead's two contract tests against the built wheel (links resolve after a fresh install; a ready dev bead renders), which catch this class of layout bug. .54 removes an unused variable."
+}
