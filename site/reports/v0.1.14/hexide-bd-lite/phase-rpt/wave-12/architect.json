@@ -1,0 +1,66 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-12, 21af7b9..a09395c",
+ "frozen_head": "a09395c2f0360e24b46066c662fe27a82b701adb",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.42",
+   "severity": "important",
+   "location": ".claude/references/hexide-sprint-plan-guidelines.md:1",
+   "summary": "orphaned installed copies of a moved file",
+   "net_line_delta": -114,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.43",
+   "severity": "important",
+   "location": ".claude/project/quality-policy.md:31",
+   "summary": "policy test command keeps its own dependency list",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector field not yet written",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -114,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.42",
+   "call": "fix",
+   "reason": "Single source of truth; also checks whether atm-bd install leaves orphans (upstream issue if so).",
+   "fix_bead": "hxd-phase-rpt.wave13-fix_orphan_guidelines"
+  },
+  {
+   "finding": "hxd-phase-rpt.43",
+   "call": "fix",
+   "reason": "Last copy of the dependency list; requirements.txt is the one source.",
+   "fix_bead": "hxd-phase-rpt.wave13-fix_policy_requirements"
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Held for atm-bd cancel (G6)."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 259,
+   "landed": 95,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 114
+  }
+ ],
+ "summary": "Wave 12 landed all three fixes: the wheel tests run in CI and pass (#261 green), requirements.txt is the CI dependency list, and the duplicate wheel-test code is gone (-22). Two findings remain, both one-source-of-truth: orphaned installed copies of a moved guidelines file (-114, and a check whether atm-bd install leaves orphans), and the quality policy's own dependency list. .27 is still held for atm-bd cancel."
+}
