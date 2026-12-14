@@ -31,7 +31,7 @@ jobs:
       - run: cargo install sc-compose --version 1.9.0 --locked
       - run: sc-compose --version
       - run: uv run --python 3.12 --no-project --with pytest --with "$ATM_BD_REQUIREMENT" python -c "from atm_bd import relations"
-      - run: uv run --python 3.12 --no-project --with pytest --with pyyaml --with jsonschema --with 'setuptools>=69' --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v
+      - run: uv run --python 3.12 --no-project --with-requirements plugins/hexide-bd/tests/requirements.txt --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v
         env:
           ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
       - name: Regenerate diagram ADRs from YAML and reject drift
