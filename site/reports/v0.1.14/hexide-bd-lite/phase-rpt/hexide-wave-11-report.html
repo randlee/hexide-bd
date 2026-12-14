@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase-rpt wave 11 hexide-review report</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase-rpt wave 11 hexide-review report</h1>
+  </header>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="#panel-001">wave-11 hexide-bd-reviewer (hex-lead launcher)</a></th><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>5</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-002">wave-11 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-003">wave-11 arch-hex</a></th><td>7</td><td>6</td><td>0</td><td>0</td><td>1</td><td>0</td><td>3</td><td>-19</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;21af7b953ad9af9fe0fb11a05d53bd280da6af8b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.36&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:115-118,281-284&quot;,&quot;summary&quot;:&quot;the ATM_BD_WHEEL-gated wheel install and runtime lookup cases are skipped in CI, and the wave 11 quality run that enabled them reports 2 failures with no bead tracking them.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.37&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/tests/requirements.txt:1-3&quot;,&quot;summary&quot;:&quot;the test dependency list is unread by CI and has drifted from CI&#x27;s own list, which also needs setuptools&gt;=69 and atm-bd.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.38&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;conftest.py:42-43&quot;,&quot;summary&quot;:&quot;the shared build_wheel fixture captures uv&#x27;s output, so a failed wheel build no longer shows its cause in any of the four test modules using it.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.39&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:49-62&quot;,&quot;summary&quot;:&quot;asset_inventory reimplements setup.py&#x27;s SKILL.md version stamping line for line.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.40&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:119-136,285-306&quot;,&quot;summary&quot;:&quot;both ATM_BD_WHEEL tests build the same offline venv and install the atm-bd wheel with their own copy of the commands.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>21af7b953ad9af9fe0fb11a05d53bd280da6af8b</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.36</th><td>important</td><td><code>tests/test_wheel_install.py:115-118,281-284</code></td><td>the ATM_BD_WHEEL-gated wheel install and runtime lookup cases are skipped in CI, and the wave 11 quality run that enabled them reports 2 failures with no bead tracking them.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.37</th><td>minor</td><td><code>hexide-bd/tests/requirements.txt:1-3</code></td><td>the test dependency list is unread by CI and has drifted from CI&#x27;s own list, which also needs setuptools&gt;=69 and atm-bd.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.38</th><td>minor</td><td><code>conftest.py:42-43</code></td><td>the shared build_wheel fixture captures uv&#x27;s output, so a failed wheel build no longer shows its cause in any of the four test modules using it.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.39</th><td>minor</td><td><code>tests/test_wheel_install.py:49-62</code></td><td>asset_inventory reimplements setup.py&#x27;s SKILL.md version stamping line for line.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.40</th><td>minor</td><td><code>tests/test_wheel_install.py:119-136,285-306</code></td><td>both ATM_BD_WHEEL tests build the same offline venv and install the atm-bd wheel with their own copy of the commands.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd/tests&quot;,&quot;tests&quot;,&quot;.github/workflows&quot;],&quot;frozen_head&quot;:&quot;21af7b953ad9af9fe0fb11a05d53bd280da6af8b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>21af7b953ad9af9fe0fb11a05d53bd280da6af8b</code> · scope plugins/hexide-bd/tests, tests, .github/workflows · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-11, d521a2b..21af7b9&quot;,&quot;frozen_head&quot;:&quot;21af7b953ad9af9fe0fb11a05d53bd280da6af8b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.36&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:115&quot;,&quot;summary&quot;:&quot;ATM_BD_WHEEL tests skipped in CI; 2 fail when run&quot;,&quot;net_line_delta&quot;:3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.41&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:115&quot;,&quot;summary&quot;:&quot;asserts message text &#x27;unknown plugin&#x27;; atm-bd prints PLUGIN_UNAVAILABLE&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.37&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/requirements.txt:1&quot;,&quot;summary&quot;:&quot;requirements unread by CI and drifted&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.38&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;conftest.py:42&quot;,&quot;summary&quot;:&quot;build_wheel hides failure output&quot;,&quot;net_line_delta&quot;:-2,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.39&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:49&quot;,&quot;summary&quot;:&quot;test re-implements the SKILL.md stamp&quot;,&quot;net_line_delta&quot;:-8,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.40&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:119&quot;,&quot;summary&quot;:&quot;two copies of the offline venv setup&quot;,&quot;net_line_delta&quot;:-12,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-19,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.36&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Real: tests not run in CI rot. Assert the error id and run them in CI.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_tests_run&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.41&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Same root cause as .36; assert the stable id, not wording.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_tests_run&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.37&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;One list read by CI and bead commands; the cause of the missing --with jsonschema.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_ci_requirements&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.38&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Diagnostics.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_test_dups&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.39&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_test_dups&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.40&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_test_dups&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Held for atm-bd cancel (G6).&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:145,&quot;landed&quot;:73,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:22}],&quot;summary&quot;:&quot;Wave 11 landed the test-helper bead (-20). The review then found tests that never run in CI (.36), and two of them fail against atm-bd 0.25.20 because they match message text instead of the error id (.41). Wave 12 fixes them and runs them in CI. It also makes requirements.txt the one dependency list, the root cause of the missing --with jsonschema. The remaining tidy-ups are test-only removals (-22). .27 is still held for atm-bd cancel.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>21af7b953ad9af9fe0fb11a05d53bd280da6af8b</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1, 1, ,,  , d, 5, 2, 1, a, 2, b, ., ., 2, 1, a, f, 7, b, 9 · net line delta -19</p>
+  <p class="section-summary">Wave 11 landed the test-helper bead (-20). The review then found tests that never run in CI (.36), and two of them fail against atm-bd 0.25.20 because they match message text instead of the error id (.41). Wave 12 fixes them and runs them in CI. It also makes requirements.txt the one dependency list, the root cause of the missing --with jsonschema. The remaining tidy-ups are test-only removals (-22). .27 is still held for atm-bd cancel.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.36</th><td>important</td><td><code>tests/test_wheel_install.py:115</code></td><td>ATM_BD_WHEEL tests skipped in CI; 2 fail when run</td><td>3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.41</th><td>important</td><td><code>tests/test_wheel_install.py:115</code></td><td>asserts message text &#x27;unknown plugin&#x27;; atm-bd prints PLUGIN_UNAVAILABLE</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.37</th><td>minor</td><td><code>plugins/hexide-bd/tests/requirements.txt:1</code></td><td>requirements unread by CI and drifted</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.38</th><td>minor</td><td><code>conftest.py:42</code></td><td>build_wheel hides failure output</td><td>-2</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.39</th><td>minor</td><td><code>tests/test_wheel_install.py:49</code></td><td>test re-implements the SKILL.md stamp</td><td>-8</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.40</th><td>minor</td><td><code>tests/test_wheel_install.py:119</code></td><td>two copies of the offline venv setup</td><td>-12</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.36</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_tests_run</td><td>Real: tests not run in CI rot. Assert the error id and run them in CI.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.41</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_tests_run</td><td>Same root cause as .36; assert the stable id, not wording.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.37</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_ci_requirements</td><td>One list read by CI and bead commands; the cause of the missing --with jsonschema.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.38</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_test_dups</td><td>Diagnostics.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.39</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_test_dups</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.40</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_test_dups</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Held for atm-bd cancel (G6).</td></tr>
+    </tbody>
+  </table>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>

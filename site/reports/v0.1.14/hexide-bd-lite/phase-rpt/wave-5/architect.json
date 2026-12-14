@@ -1,0 +1,39 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-5, 6c18def..5ed0afc",
+ "frozen_head": "5ed0afc5cd5a80f34fa5a44cdf8a1e77d4df0ae8",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.20",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:62",
+   "summary": "collector hard-codes the run- bead prefix instead of the phase root",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": 0,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.20",
+   "call": "fix",
+   "fix_bead": "hxd-phase-rpt.wave6-fix_collector_root",
+   "reason": "Real defect: an hxd- phase collects no beads, so this phase's own report would be empty."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 58,
+   "landed": 30,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 0
+  }
+ ],
+ "summary": "Wave 5 landed its one fix (A-1). The review then found a latent collector defect (A-7): bead ids are hard-coded to the run- prefix, so a hexide-bd phase collects nothing. It must land before this phase's retrospective, so it goes to wave 6. Removals are unchanged (30 landed). crates is empty because sc-lint counts only Rust crates."
+}

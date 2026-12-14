@@ -1,0 +1,21 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd/tests",
+    ".github/workflows"
+  ],
+  "frozen_head": "d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-rpt.32",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/tests/requirements.txt:2",
+      "summary": "test_report_schema.py needs jsonschema, which the test requirements file does not list",
+      "net_line_delta": 1,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": 1
+}

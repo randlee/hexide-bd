@@ -1,0 +1,13 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd/tests",
+    "tests",
+    ".github/workflows"
+  ],
+  "frozen_head": "21af7b953ad9af9fe0fb11a05d53bd280da6af8b",
+  "crates": [],
+  "findings": [],
+  "net_line_delta": 0
+}

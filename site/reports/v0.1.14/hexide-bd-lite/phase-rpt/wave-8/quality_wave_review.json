@@ -1,0 +1,30 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd",
+    ".github/workflows",
+    "setup.py"
+  ],
+  "frozen_head": "38bad2b05d8547c409125c41fabd8dba4a2bfb6e",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-rpt.23",
+      "severity": "blocking",
+      "location": ".claude/agents/ceremony-qa.md:1",
+      "summary": "commit fdb2f86 adds 465 generated .claude/.codex/.cursor install files (43.9k lines) under a dependency-floor title",
+      "net_line_delta": -43919,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-rpt.24",
+      "severity": "minor",
+      "location": ".github/workflows/compose-preview.yml:1",
+      "summary": "CI uses --with . so the 0.25.19 atm-bd floor is no longer exercised",
+      "net_line_delta": 3,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": -43916
+}

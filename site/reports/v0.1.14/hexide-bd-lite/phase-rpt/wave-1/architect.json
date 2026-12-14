@@ -1,0 +1,136 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-1 (S1), 5eac50c..7a12727",
+ "frozen_head": "7a1272726eb3bf9f613af553e3ea3b5803fe417c",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.5",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:395",
+   "summary": "notes.json string-keyed 'Unavailable' notes never reach the backfilled pages",
+   "net_line_delta": 5,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.6",
+   "severity": "important",
+   "location": "plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22",
+   "summary": "report path restated in 5 files citing a missing SKILL.md section",
+   "net_line_delta": -4,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.4",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/review-assignment.xml.j2:47",
+   "summary": "path rewrite has no ruling cite; profile name hardcoded",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.2",
+   "severity": "important",
+   "location": "site/reports/v0.1.14/hexide-bd-lite/phase-h1pre/index.html:1",
+   "summary": "broken decision-log.md link on 4 backfilled pages",
+   "net_line_delta": 2,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.1",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests:1",
+   "summary": "zero-panel test passes on the old script (no failing-before proof)",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.8",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-report-render.sh:21",
+   "summary": "zero-panel if/else can be one guarded loop",
+   "net_line_delta": -4,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.7",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:385",
+   "summary": "headline counts re-read the wave reports",
+   "net_line_delta": -3,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.3",
+   "severity": "minor",
+   "location": "scripts/build-site.py:1",
+   "summary": "v0.1.14 pages not listed by build-site.py",
+   "net_line_delta": 0,
+   "outcome": "duplicate"
+  }
+ ],
+ "net_line_delta": -4,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.5",
+   "call": "fix",
+   "reason": "Real defect: S1 required each page to state what is unavailable.",
+   "fix_bead": "hxd-phase-rpt.wave2-fix_a1_unavailable"
+  },
+  {
+   "finding": "hxd-phase-rpt.6",
+   "call": "fix",
+   "reason": "One source of truth; the citation points to a section that does not exist.",
+   "fix_bead": "hxd-phase-rpt.wave2-fix_report_path_one_source"
+  },
+  {
+   "finding": "hxd-phase-rpt.4",
+   "call": "fix",
+   "reason": "The cite is required (every PR cites a record). A hardcoded hexide-bd-lite misfiles swarm reports (ANC-142). report_dir stays dropped (plan S1).",
+   "fix_bead": "hxd-phase-rpt.wave2-fix_report_path_one_source"
+  },
+  {
+   "finding": "hxd-phase-rpt.2",
+   "call": "fix",
+   "reason": "Real defect.",
+   "fix_bead": "hxd-phase-rpt.wave2-fix_qa2_decision_log"
+  },
+  {
+   "finding": "hxd-phase-rpt.1",
+   "call": "fix",
+   "reason": "Merged with B-2: the test must go red before the loop change.",
+   "fix_bead": "hxd-phase-rpt.wave2-fix_b2_render_loop"
+  },
+  {
+   "finding": "hxd-phase-rpt.8",
+   "call": "fix",
+   "reason": "Removal, hexide data over code.",
+   "fix_bead": "hxd-phase-rpt.wave2-fix_b2_render_loop"
+  },
+  {
+   "finding": "hxd-phase-rpt.7",
+   "call": "fix",
+   "reason": "Removal, duplicated logic.",
+   "fix_bead": "hxd-phase-rpt.wave2-fix_b1_counts_once"
+  },
+  {
+   "finding": "hxd-phase-rpt.3",
+   "call": "duplicate",
+   "reason": "Covered by plan S3: build-site.py is deleted and atm-bd site_build lists site/reports/v*/."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 7,
+   "landed": 0,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 7
+  }
+ ],
+ "summary": "S1 landed what was planned: path changed, report_dir gone, four phases backfilled. But the backfill was weak. The pages hide the 'Unavailable' notes S1 required, link a missing decision log, and the new path is restated in five files with a citation to a section that doesn't exist. Seven of eight findings are real; one duplicates S3. All fixes are small (two are removals, -7 lines) and go to wave 2, none blocking. crates is empty: hexide-bd is Python, which sc-lint does not count."
+}

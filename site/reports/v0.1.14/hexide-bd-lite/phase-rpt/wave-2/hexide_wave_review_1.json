@@ -1,0 +1,61 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "c23a9d4bcdc30efcc9176a369a4dcd85860d269b",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.10",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/land-assignment.xml.j2:21",
+   "summary": "the wave report step still sends the lead to a 'SKILL.md, Reports' section that does not exist.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.11",
+   "severity": "important",
+   "location": "plugins/hexide-bd/skills/hexide-bd/modes/wave.md:11",
+   "summary": "the wave-end pour variable list omits scope, hexide_root and records_root, which the formula now requires.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.12",
+   "severity": "important",
+   "location": "plugins/hexide-bd/formulas/hexide-wave-end.formula.toml.j2:59-73",
+   "summary": "an aggressive review poured from the formula has no repository_name, so review.py refuses it.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.13",
+   "severity": "important",
+   "location": "plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38",
+   "summary": "hexide_root is named as a pour input but not defined, and this wave's value holds no Hexide ADRs.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.14",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:394-431",
+   "summary": "non-row notes are rebuilt by a second filter; popping row notes leaves them.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.15",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-report-render.sh:24-25",
+   "summary": "the decision-log link is conditional on a file nothing in the plugin writes.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.16",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/phase.toml.j2:16-17,42-43",
+   "summary": "phase-file scope and hexide_root have no reader now that the pour supplies review inputs.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}

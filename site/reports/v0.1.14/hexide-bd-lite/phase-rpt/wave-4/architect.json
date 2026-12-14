@@ -1,0 +1,39 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-4, 97dcf63..6c18def",
+ "frozen_head": "6c18defd1493c79c64710d5755e703f2e05fc62e",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.19",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/phase.toml.j2:19",
+   "summary": "example [plugin] root is a filesystem path; readers use it as the root bead id",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": 0,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.19",
+   "call": "fix",
+   "fix_bead": "hxd-phase-rpt.wave5-fix_root_example",
+   "reason": "A wrong example teaches the wrong value; one-word fix."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 58,
+   "landed": 30,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 0
+  }
+ ],
+ "summary": "Wave 4 landed both fixes. B-6 measured -12 production lines against an estimate of -40; the estimate counted test lines. B-7 is closed. One new minor finding, a wrong example value, goes to wave 5. Phase removals: 30 production lines landed of 58 estimated, none pending. The 40-line B-6 estimate was mostly tests. The phase is converging: findings went 8, 7, 2, 1 by wave. crates is empty because sc-lint counts only Rust crates."
+}

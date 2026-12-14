@@ -1,0 +1,11 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "5ed0afc5cd5a80f34fa5a44cdf8a1e77d4df0ae8",
+  "crates": [],
+  "findings": [],
+  "net_line_delta": 0
+}
