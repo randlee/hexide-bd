@@ -1,0 +1,47 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd/references",
+    "plugins/hexide-bd/skills",
+    "plugins/hexide-bd/tests",
+    "site/reports/v0.1.14"
+  ],
+  "frozen_head": "7a1272726eb3bf9f613af553e3ea3b5803fe417c",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-rpt.1",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/tests/test_phase_collect_scope.py:245",
+      "summary": "test_report_renderer_accepts_zero_panels also passes on the old render script; the zero-panel if/else in hexide-report-render.sh has no failing-before proof",
+      "net_line_delta": 3,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-rpt.2",
+      "severity": "minor",
+      "location": "site/reports/v0.1.14/hexide-bd-lite/phase-h1w2/index.html:51",
+      "summary": "decision-log.md link in all four backfilled phase pages points at a file that is not committed",
+      "net_line_delta": 2,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-rpt.3",
+      "severity": "minor",
+      "location": "scripts/build-site.py:120",
+      "summary": "the four backfilled phase index.html pages are not listed in the site reports index (2 reports counted)",
+      "net_line_delta": 6,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-rpt.4",
+      "severity": "important",
+      "location": "plugins/hexide-bd/skills/hexide-bd-planning/references/naming.md:24",
+      "summary": "report path rewritten with no cited ruling, report_dir override dropped, hexide-bd-lite hardcoded for every profile",
+      "net_line_delta": 1,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": 12
+}
