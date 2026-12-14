@@ -17,14 +17,7 @@ def test_committed_profile_assets_match_fresh_install(
     unpacked = tmp_path / "unpacked"
     with zipfile.ZipFile(build_wheel(staged_source)) as wheel:
         wheel.extractall(unpacked)
-    monkeypatch.setattr(
-        plugins,
-        "registry",
-        lambda: {
-            "hexide-bd-lite": unpacked / "hexide_bd/assets",
-            "hexide-bd-swarm": unpacked / "hexide_bd_swarm/assets",
-        },
-    )
+    monkeypatch.syspath_prepend(str(unpacked))
     target = tmp_path / "repo"
     target.mkdir()
     env = prepare_install(target, tmp_path)
