@@ -76,7 +76,6 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             "qa_task_close.py",
             "simple_cron.py",
             "review_impl.py",
-            "task_start_hook.py",
         ):
             assert (
                 archive.read(f"hexide_bd/{relative}")

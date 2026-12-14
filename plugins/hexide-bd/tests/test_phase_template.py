@@ -127,7 +127,7 @@ def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("hook", ["close", "start", "assign"])
-def test_installed_hook_launcher_uses_recorded_python_and_preserves_request(
+def test_installed_hook_launcher_uses_selected_python_and_preserves_request(
     tmp_path, hook
 ):
     import os
@@ -136,12 +136,12 @@ def test_installed_hook_launcher_uses_recorded_python_and_preserves_request(
     package = tmp_path / "hexide_bd"
     package.mkdir()
     (package / "__init__.py").write_text("")
-    (package / f"task_{'start' if hook == 'assign' else hook}_hook.py").write_text(
+    (package / f"task_{'start' if hook == 'assign' else hook}_hook_impl.py").write_text(
         "import sys\nprint(sys.stdin.read(), end='')\n"
     )
-    config = tmp_path / ".atm-bd"
-    config.mkdir()
-    (config / "python").write_text(sys.executable)
+    from conftest import fake_selector
+
+    fake_selector(tmp_path, sys.executable)
     script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
     result = subprocess.run(
         [sys.executable, str(script), f"task.{hook}"],
