@@ -1,0 +1,13 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    ".claude/project/quality-policy.md",
+    "tests/test_wheel_install.py",
+    "installed sprint guidelines"
+  ],
+  "frozen_head": "639dcf00e2c772a83a8c49c73cb98c999d2543fa",
+  "crates": [],
+  "findings": [],
+  "net_line_delta": 0
+}
