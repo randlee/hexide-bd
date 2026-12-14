@@ -35,6 +35,7 @@ Plan the smallest code that meets the records.
 
 - First ask whether the code needs to exist: a dependency, a lower layer or an unstated requirement each answer no. Each bead lists paths to delete, when any. Replaced code is deleted in the bead that replaces it.
 - Surfaces are thin, one composition root wires the runtime, types crates hold types and ports, and tables are data. Every deliverable traces to a record. A plan adds a process artifact only with a named consumer, the observed defect it prevents and its retirement.
+- Every planned item (plan or record deliverable) carries its own line budget, set at planning (#278, #279). Pour it in its planned wave whatever the phase-wide line total. Never hold, defer or skip planned work because other work exhausted the phase or crate budget: "planned additions must have their own budget. i.e. you don't skip planned work due to budget exhaustion from other work." (Rand) Handle overruns by other work with removals, cut beads and the triage overrun report (architect role, step 6), not by dropping planned work.
 - Line budgets and counting: hexide's `<hexide_root>/docs/guidelines/code-growth.md` (Proposed, not approved).
 
 ## Naming
