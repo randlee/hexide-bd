@@ -1,0 +1,93 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-8 (H7-0, H7-3, S4), ..38bad2b",
+ "frozen_head": "38bad2b05d8547c409125c41fabd8dba4a2bfb6e",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.25",
+   "severity": "important",
+   "location": ".claude/skills/hexide-bd-lite/formulas/hexide-phase-end.formula.toml.j2:113",
+   "summary": "committed install copies predate S4 (stale)",
+   "net_line_delta": 12,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.24",
+   "severity": "important",
+   "location": ".github/workflows:1",
+   "summary": "CI runs the newest atm-bd, never the floor",
+   "net_line_delta": 8,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.26",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-report.schema.json:85",
+   "summary": "retrospective.cancelled is not declared in the schema",
+   "net_line_delta": 12,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.23",
+   "severity": "minor",
+   "location": ".claude:1",
+   "summary": "465 generated install files committed",
+   "net_line_delta": 0,
+   "outcome": "declined"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled step selects on a field nothing writes yet",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": 32,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.25",
+   "call": "fix",
+   "reason": "Committed copies must equal a fresh install (Rand ruling 4, G7-6). Refresh as the wave's last bead, with a check.",
+   "fix_bead": "hxd-phase-rpt.wave9-fix_refresh_installed"
+  },
+  {
+   "finding": "hxd-phase-rpt.24",
+   "call": "fix",
+   "reason": "The floor is a promise that nothing tests. One job reads the floor from pyproject.",
+   "fix_bead": "hxd-phase-rpt.wave9-fix_ci_floor"
+  },
+  {
+   "finding": "hxd-phase-rpt.26",
+   "call": "fix",
+   "reason": "One source of truth for the panel shape.",
+   "fix_bead": "hxd-phase-rpt.wave9-fix_schema_cancelled"
+  },
+  {
+   "finding": "hxd-phase-rpt.23",
+   "call": "declined",
+   "reason": "Committing them is Rand's ruling 4 (12:10), implemented by H7-3. Freshness is .25."
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Depends on atm-bd cancel (G6), which is not on develop. Held open until it lands."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 59,
+   "landed": 31,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 0
+  }
+ ],
+ "summary": "Wave 8 landed H7-0 (SKILL.md version stamp), H7-3 (the floor in one place, installed copies committed) and S4. Five findings: three fixes go to wave 9 (refresh the stale committed copies with a check; test the floor in CI; declare cancelled in the schema), .23 is declined under Rand's ruling 4, and .27 is held for atm-bd's cancel. The two important ones share a cause: committing copies and declaring a floor without a check that keeps each true. crates is empty because sc-lint counts only Rust crates."
+}
