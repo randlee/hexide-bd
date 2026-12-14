@@ -1,0 +1,40 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "c23ca898145243245f5ee2b2a0b356294103fbe6",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.28",
+   "severity": "important",
+   "location": "hexide-bd/tests/test_installed_assets_current.py:44-47",
+   "summary": "the freshness test stubs atm-bd's private _declared_languages with no linked atm-bd issue, so declared-language copies are never compared.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.29",
+   "severity": "minor",
+   "location": "hexide-bd/tests/test_report_schema.py:6-17",
+   "summary": "the test restates the schema keywords instead of validating the two panels the fix bead requires.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.30",
+   "severity": "important",
+   "location": ".github/workflows/compose-preview.yml:33-58",
+   "summary": "the minimum-atm-bd job repeats the preview job's setup and test steps instead of being one matrix row.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.31",
+   "severity": "minor",
+   "location": "hexide-bd/tests/test_installed_assets_current.py:16-40",
+   "summary": "the copy-source-and-build-wheel block duplicates test_skill_version_build.py:17-50.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}
