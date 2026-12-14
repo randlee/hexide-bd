@@ -3,6 +3,8 @@
 import tomllib
 import zipfile
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import yaml
@@ -17,18 +19,54 @@ def test_committed_profile_assets_match_fresh_install(
     unpacked = tmp_path / "unpacked"
     with zipfile.ZipFile(build_wheel(staged_source)) as wheel:
         wheel.extractall(unpacked)
-    monkeypatch.setattr(
-        plugins, "registry", lambda: {"hexide-bd-lite": unpacked / "hexide_bd/assets"}
-    )
+    monkeypatch.syspath_prepend(str(unpacked))
     target = tmp_path / "repo"
     target.mkdir()
     env = prepare_install(target, tmp_path)
     for key in ("HOME", "PATH", "UV_CACHE_DIR"):
         monkeypatch.setenv(key, env[key])
     plugins.install("hexide-bd-lite", target)
+    plugins.install("hexide-bd-swarm", target)
     manifest = tomllib.loads((target / ".atm-bd/installed.toml").read_text())
     paths = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
     assert ".claude/skills/hexide-bd-lite/SKILL.md" in paths
+    for harness in (".claude", ".codex", ".cursor"):
+        assert (target / harness / "skills/hexide-bd-swarm/SKILL.md").read_bytes() == (
+            ROOT / harness / "skills/hexide-bd-swarm/SKILL.md"
+        ).read_bytes()
+        for script in (ROOT / "plugins/hexide-bd/skills/hexide-bd-lite/scripts").glob(
+            "*.py"
+        ):
+            assert (
+                target / harness / "skills/hexide-bd-swarm/scripts" / script.name
+            ).read_bytes() == script.read_bytes()
+    assert (
+        target / ".atm-bd/hexide-bd-base/formulas/hexide-wave.formula.toml.j2"
+    ).read_bytes() == (
+        ROOT
+        / "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-wave.formula.toml.j2"
+    ).read_bytes()
+    for role in (ROOT / "plugins/hexide-bd/roles").glob("*.md"):
+        assert (
+            target / ".atm-bd/hexide-bd-swarm/roles" / role.name
+        ).read_bytes() == role.read_bytes()
+    selector = target / ".claude/skills/atm-beads/scripts/profile-python.py"
+    selector.parent.mkdir(parents=True, exist_ok=True)
+    selector.write_text(
+        "def selected(root, profile):\n    (root / 'selected.txt').write_text(profile)\n    raise RuntimeError('controlled stop')\n"
+    )
+    for profile in ("hexide-bd-lite", "hexide-bd-swarm"):
+        for name in ("cron.py", "task.assign.py", "task.start.py", "task.close.py"):
+            script = target / ".claude/skills" / profile / "scripts" / name
+            result = subprocess.run(
+                [sys.executable, str(script)],
+                input='{"hook":"cron.stop"}',
+                text=True,
+                capture_output=True,
+                cwd=target,
+            )
+            assert result.returncode == 0, (profile, name, result.stderr)
+            assert (target / "selected.txt").read_text() == profile
     for source in (ROOT / "plugins/hexide-bd/references").iterdir():
         if source.is_file():
             for harness in (".claude", ".codex", ".cursor"):
@@ -38,7 +76,14 @@ def test_committed_profile_assets_match_fresh_install(
         ("roles", "roles"),
         ("formulas", "skills/hexide-bd-lite/formulas"),
     ):
-        for source in (ROOT / "plugins/hexide-bd" / kind).iterdir():
+        for source in (
+            (
+                ROOT / "plugins/hexide-bd/bases/hexide-bd-base"
+                if kind == "formulas"
+                else ROOT / "plugins/hexide-bd"
+            )
+            / kind
+        ).iterdir():
             if source.is_file():
                 for harness in (".claude", ".codex", ".cursor"):
                     old = f"{harness}/{old_dir}/{source.name}"

@@ -13,4 +13,22 @@ jobs:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
       - run: cargo install sc-compose --version 1.9.0 --locked
-      - run: uv run --no-project --python 3.12 --with . --with pyyaml atm-bd compile hexide-bd-lite
+      - name: Compile both shared-base profiles
+        run: |
+          # Remove this staging when atm-bd compiles shared bases: https://github.com/randlee/atm-bd/issues/378
+          stage="$RUNNER_TEMP/hexide-compile"
+          mkdir -p "$stage/plugins"
+          cp pyproject.toml "$stage/"
+          for profile in hexide-bd-lite hexide-bd-swarm; do
+            target="$stage/plugins/$profile"
+            cp -R plugins/hexide-bd "$target"
+            cp -R plugins/hexide-bd/bases/hexide-bd-base/formulas "$target/formulas"
+            if [ "$profile" = hexide-bd-swarm ]; then
+              cp plugins/hexide-bd-swarm/assets/profile.toml "$target/profile.toml"
+              cp -R plugins/hexide-bd-swarm/assets/skills/hexide-bd-swarm "$target/skills/"
+            fi
+          done
+          cd "$stage"
+          for profile in hexide-bd-lite hexide-bd-swarm; do
+            uv run --no-project --python 3.12 --with "$GITHUB_WORKSPACE" --with pyyaml atm-bd compile "$profile"
+          done

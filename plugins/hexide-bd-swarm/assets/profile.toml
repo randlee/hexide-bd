@@ -1,0 +1,4 @@
+name = "hexide-bd-swarm"
+version = "0.1.15"
+base = "hexide-bd-base"
+close_types = ["epic", "feature", "task"]
