@@ -1,0 +1,33 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.33",
+   "severity": "minor",
+   "location": ".github/workflows/compose-preview.yml:32-37",
+   "summary": "the matrix-to-atm-bd-requirement expression is written twice, on the import check and on the test step.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.34",
+   "severity": "minor",
+   "location": "hexide-bd/tests/test_alignment.py:159-163",
+   "summary": "wheel builds here and in tests/test_wheel_install.py:38-82 still bypass the shared stage-source and build-wheel helper, with different inputs.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.35",
+   "severity": "minor",
+   "location": "hexide-bd/tests/test_skill_version_build.py:12",
+   "summary": "source is a second name for the staged_source fixture.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}

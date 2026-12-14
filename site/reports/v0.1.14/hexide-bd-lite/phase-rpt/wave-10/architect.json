@@ -1,0 +1,94 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-10, c23ca89..d521a2b",
+ "frozen_head": "d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.32",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/requirements.txt:1",
+   "summary": "jsonschema not listed",
+   "net_line_delta": 1,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.34",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_alignment.py:159",
+   "summary": "two more wheel builds bypass the shared helper",
+   "net_line_delta": -20,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.33",
+   "severity": "minor",
+   "location": ".github/workflows/compose-preview.yml:32",
+   "summary": "requirement expression written twice",
+   "net_line_delta": -3,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.35",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_skill_version_build.py:12",
+   "summary": "alias for staged_source",
+   "net_line_delta": -1,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector field not yet written",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -23,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.32",
+   "call": "fix",
+   "reason": "Tests must declare their imports; hex-lead's call, agreed.",
+   "fix_bead": "hxd-phase-rpt.wave11-fix_test_helpers_once"
+  },
+  {
+   "finding": "hxd-phase-rpt.34",
+   "call": "fix",
+   "reason": "Removal; finishes .31.",
+   "fix_bead": "hxd-phase-rpt.wave11-fix_test_helpers_once"
+  },
+  {
+   "finding": "hxd-phase-rpt.33",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave11-fix_test_helpers_once"
+  },
+  {
+   "finding": "hxd-phase-rpt.35",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave11-fix_test_helpers_once"
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Held for atm-bd cancel (G6)."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 123,
+   "landed": 53,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 24
+  }
+ ],
+ "summary": "Wave 10 landed all four fixes: the upstream issue is linked, the floor is a matrix row (-15), the schema test validates panels, and a shared wheel helper is in place (-7). Remaining findings are minor test and CI tidy-ups, all in one wave-11 bead (-23). Draft CI #257's red preview(minimum) is the freshness check catching develop's #254, not a wave defect. Standing rule: refresh the installed copies after the final rebase onto develop, immediately before land_stack. The phase is near done: nothing important is open except .27, held for atm-bd cancel."
+}
