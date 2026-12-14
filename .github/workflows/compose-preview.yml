@@ -19,9 +19,10 @@ jobs:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
       - name: Read atm-bd minimum
-        id: minimum
+        env:
+          ATM_BD_VARIANT: ${{ matrix.atm_bd }}
         run: |
-          python3 -c 'import pathlib, re, tomllib; deps = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["dependencies"]; matches = [m.group(1) for d in deps if (m := re.fullmatch(r"atm-bd>=([^,;\s]+)", d))]; assert len(matches) == 1, "expected one atm-bd minimum"; print("version=" + matches[0])' >> "$GITHUB_OUTPUT"
+          python3 -c 'import os, pathlib, re, tomllib; deps = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["dependencies"]; matches = [m.group(1) for d in deps if (m := re.fullmatch(r"atm-bd>=([^,;\s]+)", d))]; assert len(matches) == 1, "expected one atm-bd minimum"; print("ATM_BD_REQUIREMENT=" + ("." if os.environ["ATM_BD_VARIANT"] == "latest" else "atm-bd==" + matches[0]))' >> "$GITHUB_ENV"
       - name: Install old Python for launcher tests
         id: old-python
         run: |
@@ -30,11 +31,8 @@ jobs:
       - run: cargo install sc-compose --version 1.9.0 --locked
       - run: sc-compose --version
       - run: uv run --python 3.12 --no-project --with pytest --with "$ATM_BD_REQUIREMENT" python -c "from atm_bd import relations"
-        env:
-          ATM_BD_REQUIREMENT: ${{ matrix.atm_bd == 'latest' && '.' || format('atm-bd=={0}', steps.minimum.outputs.version) }}
       - run: uv run --python 3.12 --no-project --with pytest --with pyyaml --with jsonschema --with 'setuptools>=69' --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v
         env:
-          ATM_BD_REQUIREMENT: ${{ matrix.atm_bd == 'latest' && '.' || format('atm-bd=={0}', steps.minimum.outputs.version) }}
           ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
       - name: Regenerate diagram ADRs from YAML and reject drift
         if: matrix.atm_bd == 'latest'

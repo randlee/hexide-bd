@@ -3,13 +3,13 @@
 The wheel fixture builds with --no-build-isolation, so the interpreter running
 pytest needs setuptools>=69 (CI: --with 'setuptools>=69')."""
 
-import importlib.util
 import json
 import os
 from pathlib import Path
 import subprocess
 import shutil
 import sys
+import tomllib
 import zipfile
 
 import pytest
@@ -35,51 +35,36 @@ def expected_assets(root):
 
 
 @pytest.fixture(params=[False, True], ids=["clean", "render-log"])
-def package_source(tmp_path, request):
-    source = tmp_path / "source"
-    source.mkdir()
-    for name in ("pyproject.toml", "LICENSE"):
-        shutil.copy2(ROOT / name, source / name)
-    shutil.copytree(
-        ROOT / "plugins" / "hexide-bd",
-        source / "plugins" / "hexide-bd",
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".sc-compose"),
-    )
+def package_source(staged_source, request):
     if request.param:
         log = (
-            source / "plugins/hexide-bd/diagrams/.sc-compose/logs/sc-compose.log.jsonl"
+            staged_source
+            / "plugins/hexide-bd/diagrams/.sc-compose/logs/sc-compose.log.jsonl"
         )
         log.parent.mkdir(parents=True)
         log.write_text('{"message":"controlled render log"}\n')
-    return source
+    return staged_source
 
 
 @pytest.fixture
 def asset_inventory(package_source):
-    return expected_assets(package_source / "plugins/hexide-bd")
+    assets = expected_assets(package_source / "plugins/hexide-bd")
+    skill = Path("skills/hexide-bd-lite/SKILL.md")
+    version = tomllib.loads((package_source / "pyproject.toml").read_text())["project"][
+        "version"
+    ]
+    text = assets[skill].decode()
+    front, body = text[4:].split("\n---", 1)
+    lines = [line for line in front.splitlines() if not line.startswith("version:")]
+    assets[skill] = (
+        "---\n" + "\n".join(lines) + f"\nversion: {version}\n---" + body
+    ).encode()
+    return assets
 
 
 @pytest.fixture
-def wheel(tmp_path, package_source):
-    assert importlib.util.find_spec("setuptools") is not None, (
-        "setuptools is required; see this module’s docstring"
-    )
-    wheels = tmp_path / "wheels"
-    subprocess.run(
-        [
-            "uv",
-            "build",
-            "--offline",
-            "--no-build-isolation",
-            "--wheel",
-            "--out-dir",
-            str(wheels),
-            str(package_source),
-        ],
-        check=True,
-    )
-    wheel = next(wheels.glob("hexide_bd-*.whl"))
-    return wheel
+def wheel(package_source, build_wheel):
+    return build_wheel(package_source)
 
 
 def test_wheel_contains_all_assets(wheel, asset_inventory):

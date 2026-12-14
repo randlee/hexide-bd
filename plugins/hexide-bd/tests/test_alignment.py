@@ -156,11 +156,8 @@ def test_no_free_text_message(path):
     assert not INLINE.findall(outside), f"{path.name}: unfenced atm task command"
 
 
-def test_installed_roles_toml_names_existing_files(tmp_path):
-    subprocess.run(
-        ["uv", "build", "-q", "--wheel", "-o", tmp_path, ROOT.parents[1]], check=True
-    )
-    (wheel,) = tmp_path.glob("*.whl")
+def test_installed_roles_toml_names_existing_files(staged_source, build_wheel):
+    wheel = build_wheel(staged_source)
     names = set(zipfile.ZipFile(wheel).namelist())
     roles = tomllib.loads(
         zipfile.Path(wheel, "hexide_bd/assets/roles.toml").read_text()
