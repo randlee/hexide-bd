@@ -11,9 +11,6 @@ required_variables:
 defaults:
   integration_branch: ""
   external_repo: ""
-  retry_limit: "10 tries, 1 minute apart"
-  reduce: []
-  consumers: []
 metadata:
   examples:
     default:
@@ -22,12 +19,6 @@ metadata:
       root: "/repo"
       phase_lead: "hex-lead"
 ---
-{%- macro toml(v) -%}
-{%- if v is mapping -%}{ {% for k, x in v | items %}{{ k | tojson }} = {{ toml(x) }}{% if not loop.last %}, {% endif %}{% endfor %} }
-{%- elif v is string or v is number or v is boolean -%}{{ v | tojson }}
-{%- else -%}[{% for x in v %}{{ toml(x) }}{% if not loop.last %}, {% endif %}{% endfor %}]
-{%- endif -%}
-{%- endmacro -%}
 # Copied from atm-bd docs/atm-bd/phase-template.toml at da9ee97.
 phase = {{ phase | tojson }}
 team = {{ team | tojson }}
@@ -42,6 +33,3 @@ external_repo = {{ external_repo | tojson }}
 [plugin]
 profile = "hexide-bd-lite"
 root = {{ root | tojson }}
-reduce = {{ toml(reduce) }}
-consumers = {{ toml(consumers) }}
-retry_limit = {{ retry_limit | tojson }}

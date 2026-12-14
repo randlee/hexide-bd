@@ -32,12 +32,10 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         "root": "project-phase-template-test",
         "phase_lead": "phase-lead",
     }
-    values["reduce"] = ["core:20", "api:10"]
-    values.update(consumers=["/consumer"])
     if integration_branch is not None:
         values["integration_branch"] = integration_branch
     if external_repo is not None:
-        values.update(external_repo=external_repo, retry_limit='3 tries, "slow"')
+        values.update(external_repo=external_repo)
     template = tmp_path / "phase.toml.j2"
     template.write_bytes(TEMPLATE.read_bytes())
     variables = tmp_path / "phase-vars.json"
@@ -84,9 +82,6 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     assert "hooks" not in data and "cron" not in data
     assert config.plugin.settings == {
         "root": values["root"],
-        "reduce": values.get("reduce", []),
-        "consumers": values["consumers"],
-        "retry_limit": values.get("retry_limit", "10 tries, 1 minute apart"),
     }
     assert ("external_repo" in data) == (external_repo is not None)
 
@@ -173,27 +168,3 @@ def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
         ["register", "task.start"],
     ]
     assert all("cron" not in command for command in commands)
-
-
-def test_rendered_phase_writes_tables_in_reduce_and_consumers_as_toml(tmp_path):
-    values = {
-        "phase": "t",
-        "team": "team",
-        "root": "root",
-        "phase_lead": "lead",
-        "reduce": [{"crate": "core", "limit": 20, "kinds": ["a", "b"]}, "api:10"],
-        "consumers": [{"repo": "/consumer", "nested": {"on": True}}],
-    }
-    variables = tmp_path / "vars.json"
-    variables.write_text(json.dumps(values))
-    path = tmp_path / "phase.toml"
-    template = tmp_path / "phase.toml.j2"
-    template.write_bytes(TEMPLATE.read_bytes())
-    subprocess.run(
-        ["sc-compose", "render", "--strict", "--file", str(template),
-         "--var-file", str(variables), "--output", str(path)],
-        cwd=tmp_path, check=True, capture_output=True, text=True,
-    )
-    plugin = tomllib.loads(path.read_text())["plugin"]
-    assert plugin["reduce"] == values["reduce"]
-    assert plugin["consumers"] == values["consumers"]
