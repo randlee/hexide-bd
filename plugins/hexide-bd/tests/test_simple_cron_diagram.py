@@ -391,7 +391,10 @@ def test_cron_script_fallback_reply_shape(tmp_path, hook, reply):
         capture_output=True,
         text=True,
     )
-    assert "PHASE_CONFIG_INVALID step=bootstrap: select hexide-bd-lite python" in out.stderr
+    assert (
+        "PHASE_CONFIG_INVALID step=bootstrap: select hexide-bd-lite python"
+        in out.stderr
+    )
     if reply is None:  # a failed tick exits non-zero with no reply
         assert out.returncode == 1 and out.stdout == ""
     else:

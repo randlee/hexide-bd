@@ -9,7 +9,9 @@ CRON_TIMEOUT_MS = 30000
 
 try:
     # atm-bd selects the venv from this profile's installed SKILL.md version (G7).
-    selector = runpy.run_path(".claude/skills/atm-beads/scripts/profile-python.py")["selected"]
+    selector = runpy.run_path(".claude/skills/atm-beads/scripts/profile-python.py")[
+        "selected"
+    ]
     python = str(selector(Path.cwd(), "hexide-bd-lite"))
     os.execv(python, [python, "-m", "hexide_bd.simple_cron"])
 except Exception as error:  # noqa: BLE001 - any failure must reply
