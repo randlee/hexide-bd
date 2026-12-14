@@ -1,17 +1,34 @@
-"""The report schema describes cancellation entries in retrospectives."""
+"""Retrospective cancellation entries obey the published report schema."""
 
 import json
 from pathlib import Path
 
+import jsonschema
+import pytest
 
-def test_retrospective_schema_declares_cancelled_beads():
+
+def test_cancelled_bead_requires_reason():
     schema = json.loads(
         (Path(__file__).parents[1] / "references/hexide-report.schema.json").read_text()
     )
-    cancelled = schema["properties"]["retrospective"]["properties"]["cancelled"]
-    assert cancelled["type"] == "array"
-    assert cancelled["items"]["type"] == "object"
-    assert set(cancelled["items"]["required"]) == {"id", "reason"}
-    for key in ("id", "reason"):
-        assert cancelled["items"]["properties"][key]["type"] == "string"
-        assert cancelled["items"]["properties"][key]["minLength"] == 1
+    panel = {
+        "reviewer": "architect",
+        "mode": "retrospective",
+        "scope": ["repo"],
+        "frozen_head": "a" * 40,
+        "crates": [],
+        "findings": [],
+        "net_line_delta": 0,
+        "retrospective": {
+            "went_sideways": "none",
+            "helped": "tests",
+            "real_issues": "none",
+            "recommendations": "none",
+            "beads": [],
+            "cancelled": [{"id": "hxd-123", "reason": "superseded"}],
+        },
+    }
+    jsonschema.validate(panel, schema)
+    del panel["retrospective"]["cancelled"][0]["reason"]
+    with pytest.raises(jsonschema.ValidationError, match="reason"):
+        jsonschema.validate(panel, schema)

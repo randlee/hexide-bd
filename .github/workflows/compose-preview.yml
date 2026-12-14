@@ -32,7 +32,7 @@ jobs:
       - run: uv run --python 3.12 --no-project --with pytest --with "$ATM_BD_REQUIREMENT" python -c "from atm_bd import relations"
         env:
           ATM_BD_REQUIREMENT: ${{ matrix.atm_bd == 'latest' && '.' || format('atm-bd=={0}', steps.minimum.outputs.version) }}
-      - run: uv run --python 3.12 --no-project --with pytest --with pyyaml --with 'setuptools>=69' --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v
+      - run: uv run --python 3.12 --no-project --with pytest --with pyyaml --with jsonschema --with 'setuptools>=69' --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v
         env:
           ATM_BD_REQUIREMENT: ${{ matrix.atm_bd == 'latest' && '.' || format('atm-bd=={0}', steps.minimum.outputs.version) }}
           ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
