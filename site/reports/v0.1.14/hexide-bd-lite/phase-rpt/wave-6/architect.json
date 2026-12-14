@@ -1,0 +1,53 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-6, 5ed0afc..860e3d8",
+ "frozen_head": "860e3d82cb8920ca71cfbaba1fd8bb648261c98f",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.21",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:59",
+   "summary": "a missing phase file silently yields an empty report",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.22",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:62",
+   "summary": "epic is a second name for root",
+   "net_line_delta": -1,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -1,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.21",
+   "call": "fix",
+   "fix_bead": "hxd-phase-rpt.wave7-fix_collector_phase_file",
+   "reason": "A required fact that can't be read must fail; this is the same failure mode A-7 hid."
+  },
+  {
+   "finding": "hxd-phase-rpt.22",
+   "call": "fix",
+   "fix_bead": "hxd-phase-rpt.wave7-fix_collector_phase_file",
+   "reason": "Removal; same lines."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 59,
+   "landed": 30,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 1
+  }
+ ],
+ "summary": "Wave 6 fixed A-7, with a regression test that failed before the fix. Two minor follow-ons in the same lines go to wave 7 as one bead: fail on a missing phase file, which would otherwise hide another empty report, and drop the epic alias (-1). Findings per wave: 8, 7, 2, 1, 1, 2, all small and in the collector now."
+}
