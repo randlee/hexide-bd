@@ -1,28 +1,15 @@
 """The wheel stamps the profile version without changing the skill source."""
 
-import shutil
-import subprocess
 import tomllib
 import zipfile
-from pathlib import Path
 
 import pytest
 import yaml
 
-ROOT = Path(__file__).resolve().parents[3]
-
 
 @pytest.mark.parametrize("old_version", [None, "9.9.9"])
-def test_wheel_stamps_skill_frontmatter(tmp_path, old_version):
-    source = tmp_path / "source"
-    source.mkdir()
-    for name in ("pyproject.toml", "setup.py", "LICENSE"):
-        shutil.copy2(ROOT / name, source / name)
-    shutil.copytree(
-        ROOT / "plugins/hexide-bd",
-        source / "plugins/hexide-bd",
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".sc-compose"),
-    )
+def test_wheel_stamps_skill_frontmatter(staged_source, build_wheel, old_version):
+    source = staged_source
     skill = source / "plugins/hexide-bd/skills/hexide-bd-lite/SKILL.md"
     if old_version:
         skill.write_text(
@@ -32,23 +19,7 @@ def test_wheel_stamps_skill_frontmatter(tmp_path, old_version):
             )
         )
     before = skill.read_bytes()
-    wheels = tmp_path / "wheels"
-    subprocess.run(
-        [
-            "uv",
-            "build",
-            "--offline",
-            "--no-build-isolation",
-            "--wheel",
-            "--out-dir",
-            str(wheels),
-            str(source),
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    with zipfile.ZipFile(next(wheels.glob("hexide_bd-*.whl"))) as archive:
+    with zipfile.ZipFile(build_wheel(source)) as archive:
         content = archive.read(
             "hexide_bd/assets/skills/hexide-bd-lite/SKILL.md"
         ).decode()
