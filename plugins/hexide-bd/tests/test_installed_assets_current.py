@@ -18,7 +18,12 @@ def test_committed_profile_assets_match_fresh_install(
     with zipfile.ZipFile(build_wheel(staged_source)) as wheel:
         wheel.extractall(unpacked)
     monkeypatch.setattr(
-        plugins, "registry", lambda: {"hexide-bd-lite": unpacked / "hexide_bd/assets"}
+        plugins,
+        "registry",
+        lambda: {
+            "hexide-bd-lite": unpacked / "hexide_bd/assets",
+            "hexide-bd-swarm": unpacked / "hexide_bd_swarm/assets",
+        },
     )
     target = tmp_path / "repo"
     target.mkdir()
@@ -26,9 +31,23 @@ def test_committed_profile_assets_match_fresh_install(
     for key in ("HOME", "PATH", "UV_CACHE_DIR"):
         monkeypatch.setenv(key, env[key])
     plugins.install("hexide-bd-lite", target)
+    plugins.install("hexide-bd-swarm", target)
     manifest = tomllib.loads((target / ".atm-bd/installed.toml").read_text())
     paths = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
     assert ".claude/skills/hexide-bd-lite/SKILL.md" in paths
+    for harness in (".claude", ".codex", ".cursor"):
+        assert (target / harness / "skills/hexide-bd-swarm/SKILL.md").read_bytes() == (
+            ROOT / harness / "skills/hexide-bd-swarm/SKILL.md"
+        ).read_bytes()
+    assert (
+        target / ".atm-bd/hexide-bd/formulas/hexide-wave.formula.toml.j2"
+    ).read_bytes() == (
+        ROOT / "plugins/hexide-bd/bases/hexide-bd/formulas/hexide-wave.formula.toml.j2"
+    ).read_bytes()
+    for role in (ROOT / "plugins/hexide-bd/roles").glob("*.md"):
+        assert (
+            target / ".atm-bd/hexide-bd-swarm/roles" / role.name
+        ).read_bytes() == role.read_bytes()
     for source in (ROOT / "plugins/hexide-bd/references").iterdir():
         if source.is_file():
             for harness in (".claude", ".codex", ".cursor"):
@@ -38,7 +57,14 @@ def test_committed_profile_assets_match_fresh_install(
         ("roles", "roles"),
         ("formulas", "skills/hexide-bd-lite/formulas"),
     ):
-        for source in (ROOT / "plugins/hexide-bd" / kind).iterdir():
+        for source in (
+            (
+                ROOT / "plugins/hexide-bd/bases/hexide-bd"
+                if kind == "formulas"
+                else ROOT / "plugins/hexide-bd"
+            )
+            / kind
+        ).iterdir():
             if source.is_file():
                 for harness in (".claude", ".codex", ".cursor"):
                     old = f"{harness}/{old_dir}/{source.name}"

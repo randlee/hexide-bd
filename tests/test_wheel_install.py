@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "plugins" / "hexide-bd"
-ASSET_KINDS = ("skills", "agents", "references", "diagrams", "formulas")
+ASSET_KINDS = ("skills", "agents", "references", "diagrams", "formulas", "bases")
 
 
 def expected_assets(root):
@@ -66,7 +66,10 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
     assert asset_inventory
     with zipfile.ZipFile(wheel) as archive:
         for relative, content in asset_inventory.items():
-            assert archive.read(f"hexide_bd/assets/{relative.as_posix()}") == content
+            prefix = "hexide_bd" if relative.parts[0] == "bases" else "hexide_bd/assets"
+            assert archive.read(f"{prefix}/{relative.as_posix()}") == content
+            if relative.parts[0] == "bases":
+                assert archive.read(f"hexide_bd_swarm/{relative.as_posix()}") == content
         for relative in (
             "hexide_identity.py",
             "task_start_hook_impl.py",

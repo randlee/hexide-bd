@@ -251,7 +251,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
             "render",
             "--strict",
             "--file",
-            str(FORMULAS.parent / "references/architect-triage-assignment.xml.j2"),
+            str(ROOT / "references/architect-triage-assignment.xml.j2"),
             "--var-file",
             str(variables_file),
         ],
@@ -271,7 +271,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
             "render",
             "--strict",
             "--file",
-            str(FORMULAS.parent / "references/quality-wave-review-assignment.xml.j2"),
+            str(ROOT / "references/quality-wave-review-assignment.xml.j2"),
             "--var-file",
             str(variables_file),
         ],
@@ -317,7 +317,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
 
 
 def test_reviewer_uses_verbatim_aggressive_method():
-    text = (FORMULAS.parent / "agents/hexide-bd-reviewer-aggressive.md").read_text()
+    text = (ROOT / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     assert "Hunt for excess in every crate in scope" in text
     assert "`VALIDATION.INPUT`: a missing input" in text
 
@@ -419,7 +419,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             f"phase-1.wave_end-{step_id}",
         ) in edges
     spec = importlib.util.spec_from_file_location(
-        "scope_launcher", FORMULAS.parent / "review_impl.py"
+        "scope_launcher", ROOT / "review_impl.py"
     )
     launcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(launcher)
@@ -451,7 +451,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
                 "render",
                 "--strict",
                 "--file",
-                str(FORMULAS.parent / "references/review-assignment.xml.j2"),
+                str(ROOT / "references/review-assignment.xml.j2"),
                 "--var-file",
                 str(var_file),
                 "--output",
