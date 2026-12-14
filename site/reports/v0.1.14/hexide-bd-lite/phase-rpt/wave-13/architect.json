@@ -1,0 +1,38 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-13, a09395c..639dcf0",
+ "frozen_head": "639dcf00e2c772a83a8c49c73cb98c999d2543fa",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector field not yet written",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": 0,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Held for atm-bd cancel (G6)."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 259,
+   "landed": 209,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 0
+  }
+ ],
+ "summary": "Wave 13 landed both fixes: the orphaned guideline copies are gone (-114), with the installer gap filed as atm-bd#364, and the quality policy reads requirements.txt. The review raised no new findings, so the phase-rpt fix loop has converged. Only .27 stays open, held for atm-bd cancel (G6). crates is empty because sc-lint counts only Rust crates."
+}
