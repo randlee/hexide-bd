@@ -86,8 +86,8 @@ def row(
     )
 
 
-BD = cron.cron_collect.Bd
 SCOPE = ("-l", "phase-p", "--exclude-label", "anchor", "-n", "0", "--json")
+ACTIVE_READER = [None]
 
 
 def test_worktree_values_uses_injected_repository_path(tmp_path, monkeypatch):
@@ -126,24 +126,24 @@ class FakeCache:
                 if b.status == Status.OPEN and set(b.open_blockers) <= closed
             ]
 
-        def command(args, repo, timeout=None):  # atm-bd cron_collect calls
-            return json.dumps(read(*args))
-
-        def bd_runner(cmd, **_):  # atm-bd's Bd (bd.py) runs bd through its runner
-            return subprocess.CompletedProcess(cmd, 0, json.dumps(read(*cmd)), "")
-
-        real_bd = BD
-        cron.cron_collect._command = command
-        cron.cron_collect.Bd = lambda cwd=None, **kw: real_bd(
-            cwd, **kw, runner=bd_runner
-        )
+        ACTIVE_READER[0] = read
         return read
 
 
 @pytest.fixture(autouse=True)
-def restore_command(monkeypatch):
-    monkeypatch.setattr(cron.cron_collect, "_command", cron.cron_collect._command)
-    monkeypatch.setattr(cron.cron_collect, "Bd", BD)
+def controlled_commands(monkeypatch):
+    # Remove when atm-bd exposes a runner: https://github.com/randlee/atm-bd/issues/369
+    real_run = subprocess.run
+    ACTIVE_READER[0] = None
+
+    def run(args, **kwargs):
+        if ACTIVE_READER[0] is not None and args[0] in ("bd", "atm"):
+            return subprocess.CompletedProcess(
+                args, 0, json.dumps(ACTIVE_READER[0](*args)), ""
+            )
+        return real_run(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", run)
 
 
 @pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])

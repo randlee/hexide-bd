@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from test_simple_cron_diagram import cron, install_close_templates, restore_command  # noqa: F401 - autouse fixture restores cron_collect._command
+from test_simple_cron_diagram import cron, install_close_templates, controlled_commands  # noqa: F401 - autouse fixture controls external commands
 
 ROOT = Path(__file__).parents[1]
 
