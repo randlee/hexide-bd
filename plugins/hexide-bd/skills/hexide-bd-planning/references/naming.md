@@ -2,7 +2,7 @@
 
 `<p>` = project bead prefix; `<x>` = phase letter; `<repo>` = repository directory.
 
-Conventions: `../../hexide-bd/resources/plan-guidelines.md`, Naming.
+Conventions: `../../hexide-bd/resources/hexide-sprint-plan-guidelines.md`, Naming.
 
 Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal** = undecided.
 
