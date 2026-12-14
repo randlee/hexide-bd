@@ -1,5 +1,7 @@
 # Proof of completion, QA and review
 
+Required document: the repository's `.claude/project/quality-policy.md` (per repo, not per profile).
+
 Rows state the owner's 29 Nov 2026 rules unless marked proposal.
 
 | Topic | Rule |

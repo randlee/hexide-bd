@@ -210,10 +210,12 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
 
     def installed(relative):
         candidates = [f".claude/{relative}", f".atm-bd/hexide-bd-lite/{relative}"]
-        if relative.startswith("skills/") and "/references/" in relative:
-            candidates.append(
-                f".atm-bd/hexide-bd-lite/references/{Path(relative).name}"
-            )
+        if relative.startswith("skills/"):
+            for kind in ("references", "resources"):
+                if f"/{kind}/" in relative:
+                    candidates.append(
+                        f".atm-bd/hexide-bd-lite/{kind}/{Path(relative).name}"
+                    )
         return repo / next(path for path in candidates if path in recorded)
 
     for hook in ("close", "start"):
