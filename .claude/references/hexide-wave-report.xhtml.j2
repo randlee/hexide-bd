@@ -89,6 +89,7 @@ defaults:
     <dt>Techniques that helped</dt><dd>{{ pm.helped | e }}</dd>
     <dt>Real issues</dt><dd>{{ pm.real_issues | e }}</dd>
     <dt>Recommendations for next time</dt><dd>{{ pm.recommendations | e }}</dd>
+    <dt>Cancelled beads</dt><dd><ul>{% for item in pm.cancelled | default([]) %}<li>{{ item.id | e }}: {{ item.reason | e }}</li>{% endfor %}</ul></dd>
     <dt>Process-improvement beads</dt><dd>{% for group in pm.beads %}{{ group.ids | join(", ") | e }} ({{ group.repo | e }}){% if not loop.last %}; {% endif %}{% endfor %}</dd>
   </dl>
 {% endfor %}
