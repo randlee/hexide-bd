@@ -670,7 +670,9 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
     assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)
 
 
-@pytest.mark.parametrize("missing", ["scope", "hexide_root", "records_root", "repository_name"])
+@pytest.mark.parametrize(
+    "missing", ["scope", "hexide_root", "records_root", "repository_name"]
+)
 def test_wave_end_requires_review_inputs(repo, missing):
     root, _ = repo
     variables = {
