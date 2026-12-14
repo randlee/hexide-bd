@@ -28,8 +28,8 @@ exceptions in their own prompts. It is per repository, not per profile.
 
 ## Validation Policy
 
-- Tests: `uv run --python 3.12 --no-project --with pytest --with pyyaml
-  --with 'setuptools>=69' --with atm-bd pytest tests plugins/hexide-bd/tests`
+- Tests: `uv run --python 3.12 --no-project --with-requirements
+  plugins/hexide-bd/tests/requirements.txt --with atm-bd pytest tests plugins/hexide-bd/tests`
 - Format: `uvx ruff@0.17.6 format --check .`
 - Types: `pyright` (`.github/workflows/pyright.yml`)
 - Profile compiles: `atm-bd compile hexide-bd-lite`

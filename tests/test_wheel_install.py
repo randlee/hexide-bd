@@ -1,7 +1,7 @@
 """Exercise the published asset contract with a locally built atm-bd wheel.
 
 The wheel fixture builds with --no-build-isolation, so the interpreter running
-pytest needs setuptools>=69 (CI: --with 'setuptools>=69')."""
+pytest needs the dependencies in plugins/hexide-bd/tests/requirements.txt."""
 
 import json
 import os
