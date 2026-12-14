@@ -54,7 +54,7 @@ Swarm lifecycle is planned: launch devs for ready work and the architect per wav
 
 ## Task-close hook
 
-hexide-bd's own dev/fix hook; SSOT `../diagrams/dev-fix-close.yaml`. It verifies typed evidence/local SHA, closed status and inbox counts; applicability is registered cwd plus stage and `metadata.phase`.
+hexide-bd's own dev/fix hook; SSOT dev-fix-close.yaml (shipped in the hexide-bd wheel under diagrams/). It verifies typed evidence/local SHA, closed status and inbox counts; applicability is registered cwd plus stage and `metadata.phase`.
 
 Before closing its last task, an agent files every known issue as a bead for the architect. No separate clean-up task.
 
@@ -65,4 +65,4 @@ Before closing its last task, an agent files every known issue as a bead for the
 | Phase TOML | names the installed Hexide profile; hooks and cron come from the profile |
 | `task_start_hook.py` | own assignee check on task start |
 | `task_close_hook.py` | own dev/fix hook |
-| `references/*-assignment.xml.j2` | assignment templates |
+| `.claude/skills/hexide-bd-lite/references/*-assignment.xml.j2` | assignment templates |

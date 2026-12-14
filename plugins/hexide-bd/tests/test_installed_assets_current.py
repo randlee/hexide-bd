@@ -34,6 +34,15 @@ def test_committed_profile_assets_match_fresh_install(
             for harness in (".claude", ".codex", ".cursor"):
                 old = f"{harness}/references/{source.name}"
                 assert not (ROOT / old).exists() or old in paths, old
+    for kind, old_dir in (
+        ("roles", "roles"),
+        ("formulas", "skills/hexide-bd-lite/formulas"),
+    ):
+        for source in (ROOT / "plugins/hexide-bd" / kind).iterdir():
+            if source.is_file():
+                for harness in (".claude", ".codex", ".cursor"):
+                    old = f"{harness}/{old_dir}/{source.name}"
+                    assert not (ROOT / old).exists() or old in paths, old
     # Repo-owned policy and assets supplied by other packages are outside this install.
     external = (
         ".claude/project/",
@@ -62,3 +71,29 @@ def test_committed_profile_assets_match_fresh_install(
                         assert current[section][name] == value
             else:
                 assert committed.read_bytes() == fresh.read_bytes(), relative
+
+    installed_text = [
+        target / p
+        for p in paths
+        if p.endswith(".md") and ("/skills/" in p or "/agents/" in p or "/roles/" in p)
+    ]
+    for source in installed_text:
+        text = source.read_text()
+        names = re.findall(r"`((?:\.\./)+[\w./-]+)`", text)
+        names += re.findall(r"\]\(((?:\.\./)+[\w./-]+)\)", text)
+        names += re.findall(r"`((?:modes|references|skills|agents)/[\w./-]+)`", text)
+        for name in names:
+            # Repo-owned guideline is not shipped; tracked by hxd-phase-rpt.55.
+            if name.endswith("docs/guidelines/code-growth.md"):
+                continue
+            # Plan-hardening owns its own guidelines; it is not part of this install.
+            if name == "skills/plan-hardening/sprint-planning-guidelines.md":
+                continue
+            assert (source.parent / name).exists(), (source, name)
+        for name in re.findall(r"(?:\.claude|\.atm-bd)/[\w./-]+", text):
+            name = name.rstrip(".,")
+            # Phase files are created later with a phase-specific name.
+            if name in (".atm-bd/phase-", ".atm-bd/hexide-wave-"):
+                continue
+            if not name.startswith(external):
+                assert (target / name).exists(), (source, name)
