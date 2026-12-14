@@ -2,8 +2,6 @@
 
 import tomllib
 import zipfile
-import json
-import os
 import re
 from pathlib import Path
 
@@ -13,44 +11,8 @@ from atm_bd import plugins
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def prepare_install(target, tmp_path, monkeypatch):
-    tmp_path.mkdir(parents=True, exist_ok=True)
-    home = tmp_path / "home"
-    sha = "a" * 40
-    checkout = home / ".cache/atm-bd/marketplace" / sha
-    market = checkout / ".claude-plugin"
-    market.mkdir(parents=True)
-    (market / "marketplace.json").write_text(
-        json.dumps({"plugins": [{"name": "sc-rust", "source": "./packages/sc-rust"}]})
-    )
-    package = checkout / "packages/sc-rust"
-    (package / "skills/sc-rust").mkdir(parents=True)
-    (package / "skills/sc-rust/SKILL.md").write_text("---\nname: sc-rust\n---\n")
-    (package / "manifest.yaml").write_text(
-        'name: sc-rust\nversion: "1.0.0"\nartifacts:\n  skills:\n    - skills/sc-rust/SKILL.md\n'
-    )
-    (target / "pyproject.toml").write_text('[project]\nname="test"\nversion="1.0.0"\n')
-    state = target / ".atm-bd/installed.toml"
-    state.parent.mkdir()
-    state.write_text(f'[languages.rust]\nsha="{sha}"\nref="main"\n')
-    binary = tmp_path / "bin"
-    binary.mkdir()
-    for name, body in (
-        ("bd", '[ "$*" = "config get issue_prefix" ] || exit 1\necho test'),
-        ("git", "exit 1"),
-    ):
-        executable = binary / name
-        executable.write_text("#!/bin/sh\n" + body + "\n")
-        executable.chmod(0o755)
-    monkeypatch.setenv(
-        "UV_CACHE_DIR", os.environ.get("UV_CACHE_DIR", str(Path.home() / ".cache/uv"))
-    )
-    monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("PATH", f"{binary}:{os.environ['PATH']}")
-
-
 def test_committed_profile_assets_match_fresh_install(
-    tmp_path, monkeypatch, staged_source, build_wheel
+    tmp_path, monkeypatch, staged_source, build_wheel, prepare_install
 ):
     unpacked = tmp_path / "unpacked"
     with zipfile.ZipFile(build_wheel(staged_source)) as wheel:
@@ -60,7 +22,9 @@ def test_committed_profile_assets_match_fresh_install(
     )
     target = tmp_path / "repo"
     target.mkdir()
-    prepare_install(target, tmp_path, monkeypatch)
+    env = prepare_install(target, tmp_path)
+    for key in ("HOME", "PATH", "UV_CACHE_DIR"):
+        monkeypatch.setenv(key, env[key])
     plugins.install("hexide-bd-lite", target)
     manifest = tomllib.loads((target / ".atm-bd/installed.toml").read_text())
     paths = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]

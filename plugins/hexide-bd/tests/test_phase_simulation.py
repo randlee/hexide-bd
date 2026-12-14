@@ -30,24 +30,23 @@ SHA = "0123456789abcdef0123456789abcdef01234567"
 
 @pytest.mark.parametrize("mode", ["lite", "swarm"])
 def test_phase_pours_assigns_and_closes(
-    repo, mode, monkeypatch, staged_source, build_wheel
+    repo, mode, monkeypatch, staged_source, build_wheel, prepare_install
 ):
     root, _ = repo
     from atm_bd import atm, cli, plugins
     from test_phase_template import profile
-    from test_installed_assets_current import prepare_install
 
-    prepare_install(root, root / "fixtures", monkeypatch)
+    env = prepare_install(root, root / "fixtures")
+    for key in ("HOME", "PATH", "UV_CACHE_DIR"):
+        monkeypatch.setenv(key, env[key])
     unpacked = root / "wheel"
     built = build_wheel(staged_source)
     with zipfile.ZipFile(built) as wheel:
         wheel.extractall(unpacked)
     monkeypatch.syspath_prepend(str(unpacked))
-    venv = (
-        root
-        / "fixtures/home/.local/share/atm-bd/venvs"
-        / f"hexide-bd-{built.name.split('-')[1]}"
-    )
+    from atm_bd.venvs import environment
+
+    venv = environment("hexide-bd", built.name.split("-")[1])
     subprocess.run(
         ["uv", "venv", "--offline", "--python", sys.executable, str(venv)],
         check=True,

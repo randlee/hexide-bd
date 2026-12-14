@@ -134,7 +134,7 @@ def installed_venv(tmp_path, wheel):
 
 
 def test_wheel_installs_all_skills_and_agents_from_cached_language(
-    tmp_path, wheel, asset_inventory, installed_venv
+    tmp_path, wheel, asset_inventory, installed_venv, prepare_install
 ):
     venv = installed_venv
     python = venv / "bin/python"
@@ -143,23 +143,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     sentinel = repo / "existing.txt"
     sentinel.write_text("preserve")
     home = tmp_path / "home"
-    home.mkdir()
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    bd = bin_dir / "bd"
-    bd.write_text(
-        '#!/bin/sh\n[ "$*" = "config get issue_prefix" ] || exit 1\necho test\n'
-    )
-    bd.chmod(0o755)
-    git = bin_dir / "git"
-    git.write_text("#!/bin/sh\nexit 1\n")
-    git.chmod(0o755)
-    env = {
-        **os.environ,
-        "HOME": str(home),
-        "PATH": f"{bin_dir}:{os.environ['PATH']}",
-        "PYTHONNOUSERSITE": "1",
-    }
+    env = prepare_install(repo, tmp_path, seed=False)
     install = [
         str(venv / "bin" / "atm-bd"),
         "install",
@@ -196,26 +180,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     assert expected in failed.stderr
     assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
     assert list(home.iterdir()) == []
-    # Cached-language fallback workaround: https://github.com/randlee/atm-bd/issues/360
-    sha = "a" * 40
-    checkout = home / ".cache/atm-bd/marketplace" / sha
-    market = checkout / ".claude-plugin"
-    market.mkdir(parents=True)
-    (market / "marketplace.json").write_text(
-        json.dumps({"plugins": [{"name": "sc-rust", "source": "./packages/sc-rust"}]})
-    )
-    package = checkout / "packages/sc-rust"
-    (package / "skills/sc-rust").mkdir(parents=True)
-    (package / "skills/sc-rust/SKILL.md").write_text("---\nname: sc-rust\n---\n")
-    (package / "manifest.yaml").write_text(
-        'name: sc-rust\nversion: "1.0.0"\nartifacts:\n  skills:\n    - skills/sc-rust/SKILL.md\n'
-    )
-    (repo / "pyproject.toml").write_text(
-        '[project]\nname = "test-project"\nversion = "1.0.0"\n'
-    )
-    state = repo / ".atm-bd/installed.toml"
-    state.parent.mkdir()
-    state.write_text(f'[languages.rust]\nsha = "{sha}"\nref = "main"\n')
+    env = prepare_install(repo, tmp_path)
     subprocess.run(install, env=env, check=True)
     (repo / ".atm-bd/python").write_text(str(python) + "\n")
     manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
