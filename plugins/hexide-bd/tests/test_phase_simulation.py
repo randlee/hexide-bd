@@ -2,9 +2,11 @@
 
 import importlib.util
 import json
+import os
 import subprocess
-import shutil
-from types import SimpleNamespace
+import sys
+import zipfile
+from importlib.metadata import version
 
 import pytest
 from dataclasses import replace
@@ -27,29 +29,59 @@ SHA = "0123456789abcdef0123456789abcdef01234567"
 
 
 @pytest.mark.parametrize("mode", ["lite", "swarm"])
-def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
+def test_phase_pours_assigns_and_closes(
+    repo, mode, monkeypatch, staged_source, build_wheel
+):
     root, _ = repo
-    (root / ".atm-bd").mkdir(exist_ok=True)
-    (root / ".atm-bd/phase-bo.toml").write_text('external_repo = "."\n')
-    from atm_bd import cli
+    from atm_bd import atm, cli, plugins
     from test_phase_template import profile
+    from test_installed_assets_current import prepare_install
 
+    prepare_install(root, root / "fixtures", monkeypatch)
+    unpacked = root / "wheel"
+    built = build_wheel(staged_source)
+    with zipfile.ZipFile(built) as wheel:
+        wheel.extractall(unpacked)
+    monkeypatch.syspath_prepend(str(unpacked))
+    venv = (
+        root
+        / "fixtures/home/.local/share/atm-bd/venvs"
+        / f"hexide-bd-{built.name.split('-')[1]}"
+    )
+    subprocess.run(
+        ["uv", "venv", "--offline", "--python", sys.executable, str(venv)],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--offline",
+            "--no-deps",
+            "--python",
+            str(venv / "bin/python"),
+            str(built),
+            os.environ.get("ATM_BD_WHEEL", f"atm-bd=={version('atm-bd')}"),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    monkeypatch.setattr(
+        plugins, "registry", lambda: {"hexide-bd-lite": unpacked / "hexide_bd/assets"}
+    )
+    plugins.install("hexide-bd-lite", root)
+    (root / ".atm-bd/phase-bo.toml").write_text(
+        'phase = "bo"\nteam = "t"\nphase-lead = "lead"\n[plugin]\nprofile = "hexide-bd-lite"\n'
+    )
     scripts = root / ".claude/skills/hexide-bd-lite/scripts"
-    shutil.copytree(ROOT / "skills/hexide-bd-lite/scripts", scripts)
-    config = SimpleNamespace(phase="bo", team="t", phase_lead="lead")
-    context = SimpleNamespace(config=config, beads_repo=root, profile="hexide-bd-lite")
-    loaded = SimpleNamespace(profile=profile.PhaseProfile(), context=context)
     lifecycle = []
     monkeypatch.setenv("ATM_IDENTITY", "lead")
-    monkeypatch.setattr(cli, "_config", lambda *_: (config, root))
-    monkeypatch.setattr(cli, "_load_profile", lambda *_: loaded)
-    monkeypatch.setattr(cli, "_preflight", lambda *_, **__: None)
-    monkeypatch.setattr(cli, "_record_installed_python", lambda *_: None)
-    monkeypatch.setattr(cli, "_run", lambda commands, *_: lifecycle.extend(commands))
-    monkeypatch.setattr(cli.phase, "load_identity_for_stop", lambda *_: ("bo", "t"))
-    monkeypatch.setattr(cli.phase, "load", lambda *_, **__: config)
+    monkeypatch.setattr(plugins, "resolve", lambda *_: profile.PhaseProfile())
+    monkeypatch.setattr(atm, "validate_phase_lead", lambda *_: None)
     monkeypatch.setattr(
-        cli.atm, "disable_phase", lambda *args: lifecycle.append(["disable", *args[:2]])
+        atm, "run_commands", lambda commands, *_: lifecycle.extend(commands)
     )
     dev_agent = "dev" if mode == "lite" else "swarm-dev"
     cache = FakeCache([])
@@ -353,4 +385,7 @@ def test_phase_pours_assigns_and_closes(repo, mode, monkeypatch):
     )
 
     cli.stop("bo", cwd=root)
-    assert lifecycle[-1] == ["disable", "t", "bo"]
+    assert lifecycle[-2:] == [
+        ["atm", "hook", "disable", "--phase", "bo"],
+        ["atm", "cron", "end", "--phase", "bo"],
+    ]

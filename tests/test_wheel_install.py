@@ -180,7 +180,20 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
         capture_output=True,
     )
     assert failed.returncode != 0
-    assert "PLUGIN_UNAVAILABLE" in failed.stderr
+    version = subprocess.check_output(
+        [
+            str(python),
+            "-c",
+            "from importlib.metadata import version; print(version('atm-bd'))",
+        ],
+        text=True,
+    ).strip()
+    expected = (
+        "PROFILE_UNAVAILABLE"
+        if tuple(map(int, version.split(".")[:3])) >= (0, 25, 23)
+        else "PLUGIN_UNAVAILABLE"
+    )
+    assert expected in failed.stderr
     assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
     assert list(home.iterdir()) == []
     # Cached-language fallback workaround: https://github.com/randlee/atm-bd/issues/360
@@ -209,7 +222,11 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     recorded = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
 
     def installed(relative):
-        candidates = [f".claude/{relative}", f".atm-bd/hexide-bd-lite/{relative}"]
+        candidates = [
+            f".claude/{relative}",
+            f".atm-bd/hexide-bd-lite/{relative}",
+            f".claude/skills/hexide-bd-lite/{relative}",
+        ]
         if relative.startswith("skills/"):
             for kind in ("references", "resources"):
                 if f"/{kind}/" in relative:
