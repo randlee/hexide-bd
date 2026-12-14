@@ -30,3 +30,29 @@ jobs:
         run: |
           uv run --python 3.12 --no-project --with pyyaml sh plugins/hexide-bd/diagrams/render.sh
           git diff --exit-code -- plugins/hexide-bd/diagrams docs/hexide-bd/adr site/diagrams
+  minimum-atm-bd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: astral-sh/setup-uv@v6
+      - name: Read atm-bd minimum
+        id: minimum
+        run: |
+          python3 -c 'import pathlib, re, tomllib; deps = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["dependencies"]; matches = [m.group(1) for d in deps if (m := re.fullmatch(r"atm-bd>=([^,;\s]+)", d))]; assert len(matches) == 1, "expected one atm-bd minimum"; print("version=" + matches[0])' >> "$GITHUB_OUTPUT"
+      - name: Install old Python for launcher tests
+        id: old-python
+        run: |
+          uv python install 3.10
+          echo "python-path=$(uv python find 3.10)" >> "$GITHUB_OUTPUT"
+      - run: cargo install sc-compose --version 1.9.0 --locked
+      - name: Test minimum atm-bd
+        run: uv run --python 3.12 --no-project --with pytest --with pyyaml --with 'setuptools>=69' --with "atm-bd==$ATM_BD_MINIMUM" pytest tests plugins/hexide-bd/tests -v
+        env:
+          ATM_BD_MINIMUM: ${{ steps.minimum.outputs.version }}
+          ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
