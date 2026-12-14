@@ -14,7 +14,7 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | Hexide plugin | `[plugin] profile = "hexide-bd-lite"` | owner (Rand Q35, 15:45) |
 | Phase file | `.atm-bd/phase-<x>.toml`; fields: `.claude/skills/hexide-bd-lite/references/atm-bd-profile.md`; template: `.claude/skills/hexide-bd-lite/references/phase.toml.j2` | owner |
 | Phase plan, intent, anchors | `docs/plans/phase-<x>/plan.toml`, `intent.md`, `anchors.json`, `anchors.md`; ids `ANC-nnn` | existing; plan.toml: owner |
-| Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module: `docs/requirements/`, `docs/adr/` | existing |
+| Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module: the same two folders under `docs/` with no module | existing |
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
 | Wave bead | Phase child containing its wave's dev, review and finding beads (ADR-HXB-0001) | proposal |
 | Dev bead | Wave child; module identified by label or assignee (ADR-HXB-0001) | proposal |
@@ -27,7 +27,7 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | hexide-review report | `<reports>/hexide-wave-<n>-report.html`: a panel per hexide reviewer, the quality review and the architect, from `<reports>/wave-<n>/<step-id>.json` (`architect.json` for triage); wave-end step `hexide_wave_report` PRs both to `develop` | owner (Rand 6 Dec) |
 | Phase hexide report | `<reports>/index.html`: the architect's critical evaluation of how hexide performed, from `<reports>/retrospective.json`; phase-end step `hexide_retrospective` | owner (Rand 6 Dec) |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, first stack layer on integration branch | as run |
-| Wave branch / worktree / formula | `.atm-bd/hexide-bd-lite/formulas/hexide-wave.formula.toml.j2`; `sc-compose bead pour --request <formula_name>.request.json --json`; `scratch/phase-<x>-<wave>`; `base_commit` = full 40-hex SHA (`git rev-parse HEAD`); one main worktree per wave and touched repo; parallel worktrees per `.claude/skills/hexide-bd-lite/references/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
+| Wave branch / worktree / formula | `.atm-bd/hexide-bd/formulas/hexide-wave.formula.toml.j2`; `sc-compose bead pour --request <formula_name>.request.json --json`; `scratch/phase-<x>-<wave>`; `base_commit` = full 40-hex SHA (`git rev-parse HEAD`); one main worktree per wave and touched repo; parallel worktrees per `.claude/skills/hexide-bd-lite/references/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
 | Wave architect | teammate `hex-arch-<wave>` | owner |
 | Dev agent / dev bead assignee (set at pour) | `<level>-<short>-<prefix>`; e.g. `f-types-agt` = fast, module `sc-agent-types`, project bead prefix `agt`; level `f`, `n` or `h`; no wave | owner |
 | Module short name | One `module:<short>` label per module (`sc-agent-types` = `types`) | owner (Rand Q35, 15:45) |

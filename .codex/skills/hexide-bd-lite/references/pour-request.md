@@ -7,7 +7,7 @@
   "schema": "sc-compose/beads/v1",
   "operation": "pour",
   "working_directory": "<absolute repository root>",
-  "template": ".atm-bd/hexide-bd-lite/formulas/hexide-wave.formula.toml.j2",
+  "template": ".atm-bd/hexide-bd/formulas/hexide-wave.formula.toml.j2",
   "rendered_formula": "<absolute repository root>/.atm-bd/hexide-wave-<phase>-<wave>.formula.toml",
   "formula_name": "hexide-wave",
   "compose_variables": {"phase": "<x>", "wave": "<n>", "branch": "<branch>", "base_commit": "<sha>", "phase_lead": "<lead>", "work": [{"id": "fix_1", "title": "<title>", "description": "<what>", "dev": "<member>", "stage": "fix"}]},

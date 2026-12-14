@@ -9,9 +9,9 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 | # | Step (Rand) | Owner | Formula / prompt | Command |
 |---|---|---|---|---|
 | 1 | Plan | lead + `hexide-bd-planner` | `.claude/skills/hexide-bd-planning/SKILL.md`; phase file from `.claude/skills/hexide-bd-lite/references/phase.toml.j2` | `sc-compose` renders `.atm-bd/phase-<x>.toml` |
-| 1a | Pour every wave | lead | `.atm-bd/hexide-bd-lite/formulas/hexide-wave.formula.toml.j2`: one `stage:dev` bead per item, assignee, `phase-<x>` label, metadata phase, wave, branch, base_commit (the worktree is the one with `branch` checked out, found at assign time) | `sc-compose bead pour --request <formula_name>.request.json --json` |
-| 1b | Pour every wave's review + triage | lead | `.atm-bd/hexide-bd-lite/formulas/hexide-wave-end.formula.toml.j2`: `hexide_wave_review_<n>` (stage:review, phase lead), `quality_wave_review` (stage:qa, quality-mgr), `hexide_wave_triage` (architect, needs both), `hexide_wave_report` (lead, needs triage) | `sc-compose bead attach --request <formula_name>.request.json --json` |
-| 1c | Pour phase-end beads | lead | `.atm-bd/hexide-bd-lite/formulas/hexide-phase-end.formula.toml.j2`: `land_stack` (blocked by the last wave, including its `hexide_wave_report`), `create_pr`, `phase_review`, `findings_audit`, `architect_final_review`, `fixes_re_review`, `hexide_retrospective` (architect), `complete_pr` (LandPhase, needs `hexide_retrospective`), `stop_phase` | `sc-compose bead attach --request <formula_name>.request.json --json` |
+| 1a | Pour every wave | lead | `.atm-bd/hexide-bd/formulas/hexide-wave.formula.toml.j2`: one `stage:dev` bead per item, assignee, `phase-<x>` label, metadata phase, wave, branch, base_commit (the worktree is the one with `branch` checked out, found at assign time) | `sc-compose bead pour --request <formula_name>.request.json --json` |
+| 1b | Pour every wave's review + triage | lead | `.atm-bd/hexide-bd/formulas/hexide-wave-end.formula.toml.j2`: `hexide_wave_review_<n>` (stage:review, phase lead), `quality_wave_review` (stage:qa, quality-mgr), `hexide_wave_triage` (architect, needs both), `hexide_wave_report` (lead, needs triage) | `sc-compose bead attach --request <formula_name>.request.json --json` |
+| 1c | Pour phase-end beads | lead | `.atm-bd/hexide-bd/formulas/hexide-phase-end.formula.toml.j2`: `land_stack` (blocked by the last wave, including its `hexide_wave_report`), `create_pr`, `phase_review`, `findings_audit`, `architect_final_review`, `fixes_re_review`, `hexide_retrospective` (architect), `complete_pr` (LandPhase, needs `hexide_retrospective`), `stop_phase` | `sc-compose bead attach --request <formula_name>.request.json --json` |
 | 2 | Plan hardening, with QA review and validation | QA + plan reviewers | `.claude/skills/hexide-bd-planning/references/plan-checks.md` | none |
 | 3 | Plan docs merge to `develop` | lead | `.claude/skills/hexide-bd-planning/references/start-and-transition.md` | `gh pr merge` |
 
@@ -19,7 +19,7 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 
 | # | Step (Rand) | Owner | Formula / prompt | Command / message |
 |---|---|---|---|---|
-| 4 | `atm-bd start --phase <x>` | lead | registers `task.close`, `task.assign` (#131), `task.start` hooks and the skill's `scripts/cron.py` (#134, every minute) | `atm-bd start --phase <x>` |
+| 4 | `atm-bd start --phase <x>` | lead | registers `task.close`, `task.assign` (#131), `task.start` hooks and the skill's `.claude/skills/hexide-bd-lite/scripts/cron.py` (#134, every minute) | `atm-bd start --phase <x>` |
 | 5a | Dev work | dev | prompt `.claude/skills/hexide-bd-lite/references/dev-assignment.xml.j2` | cron: `task.assign` to the bead's assignee; dev: `atm task start <id>`, then the fenced `atm task close` in `dev-assignment.xml.j2` |
 | 5b | Wave-end review | `hexide-bd-reviewer` + quality-mgr | prompts `.claude/skills/hexide-bd-lite/references/review-assignment.xml.j2`, `.claude/skills/hexide-bd-lite/references/quality-wave-review-assignment.xml.j2` | cron `task.assign` when the wave's dev beads close |
 | 5c | Triage (pour fix beads) | `hexide-bd-architect` | prompt `.claude/skills/hexide-bd-lite/references/architect-triage-assignment.xml.j2`; fixes poured with `hexide-wave.formula` into the next wave | cron `task.assign` when both reviews close |

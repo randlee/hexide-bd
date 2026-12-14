@@ -27,7 +27,7 @@ Plan the smallest code that meets the records.
 - Each bead lists paths to delete, when any. Replaced code is deleted in the bead that replaces it.
 - Surfaces are thin, one composition root wires the runtime, types crates hold types and ports, and tables are data.
 - Every deliverable traces to a record. A plan adds a process artifact only with a named consumer, the observed defect it prevents and its retirement.
-- Line budgets and counting: hexide's `docs/guidelines/code-growth.md` (Proposed, not approved).
+- Line budgets and counting: hexide's `<hexide_root>/docs/guidelines/code-growth.md` (Proposed, not approved).
 
 ## Naming
 
@@ -58,4 +58,4 @@ Every wave, including fix waves, pours a `hexide-bd-reviewer` review bead; no mo
 
 ## Sources
 
-Fused from atm-bd-orchestration `plugins/atm-bd-orchestration/skills/atm-beads/resources/atm-beads-plan-guidelines.md` (main 2915271ee) and `skills/plan-hardening/sprint-planning-guidelines.md` (0e97058bc, history), and hexide `docs/guidelines/code-growth.md` (6cd8727).
+Fused from atm-bd-orchestration `plugins/atm-bd-orchestration/skills/atm-beads/resources/atm-beads-plan-guidelines.md` (main 2915271ee) and `skills/plan-hardening/sprint-planning-guidelines.md` (0e97058bc, history), and hexide `<hexide_root>/docs/guidelines/code-growth.md` (6cd8727).
