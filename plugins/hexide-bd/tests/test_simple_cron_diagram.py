@@ -95,7 +95,6 @@ def test_worktree_values_uses_injected_repository_path(tmp_path, monkeypatch):
     repo = tmp_path / "installed-repo"
     bead = {"metadata": {"branch": "wave/1"}}
     assert cron.worktree_values(bead, lambda branch: "/wave", cwd=repo) == {
-        "beads_repo": str(repo),
         "templates": str((cron.ROOT / "references").resolve()),
         "worktree_path": "/wave",
     }
@@ -324,7 +323,7 @@ def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     assert values["assigned_by"] == "hexide-bd-lite.cron"
     assert values["task_id"] == "work"
     assert values["worktree_path"] == "/wave"
-    assert values["beads_repo"] == str(tmp_path.resolve())
+    assert "beads_repo" not in values
     var_file = tmp_path / "vars.json"
     var_file.write_text(json.dumps(values))
     check = ["sc-compose", "validate", "--file", str(template), "--var-file"]
