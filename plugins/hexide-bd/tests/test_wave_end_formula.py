@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from test_simple_cron_diagram import cron, install_close_templates, restore_command  # noqa: F401 - autouse fixture restores cron_collect._command
+from test_simple_cron_diagram import cron, install_close_templates, controlled_commands  # noqa: F401 - autouse fixture controls external commands
 
 ROOT = Path(__file__).parents[1]
 
@@ -77,6 +77,11 @@ def preview(
         "phase": "p9",
         "branch": "wave/1",
         "phase_lead": "lead",
+        "templates": str(ROOT / "references"),
+        "scope": ["crates/core"],
+        "hexide_root": "/hexide",
+        "records_root": "/hexide/docs",
+        "repository_name": "example-repo",
         **variables,
     }
     stem = f"{parent}.{ref}.{name}" if parent else name
@@ -236,6 +241,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         "task_id": "triage",
         "worktree_path": "/wave",
         "phase_lead": "lead",
+        "templates": str(ROOT / "references"),
     }
     variables_file = repo[0] / "triage-vars.json"
     variables_file.write_text(json.dumps(context))
@@ -422,6 +428,9 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
     ):
         metadata = steps[step_id]["metadata"]
         assert metadata["scope"] == metadata["reduce"] == [scope]
+        assert metadata["repository_name"] == "example-repo"
+        assert metadata["hexide_root"] == "/hexide"
+        assert metadata["records_root"] == "/hexide/docs"
         assert metadata["frozen_commit"] == "frozen"
         context = {
             **variables,
@@ -431,6 +440,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             "phase_lead": "lead",
             "hexide_root": "/hexide",
             "repository_name": "project",
+            "templates": str(ROOT / "references"),
         }
         var_file = repo[0] / f"{step_id}.json"
         var_file.write_text(json.dumps(context))
@@ -501,7 +511,7 @@ def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
     metadata = reviews[0]["metadata"]
     inherited = mode != "aggressive" or not reduce
     if inherited:
-        assert "scope" not in metadata
+        assert metadata["scope"] == ["crates/core"]
         assert metadata["reduce"] == (
             [reduce] if isinstance(reduce, str) and reduce else list(reduce or [])
         )
@@ -652,6 +662,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         name: needs.get(name, []) for name in owners
     }
     assert len([name for name in steps if name == "findings_audit"]) == 1
+    assert steps["hexide_retrospective"]["metadata"]["action"] == "phase_report"
     assert steps["hexide_retrospective"]["metadata"]["report_files"] == [
         "wave-1/architect.json",
         "wave-2/architect.json",
@@ -661,3 +672,47 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
         (e["from"], e["to"], e["type"]) for e in graph["edges"]
     }
     assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)
+
+
+@pytest.mark.parametrize(
+    "missing", ["scope", "hexide_root", "records_root", "repository_name"]
+)
+def test_wave_end_requires_review_inputs(repo, missing):
+    root, _ = repo
+    variables = {
+        "phase": "p",
+        "wave": "1",
+        "branch": "wave/1",
+        "mode": "normal",
+        "qa": "qa",
+        "reduce": [],
+        "base_commit": "abc",
+        "architect": "arch",
+        "phase_lead": "lead",
+        "report_bead": "report",
+        "scope": ["src"],
+        "hexide_root": "/hexide",
+        "records_root": "/hexide/docs",
+        "repository_name": "example-repo",
+    }
+    del variables[missing]
+    path = root / "vars.json"
+    path.write_text(json.dumps(variables))
+    result = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(root / "formulas/hexide-wave-end.formula.toml.j2"),
+            "--var-file",
+            str(path),
+            "--output",
+            str(root / "render.toml"),
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert missing in result.stderr

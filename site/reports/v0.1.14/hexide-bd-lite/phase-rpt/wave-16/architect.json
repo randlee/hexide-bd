@@ -1,0 +1,107 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-16, db735b9..8d9d016",
+ "frozen_head": "8d9d016c0608c8ba2864217813ed235299e8c1a4",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.56",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/findings-audit-assignment.xml.j2:27",
+   "summary": "assignment prompts name bare references/ paths; the link test skips .j2",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.57",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/phase-lifecycle.md:3",
+   "summary": "doc says paths are under plugins/hexide-bd/",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.58",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/simple_cron.py:29",
+   "summary": "unused cwd parameter",
+   "net_line_delta": -11,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.59",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_installed_assets_current.py:32",
+   "summary": "second copy of the stale-copy loop",
+   "net_line_delta": -4,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.55",
+   "severity": "minor",
+   "location": "installed reviewer agent",
+   "summary": "links a hexide-only code-growth guideline",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector field not yet written",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -15,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.56",
+   "call": "fix",
+   "reason": "Same layout bug in the prompts; widen the contract test so the whole class is caught.",
+   "fix_bead": "hxd-phase-rpt.wave17-fix_prompt_paths"
+  },
+  {
+   "finding": "hxd-phase-rpt.57",
+   "call": "fix",
+   "reason": "Contradicts the installed paths.",
+   "fix_bead": "hxd-phase-rpt.wave17-fix_prompt_paths"
+  },
+  {
+   "finding": "hxd-phase-rpt.58",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave17-fix_cron_test_tidy"
+  },
+  {
+   "finding": "hxd-phase-rpt.59",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave17-fix_cron_test_tidy"
+  },
+  {
+   "finding": "hxd-phase-rpt.55",
+   "call": "decision",
+   "reason": "Next phase with the held work (hex-lead)."
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Next phase."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 7817,
+   "landed": 7558,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 15
+  }
+ ],
+ "summary": "Wave 16 landed all three fixes: the skill links resolve, the stale formula and role copies are gone (-1807), queue_warnings renders with the cron's values, and beads_repo is dropped (-11). Both contract tests from hex-lead are in. The new link test skips .j2 templates, and the assignment prompts still name bare references/ paths (.56). Wave 17 widens the test to cover templates, then repoints them, so this class of layout bug is now covered in full. The rest is minor removals (-15). .55 and .27 go to the next phase."
+}

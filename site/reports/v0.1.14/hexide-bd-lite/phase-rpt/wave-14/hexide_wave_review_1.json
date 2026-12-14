@@ -1,0 +1,40 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "4a00b910f80ab816b5e6517281962363c9e2a8cf",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.46",
+   "severity": "blocking",
+   "location": "hexide-bd/references/dev-assignment.xml.j2:51-55",
+   "summary": "shipped assignments, roles and skills still point at .claude/references/, which a fresh install with atm-bd 0.25.24 no longer writes.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.49",
+   "severity": "important",
+   "location": "hexide-bd/tests/test_simple_cron_diagram.py:136-145",
+   "summary": "the tests still replace atm-bd's private cron_collect._command, which the wave 14 fix bead required removing.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.47",
+   "severity": "important",
+   "location": ".claude/references/:all",
+   "summary": "36 hexide reference files are now committed twice per harness (108 byte-identical duplicate files), because wave 14 added the new install layout beside the old one.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.48",
+   "severity": "minor",
+   "location": "hexide-bd/tests/test_phase_simulation.py:45-50",
+   "summary": "the test rebuilds atm-bd'\\''s environment directory layout by hand instead of calling atm_bd.venvs.environment.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}

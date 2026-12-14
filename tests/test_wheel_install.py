@@ -1,18 +1,19 @@
 """Exercise the published asset contract with a locally built atm-bd wheel.
 
 The wheel fixture builds with --no-build-isolation, so the interpreter running
-pytest needs setuptools>=69 (CI: --with 'setuptools>=69')."""
+pytest needs the dependencies in plugins/hexide-bd/tests/requirements.txt."""
 
-import importlib.util
 import json
 import os
 from pathlib import Path
 import subprocess
 import shutil
 import sys
+import tomllib
 import zipfile
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "plugins" / "hexide-bd"
@@ -35,51 +36,30 @@ def expected_assets(root):
 
 
 @pytest.fixture(params=[False, True], ids=["clean", "render-log"])
-def package_source(tmp_path, request):
-    source = tmp_path / "source"
-    source.mkdir()
-    for name in ("pyproject.toml", "LICENSE"):
-        shutil.copy2(ROOT / name, source / name)
-    shutil.copytree(
-        ROOT / "plugins" / "hexide-bd",
-        source / "plugins" / "hexide-bd",
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".sc-compose"),
-    )
+def package_source(staged_source, request):
     if request.param:
         log = (
-            source / "plugins/hexide-bd/diagrams/.sc-compose/logs/sc-compose.log.jsonl"
+            staged_source
+            / "plugins/hexide-bd/diagrams/.sc-compose/logs/sc-compose.log.jsonl"
         )
         log.parent.mkdir(parents=True)
         log.write_text('{"message":"controlled render log"}\n')
-    return source
+    return staged_source
 
 
 @pytest.fixture
-def asset_inventory(package_source):
-    return expected_assets(package_source / "plugins/hexide-bd")
+def asset_inventory(package_source, wheel):
+    assets = expected_assets(package_source / "plugins/hexide-bd")
+    with zipfile.ZipFile(wheel) as archive:
+        assets[Path("skills/hexide-bd-lite/SKILL.md")] = archive.read(
+            "hexide_bd/assets/skills/hexide-bd-lite/SKILL.md"
+        )
+    return assets
 
 
 @pytest.fixture
-def wheel(tmp_path, package_source):
-    assert importlib.util.find_spec("setuptools") is not None, (
-        "setuptools is required; see this module’s docstring"
-    )
-    wheels = tmp_path / "wheels"
-    subprocess.run(
-        [
-            "uv",
-            "build",
-            "--offline",
-            "--no-build-isolation",
-            "--wheel",
-            "--out-dir",
-            str(wheels),
-            str(package_source),
-        ],
-        check=True,
-    )
-    wheel = next(wheels.glob("hexide_bd-*.whl"))
-    return wheel
+def wheel(package_source, build_wheel):
+    return build_wheel(package_source)
 
 
 def test_wheel_contains_all_assets(wheel, asset_inventory):
@@ -127,7 +107,8 @@ def test_wheel_does_not_bundle_sc_rust_qa_agents_or_templates(wheel):
     ]
 
 
-def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
+@pytest.fixture
+def installed_venv(tmp_path, wheel):
     atm_wheel = os.environ.get("ATM_BD_WHEEL")
     if not atm_wheel:
         pytest.skip("set ATM_BD_WHEEL to a local atm-bd wheel with plugin installation")
@@ -135,7 +116,7 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     subprocess.run(
         ["uv", "venv", "--offline", "--python", sys.executable, str(venv)], check=True
     )
-    python = venv / "bin" / "python"
+    python = venv / "bin/python"
     subprocess.run(
         [
             "uv",
@@ -149,13 +130,20 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
         ],
         check=True,
     )
+    return venv
+
+
+def test_wheel_installs_all_skills_and_agents_from_cached_language(
+    tmp_path, wheel, asset_inventory, installed_venv, prepare_install
+):
+    venv = installed_venv
+    python = venv / "bin/python"
     repo = tmp_path / "repo"
     repo.mkdir()
     sentinel = repo / "existing.txt"
     sentinel.write_text("preserve")
     home = tmp_path / "home"
-    home.mkdir()
-    env = {**os.environ, "HOME": str(home), "PYTHONNOUSERSITE": "1"}
+    env = prepare_install(repo, tmp_path, seed=False)
     install = [
         str(venv / "bin" / "atm-bd"),
         "install",
@@ -176,10 +164,42 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
         capture_output=True,
     )
     assert failed.returncode != 0
-    assert "unknown plugin" in failed.stderr
+    version = subprocess.check_output(
+        [
+            str(python),
+            "-c",
+            "from importlib.metadata import version; print(version('atm-bd'))",
+        ],
+        text=True,
+    ).strip()
+    expected = (
+        "PROFILE_UNAVAILABLE"
+        if tuple(map(int, version.split(".")[:3])) >= (0, 25, 23)
+        else "PLUGIN_UNAVAILABLE"
+    )
+    assert expected in failed.stderr
     assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
     assert list(home.iterdir()) == []
+    env = prepare_install(repo, tmp_path)
     subprocess.run(install, env=env, check=True)
+    (repo / ".atm-bd/python").write_text(str(python) + "\n")
+    manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
+    recorded = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
+
+    def installed(relative):
+        candidates = [
+            f".claude/{relative}",
+            f".atm-bd/hexide-bd-lite/{relative}",
+            f".claude/skills/hexide-bd-lite/{relative}",
+        ]
+        if relative.startswith("skills/"):
+            for kind in ("references", "resources"):
+                if f"/{kind}/" in relative:
+                    candidates.append(
+                        f".atm-bd/hexide-bd-lite/{kind}/{Path(relative).name}"
+                    )
+        return repo / next(path for path in candidates if path in recorded)
+
     for hook in ("close", "start"):
         script = repo / ".claude/skills/hexide-bd-lite/scripts" / f"task.{hook}.py"
         result = subprocess.run(
@@ -191,13 +211,24 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
             capture_output=True,
             check=True,
         )
-        assert json.loads(result.stdout)["result"] == "pass-through"
+        assert json.loads(result.stdout)["result"] == (
+            "refused" if hook == "close" else "pass-through"
+        )
     reviewer = repo / ".claude/agents/hexide-bd-reviewer.md"
     assert (
         reviewer.read_bytes() == (ASSETS / "agents/hexide-bd-reviewer.md").read_bytes()
     )
     if shutil.which("sc-compose"):
         variables = repo / "reviewer-vars.json"
+        templates = subprocess.check_output(
+            [
+                str(python),
+                "-c",
+                "import hexide_bd; from pathlib import Path; print(Path(hexide_bd.__file__).parent / 'assets/references')",
+            ],
+            env=env,
+            text=True,
+        ).strip()
         variables.write_text(
             json.dumps(
                 {
@@ -209,6 +240,7 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
                     "report_bead": "findings",
                     "phase_lead": "lead",
                     "reviewers": ["hexide-bd-reviewer"],
+                    "templates": templates,
                 }
             )
         )
@@ -218,7 +250,7 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
                 "render",
                 "--strict",
                 "--file",
-                str(repo / ".claude/references/quality-wave-review-assignment.xml.j2"),
+                str(installed("references/quality-wave-review-assignment.xml.j2")),
                 "--var-file",
                 str(variables),
             ],
@@ -261,8 +293,8 @@ assert any(command[:3] == ['atm', 'cron', 'start'] and str(cron) in command for 
 assert profile.stop(ctx) == []
 (root / '.atm-bd/python').write_text(sys.executable + '\\n')
 result = subprocess.run([sys.executable, str(cron)], cwd=root, env={'PATH': os.defpath},
-                        input='{}', text=True, capture_output=True, check=True)
-assert json.loads(result.stdout)['result'] == 'pass-through'
+                        input='{"hook":"cron.stop"}', text=True, capture_output=True, check=True)
+assert json.loads(result.stdout) == {'stop': False}
 
 """,
             str(repo),
@@ -271,8 +303,17 @@ assert json.loads(result.stdout)['result'] == 'pass-through'
     )
     for relative, content in asset_inventory.items():
         if relative.parts[0] in ("skills", "agents", "references"):
-            target = repo / ".claude" / relative
-            assert target.read_bytes() == content, str(target)
+            target = installed(relative.as_posix())
+            if relative == Path("agents/registry.yaml"):
+                actual, expected = (
+                    yaml.safe_load(target.read_text()),
+                    yaml.safe_load(content),
+                )
+                for section, entries in expected.items():
+                    for name, value in entries.items():
+                        assert actual[section][name] == value
+            else:
+                assert target.read_bytes() == content, str(target)
 
 
 def test_expected_asset_inventory_ignores_a_controlled_render_log(tmp_path):
@@ -293,32 +334,8 @@ def test_expected_asset_inventory_ignores_a_controlled_render_log(tmp_path):
     assert expected_assets(tmp_path) == expected
 
 
-def test_runtime_asset_lookups_from_installed_wheel(tmp_path, wheel):
-    atm_wheel = os.environ.get("ATM_BD_WHEEL")
-    if not atm_wheel:
-        pytest.skip("set ATM_BD_WHEEL to a compatible local framework wheel")
-    venv = tmp_path / "venv"
-    subprocess.run(
-        ["uv", "venv", "--offline", "--python", sys.executable, str(venv)], check=True
-    )
-    python = venv / "bin/python"
-    subprocess.run(
-        ["uv", "pip", "install", "--offline", "--python", str(python), atm_wheel],
-        check=True,
-    )
-    subprocess.run(
-        [
-            "uv",
-            "pip",
-            "install",
-            "--offline",
-            "--no-deps",
-            "--python",
-            str(python),
-            str(wheel),
-        ],
-        check=True,
-    )
+def test_runtime_asset_lookups_from_installed_wheel(tmp_path, installed_venv):
+    python = installed_venv / "bin/python"
     subprocess.run(
         [
             str(python),

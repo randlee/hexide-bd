@@ -1,0 +1,67 @@
+{
+ "phase": "h1pre",
+ "pr": {
+  "url": "https://github.com/randlee/hexide-bd/pull/236",
+  "number": "236"
+ },
+ "base": "f3ef53b",
+ "final": "3c1df51",
+ "start": "2026-12-13 06:05 UTC",
+ "end": "2026-12-13 06:56 UTC",
+ "wall_h": 0.8,
+ "headline": {
+  "dev_hours": 0.6,
+  "fix_beads": 0
+ },
+ "deliverables": [],
+ "notes": {
+  "wave_reports": "Unavailable: the phase ran without wave-end report JSON (hxd-ygcl).",
+  "retrospective": "Unavailable: the phase ran without phase-end retrospective JSON (hxd-ygcl).",
+  "review_and_qa": "Review, QA and approval: PR #236; QA bead hxd-ajm.74."
+ },
+ "agents": [
+  {
+   "agent": "hexad",
+   "dev_h": 0.6
+  }
+ ],
+ "waves": [],
+ "points": [
+  "base",
+  "final"
+ ],
+ "crates": [],
+ "totals": [],
+ "growth": [],
+ "reviewers": [],
+ "repeats": [],
+ "verify": {},
+ "caused": [],
+ "gantt": {
+  "width": 1040,
+  "height": 64,
+  "rows": [
+   {
+    "agent": "hexad",
+    "y": 20
+   }
+  ],
+  "ticks": [],
+  "bars": [
+   {
+    "x": 532.3,
+    "w": 507.7,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-w1ss (dev, 0.5 h)"
+   },
+   {
+    "x": 140.0,
+    "w": 77.6,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-k5ka (dev, 0.1 h)"
+   }
+  ]
+ }
+}

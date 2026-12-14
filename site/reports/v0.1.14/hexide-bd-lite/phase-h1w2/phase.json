@@ -1,0 +1,109 @@
+{
+ "phase": "h1w2",
+ "pr": {
+  "url": "https://github.com/randlee/hexide-bd/pull/237",
+  "number": "237"
+ },
+ "base": "3c1df51",
+ "final": "3335211",
+ "start": "2026-12-13 10:14 UTC",
+ "end": "2026-12-13 10:36 UTC",
+ "wall_h": 0.4,
+ "headline": {
+  "dev_hours": 0.1,
+  "fix_beads": 0
+ },
+ "deliverables": [],
+ "notes": {
+  "wave_reports": "Unavailable: the phase ran without wave-end report JSON (hxd-ygcl).",
+  "retrospective": "Unavailable: the phase ran without phase-end retrospective JSON (hxd-ygcl).",
+  "review_and_qa": "Review, QA and approval: PR #237; QA bead hxd-ajm.75."
+ },
+ "agents": [
+  {
+   "agent": "hexad",
+   "dev_h": 0.1
+  }
+ ],
+ "waves": [],
+ "points": [
+  "base",
+  "final"
+ ],
+ "crates": [],
+ "totals": [],
+ "growth": [],
+ "reviewers": [],
+ "repeats": [],
+ "verify": {},
+ "caused": [],
+ "gantt": {
+  "width": 1040,
+  "height": 64,
+  "rows": [
+   {
+    "agent": "hexad",
+    "y": 20
+   }
+  ],
+  "ticks": [],
+  "bars": [
+   {
+    "x": 381.6,
+    "w": 54.3,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-a64b (dev, 0.0 h)"
+   },
+   {
+    "x": 140.0,
+    "w": 78.7,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-euel (dev, 0.0 h)"
+   },
+   {
+    "x": 587.3,
+    "w": 57.0,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-crgv (dev, 0.0 h)"
+   },
+   {
+    "x": 463.8,
+    "w": 98.4,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-h4zl (dev, 0.0 h)"
+   },
+   {
+    "x": 670.1,
+    "w": 110.0,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-r67e (dev, 0.0 h)"
+   },
+   {
+    "x": 830.3,
+    "w": 125.6,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-ctle (dev, 0.1 h)"
+   },
+   {
+    "x": 260.1,
+    "w": 85.5,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-o33u (dev, 0.0 h)"
+   },
+   {
+    "x": 993.2,
+    "w": 46.8,
+    "y": 22,
+    "stage": "dev",
+    "label": "hxd-x5rt (dev, 0.0 h)"
+   }
+  ]
+ }
+}

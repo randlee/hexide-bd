@@ -1,0 +1,73 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "retrospective",
+ "scope": "hexide-bd phase rpt, waves 1-16",
+ "frozen_head": "c0167065773362bed215e33a6def1e2042d3ff87",
+ "crates": [],
+ "findings": [],
+ "net_line_delta": -7554,
+ "triage": [],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 7817,
+   "landed": 7554,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 15
+  }
+ ],
+ "summary": "Planned as 1-2 sprints of small fixes, phase rpt took 16 waves. Waves 1-7 converged as designed: 8, 7, 2, 1, 1, 2, 0 findings. Waves 8-16 did not converge, because two moving targets landed mid-phase. The installed-copy model (H7-3) turned every source change into three committed copies plus a freshness check. atm-bd 0.25.24 then moved the install layout, and hexide found that one path class per wave (.46, .51, .53, .56), instead of testing the layout once. 7554 lines were removed, but most of that is duplicate installed copies created and deleted inside this phase, not reduction of the starting code. Of the 9 intent items, 4 were delivered, 2 partly, and 3 not delivered (S3, H7-1, H7-2). Those three were the items that touched the moving atm-bd surface, and H7-1's absence broke dogfood cron (.60). The triage loop itself worked: every finding had a bead and a disposition, removals were measured, and nothing blocking is open.",
+ "retrospective": {
+  "went_sideways": [
+   "Fix waves chased the atm-bd 0.25.24 install layout one path class at a time (waves 14-17: .46 references, .51 links, .53 formulas and roles, .56 prompts), instead of one contract test first.",
+   "First-cut fixes repeatedly needed a second wave (wave 9 to 10: CI job copied instead of a matrix row; schema test restated keywords; unlinked upstream stub).",
+   "Bead commands omitted --with jsonschema three times because the architect copied a stale pour request.",
+   "Wave 17's tidy fix (2cf6460) closed as fixed but was cut out of the integration branch, leaving .58/.59 fixed-but-unlanded.",
+   "Three of nine intent items (S3, H7-1, H7-2) were not delivered; H7-1's absence broke dogfood cron on 0.25.24 (.60).",
+   "The phase collector cannot run on hexide (no sc-lint.toml), so phase.json and the index summary are missing (hxd-wlyg)."
+  ],
+  "helped": [
+   "Red-first fix beads with the finding id and frozen head in the description.",
+   "Contract tests against the built wheel (links resolve after a fresh install; a ready dev bead renders), added in waves 15-16.",
+   "Public-contract-only tests asserting exit code plus the documented error id, which removed the private-function patches that broke on each atm-bd release.",
+   "requirements.txt as the one dependency list read by CI, the policy and bead commands.",
+   "Measured removal accounting (git numstat per landing commit) instead of estimates."
+  ],
+  "real_issues": [
+   {
+    "id": "hxd-phase-rpt.60",
+    "issue": "hexide cron/hook stubs still read .atm-bd/python, which 0.25.24 no longer writes; dogfood cron broke"
+   },
+   {
+    "id": "hxd-phase-rpt.56",
+    "issue": "assignment prompts name bare references/ paths absent in an installed repo"
+   },
+   {
+    "id": "hxd-phase-rpt.55",
+    "issue": "installed reviewer agent links a hexide-only guideline"
+   },
+   {
+    "id": "hxd-phase-rpt.27",
+    "issue": "cancelled-bead selector waits on atm-bd cancel"
+   }
+  ],
+  "recommendations": [
+   "When atm-bd changes its install layout, write the layout contract test first and fix everything it finds in one wave (hxd-k1ez runs it against each atm-bd prerelease).",
+   "Do H7-1 (atm-bd's stub, no .atm-bd/python readers) first next phase; it is a live dogfood break.",
+   "At the final review, land or name every closed fix commit that is not in the integration head (hxd-w0mo).",
+   "Take bead commands from requirements.txt, never from an old pour request.",
+   "Stop pouring a fix wave when the remaining findings are minor and caused by an upstream move; defer them as a batch with the upstream work."
+  ],
+  "beads": {
+   "hexide-bd": [
+    "hxd-k1ez",
+    "hxd-w0mo",
+    "hxd-wlyg"
+   ]
+  },
+  "cancelled": []
+ }
+}

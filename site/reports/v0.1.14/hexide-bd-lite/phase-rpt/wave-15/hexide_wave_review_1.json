@@ -1,0 +1,40 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "db735b9bbedf61bdd40587e88612f04f833ca9f6",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.51",
+   "severity": "blocking",
+   "location": "hexide-bd/skills/hexide-bd/modes/wave.md:7-27",
+   "summary": "relative links in the installed skills still point at the deleted .claude/references, so the wave, hot-fix and planning skills cannot open their own references.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.52",
+   "severity": "important",
+   "location": "hexide-bd/__init__.py:12-24",
+   "summary": "queue_warnings renders with only 'templates', not the values the cron supplies, so atm-bd queues reports every ready dev bead as a missing-variable error.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.53",
+   "severity": "important",
+   "location": ".claude/skills/hexide-bd-lite/formulas,.claude/roles/:all",
+   "summary": "committed formula and role copies remain in all three harness folders although atm-bd 0.25.24 installs them only under .atm-bd/hexide-bd-lite/.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.54",
+   "severity": "minor",
+   "location": "hexide-bd/references/dev-assignment.xml.j2:16",
+   "summary": "beads_repo is still a required variable and simple_cron still supplies it, but no template body uses it since the close commands moved to templates.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}

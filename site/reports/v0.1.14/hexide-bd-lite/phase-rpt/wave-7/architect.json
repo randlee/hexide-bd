@@ -1,0 +1,23 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-7, 860e3d8..f9c006f",
+ "frozen_head": "f9c006f006ea8bd2e2516f7a18efaba758a848cb",
+ "crates": [],
+ "findings": [],
+ "net_line_delta": 0,
+ "triage": [],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 59,
+   "landed": 31,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 0
+  }
+ ],
+ "summary": "Wave 7 landed its one bead: a missing phase file now fails, with a regression test that failed first, and the epic alias is gone. Net production delta -1. The review found no new findings. Findings per wave: 8, 7, 2, 1, 1, 2, 0, so the wave loop has converged. No wave 8 is poured; the phase can proceed to phase end. Phase removals landed 31 production lines of 59 estimated, none pending; the gap is test lines that were counted in the estimates."
+}

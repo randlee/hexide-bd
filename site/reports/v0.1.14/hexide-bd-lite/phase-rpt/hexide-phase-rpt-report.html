@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase rpt hexide report (waves 1-16)</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase rpt hexide report (waves 1-16)</h1>
+  </header>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="#panel-001">wave-1 hexide-bd-reviewer (hex-lead launcher)</a></th><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td></td><td>-4</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-002">wave-1 quality-mgr hex-quality</a></th><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td></td><td>12</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-003">wave-2 hexide-bd-reviewer (hex-lead launcher)</a></th><td>7</td><td>0</td><td>0</td><td>0</td><td>0</td><td>7</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-004">wave-2 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-005">wave-3 hexide-bd-reviewer (hex-lead launcher)</a></th><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-006">wave-3 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-007">wave-4 hexide-bd-reviewer (hex-lead launcher)</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-008">wave-4 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-009">wave-5 hexide-bd-reviewer (hex-lead launcher)</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-010">wave-5 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-011">wave-6 hexide-bd-reviewer (hex-lead launcher)</a></th><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-012">wave-6 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-013">wave-7 hexide-bd-reviewer (hex-lead launcher)</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-014">wave-7 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-015">wave-8 hexide-bd-reviewer (hex-lead launcher)</a></th><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>3</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-016">wave-8 quality-mgr hex-quality</a></th><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td></td><td>-43916</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-017">wave-9 hexide-bd-reviewer (hex-lead launcher)</a></th><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-018">wave-9 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-019">wave-10 hexide-bd-reviewer (hex-lead launcher)</a></th><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>3</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-020">wave-10 quality-mgr hex-quality</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td>1</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-021">wave-11 hexide-bd-reviewer (hex-lead launcher)</a></th><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>5</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-022">wave-11 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-023">wave-12 hexide-bd-reviewer (hex-lead launcher)</a></th><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-024">wave-12 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-025">wave-13 hexide-bd-reviewer (hex-lead launcher)</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-026">wave-13 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-027">wave-14 hexide-bd-reviewer (hex-lead launcher)</a></th><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-028">wave-14 quality-mgr hex-quality</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td>-15</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-029">wave-15 hexide-bd-reviewer (hex-lead launcher)</a></th><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-030">wave-15 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-031">wave-16 hexide-bd-reviewer (hex-lead launcher)</a></th><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-032">wave-16 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-033">wave-1 arch-hex</a></th><td>8</td><td>7</td><td>0</td><td>1</td><td>0</td><td>0</td><td>5</td><td>-4</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-034">wave-2 arch-hex</a></th><td>7</td><td>7</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td>-8</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-035">wave-3 arch-hex</a></th><td>2</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td>-40</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-036">wave-4 arch-hex</a></th><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-037">wave-5 arch-hex</a></th><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-038">wave-6 arch-hex</a></th><td>2</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>-1</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-039">wave-7 arch-hex</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-040">wave-8 arch-hex</a></th><td>5</td><td>3</td><td>1</td><td>0</td><td>1</td><td>0</td><td>3</td><td>32</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-041">wave-9 arch-hex</a></th><td>5</td><td>4</td><td>0</td><td>0</td><td>1</td><td>0</td><td>4</td><td>-39</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-042">wave-10 arch-hex</a></th><td>5</td><td>4</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>-23</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-043">wave-11 arch-hex</a></th><td>7</td><td>6</td><td>0</td><td>0</td><td>1</td><td>0</td><td>3</td><td>-19</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-044">wave-12 arch-hex</a></th><td>3</td><td>2</td><td>0</td><td>0</td><td>1</td><td>0</td><td>2</td><td>-114</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-045">wave-13 arch-hex</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-046">wave-14 arch-hex</a></th><td>6</td><td>5</td><td>0</td><td>0</td><td>1</td><td>0</td><td>3</td><td>-5684</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-047">wave-15 arch-hex</a></th><td>5</td><td>4</td><td>0</td><td>0</td><td>1</td><td>0</td><td>3</td><td>-1849</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-048">wave-16 arch-hex</a></th><td>6</td><td>4</td><td>0</td><td>0</td><td>2</td><td>0</td><td>2</td><td>-15</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;7a1272726eb3bf9f613af553e3ea3b5803fe417c&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.5&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:395&quot;,&quot;summary&quot;:&quot;notes.json entries whose key is not an intent H-id are silently dropped from the backfilled pages&quot;,&quot;net_line_delta&quot;:3},{&quot;id&quot;:&quot;hxd-phase-rpt.6&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22&quot;,&quot;summary&quot;:&quot;report path restated in four assignment templates and naming.md with an unexplained &lt;V&gt;&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.7&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:384&quot;,&quot;summary&quot;:&quot;headline findings and fixed counts re-read and re-parse every wave report&quot;,&quot;net_line_delta&quot;:-3},{&quot;id&quot;:&quot;hxd-phase-rpt.8&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-report-render.sh:21&quot;,&quot;summary&quot;:&quot;zero-panel if/else can be one guarded loop&quot;,&quot;net_line_delta&quot;:-4}],&quot;net_line_delta&quot;:-4}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>7a1272726eb3bf9f613af553e3ea3b5803fe417c</code> · scope plugins/hexide-bd · net line delta -4</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.5</th><td>important</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:395</code></td><td>notes.json entries whose key is not an intent H-id are silently dropped from the backfilled pages</td><td>3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.6</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22</code></td><td>report path restated in four assignment templates and naming.md with an unexplained &lt;V&gt;</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.7</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:384</code></td><td>headline findings and fixed counts re-read and re-parse every wave report</td><td>-3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.8</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-report-render.sh:21</code></td><td>zero-panel if/else can be one guarded loop</td><td>-4</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd/references&quot;,&quot;plugins/hexide-bd/skills&quot;,&quot;plugins/hexide-bd/tests&quot;,&quot;site/reports/v0.1.14&quot;],&quot;frozen_head&quot;:&quot;7a1272726eb3bf9f613af553e3ea3b5803fe417c&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.1&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_phase_collect_scope.py:245&quot;,&quot;summary&quot;:&quot;test_report_renderer_accepts_zero_panels also passes on the old render script; the zero-panel if/else in hexide-report-render.sh has no failing-before proof&quot;,&quot;net_line_delta&quot;:3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.2&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;site/reports/v0.1.14/hexide-bd-lite/phase-h1w2/index.html:51&quot;,&quot;summary&quot;:&quot;decision-log.md link in all four backfilled phase pages points at a file that is not committed&quot;,&quot;net_line_delta&quot;:2,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.3&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;scripts/build-site.py:120&quot;,&quot;summary&quot;:&quot;the four backfilled phase index.html pages are not listed in the site reports index (2 reports counted)&quot;,&quot;net_line_delta&quot;:6,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.4&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd-planning/references/naming.md:24&quot;,&quot;summary&quot;:&quot;report path rewritten with no cited ruling, report_dir override dropped, hexide-bd-lite hardcoded for every profile&quot;,&quot;net_line_delta&quot;:1,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:12}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>7a1272726eb3bf9f613af553e3ea3b5803fe417c</code> · scope plugins/hexide-bd/references, plugins/hexide-bd/skills, plugins/hexide-bd/tests, site/reports/v0.1.14 · net line delta 12</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.1</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_phase_collect_scope.py:245</code></td><td>test_report_renderer_accepts_zero_panels also passes on the old render script; the zero-panel if/else in hexide-report-render.sh has no failing-before proof</td><td>3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.2</th><td>minor</td><td><code>site/reports/v0.1.14/hexide-bd-lite/phase-h1w2/index.html:51</code></td><td>decision-log.md link in all four backfilled phase pages points at a file that is not committed</td><td>2</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.3</th><td>minor</td><td><code>scripts/build-site.py:120</code></td><td>the four backfilled phase index.html pages are not listed in the site reports index (2 reports counted)</td><td>6</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.4</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd-planning/references/naming.md:24</code></td><td>report path rewritten with no cited ruling, report_dir override dropped, hexide-bd-lite hardcoded for every profile</td><td>1</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;c23a9d4bcdc30efcc9176a369a4dcd85860d269b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.10&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/land-assignment.xml.j2:21&quot;,&quot;summary&quot;:&quot;the wave report step still sends the lead to a &#x27;SKILL.md, Reports&#x27; section that does not exist.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.11&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd/modes/wave.md:11&quot;,&quot;summary&quot;:&quot;the wave-end pour variable list omits scope, hexide_root and records_root, which the formula now requires.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.12&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/formulas/hexide-wave-end.formula.toml.j2:59-73&quot;,&quot;summary&quot;:&quot;an aggressive review poured from the formula has no repository_name, so review.py refuses it.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.13&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38&quot;,&quot;summary&quot;:&quot;hexide_root is named as a pour input but not defined, and this wave&#x27;s value holds no Hexide ADRs.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.14&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:394-431&quot;,&quot;summary&quot;:&quot;non-row notes are rebuilt by a second filter; popping row notes leaves them.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.15&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-report-render.sh:24-25&quot;,&quot;summary&quot;:&quot;the decision-log link is conditional on a file nothing in the plugin writes.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.16&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/phase.toml.j2:16-17,42-43&quot;,&quot;summary&quot;:&quot;phase-file scope and hexide_root have no reader now that the pour supplies review inputs.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>c23a9d4bcdc30efcc9176a369a4dcd85860d269b</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.10</th><td>important</td><td><code>plugins/hexide-bd/references/land-assignment.xml.j2:21</code></td><td>the wave report step still sends the lead to a &#x27;SKILL.md, Reports&#x27; section that does not exist.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.11</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd/modes/wave.md:11</code></td><td>the wave-end pour variable list omits scope, hexide_root and records_root, which the formula now requires.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.12</th><td>important</td><td><code>plugins/hexide-bd/formulas/hexide-wave-end.formula.toml.j2:59-73</code></td><td>an aggressive review poured from the formula has no repository_name, so review.py refuses it.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.13</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38</code></td><td>hexide_root is named as a pour input but not defined, and this wave&#x27;s value holds no Hexide ADRs.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.14</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:394-431</code></td><td>non-row notes are rebuilt by a second filter; popping row notes leaves them.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.15</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-report-render.sh:24-25</code></td><td>the decision-log link is conditional on a file nothing in the plugin writes.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.16</th><td>minor</td><td><code>plugins/hexide-bd/references/phase.toml.j2:16-17,42-43</code></td><td>phase-file scope and hexide_root have no reader now that the pour supplies review inputs.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-004">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;,&quot;site/reports/v0.1.14&quot;],&quot;frozen_head&quot;:&quot;c23a9d4bcdc30efcc9176a369a4dcd85860d269b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>c23a9d4bcdc30efcc9176a369a4dcd85860d269b</code> · scope plugins/hexide-bd, site/reports/v0.1.14 · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-005">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;97dcf63d935a52c5eabc8110d60ebf0c2543e34c&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.17&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/phase.toml.j2:14&quot;,&quot;summary&quot;:&quot;phase-file reduce, consumers and retry_limit keys have no reader; the new toml() macro and its test exist only for them&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.18&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38&quot;,&quot;summary&quot;:&quot;planning skill restates a partial wave-end input list that omits repository_name&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>97dcf63d935a52c5eabc8110d60ebf0c2543e34c</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.17</th><td>minor</td><td><code>plugins/hexide-bd/references/phase.toml.j2:14</code></td><td>phase-file reduce, consumers and retry_limit keys have no reader; the new toml() macro and its test exist only for them</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.18</th><td>minor</td><td><code>plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38</code></td><td>planning skill restates a partial wave-end input list that omits repository_name</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-006">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;2fb85d36736b3ff7209a542567d357b5070fa16a&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>2fb85d36736b3ff7209a542567d357b5070fa16a</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-007">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;6c18defd1493c79c64710d5755e703f2e05fc62e&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.19&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/phase.toml.j2:19&quot;,&quot;summary&quot;:&quot;the example gives [plugin] root a filesystem path, but its readers use it as the phase root bead id&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>6c18defd1493c79c64710d5755e703f2e05fc62e</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.19</th><td>minor</td><td><code>plugins/hexide-bd/references/phase.toml.j2:19</code></td><td>the example gives [plugin] root a filesystem path, but its readers use it as the phase root bead id</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-008">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;6c18defd1493c79c64710d5755e703f2e05fc62e&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>6c18defd1493c79c64710d5755e703f2e05fc62e</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-009">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;5ed0afc5cd5a80f34fa5a44cdf8a1e77d4df0ae8&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.20&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:62&quot;,&quot;summary&quot;:&quot;the collector hard-codes the run- bead prefix instead of the phase root, so hxd- phase beads get no wave and no commit is attributed&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>5ed0afc5cd5a80f34fa5a44cdf8a1e77d4df0ae8</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.20</th><td>important</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:62</code></td><td>the collector hard-codes the run- bead prefix instead of the phase root, so hxd- phase beads get no wave and no commit is attributed</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-010">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;5ed0afc5cd5a80f34fa5a44cdf8a1e77d4df0ae8&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>5ed0afc5cd5a80f34fa5a44cdf8a1e77d4df0ae8</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-011">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;860e3d82cb8920ca71cfbaba1fd8bb648261c98f&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.21&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:58-63&quot;,&quot;summary&quot;:&quot;a missing phase file is not an error; root becomes False and the collector goes on to report with no epic bead and no commit attribution.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.22&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:62&quot;,&quot;summary&quot;:&quot;epic is now a second name for root and can be removed.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>860e3d82cb8920ca71cfbaba1fd8bb648261c98f</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.21</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:58-63</code></td><td>a missing phase file is not an error; root becomes False and the collector goes on to report with no epic bead and no commit attribution.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.22</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:62</code></td><td>epic is now a second name for root and can be removed.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-012">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;860e3d82cb8920ca71cfbaba1fd8bb648261c98f&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>860e3d82cb8920ca71cfbaba1fd8bb648261c98f</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-013">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;f9c006f006ea8bd2e2516f7a18efaba758a848cb&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>f9c006f006ea8bd2e2516f7a18efaba758a848cb</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-014">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;f9c006f006ea8bd2e2516f7a18efaba758a848cb&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>f9c006f006ea8bd2e2516f7a18efaba758a848cb</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-015">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;38bad2b05d8547c409125c41fabd8dba4a2bfb6e&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.25&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/skills/hexide-bd-lite/formulas/hexide-phase-end.formula.toml.j2:113-121&quot;,&quot;summary&quot;:&quot;the install copies committed in wave 8 predate S4, so all three harness folders lack action=phase_report and the cancelled-bead step.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.26&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/references/hexide-report.schema.json:85-106&quot;,&quot;summary&quot;:&quot;retrospective.cancelled is written and rendered but the report schema does not declare it.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;the cancelled-bead step selects on a &#x27;close outcome&#x27; that no listed bead field holds, and the list is hand-built instead of collected.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>38bad2b05d8547c409125c41fabd8dba4a2bfb6e</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.25</th><td>important</td><td><code>.claude/skills/hexide-bd-lite/formulas/hexide-phase-end.formula.toml.j2:113-121</code></td><td>the install copies committed in wave 8 predate S4, so all three harness folders lack action=phase_report and the cancelled-bead step.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.26</th><td>minor</td><td><code>hexide-bd/references/hexide-report.schema.json:85-106</code></td><td>retrospective.cancelled is written and rendered but the report schema does not declare it.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>the cancelled-bead step selects on a &#x27;close outcome&#x27; that no listed bead field holds, and the list is hand-built instead of collected.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-016">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;,&quot;.github/workflows&quot;,&quot;setup.py&quot;],&quot;frozen_head&quot;:&quot;38bad2b05d8547c409125c41fabd8dba4a2bfb6e&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.23&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;.claude/agents/ceremony-qa.md:1&quot;,&quot;summary&quot;:&quot;commit fdb2f86 adds 465 generated .claude/.codex/.cursor install files (43.9k lines) under a dependency-floor title&quot;,&quot;net_line_delta&quot;:-43919,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.24&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;.github/workflows/compose-preview.yml:1&quot;,&quot;summary&quot;:&quot;CI uses --with . so the 0.25.19 atm-bd floor is no longer exercised&quot;,&quot;net_line_delta&quot;:3,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-43916}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>38bad2b05d8547c409125c41fabd8dba4a2bfb6e</code> · scope plugins/hexide-bd, .github/workflows, setup.py · net line delta -43916</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.23</th><td>blocking</td><td><code>.claude/agents/ceremony-qa.md:1</code></td><td>commit fdb2f86 adds 465 generated .claude/.codex/.cursor install files (43.9k lines) under a dependency-floor title</td><td>-43919</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.24</th><td>minor</td><td><code>.github/workflows/compose-preview.yml:1</code></td><td>CI uses --with . so the 0.25.19 atm-bd floor is no longer exercised</td><td>3</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-017">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;c23ca898145243245f5ee2b2a0b356294103fbe6&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.28&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;hexide-bd/tests/test_installed_assets_current.py:44-47&quot;,&quot;summary&quot;:&quot;the freshness test stubs atm-bd&#x27;s private _declared_languages with no linked atm-bd issue, so declared-language copies are never compared.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.29&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/tests/test_report_schema.py:6-17&quot;,&quot;summary&quot;:&quot;the test restates the schema keywords instead of validating the two panels the fix bead requires.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.30&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.github/workflows/compose-preview.yml:33-58&quot;,&quot;summary&quot;:&quot;the minimum-atm-bd job repeats the preview job&#x27;s setup and test steps instead of being one matrix row.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.31&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/tests/test_installed_assets_current.py:16-40&quot;,&quot;summary&quot;:&quot;the copy-source-and-build-wheel block duplicates test_skill_version_build.py:17-50.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>c23ca898145243245f5ee2b2a0b356294103fbe6</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.28</th><td>important</td><td><code>hexide-bd/tests/test_installed_assets_current.py:44-47</code></td><td>the freshness test stubs atm-bd&#x27;s private _declared_languages with no linked atm-bd issue, so declared-language copies are never compared.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.29</th><td>minor</td><td><code>hexide-bd/tests/test_report_schema.py:6-17</code></td><td>the test restates the schema keywords instead of validating the two panels the fix bead requires.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.30</th><td>important</td><td><code>.github/workflows/compose-preview.yml:33-58</code></td><td>the minimum-atm-bd job repeats the preview job&#x27;s setup and test steps instead of being one matrix row.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.31</th><td>minor</td><td><code>hexide-bd/tests/test_installed_assets_current.py:16-40</code></td><td>the copy-source-and-build-wheel block duplicates test_skill_version_build.py:17-50.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-018">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;,&quot;.github/workflows&quot;],&quot;frozen_head&quot;:&quot;c23ca898145243245f5ee2b2a0b356294103fbe6&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>c23ca898145243245f5ee2b2a0b356294103fbe6</code> · scope plugins/hexide-bd, .github/workflows · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-019">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.33&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;.github/workflows/compose-preview.yml:32-37&quot;,&quot;summary&quot;:&quot;the matrix-to-atm-bd-requirement expression is written twice, on the import check and on the test step.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.34&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/tests/test_alignment.py:159-163&quot;,&quot;summary&quot;:&quot;wheel builds here and in tests/test_wheel_install.py:38-82 still bypass the shared stage-source and build-wheel helper, with different inputs.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.35&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/tests/test_skill_version_build.py:12&quot;,&quot;summary&quot;:&quot;source is a second name for the staged_source fixture.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.33</th><td>minor</td><td><code>.github/workflows/compose-preview.yml:32-37</code></td><td>the matrix-to-atm-bd-requirement expression is written twice, on the import check and on the test step.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.34</th><td>minor</td><td><code>hexide-bd/tests/test_alignment.py:159-163</code></td><td>wheel builds here and in tests/test_wheel_install.py:38-82 still bypass the shared stage-source and build-wheel helper, with different inputs.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.35</th><td>minor</td><td><code>hexide-bd/tests/test_skill_version_build.py:12</code></td><td>source is a second name for the staged_source fixture.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-020">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd/tests&quot;,&quot;.github/workflows&quot;],&quot;frozen_head&quot;:&quot;d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.32&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/requirements.txt:2&quot;,&quot;summary&quot;:&quot;test_report_schema.py needs jsonschema, which the test requirements file does not list&quot;,&quot;net_line_delta&quot;:1,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:1}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67</code> · scope plugins/hexide-bd/tests, .github/workflows · net line delta 1</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.32</th><td>minor</td><td><code>plugins/hexide-bd/tests/requirements.txt:2</code></td><td>test_report_schema.py needs jsonschema, which the test requirements file does not list</td><td>1</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-021">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;21af7b953ad9af9fe0fb11a05d53bd280da6af8b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.36&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:115-118,281-284&quot;,&quot;summary&quot;:&quot;the ATM_BD_WHEEL-gated wheel install and runtime lookup cases are skipped in CI, and the wave 11 quality run that enabled them reports 2 failures with no bead tracking them.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.37&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/tests/requirements.txt:1-3&quot;,&quot;summary&quot;:&quot;the test dependency list is unread by CI and has drifted from CI&#x27;s own list, which also needs setuptools&gt;=69 and atm-bd.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.38&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;conftest.py:42-43&quot;,&quot;summary&quot;:&quot;the shared build_wheel fixture captures uv&#x27;s output, so a failed wheel build no longer shows its cause in any of the four test modules using it.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.39&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:49-62&quot;,&quot;summary&quot;:&quot;asset_inventory reimplements setup.py&#x27;s SKILL.md version stamping line for line.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.40&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:119-136,285-306&quot;,&quot;summary&quot;:&quot;both ATM_BD_WHEEL tests build the same offline venv and install the atm-bd wheel with their own copy of the commands.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>21af7b953ad9af9fe0fb11a05d53bd280da6af8b</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.36</th><td>important</td><td><code>tests/test_wheel_install.py:115-118,281-284</code></td><td>the ATM_BD_WHEEL-gated wheel install and runtime lookup cases are skipped in CI, and the wave 11 quality run that enabled them reports 2 failures with no bead tracking them.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.37</th><td>minor</td><td><code>hexide-bd/tests/requirements.txt:1-3</code></td><td>the test dependency list is unread by CI and has drifted from CI&#x27;s own list, which also needs setuptools&gt;=69 and atm-bd.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.38</th><td>minor</td><td><code>conftest.py:42-43</code></td><td>the shared build_wheel fixture captures uv&#x27;s output, so a failed wheel build no longer shows its cause in any of the four test modules using it.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.39</th><td>minor</td><td><code>tests/test_wheel_install.py:49-62</code></td><td>asset_inventory reimplements setup.py&#x27;s SKILL.md version stamping line for line.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.40</th><td>minor</td><td><code>tests/test_wheel_install.py:119-136,285-306</code></td><td>both ATM_BD_WHEEL tests build the same offline venv and install the atm-bd wheel with their own copy of the commands.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-022">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd/tests&quot;,&quot;tests&quot;,&quot;.github/workflows&quot;],&quot;frozen_head&quot;:&quot;21af7b953ad9af9fe0fb11a05d53bd280da6af8b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>21af7b953ad9af9fe0fb11a05d53bd280da6af8b</code> · scope plugins/hexide-bd/tests, tests, .github/workflows · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-023">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;a09395c2f0360e24b46066c662fe27a82b701adb&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.42&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/references/hexide-sprint-plan-guidelines.md:1-38&quot;,&quot;summary&quot;:&quot;the guidelines moved into the hexide-bd skill but the old installed copies remain under .claude, .codex and .cursor references/ without the new Naming section.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.43&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/project/quality-policy.md:31-32&quot;,&quot;summary&quot;:&quot;the policy&#x27;s test command keeps its own dependency list, omits jsonschema and does not read requirements.txt.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>a09395c2f0360e24b46066c662fe27a82b701adb</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.42</th><td>important</td><td><code>.claude/references/hexide-sprint-plan-guidelines.md:1-38</code></td><td>the guidelines moved into the hexide-bd skill but the old installed copies remain under .claude, .codex and .cursor references/ without the new Naming section.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.43</th><td>important</td><td><code>.claude/project/quality-policy.md:31-32</code></td><td>the policy&#x27;s test command keeps its own dependency list, omits jsonschema and does not read requirements.txt.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-024">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;tests/test_wheel_install.py&quot;,&quot;.github/workflows/compose-preview.yml&quot;,&quot;plugins/hexide-bd/tests&quot;],&quot;frozen_head&quot;:&quot;a09395c2f0360e24b46066c662fe27a82b701adb&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>a09395c2f0360e24b46066c662fe27a82b701adb</code> · scope tests/test_wheel_install.py, .github/workflows/compose-preview.yml, plugins/hexide-bd/tests · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-025">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;639dcf00e2c772a83a8c49c73cb98c999d2543fa&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>639dcf00e2c772a83a8c49c73cb98c999d2543fa</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-026">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;.claude/project/quality-policy.md&quot;,&quot;tests/test_wheel_install.py&quot;,&quot;installed sprint guidelines&quot;],&quot;frozen_head&quot;:&quot;639dcf00e2c772a83a8c49c73cb98c999d2543fa&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>639dcf00e2c772a83a8c49c73cb98c999d2543fa</code> · scope .claude/project/quality-policy.md, tests/test_wheel_install.py, installed sprint guidelines · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-027">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;4a00b910f80ab816b5e6517281962363c9e2a8cf&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.46&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;hexide-bd/references/dev-assignment.xml.j2:51-55&quot;,&quot;summary&quot;:&quot;shipped assignments, roles and skills still point at .claude/references/, which a fresh install with atm-bd 0.25.24 no longer writes.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.49&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;hexide-bd/tests/test_simple_cron_diagram.py:136-145&quot;,&quot;summary&quot;:&quot;the tests still replace atm-bd&#x27;s private cron_collect._command, which the wave 14 fix bead required removing.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.47&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/references/:all&quot;,&quot;summary&quot;:&quot;36 hexide reference files are now committed twice per harness (108 byte-identical duplicate files), because wave 14 added the new install layout beside the old one.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.48&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/tests/test_phase_simulation.py:45-50&quot;,&quot;summary&quot;:&quot;the test rebuilds atm-bd&#x27;\\&#x27;&#x27;s environment directory layout by hand instead of calling atm_bd.venvs.environment.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>4a00b910f80ab816b5e6517281962363c9e2a8cf</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.46</th><td>blocking</td><td><code>hexide-bd/references/dev-assignment.xml.j2:51-55</code></td><td>shipped assignments, roles and skills still point at .claude/references/, which a fresh install with atm-bd 0.25.24 no longer writes.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.49</th><td>important</td><td><code>hexide-bd/tests/test_simple_cron_diagram.py:136-145</code></td><td>the tests still replace atm-bd&#x27;s private cron_collect._command, which the wave 14 fix bead required removing.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.47</th><td>important</td><td><code>.claude/references/:all</code></td><td>36 hexide reference files are now committed twice per harness (108 byte-identical duplicate files), because wave 14 added the new install layout beside the old one.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.48</th><td>minor</td><td><code>hexide-bd/tests/test_phase_simulation.py:45-50</code></td><td>the test rebuilds atm-bd&#x27;\&#x27;&#x27;s environment directory layout by hand instead of calling atm_bd.venvs.environment.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-028">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd/tests&quot;,&quot;tests/test_wheel_install.py&quot;],&quot;frozen_head&quot;:&quot;4a00b910f80ab816b5e6517281962363c9e2a8cf&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.45&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_installed_assets_current.py:1&quot;,&quot;summary&quot;:&quot;the fake marketplace install fixture is defined twice and imported across test modules instead of living in conftest&quot;,&quot;net_line_delta&quot;:-15,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-15}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>4a00b910f80ab816b5e6517281962363c9e2a8cf</code> · scope plugins/hexide-bd/tests, tests/test_wheel_install.py · net line delta -15</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.45</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_installed_assets_current.py:1</code></td><td>the fake marketplace install fixture is defined twice and imported across test modules instead of living in conftest</td><td>-15</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-029">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;db735b9bbedf61bdd40587e88612f04f833ca9f6&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.51&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;hexide-bd/skills/hexide-bd/modes/wave.md:7-27&quot;,&quot;summary&quot;:&quot;relative links in the installed skills still point at the deleted .claude/references, so the wave, hot-fix and planning skills cannot open their own references.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.52&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;hexide-bd/__init__.py:12-24&quot;,&quot;summary&quot;:&quot;queue_warnings renders with only &#x27;templates&#x27;, not the values the cron supplies, so atm-bd queues reports every ready dev bead as a missing-variable error.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.53&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/skills/hexide-bd-lite/formulas,.claude/roles/:all&quot;,&quot;summary&quot;:&quot;committed formula and role copies remain in all three harness folders although atm-bd 0.25.24 installs them only under .atm-bd/hexide-bd-lite/.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.54&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/references/dev-assignment.xml.j2:16&quot;,&quot;summary&quot;:&quot;beads_repo is still a required variable and simple_cron still supplies it, but no template body uses it since the close commands moved to templates.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>db735b9bbedf61bdd40587e88612f04f833ca9f6</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.51</th><td>blocking</td><td><code>hexide-bd/skills/hexide-bd/modes/wave.md:7-27</code></td><td>relative links in the installed skills still point at the deleted .claude/references, so the wave, hot-fix and planning skills cannot open their own references.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.52</th><td>important</td><td><code>hexide-bd/__init__.py:12-24</code></td><td>queue_warnings renders with only &#x27;templates&#x27;, not the values the cron supplies, so atm-bd queues reports every ready dev bead as a missing-variable error.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.53</th><td>important</td><td><code>.claude/skills/hexide-bd-lite/formulas,.claude/roles/:all</code></td><td>committed formula and role copies remain in all three harness folders although atm-bd 0.25.24 installs them only under .atm-bd/hexide-bd-lite/.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.54</th><td>minor</td><td><code>hexide-bd/references/dev-assignment.xml.j2:16</code></td><td>beads_repo is still a required variable and simple_cron still supplies it, but no template body uses it since the close commands moved to templates.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-030">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;,&quot;tests&quot;,&quot;pyproject.toml&quot;],&quot;frozen_head&quot;:&quot;db735b9bbedf61bdd40587e88612f04f833ca9f6&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>db735b9bbedf61bdd40587e88612f04f833ca9f6</code> · scope plugins/hexide-bd, tests, pyproject.toml · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-031">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;8d9d016c0608c8ba2864217813ed235299e8c1a4&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.56&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;hexide-bd/references/findings-audit-assignment.xml.j2:27&quot;,&quot;summary&quot;:&quot;assignment prompts still name bare references/ paths that do not exist in an installed repo, and the new link contract test skips .j2 templates.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.57&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/references/phase-lifecycle.md:3,31&quot;,&quot;summary&quot;:&quot;the installed document still says its paths are under plugins/hexide-bd/, which contradicts the repointed .claude/ paths and does not exist in a consumer repo.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.58&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/simple_cron.py:29-42&quot;,&quot;summary&quot;:&quot;worktree_values still requires a cwd argument that nothing reads once beads_repo was removed.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.59&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;hexide-bd/tests/test_installed_assets_current.py:32-45&quot;,&quot;summary&quot;:&quot;the wave added a second copy of the stale-installed-copy loop instead of extending the existing one.&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>8d9d016c0608c8ba2864217813ed235299e8c1a4</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.56</th><td>important</td><td><code>hexide-bd/references/findings-audit-assignment.xml.j2:27</code></td><td>assignment prompts still name bare references/ paths that do not exist in an installed repo, and the new link contract test skips .j2 templates.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.57</th><td>minor</td><td><code>hexide-bd/references/phase-lifecycle.md:3,31</code></td><td>the installed document still says its paths are under plugins/hexide-bd/, which contradicts the repointed .claude/ paths and does not exist in a consumer repo.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.58</th><td>minor</td><td><code>hexide-bd/simple_cron.py:29-42</code></td><td>worktree_values still requires a cwd argument that nothing reads once beads_repo was removed.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.59</th><td>minor</td><td><code>hexide-bd/tests/test_installed_assets_current.py:32-45</code></td><td>the wave added a second copy of the stale-installed-copy loop instead of extending the existing one.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-032">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;,&quot;installed assets&quot;],&quot;frozen_head&quot;:&quot;8d9d016c0608c8ba2864217813ed235299e8c1a4&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>8d9d016c0608c8ba2864217813ed235299e8c1a4</code> · scope plugins/hexide-bd, installed assets · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-033">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-1 (S1), 5eac50c..7a12727&quot;,&quot;frozen_head&quot;:&quot;7a1272726eb3bf9f613af553e3ea3b5803fe417c&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.5&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:395&quot;,&quot;summary&quot;:&quot;notes.json string-keyed &#x27;Unavailable&#x27; notes never reach the backfilled pages&quot;,&quot;net_line_delta&quot;:5,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.6&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22&quot;,&quot;summary&quot;:&quot;report path restated in 5 files citing a missing SKILL.md section&quot;,&quot;net_line_delta&quot;:-4,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.4&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/review-assignment.xml.j2:47&quot;,&quot;summary&quot;:&quot;path rewrite has no ruling cite; profile name hardcoded&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.2&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;site/reports/v0.1.14/hexide-bd-lite/phase-h1pre/index.html:1&quot;,&quot;summary&quot;:&quot;broken decision-log.md link on 4 backfilled pages&quot;,&quot;net_line_delta&quot;:2,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.1&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests:1&quot;,&quot;summary&quot;:&quot;zero-panel test passes on the old script (no failing-before proof)&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.8&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-report-render.sh:21&quot;,&quot;summary&quot;:&quot;zero-panel if/else can be one guarded loop&quot;,&quot;net_line_delta&quot;:-4,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.7&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:385&quot;,&quot;summary&quot;:&quot;headline counts re-read the wave reports&quot;,&quot;net_line_delta&quot;:-3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.3&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;scripts/build-site.py:1&quot;,&quot;summary&quot;:&quot;v0.1.14 pages not listed by build-site.py&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;duplicate&quot;}],&quot;net_line_delta&quot;:-4,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.5&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Real defect: S1 required each page to state what is unavailable.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_a1_unavailable&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.6&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;One source of truth; the citation points to a section that does not exist.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_report_path_one_source&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.4&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;The cite is required (every PR cites a record). A hardcoded hexide-bd-lite misfiles swarm reports (ANC-142). report_dir stays dropped (plan S1).&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_report_path_one_source&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.2&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Real defect.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_qa2_decision_log&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.1&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Merged with B-2: the test must go red before the loop change.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_b2_render_loop&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.8&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal, hexide data over code.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_b2_render_loop&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.7&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal, duplicated logic.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_b1_counts_once&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.3&quot;,&quot;call&quot;:&quot;duplicate&quot;,&quot;reason&quot;:&quot;Covered by plan S3: build-site.py is deleted and atm-bd site_build lists site/reports/v*/.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:7,&quot;landed&quot;:0,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:7}],&quot;summary&quot;:&quot;S1 landed what was planned: path changed, report_dir gone, four phases backfilled. But the backfill was weak. The pages hide the &#x27;Unavailable&#x27; notes S1 required, link a missing decision log, and the new path is restated in five files with a citation to a section that doesn&#x27;t exist. Seven of eight findings are real; one duplicates S3. All fixes are small (two are removals, -7 lines) and go to wave 2, none blocking. crates is empty: hexide-bd is Python, which sc-lint does not count.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>7a1272726eb3bf9f613af553e3ea3b5803fe417c</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1,  , (, S, 1, ), ,,  , 5, e, a, c, 5, 0, c, ., ., 7, a, 1, 2, 7, 2, 7 · net line delta -4</p>
+  <p class="section-summary">S1 landed what was planned: path changed, report_dir gone, four phases backfilled. But the backfill was weak. The pages hide the &#x27;Unavailable&#x27; notes S1 required, link a missing decision log, and the new path is restated in five files with a citation to a section that doesn&#x27;t exist. Seven of eight findings are real; one duplicates S3. All fixes are small (two are removals, -7 lines) and go to wave 2, none blocking. crates is empty: hexide-bd is Python, which sc-lint does not count.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.5</th><td>important</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:395</code></td><td>notes.json string-keyed &#x27;Unavailable&#x27; notes never reach the backfilled pages</td><td>5</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.6</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22</code></td><td>report path restated in 5 files citing a missing SKILL.md section</td><td>-4</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.4</th><td>important</td><td><code>plugins/hexide-bd/references/review-assignment.xml.j2:47</code></td><td>path rewrite has no ruling cite; profile name hardcoded</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.2</th><td>important</td><td><code>site/reports/v0.1.14/hexide-bd-lite/phase-h1pre/index.html:1</code></td><td>broken decision-log.md link on 4 backfilled pages</td><td>2</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.1</th><td>minor</td><td><code>plugins/hexide-bd/tests:1</code></td><td>zero-panel test passes on the old script (no failing-before proof)</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.8</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-report-render.sh:21</code></td><td>zero-panel if/else can be one guarded loop</td><td>-4</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.7</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:385</code></td><td>headline counts re-read the wave reports</td><td>-3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.3</th><td>minor</td><td><code>scripts/build-site.py:1</code></td><td>v0.1.14 pages not listed by build-site.py</td><td>0</td><td>duplicate</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.5</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_a1_unavailable</td><td>Real defect: S1 required each page to state what is unavailable.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.6</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_report_path_one_source</td><td>One source of truth; the citation points to a section that does not exist.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.4</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_report_path_one_source</td><td>The cite is required (every PR cites a record). A hardcoded hexide-bd-lite misfiles swarm reports (ANC-142). report_dir stays dropped (plan S1).</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.2</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_qa2_decision_log</td><td>Real defect.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.1</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_b2_render_loop</td><td>Merged with B-2: the test must go red before the loop change.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.8</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_b2_render_loop</td><td>Removal, hexide data over code.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.7</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_b1_counts_once</td><td>Removal, duplicated logic.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.3</th><td>duplicate</td><td></td><td>Covered by plan S3: build-site.py is deleted and atm-bd site_build lists site/reports/v*/.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-034">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-2, 7a12727..c23a9d4&quot;,&quot;frozen_head&quot;:&quot;c23a9d4bcdc30efcc9176a369a4dcd85860d269b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.12&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/formulas/hexide-wave-end.formula.toml.j2:59&quot;,&quot;summary&quot;:&quot;aggressive wave-end review has no repository_name; review refuses&quot;,&quot;net_line_delta&quot;:3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.10&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/land-assignment.xml.j2:21&quot;,&quot;summary&quot;:&quot;fifth pointer to the missing SKILL.md Reports section&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.11&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd/modes/wave.md:11&quot;,&quot;summary&quot;:&quot;restated wave-end variable list drifted from required_variables&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.13&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38&quot;,&quot;summary&quot;:&quot;hexide_root named as a pour input but not defined&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.14&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:394&quot;,&quot;summary&quot;:&quot;non-row notes rebuilt by a second filter&quot;,&quot;net_line_delta&quot;:-4,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.15&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-report-render.sh:24&quot;,&quot;summary&quot;:&quot;decision-log link conditional on a file nothing writes&quot;,&quot;net_line_delta&quot;:-3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.16&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/phase.toml.j2:16&quot;,&quot;summary&quot;:&quot;phase-file scope and hexide_root have no reader&quot;,&quot;net_line_delta&quot;:-4,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-8,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.12&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave3-fix_repository_name&quot;,&quot;reason&quot;:&quot;Real defect: required input with no producer.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.10&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave3-fix_doc_pointers&quot;,&quot;reason&quot;:&quot;The wave-2 A-2 fix missed it; one source of truth.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.11&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave3-fix_doc_pointers&quot;,&quot;reason&quot;:&quot;Point to the formula, the single source.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.13&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave3-fix_doc_pointers&quot;,&quot;reason&quot;:&quot;A definition is needed; it is distinct from records_root.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.14&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave3-fix_report_removals&quot;,&quot;reason&quot;:&quot;Removal.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.15&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave3-fix_report_removals&quot;,&quot;reason&quot;:&quot;Removal. It supersedes wave 2&#x27;s conditional link; no producer exists.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.16&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave3-fix_phase_file_unread&quot;,&quot;reason&quot;:&quot;Removal, per ruling hxd-phase-rpt.9 (bead metadata is the seam).&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:18,&quot;landed&quot;:7,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:11}],&quot;summary&quot;:&quot;Wave 2 landed all five wave-1 fixes; B-1 and B-2 measured -3 and -4. But its fixes were incomplete. A-2 missed a fifth pointer, and the QA-2 conditional link guards a file nothing writes. A-5 is a real latent defect: aggressive wave-end reviews refuse for lack of repository_name. All 7 findings are accepted into wave 3 as 4 beads: three removals (-11) and three doc pointer fixes. Nothing is blocking. crates is empty because sc-lint counts only Rust crates.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>c23a9d4bcdc30efcc9176a369a4dcd85860d269b</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 2, ,,  , 7, a, 1, 2, 7, 2, 7, ., ., c, 2, 3, a, 9, d, 4 · net line delta -8</p>
+  <p class="section-summary">Wave 2 landed all five wave-1 fixes; B-1 and B-2 measured -3 and -4. But its fixes were incomplete. A-2 missed a fifth pointer, and the QA-2 conditional link guards a file nothing writes. A-5 is a real latent defect: aggressive wave-end reviews refuse for lack of repository_name. All 7 findings are accepted into wave 3 as 4 beads: three removals (-11) and three doc pointer fixes. Nothing is blocking. crates is empty because sc-lint counts only Rust crates.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.12</th><td>important</td><td><code>plugins/hexide-bd/formulas/hexide-wave-end.formula.toml.j2:59</code></td><td>aggressive wave-end review has no repository_name; review refuses</td><td>3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.10</th><td>important</td><td><code>plugins/hexide-bd/references/land-assignment.xml.j2:21</code></td><td>fifth pointer to the missing SKILL.md Reports section</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.11</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd/modes/wave.md:11</code></td><td>restated wave-end variable list drifted from required_variables</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.13</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38</code></td><td>hexide_root named as a pour input but not defined</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.14</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:394</code></td><td>non-row notes rebuilt by a second filter</td><td>-4</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.15</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-report-render.sh:24</code></td><td>decision-log link conditional on a file nothing writes</td><td>-3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.16</th><td>minor</td><td><code>plugins/hexide-bd/references/phase.toml.j2:16</code></td><td>phase-file scope and hexide_root have no reader</td><td>-4</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.12</th><td>fix</td><td>hxd-phase-rpt.wave3-fix_repository_name</td><td>Real defect: required input with no producer.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.10</th><td>fix</td><td>hxd-phase-rpt.wave3-fix_doc_pointers</td><td>The wave-2 A-2 fix missed it; one source of truth.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.11</th><td>fix</td><td>hxd-phase-rpt.wave3-fix_doc_pointers</td><td>Point to the formula, the single source.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.13</th><td>fix</td><td>hxd-phase-rpt.wave3-fix_doc_pointers</td><td>A definition is needed; it is distinct from records_root.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.14</th><td>fix</td><td>hxd-phase-rpt.wave3-fix_report_removals</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.15</th><td>fix</td><td>hxd-phase-rpt.wave3-fix_report_removals</td><td>Removal. It supersedes wave 2&#x27;s conditional link; no producer exists.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.16</th><td>fix</td><td>hxd-phase-rpt.wave3-fix_phase_file_unread</td><td>Removal, per ruling hxd-phase-rpt.9 (bead metadata is the seam).</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-035">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-3, c23a9d4..97dcf63&quot;,&quot;frozen_head&quot;:&quot;97dcf63d935a52c5eabc8110d60ebf0c2543e34c&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.17&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/phase.toml.j2:14&quot;,&quot;summary&quot;:&quot;phase-file reduce, consumers, retry_limit and the toml() macro have no reader&quot;,&quot;net_line_delta&quot;:-40,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.18&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38&quot;,&quot;summary&quot;:&quot;partial wave-end input list restated; it omits repository_name&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-40,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.17&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave4-fix_phase_file_keys&quot;,&quot;reason&quot;:&quot;No reader in hexide: retry_limit comes from formula defaults, reduce from plan.toml, consumers from context.md. Ruling .9: bead metadata is the seam. The wave-3 macro fix was therefore unnecessary; delete it with the keys, after checking atm-bd readers.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.18&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave4-fix_planning_pointer&quot;,&quot;reason&quot;:&quot;One source of truth: point to the formula&#x27;s required_variables.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:58,&quot;landed&quot;:18,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:40}],&quot;summary&quot;:&quot;Wave 3 landed all four triage fixes plus the phase.toml render fix, and closed findings .10-.16. The removals measured -7 (5ccd3ce) and -4 (678ae0a), so the phase has landed -18. Two new findings, both accepted into wave 4. B-6 shows the wave-3 toml fix (mine) solved a symptom: the keys it rendered have no reader. Deleting them (-40) is the real fix. Lesson: check for a reader before fixing a render. B-7 is the same restated-list drift as A-4, in a second file. crates is empty because sc-lint counts only Rust crates.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>97dcf63d935a52c5eabc8110d60ebf0c2543e34c</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 3, ,,  , c, 2, 3, a, 9, d, 4, ., ., 9, 7, d, c, f, 6, 3 · net line delta -40</p>
+  <p class="section-summary">Wave 3 landed all four triage fixes plus the phase.toml render fix, and closed findings .10-.16. The removals measured -7 (5ccd3ce) and -4 (678ae0a), so the phase has landed -18. Two new findings, both accepted into wave 4. B-6 shows the wave-3 toml fix (mine) solved a symptom: the keys it rendered have no reader. Deleting them (-40) is the real fix. Lesson: check for a reader before fixing a render. B-7 is the same restated-list drift as A-4, in a second file. crates is empty because sc-lint counts only Rust crates.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.17</th><td>minor</td><td><code>plugins/hexide-bd/references/phase.toml.j2:14</code></td><td>phase-file reduce, consumers, retry_limit and the toml() macro have no reader</td><td>-40</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.18</th><td>minor</td><td><code>plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38</code></td><td>partial wave-end input list restated; it omits repository_name</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.17</th><td>fix</td><td>hxd-phase-rpt.wave4-fix_phase_file_keys</td><td>No reader in hexide: retry_limit comes from formula defaults, reduce from plan.toml, consumers from context.md. Ruling .9: bead metadata is the seam. The wave-3 macro fix was therefore unnecessary; delete it with the keys, after checking atm-bd readers.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.18</th><td>fix</td><td>hxd-phase-rpt.wave4-fix_planning_pointer</td><td>One source of truth: point to the formula&#x27;s required_variables.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-036">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-4, 97dcf63..6c18def&quot;,&quot;frozen_head&quot;:&quot;6c18defd1493c79c64710d5755e703f2e05fc62e&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.19&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/phase.toml.j2:19&quot;,&quot;summary&quot;:&quot;example [plugin] root is a filesystem path; readers use it as the root bead id&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.19&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave5-fix_root_example&quot;,&quot;reason&quot;:&quot;A wrong example teaches the wrong value; one-word fix.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:58,&quot;landed&quot;:30,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:0}],&quot;summary&quot;:&quot;Wave 4 landed both fixes. B-6 measured -12 production lines against an estimate of -40; the estimate counted test lines. B-7 is closed. One new minor finding, a wrong example value, goes to wave 5. Phase removals: 30 production lines landed of 58 estimated, none pending. The 40-line B-6 estimate was mostly tests. The phase is converging: findings went 8, 7, 2, 1 by wave. crates is empty because sc-lint counts only Rust crates.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>6c18defd1493c79c64710d5755e703f2e05fc62e</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 4, ,,  , 9, 7, d, c, f, 6, 3, ., ., 6, c, 1, 8, d, e, f · net line delta 0</p>
+  <p class="section-summary">Wave 4 landed both fixes. B-6 measured -12 production lines against an estimate of -40; the estimate counted test lines. B-7 is closed. One new minor finding, a wrong example value, goes to wave 5. Phase removals: 30 production lines landed of 58 estimated, none pending. The 40-line B-6 estimate was mostly tests. The phase is converging: findings went 8, 7, 2, 1 by wave. crates is empty because sc-lint counts only Rust crates.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.19</th><td>minor</td><td><code>plugins/hexide-bd/references/phase.toml.j2:19</code></td><td>example [plugin] root is a filesystem path; readers use it as the root bead id</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.19</th><td>fix</td><td>hxd-phase-rpt.wave5-fix_root_example</td><td>A wrong example teaches the wrong value; one-word fix.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-037">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-5, 6c18def..5ed0afc&quot;,&quot;frozen_head&quot;:&quot;5ed0afc5cd5a80f34fa5a44cdf8a1e77d4df0ae8&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.20&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:62&quot;,&quot;summary&quot;:&quot;collector hard-codes the run- bead prefix instead of the phase root&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.20&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave6-fix_collector_root&quot;,&quot;reason&quot;:&quot;Real defect: an hxd- phase collects no beads, so this phase&#x27;s own report would be empty.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:58,&quot;landed&quot;:30,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:0}],&quot;summary&quot;:&quot;Wave 5 landed its one fix (A-1). The review then found a latent collector defect (A-7): bead ids are hard-coded to the run- prefix, so a hexide-bd phase collects nothing. It must land before this phase&#x27;s retrospective, so it goes to wave 6. Removals are unchanged (30 landed). crates is empty because sc-lint counts only Rust crates.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>5ed0afc5cd5a80f34fa5a44cdf8a1e77d4df0ae8</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 5, ,,  , 6, c, 1, 8, d, e, f, ., ., 5, e, d, 0, a, f, c · net line delta 0</p>
+  <p class="section-summary">Wave 5 landed its one fix (A-1). The review then found a latent collector defect (A-7): bead ids are hard-coded to the run- prefix, so a hexide-bd phase collects nothing. It must land before this phase&#x27;s retrospective, so it goes to wave 6. Removals are unchanged (30 landed). crates is empty because sc-lint counts only Rust crates.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.20</th><td>important</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:62</code></td><td>collector hard-codes the run- bead prefix instead of the phase root</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.20</th><td>fix</td><td>hxd-phase-rpt.wave6-fix_collector_root</td><td>Real defect: an hxd- phase collects no beads, so this phase&#x27;s own report would be empty.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-038">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-6, 5ed0afc..860e3d8&quot;,&quot;frozen_head&quot;:&quot;860e3d82cb8920ca71cfbaba1fd8bb648261c98f&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.21&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:59&quot;,&quot;summary&quot;:&quot;a missing phase file silently yields an empty report&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.22&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:62&quot;,&quot;summary&quot;:&quot;epic is a second name for root&quot;,&quot;net_line_delta&quot;:-1,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-1,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.21&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave7-fix_collector_phase_file&quot;,&quot;reason&quot;:&quot;A required fact that can&#x27;t be read must fail; this is the same failure mode A-7 hid.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.22&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave7-fix_collector_phase_file&quot;,&quot;reason&quot;:&quot;Removal; same lines.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:59,&quot;landed&quot;:30,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:1}],&quot;summary&quot;:&quot;Wave 6 fixed A-7, with a regression test that failed before the fix. Two minor follow-ons in the same lines go to wave 7 as one bead: fail on a missing phase file, which would otherwise hide another empty report, and drop the epic alias (-1). Findings per wave: 8, 7, 2, 1, 1, 2, all small and in the collector now.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>860e3d82cb8920ca71cfbaba1fd8bb648261c98f</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 6, ,,  , 5, e, d, 0, a, f, c, ., ., 8, 6, 0, e, 3, d, 8 · net line delta -1</p>
+  <p class="section-summary">Wave 6 fixed A-7, with a regression test that failed before the fix. Two minor follow-ons in the same lines go to wave 7 as one bead: fail on a missing phase file, which would otherwise hide another empty report, and drop the epic alias (-1). Findings per wave: 8, 7, 2, 1, 1, 2, all small and in the collector now.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.21</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:59</code></td><td>a missing phase file silently yields an empty report</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.22</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:62</code></td><td>epic is a second name for root</td><td>-1</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.21</th><td>fix</td><td>hxd-phase-rpt.wave7-fix_collector_phase_file</td><td>A required fact that can&#x27;t be read must fail; this is the same failure mode A-7 hid.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.22</th><td>fix</td><td>hxd-phase-rpt.wave7-fix_collector_phase_file</td><td>Removal; same lines.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-039">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-7, 860e3d8..f9c006f&quot;,&quot;frozen_head&quot;:&quot;f9c006f006ea8bd2e2516f7a18efaba758a848cb&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:59,&quot;landed&quot;:31,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:0}],&quot;summary&quot;:&quot;Wave 7 landed its one bead: a missing phase file now fails, with a regression test that failed first, and the epic alias is gone. Net production delta -1. The review found no new findings. Findings per wave: 8, 7, 2, 1, 1, 2, 0, so the wave loop has converged. No wave 8 is poured; the phase can proceed to phase end. Phase removals landed 31 production lines of 59 estimated, none pending; the gap is test lines that were counted in the estimates.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>f9c006f006ea8bd2e2516f7a18efaba758a848cb</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 7, ,,  , 8, 6, 0, e, 3, d, 8, ., ., f, 9, c, 0, 0, 6, f · net line delta 0</p>
+  <p class="section-summary">Wave 7 landed its one bead: a missing phase file now fails, with a regression test that failed first, and the epic alias is gone. Net production delta -1. The review found no new findings. Findings per wave: 8, 7, 2, 1, 1, 2, 0, so the wave loop has converged. No wave 8 is poured; the phase can proceed to phase end. Phase removals landed 31 production lines of 59 estimated, none pending; the gap is test lines that were counted in the estimates.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-040">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-8 (H7-0, H7-3, S4), ..38bad2b&quot;,&quot;frozen_head&quot;:&quot;38bad2b05d8547c409125c41fabd8dba4a2bfb6e&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.25&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/skills/hexide-bd-lite/formulas/hexide-phase-end.formula.toml.j2:113&quot;,&quot;summary&quot;:&quot;committed install copies predate S4 (stale)&quot;,&quot;net_line_delta&quot;:12,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.24&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.github/workflows:1&quot;,&quot;summary&quot;:&quot;CI runs the newest atm-bd, never the floor&quot;,&quot;net_line_delta&quot;:8,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.26&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-report.schema.json:85&quot;,&quot;summary&quot;:&quot;retrospective.cancelled is not declared in the schema&quot;,&quot;net_line_delta&quot;:12,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.23&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;.claude:1&quot;,&quot;summary&quot;:&quot;465 generated install files committed&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;declined&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled step selects on a field nothing writes yet&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:32,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.25&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Committed copies must equal a fresh install (Rand ruling 4, G7-6). Refresh as the wave&#x27;s last bead, with a check.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave9-fix_refresh_installed&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.24&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;The floor is a promise that nothing tests. One job reads the floor from pyproject.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave9-fix_ci_floor&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.26&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;One source of truth for the panel shape.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave9-fix_schema_cancelled&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.23&quot;,&quot;call&quot;:&quot;declined&quot;,&quot;reason&quot;:&quot;Committing them is Rand&#x27;s ruling 4 (12:10), implemented by H7-3. Freshness is .25.&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Depends on atm-bd cancel (G6), which is not on develop. Held open until it lands.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:59,&quot;landed&quot;:31,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:0}],&quot;summary&quot;:&quot;Wave 8 landed H7-0 (SKILL.md version stamp), H7-3 (the floor in one place, installed copies committed) and S4. Five findings: three fixes go to wave 9 (refresh the stale committed copies with a check; test the floor in CI; declare cancelled in the schema), .23 is declined under Rand&#x27;s ruling 4, and .27 is held for atm-bd&#x27;s cancel. The two important ones share a cause: committing copies and declaring a floor without a check that keeps each true. crates is empty because sc-lint counts only Rust crates.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>38bad2b05d8547c409125c41fabd8dba4a2bfb6e</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 8,  , (, H, 7, -, 0, ,,  , H, 7, -, 3, ,,  , S, 4, ), ,,  , ., ., 3, 8, b, a, d, 2, b · net line delta 32</p>
+  <p class="section-summary">Wave 8 landed H7-0 (SKILL.md version stamp), H7-3 (the floor in one place, installed copies committed) and S4. Five findings: three fixes go to wave 9 (refresh the stale committed copies with a check; test the floor in CI; declare cancelled in the schema), .23 is declined under Rand&#x27;s ruling 4, and .27 is held for atm-bd&#x27;s cancel. The two important ones share a cause: committing copies and declaring a floor without a check that keeps each true. crates is empty because sc-lint counts only Rust crates.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.25</th><td>important</td><td><code>.claude/skills/hexide-bd-lite/formulas/hexide-phase-end.formula.toml.j2:113</code></td><td>committed install copies predate S4 (stale)</td><td>12</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.24</th><td>important</td><td><code>.github/workflows:1</code></td><td>CI runs the newest atm-bd, never the floor</td><td>8</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.26</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-report.schema.json:85</code></td><td>retrospective.cancelled is not declared in the schema</td><td>12</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.23</th><td>minor</td><td><code>.claude:1</code></td><td>465 generated install files committed</td><td>0</td><td>declined</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled step selects on a field nothing writes yet</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.25</th><td>fix</td><td>hxd-phase-rpt.wave9-fix_refresh_installed</td><td>Committed copies must equal a fresh install (Rand ruling 4, G7-6). Refresh as the wave&#x27;s last bead, with a check.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.24</th><td>fix</td><td>hxd-phase-rpt.wave9-fix_ci_floor</td><td>The floor is a promise that nothing tests. One job reads the floor from pyproject.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.26</th><td>fix</td><td>hxd-phase-rpt.wave9-fix_schema_cancelled</td><td>One source of truth for the panel shape.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.23</th><td>declined</td><td></td><td>Committing them is Rand&#x27;s ruling 4 (12:10), implemented by H7-3. Freshness is .25.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Depends on atm-bd cancel (G6), which is not on develop. Held open until it lands.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-041">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-9, 38bad2b..c23ca89&quot;,&quot;frozen_head&quot;:&quot;c23ca898145243245f5ee2b2a0b356294103fbe6&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.28&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_installed_assets_current.py:44&quot;,&quot;summary&quot;:&quot;stubs atm-bd&#x27;s private _declared_languages with no linked upstream issue&quot;,&quot;net_line_delta&quot;:1,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.30&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.github/workflows/compose-preview.yml:33&quot;,&quot;summary&quot;:&quot;minimum-atm-bd job copies the preview job&quot;,&quot;net_line_delta&quot;:-15,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.29&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_report_schema.py:6&quot;,&quot;summary&quot;:&quot;test restates schema keywords instead of validating panels&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.31&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_installed_assets_current.py:16&quot;,&quot;summary&quot;:&quot;wheel-build block duplicated across two tests&quot;,&quot;net_line_delta&quot;:-25,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector names a field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-39,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.28&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;CLAUDE.md upstream-gap rule: the issue is filed and linked in the same PR.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave10-fix_link_upstream_stub&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.30&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;One job with a matrix row, as the wave-9 bead allowed.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave10-fix_ci_floor_matrix&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.29&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;The bead asked for validation; this checks the shape, not the behaviour.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave10-fix_schema_test_validates&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.31&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave10-fix_tests_conftest&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Still held for atm-bd cancel (G6).&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:99,&quot;landed&quot;:31,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:40}],&quot;summary&quot;:&quot;Wave 9 landed all three wave-8 fixes: committed copies now match a fresh install, CI tests the floor, and the schema declares cancelled. Each fix was a first cut. One copies a CI job instead of adding a matrix row, one tests keywords instead of validating panels, one duplicates a wheel-build helper, and one stubs an atm-bd private without the required upstream issue. All four go to wave 10 (-39 net). .27 stays held for atm-bd cancel. crates is empty because sc-lint counts only Rust crates.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>c23ca898145243245f5ee2b2a0b356294103fbe6</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 9, ,,  , 3, 8, b, a, d, 2, b, ., ., c, 2, 3, c, a, 8, 9 · net line delta -39</p>
+  <p class="section-summary">Wave 9 landed all three wave-8 fixes: committed copies now match a fresh install, CI tests the floor, and the schema declares cancelled. Each fix was a first cut. One copies a CI job instead of adding a matrix row, one tests keywords instead of validating panels, one duplicates a wheel-build helper, and one stubs an atm-bd private without the required upstream issue. All four go to wave 10 (-39 net). .27 stays held for atm-bd cancel. crates is empty because sc-lint counts only Rust crates.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.28</th><td>important</td><td><code>plugins/hexide-bd/tests/test_installed_assets_current.py:44</code></td><td>stubs atm-bd&#x27;s private _declared_languages with no linked upstream issue</td><td>1</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.30</th><td>important</td><td><code>.github/workflows/compose-preview.yml:33</code></td><td>minimum-atm-bd job copies the preview job</td><td>-15</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.29</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_report_schema.py:6</code></td><td>test restates schema keywords instead of validating panels</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.31</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_installed_assets_current.py:16</code></td><td>wheel-build block duplicated across two tests</td><td>-25</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector names a field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.28</th><td>fix</td><td>hxd-phase-rpt.wave10-fix_link_upstream_stub</td><td>CLAUDE.md upstream-gap rule: the issue is filed and linked in the same PR.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.30</th><td>fix</td><td>hxd-phase-rpt.wave10-fix_ci_floor_matrix</td><td>One job with a matrix row, as the wave-9 bead allowed.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.29</th><td>fix</td><td>hxd-phase-rpt.wave10-fix_schema_test_validates</td><td>The bead asked for validation; this checks the shape, not the behaviour.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.31</th><td>fix</td><td>hxd-phase-rpt.wave10-fix_tests_conftest</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Still held for atm-bd cancel (G6).</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-042">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-10, c23ca89..d521a2b&quot;,&quot;frozen_head&quot;:&quot;d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.32&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/requirements.txt:1&quot;,&quot;summary&quot;:&quot;jsonschema not listed&quot;,&quot;net_line_delta&quot;:1,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.34&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_alignment.py:159&quot;,&quot;summary&quot;:&quot;two more wheel builds bypass the shared helper&quot;,&quot;net_line_delta&quot;:-20,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.33&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;.github/workflows/compose-preview.yml:32&quot;,&quot;summary&quot;:&quot;requirement expression written twice&quot;,&quot;net_line_delta&quot;:-3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.35&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_skill_version_build.py:12&quot;,&quot;summary&quot;:&quot;alias for staged_source&quot;,&quot;net_line_delta&quot;:-1,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-23,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.32&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Tests must declare their imports; hex-lead&#x27;s call, agreed.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave11-fix_test_helpers_once&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.34&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal; finishes .31.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave11-fix_test_helpers_once&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.33&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave11-fix_test_helpers_once&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.35&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave11-fix_test_helpers_once&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Held for atm-bd cancel (G6).&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:123,&quot;landed&quot;:53,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:24}],&quot;summary&quot;:&quot;Wave 10 landed all four fixes: the upstream issue is linked, the floor is a matrix row (-15), the schema test validates panels, and a shared wheel helper is in place (-7). Remaining findings are minor test and CI tidy-ups, all in one wave-11 bead (-23). Draft CI #257&#x27;s red preview(minimum) is the freshness check catching develop&#x27;s #254, not a wave defect. Standing rule: refresh the installed copies after the final rebase onto develop, immediately before land_stack. The phase is near done: nothing important is open except .27, held for atm-bd cancel.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>d521a2b8ec6e7fb38aaf36af9a23b5919d4edb67</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1, 0, ,,  , c, 2, 3, c, a, 8, 9, ., ., d, 5, 2, 1, a, 2, b · net line delta -23</p>
+  <p class="section-summary">Wave 10 landed all four fixes: the upstream issue is linked, the floor is a matrix row (-15), the schema test validates panels, and a shared wheel helper is in place (-7). Remaining findings are minor test and CI tidy-ups, all in one wave-11 bead (-23). Draft CI #257&#x27;s red preview(minimum) is the freshness check catching develop&#x27;s #254, not a wave defect. Standing rule: refresh the installed copies after the final rebase onto develop, immediately before land_stack. The phase is near done: nothing important is open except .27, held for atm-bd cancel.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.32</th><td>minor</td><td><code>plugins/hexide-bd/tests/requirements.txt:1</code></td><td>jsonschema not listed</td><td>1</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.34</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_alignment.py:159</code></td><td>two more wheel builds bypass the shared helper</td><td>-20</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.33</th><td>minor</td><td><code>.github/workflows/compose-preview.yml:32</code></td><td>requirement expression written twice</td><td>-3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.35</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_skill_version_build.py:12</code></td><td>alias for staged_source</td><td>-1</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.32</th><td>fix</td><td>hxd-phase-rpt.wave11-fix_test_helpers_once</td><td>Tests must declare their imports; hex-lead&#x27;s call, agreed.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.34</th><td>fix</td><td>hxd-phase-rpt.wave11-fix_test_helpers_once</td><td>Removal; finishes .31.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.33</th><td>fix</td><td>hxd-phase-rpt.wave11-fix_test_helpers_once</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.35</th><td>fix</td><td>hxd-phase-rpt.wave11-fix_test_helpers_once</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Held for atm-bd cancel (G6).</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-043">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-11, d521a2b..21af7b9&quot;,&quot;frozen_head&quot;:&quot;21af7b953ad9af9fe0fb11a05d53bd280da6af8b&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.36&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:115&quot;,&quot;summary&quot;:&quot;ATM_BD_WHEEL tests skipped in CI; 2 fail when run&quot;,&quot;net_line_delta&quot;:3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.41&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:115&quot;,&quot;summary&quot;:&quot;asserts message text &#x27;unknown plugin&#x27;; atm-bd prints PLUGIN_UNAVAILABLE&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.37&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/requirements.txt:1&quot;,&quot;summary&quot;:&quot;requirements unread by CI and drifted&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.38&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;conftest.py:42&quot;,&quot;summary&quot;:&quot;build_wheel hides failure output&quot;,&quot;net_line_delta&quot;:-2,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.39&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:49&quot;,&quot;summary&quot;:&quot;test re-implements the SKILL.md stamp&quot;,&quot;net_line_delta&quot;:-8,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.40&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;tests/test_wheel_install.py:119&quot;,&quot;summary&quot;:&quot;two copies of the offline venv setup&quot;,&quot;net_line_delta&quot;:-12,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-19,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.36&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Real: tests not run in CI rot. Assert the error id and run them in CI.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_tests_run&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.41&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Same root cause as .36; assert the stable id, not wording.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_tests_run&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.37&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;One list read by CI and bead commands; the cause of the missing --with jsonschema.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_ci_requirements&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.38&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Diagnostics.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_test_dups&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.39&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_test_dups&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.40&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave12-fix_wheel_test_dups&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Held for atm-bd cancel (G6).&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:145,&quot;landed&quot;:73,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:22}],&quot;summary&quot;:&quot;Wave 11 landed the test-helper bead (-20). The review then found tests that never run in CI (.36), and two of them fail against atm-bd 0.25.20 because they match message text instead of the error id (.41). Wave 12 fixes them and runs them in CI. It also makes requirements.txt the one dependency list, the root cause of the missing --with jsonschema. The remaining tidy-ups are test-only removals (-22). .27 is still held for atm-bd cancel.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>21af7b953ad9af9fe0fb11a05d53bd280da6af8b</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1, 1, ,,  , d, 5, 2, 1, a, 2, b, ., ., 2, 1, a, f, 7, b, 9 · net line delta -19</p>
+  <p class="section-summary">Wave 11 landed the test-helper bead (-20). The review then found tests that never run in CI (.36), and two of them fail against atm-bd 0.25.20 because they match message text instead of the error id (.41). Wave 12 fixes them and runs them in CI. It also makes requirements.txt the one dependency list, the root cause of the missing --with jsonschema. The remaining tidy-ups are test-only removals (-22). .27 is still held for atm-bd cancel.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.36</th><td>important</td><td><code>tests/test_wheel_install.py:115</code></td><td>ATM_BD_WHEEL tests skipped in CI; 2 fail when run</td><td>3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.41</th><td>important</td><td><code>tests/test_wheel_install.py:115</code></td><td>asserts message text &#x27;unknown plugin&#x27;; atm-bd prints PLUGIN_UNAVAILABLE</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.37</th><td>minor</td><td><code>plugins/hexide-bd/tests/requirements.txt:1</code></td><td>requirements unread by CI and drifted</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.38</th><td>minor</td><td><code>conftest.py:42</code></td><td>build_wheel hides failure output</td><td>-2</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.39</th><td>minor</td><td><code>tests/test_wheel_install.py:49</code></td><td>test re-implements the SKILL.md stamp</td><td>-8</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.40</th><td>minor</td><td><code>tests/test_wheel_install.py:119</code></td><td>two copies of the offline venv setup</td><td>-12</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.36</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_tests_run</td><td>Real: tests not run in CI rot. Assert the error id and run them in CI.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.41</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_tests_run</td><td>Same root cause as .36; assert the stable id, not wording.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.37</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_ci_requirements</td><td>One list read by CI and bead commands; the cause of the missing --with jsonschema.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.38</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_test_dups</td><td>Diagnostics.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.39</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_test_dups</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.40</th><td>fix</td><td>hxd-phase-rpt.wave12-fix_wheel_test_dups</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Held for atm-bd cancel (G6).</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-044">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-12, 21af7b9..a09395c&quot;,&quot;frozen_head&quot;:&quot;a09395c2f0360e24b46066c662fe27a82b701adb&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.42&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/references/hexide-sprint-plan-guidelines.md:1&quot;,&quot;summary&quot;:&quot;orphaned installed copies of a moved file&quot;,&quot;net_line_delta&quot;:-114,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.43&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/project/quality-policy.md:31&quot;,&quot;summary&quot;:&quot;policy test command keeps its own dependency list&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-114,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.42&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Single source of truth; also checks whether atm-bd install leaves orphans (upstream issue if so).&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave13-fix_orphan_guidelines&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.43&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Last copy of the dependency list; requirements.txt is the one source.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave13-fix_policy_requirements&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Held for atm-bd cancel (G6).&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:259,&quot;landed&quot;:95,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:114}],&quot;summary&quot;:&quot;Wave 12 landed all three fixes: the wheel tests run in CI and pass (#261 green), requirements.txt is the CI dependency list, and the duplicate wheel-test code is gone (-22). Two findings remain, both one-source-of-truth: orphaned installed copies of a moved guidelines file (-114, and a check whether atm-bd install leaves orphans), and the quality policy&#x27;s own dependency list. .27 is still held for atm-bd cancel.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>a09395c2f0360e24b46066c662fe27a82b701adb</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1, 2, ,,  , 2, 1, a, f, 7, b, 9, ., ., a, 0, 9, 3, 9, 5, c · net line delta -114</p>
+  <p class="section-summary">Wave 12 landed all three fixes: the wheel tests run in CI and pass (#261 green), requirements.txt is the CI dependency list, and the duplicate wheel-test code is gone (-22). Two findings remain, both one-source-of-truth: orphaned installed copies of a moved guidelines file (-114, and a check whether atm-bd install leaves orphans), and the quality policy&#x27;s own dependency list. .27 is still held for atm-bd cancel.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.42</th><td>important</td><td><code>.claude/references/hexide-sprint-plan-guidelines.md:1</code></td><td>orphaned installed copies of a moved file</td><td>-114</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.43</th><td>important</td><td><code>.claude/project/quality-policy.md:31</code></td><td>policy test command keeps its own dependency list</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.42</th><td>fix</td><td>hxd-phase-rpt.wave13-fix_orphan_guidelines</td><td>Single source of truth; also checks whether atm-bd install leaves orphans (upstream issue if so).</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.43</th><td>fix</td><td>hxd-phase-rpt.wave13-fix_policy_requirements</td><td>Last copy of the dependency list; requirements.txt is the one source.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Held for atm-bd cancel (G6).</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-045">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-13, a09395c..639dcf0&quot;,&quot;frozen_head&quot;:&quot;639dcf00e2c772a83a8c49c73cb98c999d2543fa&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Held for atm-bd cancel (G6).&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:259,&quot;landed&quot;:209,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:0}],&quot;summary&quot;:&quot;Wave 13 landed both fixes: the orphaned guideline copies are gone (-114), with the installer gap filed as atm-bd#364, and the quality policy reads requirements.txt. The review raised no new findings, so the phase-rpt fix loop has converged. Only .27 stays open, held for atm-bd cancel (G6). crates is empty because sc-lint counts only Rust crates.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>639dcf00e2c772a83a8c49c73cb98c999d2543fa</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1, 3, ,,  , a, 0, 9, 3, 9, 5, c, ., ., 6, 3, 9, d, c, f, 0 · net line delta 0</p>
+  <p class="section-summary">Wave 13 landed both fixes: the orphaned guideline copies are gone (-114), with the installer gap filed as atm-bd#364, and the quality policy reads requirements.txt. The review raised no new findings, so the phase-rpt fix loop has converged. Only .27 stays open, held for atm-bd cancel (G6). crates is empty because sc-lint counts only Rust crates.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Held for atm-bd cancel (G6).</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-046">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-14, 182e04c..4a00b91&quot;,&quot;frozen_head&quot;:&quot;4a00b910f80ab816b5e6517281962363c9e2a8cf&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.46&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/dev-assignment.xml.j2:51&quot;,&quot;summary&quot;:&quot;shipped text points at .claude/references/, which a fresh 0.25.24 install no longer writes&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.47&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/references/&quot;,&quot;summary&quot;:&quot;108 duplicate reference files committed per harness&quot;,&quot;net_line_delta&quot;:-5680,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.49&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;tests/test_simple_cron_diagram.py:136&quot;,&quot;summary&quot;:&quot;tests still replace the atm-bd private cron_collect._command&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.45&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_installed_assets_current.py&quot;,&quot;summary&quot;:&quot;install fixture written twice&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.48&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_phase_simulation.py:45&quot;,&quot;summary&quot;:&quot;rebuilds atm-bd&#x27;s venv layout by hand&quot;,&quot;net_line_delta&quot;:-4,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-5684,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.46&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Agents would read stale or missing files; it blocks land.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave15-fix_installed_reference_paths&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.47&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Single source of truth; done after .46 in the same bead.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave15-fix_installed_reference_paths&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.49&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Wave-14 rule: public contract only.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave15-fix_cron_test_public_runner&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.45&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave15-fix_test_fixture_once&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.48&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Use the public venvs.environment.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave15-fix_test_fixture_once&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Moves to the next phase with the held work (hex-lead).&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:5948,&quot;landed&quot;:209,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:5689}],&quot;summary&quot;:&quot;Wave 14 moved hexide to atm-bd 0.25.24 (#265 green on the published wheel). Its fresh install exposed a blocking issue: atm-bd 0.25.24 now installs references under .claude/skills/hexide-bd-lite/references/, but hexide&#x27;s shipped text still names .claude/references/, and the old copies stayed committed (108 duplicate files). Wave 15 repoints the paths, then deletes the copies (about -5685 lines). It also removes the last test patch of an atm-bd private function and folds the duplicated test fixtures into one.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>4a00b910f80ab816b5e6517281962363c9e2a8cf</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1, 4, ,,  , 1, 8, 2, e, 0, 4, c, ., ., 4, a, 0, 0, b, 9, 1 · net line delta -5684</p>
+  <p class="section-summary">Wave 14 moved hexide to atm-bd 0.25.24 (#265 green on the published wheel). Its fresh install exposed a blocking issue: atm-bd 0.25.24 now installs references under .claude/skills/hexide-bd-lite/references/, but hexide&#x27;s shipped text still names .claude/references/, and the old copies stayed committed (108 duplicate files). Wave 15 repoints the paths, then deletes the copies (about -5685 lines). It also removes the last test patch of an atm-bd private function and folds the duplicated test fixtures into one.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.46</th><td>blocking</td><td><code>plugins/hexide-bd/references/dev-assignment.xml.j2:51</code></td><td>shipped text points at .claude/references/, which a fresh 0.25.24 install no longer writes</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.47</th><td>important</td><td><code>.claude/references/</code></td><td>108 duplicate reference files committed per harness</td><td>-5680</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.49</th><td>important</td><td><code>tests/test_simple_cron_diagram.py:136</code></td><td>tests still replace the atm-bd private cron_collect._command</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.45</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_installed_assets_current.py</code></td><td>install fixture written twice</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.48</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_phase_simulation.py:45</code></td><td>rebuilds atm-bd&#x27;s venv layout by hand</td><td>-4</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.46</th><td>fix</td><td>hxd-phase-rpt.wave15-fix_installed_reference_paths</td><td>Agents would read stale or missing files; it blocks land.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.47</th><td>fix</td><td>hxd-phase-rpt.wave15-fix_installed_reference_paths</td><td>Single source of truth; done after .46 in the same bead.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.49</th><td>fix</td><td>hxd-phase-rpt.wave15-fix_cron_test_public_runner</td><td>Wave-14 rule: public contract only.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.45</th><td>fix</td><td>hxd-phase-rpt.wave15-fix_test_fixture_once</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.48</th><td>fix</td><td>hxd-phase-rpt.wave15-fix_test_fixture_once</td><td>Use the public venvs.environment.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Moves to the next phase with the held work (hex-lead).</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-047">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-15, 4a00b91..db735b9&quot;,&quot;frozen_head&quot;:&quot;db735b9bbedf61bdd40587e88612f04f833ca9f6&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.51&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd/modes/wave.md:7&quot;,&quot;summary&quot;:&quot;installed skills link to the deleted .claude/references&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.53&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;.claude/skills/hexide-bd-lite/formulas&quot;,&quot;summary&quot;:&quot;stale formula and role copies remain in all three harnesses&quot;,&quot;net_line_delta&quot;:-1839,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.52&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/__init__.py:12&quot;,&quot;summary&quot;:&quot;queue_warnings renders without the cron&#x27;s values&quot;,&quot;net_line_delta&quot;:2,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.54&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/dev-assignment.xml.j2:16&quot;,&quot;summary&quot;:&quot;unused required variable beads_repo&quot;,&quot;net_line_delta&quot;:-12,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-1849,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.51&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Skills can&#x27;t open their references; blocks land. Plus hex-lead&#x27;s link-resolution contract test.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave16-fix_installed_links&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.53&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Single source of truth; same layout move as .47.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave16-fix_installed_links&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.52&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Every ready dev bead is falsely reported; plus hex-lead&#x27;s render contract test.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave16-fix_queue_warnings_values&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.54&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave16-fix_drop_beads_repo&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Next phase, with the held work.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:7802,&quot;landed&quot;:5736,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:1854}],&quot;summary&quot;:&quot;Wave 15 landed all three fixes: the reference paths now point at the 0.25.24 layout, and the 108 duplicates are deleted (-5523). The last private-function patch is gone; the public runner request is filed as atm-bd#369. The test fixtures are folded into one. The same layout move left two more gaps: skill links still point at the deleted folder (.51, blocking), and stale formula and role copies remain (.53). queue_warnings also renders without the cron&#x27;s values (.52). Wave 16 fixes all three and adds hex-lead&#x27;s two contract tests against the built wheel (links resolve after a fresh install; a ready dev bead renders), which catch this class of layout bug. .54 removes an unused variable.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>db735b9bbedf61bdd40587e88612f04f833ca9f6</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1, 5, ,,  , 4, a, 0, 0, b, 9, 1, ., ., d, b, 7, 3, 5, b, 9 · net line delta -1849</p>
+  <p class="section-summary">Wave 15 landed all three fixes: the reference paths now point at the 0.25.24 layout, and the 108 duplicates are deleted (-5523). The last private-function patch is gone; the public runner request is filed as atm-bd#369. The test fixtures are folded into one. The same layout move left two more gaps: skill links still point at the deleted folder (.51, blocking), and stale formula and role copies remain (.53). queue_warnings also renders without the cron&#x27;s values (.52). Wave 16 fixes all three and adds hex-lead&#x27;s two contract tests against the built wheel (links resolve after a fresh install; a ready dev bead renders), which catch this class of layout bug. .54 removes an unused variable.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.51</th><td>blocking</td><td><code>plugins/hexide-bd/skills/hexide-bd/modes/wave.md:7</code></td><td>installed skills link to the deleted .claude/references</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.53</th><td>important</td><td><code>.claude/skills/hexide-bd-lite/formulas</code></td><td>stale formula and role copies remain in all three harnesses</td><td>-1839</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.52</th><td>important</td><td><code>plugins/hexide-bd/__init__.py:12</code></td><td>queue_warnings renders without the cron&#x27;s values</td><td>2</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.54</th><td>minor</td><td><code>plugins/hexide-bd/references/dev-assignment.xml.j2:16</code></td><td>unused required variable beads_repo</td><td>-12</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.51</th><td>fix</td><td>hxd-phase-rpt.wave16-fix_installed_links</td><td>Skills can&#x27;t open their references; blocks land. Plus hex-lead&#x27;s link-resolution contract test.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.53</th><td>fix</td><td>hxd-phase-rpt.wave16-fix_installed_links</td><td>Single source of truth; same layout move as .47.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.52</th><td>fix</td><td>hxd-phase-rpt.wave16-fix_queue_warnings_values</td><td>Every ready dev bead is falsely reported; plus hex-lead&#x27;s render contract test.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.54</th><td>fix</td><td>hxd-phase-rpt.wave16-fix_drop_beads_repo</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Next phase, with the held work.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-048">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-16, db735b9..8d9d016&quot;,&quot;frozen_head&quot;:&quot;8d9d016c0608c8ba2864217813ed235299e8c1a4&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.56&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/findings-audit-assignment.xml.j2:27&quot;,&quot;summary&quot;:&quot;assignment prompts name bare references/ paths; the link test skips .j2&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.57&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/phase-lifecycle.md:3&quot;,&quot;summary&quot;:&quot;doc says paths are under plugins/hexide-bd/&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.58&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/simple_cron.py:29&quot;,&quot;summary&quot;:&quot;unused cwd parameter&quot;,&quot;net_line_delta&quot;:-11,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.59&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_installed_assets_current.py:32&quot;,&quot;summary&quot;:&quot;second copy of the stale-copy loop&quot;,&quot;net_line_delta&quot;:-4,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.55&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;installed reviewer agent&quot;,&quot;summary&quot;:&quot;links a hexide-only code-growth guideline&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26&quot;,&quot;summary&quot;:&quot;cancelled selector field not yet written&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:-15,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.56&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Same layout bug in the prompts; widen the contract test so the whole class is caught.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave17-fix_prompt_paths&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.57&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Contradicts the installed paths.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave17-fix_prompt_paths&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.58&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave17-fix_cron_test_tidy&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.59&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave17-fix_cron_test_tidy&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.55&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Next phase with the held work (hex-lead).&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.27&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;reason&quot;:&quot;Next phase.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:7817,&quot;landed&quot;:7558,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:15}],&quot;summary&quot;:&quot;Wave 16 landed all three fixes: the skill links resolve, the stale formula and role copies are gone (-1807), queue_warnings renders with the cron&#x27;s values, and beads_repo is dropped (-11). Both contract tests from hex-lead are in. The new link test skips .j2 templates, and the assignment prompts still name bare references/ paths (.56). Wave 17 widens the test to cover templates, then repoints them, so this class of layout bug is now covered in full. The rest is minor removals (-15). .55 and .27 go to the next phase.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>8d9d016c0608c8ba2864217813ed235299e8c1a4</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1, 6, ,,  , d, b, 7, 3, 5, b, 9, ., ., 8, d, 9, d, 0, 1, 6 · net line delta -15</p>
+  <p class="section-summary">Wave 16 landed all three fixes: the skill links resolve, the stale formula and role copies are gone (-1807), queue_warnings renders with the cron&#x27;s values, and beads_repo is dropped (-11). Both contract tests from hex-lead are in. The new link test skips .j2 templates, and the assignment prompts still name bare references/ paths (.56). Wave 17 widens the test to cover templates, then repoints them, so this class of layout bug is now covered in full. The rest is minor removals (-15). .55 and .27 go to the next phase.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.56</th><td>important</td><td><code>plugins/hexide-bd/references/findings-audit-assignment.xml.j2:27</code></td><td>assignment prompts name bare references/ paths; the link test skips .j2</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.57</th><td>minor</td><td><code>plugins/hexide-bd/references/phase-lifecycle.md:3</code></td><td>doc says paths are under plugins/hexide-bd/</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.58</th><td>minor</td><td><code>plugins/hexide-bd/simple_cron.py:29</code></td><td>unused cwd parameter</td><td>-11</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.59</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_installed_assets_current.py:32</code></td><td>second copy of the stale-copy loop</td><td>-4</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.55</th><td>minor</td><td><code>installed reviewer agent</code></td><td>links a hexide-only code-growth guideline</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26</code></td><td>cancelled selector field not yet written</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.56</th><td>fix</td><td>hxd-phase-rpt.wave17-fix_prompt_paths</td><td>Same layout bug in the prompts; widen the contract test so the whole class is caught.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.57</th><td>fix</td><td>hxd-phase-rpt.wave17-fix_prompt_paths</td><td>Contradicts the installed paths.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.58</th><td>fix</td><td>hxd-phase-rpt.wave17-fix_cron_test_tidy</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.59</th><td>fix</td><td>hxd-phase-rpt.wave17-fix_cron_test_tidy</td><td>Removal.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.55</th><td>decision</td><td></td><td>Next phase with the held work (hex-lead).</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.27</th><td>decision</td><td></td><td>Next phase.</td></tr>
+    </tbody>
+  </table>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>

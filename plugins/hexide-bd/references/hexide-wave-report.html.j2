@@ -65,11 +65,23 @@ defaults:
     <p><strong>Phase PR:</strong> <span class="status status-fail">none recorded</span> (no <code>pr_url</code> on the phase-end <code>create_pr</code> bead)</p>
 {% endif %}
     <div class="cards">
+{% if 'prod_delta' in ph.headline %}
       <div class="card"><div class="big">{{ ph.headline.prod_delta | e }}</div>production lines ({{ ph.headline.prod_base | e }} &rarr; {{ ph.headline.prod_final | e }}, sc-lint)</div>
+{% endif %}
       <div class="card"><div class="big">{{ ph.headline.dev_hours | e }} h</div>agent dev/fix time</div>
       <div class="card"><div class="big">{{ ph.wall_h | e }} h</div>wall time ({{ ph.start | e }} &rarr; {{ ph.end | e }})</div>
+{% if 'findings' in ph.headline %}
       <div class="card"><div class="big">{{ ph.headline.fixed | e }} / {{ ph.headline.findings | e }}</div>findings fixed, in {{ ph.headline.fix_beads | e }} fix beads</div>
+{% endif %}
     </div>
+{% if ph.notes | default({}) %}
+    <h3>Notes</h3>
+    <ul>
+{% for key, value in (ph.notes | default({})) | items %}
+      <li><strong>{{ key | e }}:</strong> {{ value | e }}</li>
+{% endfor %}
+    </ul>
+{% endif %}
     <table>
       <thead><tr><th scope="col">Item</th><th scope="col">Wave</th><th scope="col">What</th><th scope="col">Status</th></tr></thead>
       <tbody>
@@ -78,7 +90,7 @@ defaults:
 {% endfor %}
       </tbody>
     </table>
-    <p class="subtitle">Base <code>{{ ph.base | e }}</code> &rarr; final <code>{{ ph.final | e }}</code>. Detail: <a href="decision-log.md">decision log</a>.</p>
+    <p class="subtitle">Base <code>{{ ph.base | e }}</code> &rarr; final <code>{{ ph.final | e }}</code>.</p>
   </section>
 
   <section class="section">
@@ -110,6 +122,7 @@ defaults:
     <p class="legend"><span class="bar-dev">dev</span> <span class="bar-fix">fix</span> <span class="bar-review">review</span> <span class="bar-qa">QA</span> <span class="bar-triage">triage</span> <span class="bar-land">land</span> <span class="bar-decision">decision</span></p>
   </section>
 
+{% if 'prod_delta' in ph.headline %}
   <section class="section">
     <h2>Crate size (sc-lint production lines)</h2>
     <table>
@@ -131,7 +144,9 @@ defaults:
       </tbody>
     </table>
   </section>
+{% endif %}
 
+{% if 'findings' in ph.headline %}
   <section class="section">
     <h2>Review signal</h2>
     <table>
@@ -163,6 +178,7 @@ defaults:
     </table>
     </details>
   </section>
+{% endif %}
   <h2>Wave panels</h2>
 {% endfor %}
   <table>

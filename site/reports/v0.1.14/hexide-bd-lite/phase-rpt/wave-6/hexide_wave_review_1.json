@@ -1,0 +1,26 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "860e3d82cb8920ca71cfbaba1fd8bb648261c98f",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.21",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:58-63",
+   "summary": "a missing phase file is not an error; root becomes False and the collector goes on to report with no epic bead and no commit attribution.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.22",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:62",
+   "summary": "epic is now a second name for root and can be removed.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}

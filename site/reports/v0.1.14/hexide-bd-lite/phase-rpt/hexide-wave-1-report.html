@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase-rpt wave 1 hexide-review report</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase-rpt wave 1 hexide-review report</h1>
+  </header>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="#panel-001">wave-1 hexide-bd-reviewer (hex-lead launcher)</a></th><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td></td><td>-4</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-002">wave-1 quality-mgr hex-quality</a></th><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td></td><td>12</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-003">wave-1 arch-hex</a></th><td>8</td><td>7</td><td>0</td><td>1</td><td>0</td><td>0</td><td>5</td><td>-4</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer (hex-lead launcher) <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer (hex-lead launcher)&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;7a1272726eb3bf9f613af553e3ea3b5803fe417c&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.5&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:395&quot;,&quot;summary&quot;:&quot;notes.json entries whose key is not an intent H-id are silently dropped from the backfilled pages&quot;,&quot;net_line_delta&quot;:3},{&quot;id&quot;:&quot;hxd-phase-rpt.6&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22&quot;,&quot;summary&quot;:&quot;report path restated in four assignment templates and naming.md with an unexplained &lt;V&gt;&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-rpt.7&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:384&quot;,&quot;summary&quot;:&quot;headline findings and fixed counts re-read and re-parse every wave report&quot;,&quot;net_line_delta&quot;:-3},{&quot;id&quot;:&quot;hxd-phase-rpt.8&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-report-render.sh:21&quot;,&quot;summary&quot;:&quot;zero-panel if/else can be one guarded loop&quot;,&quot;net_line_delta&quot;:-4}],&quot;net_line_delta&quot;:-4}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>7a1272726eb3bf9f613af553e3ea3b5803fe417c</code> · scope plugins/hexide-bd · net line delta -4</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.5</th><td>important</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:395</code></td><td>notes.json entries whose key is not an intent H-id are silently dropped from the backfilled pages</td><td>3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.6</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22</code></td><td>report path restated in four assignment templates and naming.md with an unexplained &lt;V&gt;</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.7</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:384</code></td><td>headline findings and fixed counts re-read and re-parse every wave report</td><td>-3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.8</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-report-render.sh:21</code></td><td>zero-panel if/else can be one guarded loop</td><td>-4</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd/references&quot;,&quot;plugins/hexide-bd/skills&quot;,&quot;plugins/hexide-bd/tests&quot;,&quot;site/reports/v0.1.14&quot;],&quot;frozen_head&quot;:&quot;7a1272726eb3bf9f613af553e3ea3b5803fe417c&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.1&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests/test_phase_collect_scope.py:245&quot;,&quot;summary&quot;:&quot;test_report_renderer_accepts_zero_panels also passes on the old render script; the zero-panel if/else in hexide-report-render.sh has no failing-before proof&quot;,&quot;net_line_delta&quot;:3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.2&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;site/reports/v0.1.14/hexide-bd-lite/phase-h1w2/index.html:51&quot;,&quot;summary&quot;:&quot;decision-log.md link in all four backfilled phase pages points at a file that is not committed&quot;,&quot;net_line_delta&quot;:2,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.3&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;scripts/build-site.py:120&quot;,&quot;summary&quot;:&quot;the four backfilled phase index.html pages are not listed in the site reports index (2 reports counted)&quot;,&quot;net_line_delta&quot;:6,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.4&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd-planning/references/naming.md:24&quot;,&quot;summary&quot;:&quot;report path rewritten with no cited ruling, report_dir override dropped, hexide-bd-lite hardcoded for every profile&quot;,&quot;net_line_delta&quot;:1,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:12}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>7a1272726eb3bf9f613af553e3ea3b5803fe417c</code> · scope plugins/hexide-bd/references, plugins/hexide-bd/skills, plugins/hexide-bd/tests, site/reports/v0.1.14 · net line delta 12</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.1</th><td>minor</td><td><code>plugins/hexide-bd/tests/test_phase_collect_scope.py:245</code></td><td>test_report_renderer_accepts_zero_panels also passes on the old render script; the zero-panel if/else in hexide-report-render.sh has no failing-before proof</td><td>3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.2</th><td>minor</td><td><code>site/reports/v0.1.14/hexide-bd-lite/phase-h1w2/index.html:51</code></td><td>decision-log.md link in all four backfilled phase pages points at a file that is not committed</td><td>2</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.3</th><td>minor</td><td><code>scripts/build-site.py:120</code></td><td>the four backfilled phase index.html pages are not listed in the site reports index (2 reports counted)</td><td>6</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.4</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd-planning/references/naming.md:24</code></td><td>report path rewritten with no cited ruling, report_dir override dropped, hexide-bd-lite hardcoded for every profile</td><td>1</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;hexide-bd wave rpt-1 (S1), 5eac50c..7a12727&quot;,&quot;frozen_head&quot;:&quot;7a1272726eb3bf9f613af553e3ea3b5803fe417c&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-rpt.5&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:395&quot;,&quot;summary&quot;:&quot;notes.json string-keyed &#x27;Unavailable&#x27; notes never reach the backfilled pages&quot;,&quot;net_line_delta&quot;:5,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.6&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22&quot;,&quot;summary&quot;:&quot;report path restated in 5 files citing a missing SKILL.md section&quot;,&quot;net_line_delta&quot;:-4,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.4&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/review-assignment.xml.j2:47&quot;,&quot;summary&quot;:&quot;path rewrite has no ruling cite; profile name hardcoded&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.2&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;site/reports/v0.1.14/hexide-bd-lite/phase-h1pre/index.html:1&quot;,&quot;summary&quot;:&quot;broken decision-log.md link on 4 backfilled pages&quot;,&quot;net_line_delta&quot;:2,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.1&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests:1&quot;,&quot;summary&quot;:&quot;zero-panel test passes on the old script (no failing-before proof)&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.8&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-report-render.sh:21&quot;,&quot;summary&quot;:&quot;zero-panel if/else can be one guarded loop&quot;,&quot;net_line_delta&quot;:-4,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.7&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/hexide-phase-collect.py:385&quot;,&quot;summary&quot;:&quot;headline counts re-read the wave reports&quot;,&quot;net_line_delta&quot;:-3,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-rpt.3&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;scripts/build-site.py:1&quot;,&quot;summary&quot;:&quot;v0.1.14 pages not listed by build-site.py&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;duplicate&quot;}],&quot;net_line_delta&quot;:-4,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-rpt.5&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Real defect: S1 required each page to state what is unavailable.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_a1_unavailable&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.6&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;One source of truth; the citation points to a section that does not exist.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_report_path_one_source&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.4&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;The cite is required (every PR cites a record). A hardcoded hexide-bd-lite misfiles swarm reports (ANC-142). report_dir stays dropped (plan S1).&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_report_path_one_source&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.2&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Real defect.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_qa2_decision_log&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.1&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Merged with B-2: the test must go red before the loop change.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_b2_render_loop&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.8&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal, hexide data over code.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_b2_render_loop&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.7&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Removal, duplicated logic.&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-rpt.wave2-fix_b1_counts_once&quot;},{&quot;finding&quot;:&quot;hxd-phase-rpt.3&quot;,&quot;call&quot;:&quot;duplicate&quot;,&quot;reason&quot;:&quot;Covered by plan S3: build-site.py is deleted and atm-bd site_build lists site/reports/v*/.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;removal_accounting&quot;:[{&quot;crate&quot;:&quot;hexide-bd&quot;,&quot;estimated&quot;:7,&quot;landed&quot;:0,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:7}],&quot;summary&quot;:&quot;S1 landed what was planned: path changed, report_dir gone, four phases backfilled. But the backfill was weak. The pages hide the &#x27;Unavailable&#x27; notes S1 required, link a missing decision log, and the new path is restated in five files with a citation to a section that doesn&#x27;t exist. Seven of eight findings are real; one duplicates S3. All fixes are small (two are removals, -7 lines) and go to wave 2, none blocking. crates is empty: hexide-bd is Python, which sc-lint does not count.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>7a1272726eb3bf9f613af553e3ea3b5803fe417c</code> · scope h, e, x, i, d, e, -, b, d,  , w, a, v, e,  , r, p, t, -, 1,  , (, S, 1, ), ,,  , 5, e, a, c, 5, 0, c, ., ., 7, a, 1, 2, 7, 2, 7 · net line delta -4</p>
+  <p class="section-summary">S1 landed what was planned: path changed, report_dir gone, four phases backfilled. But the backfill was weak. The pages hide the &#x27;Unavailable&#x27; notes S1 required, link a missing decision log, and the new path is restated in five files with a citation to a section that doesn&#x27;t exist. Seven of eight findings are real; one duplicates S3. All fixes are small (two are removals, -7 lines) and go to wave 2, none blocking. crates is empty: hexide-bd is Python, which sc-lint does not count.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.5</th><td>important</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:395</code></td><td>notes.json string-keyed &#x27;Unavailable&#x27; notes never reach the backfilled pages</td><td>5</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.6</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd/modes/wave.md:22</code></td><td>report path restated in 5 files citing a missing SKILL.md section</td><td>-4</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.4</th><td>important</td><td><code>plugins/hexide-bd/references/review-assignment.xml.j2:47</code></td><td>path rewrite has no ruling cite; profile name hardcoded</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.2</th><td>important</td><td><code>site/reports/v0.1.14/hexide-bd-lite/phase-h1pre/index.html:1</code></td><td>broken decision-log.md link on 4 backfilled pages</td><td>2</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.1</th><td>minor</td><td><code>plugins/hexide-bd/tests:1</code></td><td>zero-panel test passes on the old script (no failing-before proof)</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.8</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-report-render.sh:21</code></td><td>zero-panel if/else can be one guarded loop</td><td>-4</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.7</th><td>minor</td><td><code>plugins/hexide-bd/references/hexide-phase-collect.py:385</code></td><td>headline counts re-read the wave reports</td><td>-3</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.3</th><td>minor</td><td><code>scripts/build-site.py:1</code></td><td>v0.1.14 pages not listed by build-site.py</td><td>0</td><td>duplicate</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-rpt.5</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_a1_unavailable</td><td>Real defect: S1 required each page to state what is unavailable.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.6</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_report_path_one_source</td><td>One source of truth; the citation points to a section that does not exist.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.4</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_report_path_one_source</td><td>The cite is required (every PR cites a record). A hardcoded hexide-bd-lite misfiles swarm reports (ANC-142). report_dir stays dropped (plan S1).</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.2</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_qa2_decision_log</td><td>Real defect.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.1</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_b2_render_loop</td><td>Merged with B-2: the test must go red before the loop change.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.8</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_b2_render_loop</td><td>Removal, hexide data over code.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.7</th><td>fix</td><td>hxd-phase-rpt.wave2-fix_b1_counts_once</td><td>Removal, duplicated logic.</td></tr>
+      <tr><th scope="row">hxd-phase-rpt.3</th><td>duplicate</td><td></td><td>Covered by plan S3: build-site.py is deleted and atm-bd site_build lists site/reports/v*/.</td></tr>
+    </tbody>
+  </table>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>

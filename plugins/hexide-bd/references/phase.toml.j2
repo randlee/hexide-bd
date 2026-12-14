@@ -11,17 +11,12 @@ required_variables:
 defaults:
   integration_branch: ""
   external_repo: ""
-  retry_limit: "10 tries, 1 minute apart"
-  reduce: []
-  scope: []
-  hexide_root: ""
-  consumers: []
 metadata:
   examples:
     default:
       phase: "a"
       team: "hexide-bd"
-      root: "/repo"
+      root: "hxd-phase-a"
       phase_lead: "hex-lead"
 ---
 # Copied from atm-bd docs/atm-bd/phase-template.toml at da9ee97.
@@ -38,8 +33,3 @@ external_repo = {{ external_repo | tojson }}
 [plugin]
 profile = "hexide-bd-lite"
 root = {{ root | tojson }}
-reduce = {{ reduce | tojson }}
-scope = {{ scope | tojson }}
-hexide_root = {{ hexide_root | tojson }}
-consumers = {{ consumers | tojson }}
-retry_limit = {{ retry_limit | tojson }}

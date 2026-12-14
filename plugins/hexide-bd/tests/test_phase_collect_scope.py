@@ -1,6 +1,6 @@
 """ANC-143/145: hexide-phase-collect.py reads only the phase's beads from a large shared database."""
 
-import json, os, subprocess, sys, textwrap
+import hashlib, json, os, subprocess, sys, textwrap
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "references" / "hexide-phase-collect.py"
@@ -27,6 +27,8 @@ FAKE_BD = textwrap.dedent(
 def test_reads_only_phase_beads(tmp_path):
     repo = tmp_path / "repo"
     (repo / "docs").mkdir(parents=True)
+    (repo / ".atm-bd").mkdir()
+    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "run-phase-h"\n')
     (repo / "docs" / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n')
     for c in (
         ["init", "-q"],
@@ -106,3 +108,271 @@ def test_reads_only_phase_beads(tmp_path):
     sql = [c for c in calls if c[0] == "sql"]
     assert len(sql) == 1
     assert "where id in ('run-phase-h','w1','w1.a','w1.a.b')" in sql[0][1]
+
+
+def collector_fixture(tmp_path, with_lint=False):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / ".atm-bd").mkdir()
+    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "run-phase-h"\n')
+    (repo / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n')
+    if with_lint:
+        (repo / "sc-lint.toml").write_text("")
+        (repo / "Cargo.toml").write_text("[workspace]\nmembers = []\n")
+    for args in (
+        ["init", "-q"],
+        ["add", "."],
+        ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "fixture"],
+    ):
+        subprocess.run(["git", *args], cwd=repo, check=True)
+    phase = [
+        {
+            "id": "w1",
+            "parent": None,
+            "labels": ["phase-h"],
+            "status": "closed",
+            "assignee": "dev",
+            "started_at": "2026-01-01T00:00:00Z",
+            "closed_at": "2026-01-01T01:00:00Z",
+        }
+    ]
+    (tmp_path / "db.json").write_text(json.dumps(phase))
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    bd = bin_ / "bd"
+    bd.write_text(FAKE_BD)
+    bd.chmod(0o755)
+    lint = bin_ / "sc-lint"
+    lint.write_text('#!/bin/sh\necho "controlled sc-lint failure" >&2\nexit 1\n')
+    lint.chmod(0o755)
+    env = {
+        **os.environ,
+        "PATH": f"{bin_}:{os.environ['PATH']}",
+        "BD_LOG": str(tmp_path / "bd.log"),
+        "BD_DB": str(tmp_path / "db.json"),
+    }
+    cmd = [
+        sys.executable,
+        str(SCRIPT),
+        "--repo",
+        str(repo),
+        "--beads",
+        str(tmp_path),
+        "--phase",
+        "h",
+        "--plan",
+        "plan.toml",
+        "--intent",
+        "missing.md",
+        "--points",
+        f"test-{hashlib.sha256(str(tmp_path).encode()).hexdigest()[:16]}:HEAD",
+        "--out",
+        str(tmp_path / "phase.json"),
+    ]
+    return repo, env, cmd
+
+
+def test_report_without_sc_lint_has_no_crate_sizes(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["crates"] == []
+    assert not any(
+        key in report["headline"] for key in ("prod_base", "prod_final", "prod_delta")
+    )
+    assert report["totals"] == []
+    assert "findings" not in report["headline"] and "fixed" not in report["headline"]
+    variables = tmp_path / "render-vars.json"
+    variables.write_text(
+        json.dumps(
+            {"title": "Phase report", "rows": [], "sections": [], "phase": report}
+        )
+    )
+    rendered = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(SCRIPT.parent / "hexide-wave-report.html.j2"),
+            "--var-file",
+            str(variables),
+        ],
+        cwd=SCRIPT.parents[3],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "Phase h: what got done" in rendered
+    assert "Crate size (sc-lint production lines)" not in rendered
+    assert "production lines (" not in rendered
+    assert "findings fixed, in" not in rendered
+    assert "Repeat findings" not in rendered
+
+
+def test_sc_lint_failure_cleans_up_worktree(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path, with_lint=True)
+    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert result.returncode != 0 and "controlled sc-lint failure" in result.stderr
+    worktrees = subprocess.check_output(
+        ["git", "worktree", "list", "--porcelain"], cwd=repo, text=True
+    )
+    assert (
+        len([line for line in worktrees.splitlines() if line.startswith("worktree ")])
+        == 1
+    )
+
+
+def test_report_keeps_measured_sc_lint_sizes(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path, with_lint=True)
+    lint = tmp_path / "bin/sc-lint"
+    lint.write_text(
+        '#!/bin/sh\nprintf \'%s\\n\' \'{"data":{"crate_totals":[{"crate":"core","prod":42}]}}\'\n'
+    )
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["totals"] == [42]
+    assert report["crates"][0]["sizes"] == [42]
+    assert report["headline"]["prod_final"] == 42
+    worktrees = subprocess.check_output(
+        ["git", "worktree", "list", "--porcelain"], cwd=repo, text=True
+    )
+    assert (
+        len([line for line in worktrees.splitlines() if line.startswith("worktree ")])
+        == 1
+    )
+
+
+def test_report_renderer_accepts_zero_panels(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    render = SCRIPT.parent / "hexide-report-render.sh"
+    result = subprocess.run(
+        ["sh", str(render), "index.html", "Phase h report"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "panel-*.xhtml" not in result.stderr
+    page = (tmp_path / "index.html").read_text()
+    assert "Phase h: what got done" in page
+    assert "Phase h report" in page
+    assert "Crate size (sc-lint production lines)" not in page
+    assert 'href="decision-log.md"' not in page
+
+
+def test_non_row_notes_are_rendered(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    notes = tmp_path / "notes.json"
+    notes.write_text(
+        json.dumps(
+            {
+                "wave_reports": "Unavailable: no wave reports.",
+                "qa": "QA bead hxd-example",
+            }
+        )
+    )
+    subprocess.run(
+        cmd + ["--notes", str(notes)],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    subprocess.run(
+        [
+            "sh",
+            str(SCRIPT.parent / "hexide-report-render.sh"),
+            "index.html",
+            "Phase h report",
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    page = (tmp_path / "index.html").read_text()
+    assert "Unavailable: no wave reports." in page
+    assert "QA bead hxd-example" in page
+
+
+def test_headline_counts_match_reviewer_signal(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    wave = tmp_path / "wave-1"
+    wave.mkdir()
+    (wave / "hexide_wave_review_1.json").write_text(
+        json.dumps(
+            {
+                "findings": [
+                    {"id": "finding-1", "outcome": "fixed abc123"},
+                    {"id": "finding-2", "outcome": "declined"},
+                ]
+            }
+        )
+    )
+    (wave / "quality_wave_review.json").write_text(
+        json.dumps({"findings": [{"id": "finding-3", "outcome": "fixed def456"}]})
+    )
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert (
+        report["headline"]["findings"]
+        == sum(row["findings"] for row in report["reviewers"])
+        == 3
+    )
+    assert (
+        report["headline"]["fixed"]
+        == sum(row["fixed"] for row in report["reviewers"])
+        == 2
+    )
+
+
+def test_collector_includes_non_run_phase_root(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "hxd-phase-h"\n')
+    db = json.loads((tmp_path / "db.json").read_text())
+    db.extend(
+        [
+            {
+                "id": "hxd-phase-h",
+                "parent": None,
+                "labels": ["phase-h"],
+                "status": "closed",
+            },
+            {
+                "id": "hxd-phase-h.direct",
+                "parent": "hxd-phase-h",
+                "labels": ["phase-h"],
+                "status": "closed",
+            },
+        ]
+    )
+    (tmp_path / "db.json").write_text(json.dumps(db))
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    calls = [
+        json.loads(line) for line in (tmp_path / "bd.log").read_text().splitlines()
+    ]
+    query = next(call[1] for call in calls if call[0] == "sql")
+    assert "'hxd-phase-h'" in query and "'hxd-phase-h.direct'" in query
+
+
+def test_missing_phase_file_fails(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / ".atm-bd/phase-h.toml").unlink()
+    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "phase-h.toml" in result.stderr

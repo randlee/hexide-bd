@@ -34,6 +34,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
         "branch": "wave/1",
         "report_bead": "qa-1",
         "hexide_bd_repo": "/src/hexide-bd",
+        "templates": str(ROOT / "references"),
     }
     varfile = tmp_path / "vars.json"
     varfile.write_text(json.dumps(values))
@@ -69,6 +70,8 @@ def test_phase_landing_prompts_render(name, tmp_path):
             assert f"`{section}`" in steps
         assert "/src/hexide-bd" in steps and "background explore agents" in steps
         assert "index.html" in steps and "gh pr create --base develop" in steps
+        assert "bd list --all -l phase-p --json" in steps
+        assert "retrospective.cancelled" in steps and "close_reason" in steps
     else:
         assert (
             "architect final review" in steps
@@ -83,3 +86,42 @@ def test_findings_audit_reference_requires_complete_landed_or_rejected_inventory
     assert "finding id | fix SHA | landed yes/no" in reference
     assert "finding id | rejected | reason" in reference
     assert "unresolved" in reference
+
+
+def test_retrospective_panel_shows_cancelled_bead(tmp_path):
+    data = {
+        "reviewer": "arch",
+        "mode": "retrospective",
+        "scope": ["repo"],
+        "frozen_head": "abc",
+        "crates": [],
+        "findings": [],
+        "net_line_delta": 0,
+        "copy_json": "{}",
+        "panel_id": "p",
+        "retrospective": {
+            "went_sideways": "none",
+            "helped": "tests",
+            "real_issues": "none",
+            "recommendations": "none",
+            "beads": [],
+            "cancelled": [{"id": "hxd-123", "reason": "superseded & closed"}],
+        },
+    }
+    path = tmp_path / "data.json"
+    path.write_text(json.dumps(data))
+    result = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(ROOT / "references/hexide-wave-report.xhtml.j2"),
+            "--var-file",
+            str(path),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "hxd-123: superseded &amp; closed" in result.stdout

@@ -1,0 +1,13 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "tests/test_wheel_install.py",
+    ".github/workflows/compose-preview.yml",
+    "plugins/hexide-bd/tests"
+  ],
+  "frozen_head": "a09395c2f0360e24b46066c662fe27a82b701adb",
+  "crates": [],
+  "findings": [],
+  "net_line_delta": 0
+}
