@@ -1,0 +1,122 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-11, d521a2b..21af7b9",
+ "frozen_head": "21af7b953ad9af9fe0fb11a05d53bd280da6af8b",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.36",
+   "severity": "important",
+   "location": "tests/test_wheel_install.py:115",
+   "summary": "ATM_BD_WHEEL tests skipped in CI; 2 fail when run",
+   "net_line_delta": 3,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.41",
+   "severity": "important",
+   "location": "tests/test_wheel_install.py:115",
+   "summary": "asserts message text 'unknown plugin'; atm-bd prints PLUGIN_UNAVAILABLE",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.37",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/requirements.txt:1",
+   "summary": "requirements unread by CI and drifted",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.38",
+   "severity": "minor",
+   "location": "conftest.py:42",
+   "summary": "build_wheel hides failure output",
+   "net_line_delta": -2,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.39",
+   "severity": "minor",
+   "location": "tests/test_wheel_install.py:49",
+   "summary": "test re-implements the SKILL.md stamp",
+   "net_line_delta": -8,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.40",
+   "severity": "minor",
+   "location": "tests/test_wheel_install.py:119",
+   "summary": "two copies of the offline venv setup",
+   "net_line_delta": -12,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector field not yet written",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -19,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.36",
+   "call": "fix",
+   "reason": "Real: tests not run in CI rot. Assert the error id and run them in CI.",
+   "fix_bead": "hxd-phase-rpt.wave12-fix_wheel_tests_run"
+  },
+  {
+   "finding": "hxd-phase-rpt.41",
+   "call": "fix",
+   "reason": "Same root cause as .36; assert the stable id, not wording.",
+   "fix_bead": "hxd-phase-rpt.wave12-fix_wheel_tests_run"
+  },
+  {
+   "finding": "hxd-phase-rpt.37",
+   "call": "fix",
+   "reason": "One list read by CI and bead commands; the cause of the missing --with jsonschema.",
+   "fix_bead": "hxd-phase-rpt.wave12-fix_ci_requirements"
+  },
+  {
+   "finding": "hxd-phase-rpt.38",
+   "call": "fix",
+   "reason": "Diagnostics.",
+   "fix_bead": "hxd-phase-rpt.wave12-fix_wheel_test_dups"
+  },
+  {
+   "finding": "hxd-phase-rpt.39",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave12-fix_wheel_test_dups"
+  },
+  {
+   "finding": "hxd-phase-rpt.40",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave12-fix_wheel_test_dups"
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Held for atm-bd cancel (G6)."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 145,
+   "landed": 73,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 22
+  }
+ ],
+ "summary": "Wave 11 landed the test-helper bead (-20). The review then found tests that never run in CI (.36), and two of them fail against atm-bd 0.25.20 because they match message text instead of the error id (.41). Wave 12 fixes them and runs them in CI. It also makes requirements.txt the one dependency list, the root cause of the missing --with jsonschema. The remaining tidy-ups are test-only removals (-22). .27 is still held for atm-bd cancel."
+}
