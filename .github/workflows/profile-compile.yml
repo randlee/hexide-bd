@@ -22,7 +22,7 @@ jobs:
           for profile in hexide-bd-lite hexide-bd-swarm; do
             target="$stage/plugins/$profile"
             cp -R plugins/hexide-bd "$target"
-            cp -R plugins/hexide-bd/bases/hexide-bd/formulas "$target/formulas"
+            cp -R plugins/hexide-bd/bases/hexide-bd-base/formulas "$target/formulas"
             if [ "$profile" = hexide-bd-swarm ]; then
               cp plugins/hexide-bd-swarm/assets/profile.toml "$target/profile.toml"
               cp -R plugins/hexide-bd-swarm/assets/skills/hexide-bd-swarm "$target/skills/"

@@ -70,6 +70,13 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             assert archive.read(f"{prefix}/{relative.as_posix()}") == content
             if relative.parts[0] == "bases":
                 assert archive.read(f"hexide_bd_swarm/{relative.as_posix()}") == content
+            if relative.parts[:3] == ("skills", "hexide-bd-lite", "scripts"):
+                assert (
+                    archive.read(
+                        f"hexide_bd_swarm/assets/skills/hexide-bd-swarm/scripts/{relative.name}"
+                    )
+                    == content
+                )
         for relative in (
             "hexide_identity.py",
             "task_start_hook_impl.py",
