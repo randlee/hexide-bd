@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "plugins" / "hexide-bd"
-ASSET_KINDS = ("skills", "agents", "references", "diagrams", "formulas")
+ASSET_KINDS = ("skills", "agents", "references", "diagrams", "formulas", "bases")
 
 
 def expected_assets(root):
@@ -66,17 +66,25 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
     assert asset_inventory
     with zipfile.ZipFile(wheel) as archive:
         for relative, content in asset_inventory.items():
-            assert archive.read(f"hexide_bd/assets/{relative.as_posix()}") == content
+            prefix = "hexide_bd" if relative.parts[0] == "bases" else "hexide_bd/assets"
+            assert archive.read(f"{prefix}/{relative.as_posix()}") == content
+            if relative.parts[0] == "bases":
+                assert archive.read(f"hexide_bd_swarm/{relative.as_posix()}") == content
+            if relative.parts[:3] == ("skills", "hexide-bd-lite", "scripts"):
+                assert (
+                    archive.read(
+                        f"hexide_bd_swarm/assets/skills/hexide-bd-swarm/scripts/{relative.name}"
+                    )
+                    == content
+                )
         for relative in (
             "hexide_identity.py",
-            "atm_bd_bootstrap.py",
             "task_start_hook_impl.py",
             "task_close_hook_impl.py",
             "dev_fix_task_close.py",
             "qa_task_close.py",
             "simple_cron.py",
             "review_impl.py",
-            "task_start_hook.py",
         ):
             assert (
                 archive.read(f"hexide_bd/{relative}")
@@ -182,7 +190,6 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     assert list(home.iterdir()) == []
     env = prepare_install(repo, tmp_path)
     subprocess.run(install, env=env, check=True)
-    (repo / ".atm-bd/python").write_text(str(python) + "\n")
     manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
     recorded = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
 
@@ -291,7 +298,6 @@ cron = root / '.claude/skills/hexide-bd-lite/scripts/cron.py'
 assert cron.is_file()
 assert any(command[:3] == ['atm', 'cron', 'start'] and str(cron) in command for command in commands)
 assert profile.stop(ctx) == []
-(root / '.atm-bd/python').write_text(sys.executable + '\\n')
 result = subprocess.run([sys.executable, str(cron)], cwd=root, env={'PATH': os.defpath},
                         input='{"hook":"cron.stop"}', text=True, capture_output=True, check=True)
 assert json.loads(result.stdout) == {'stop': False}

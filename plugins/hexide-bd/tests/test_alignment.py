@@ -159,12 +159,13 @@ def test_no_free_text_message(path):
 def test_installed_roles_toml_names_existing_files(staged_source, build_wheel):
     wheel = build_wheel(staged_source)
     names = set(zipfile.ZipFile(wheel).namelist())
-    roles = tomllib.loads(
-        zipfile.Path(wheel, "hexide_bd/assets/roles.toml").read_text()
-    )
-    assert set(roles) == {"languages", "roles"} and roles["roles"]
-    for role, path in roles["roles"].items():
-        assert f"hexide_bd/assets/{path}" in names, (role, path)
+    for package in ("hexide_bd", "hexide_bd_swarm"):
+        roles = tomllib.loads(
+            zipfile.Path(wheel, f"{package}/assets/roles.toml").read_text()
+        )
+        assert set(roles) == {"languages", "roles"} and roles["roles"]
+        for role, path in roles["roles"].items():
+            assert f"{package}/assets/{path}" in names, (package, role, path)
 
 
 def test_registry_lists_every_agent_with_its_version():

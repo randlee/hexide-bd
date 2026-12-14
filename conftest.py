@@ -69,11 +69,13 @@ def staged_source(tmp_path):
     source.mkdir()
     for name in ("pyproject.toml", "setup.py", "LICENSE"):
         shutil.copy2(ROOT / name, source / name)
-    shutil.copytree(
-        ROOT / "plugins/hexide-bd",
-        source / "plugins/hexide-bd",
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".sc-compose"),
-    )
+    for package in ("hexide-bd", "hexide-bd-swarm"):
+        shutil.copytree(
+            ROOT / "plugins" / package,
+            source / "plugins" / package,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".sc-compose"),
+            symlinks=True,
+        )
     return source
 
 
@@ -97,3 +99,10 @@ def build_wheel(tmp_path):
         return next(wheels.glob("hexide_bd-*.whl"))
 
     return build
+
+
+def fake_selector(repo, python):
+    """Install a stand-in for atm-bd's profile-python.py that selects `python` for any profile."""
+    script = repo / ".claude/skills/atm-beads/scripts/profile-python.py"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text(f"def selected(root, profile):\n    return {str(python)!r}\n")
