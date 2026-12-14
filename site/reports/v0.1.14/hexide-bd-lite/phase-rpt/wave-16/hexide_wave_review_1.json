@@ -1,0 +1,40 @@
+{
+ "reviewer": "hexide-bd-reviewer (hex-lead launcher)",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "8d9d016c0608c8ba2864217813ed235299e8c1a4",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.56",
+   "severity": "important",
+   "location": "hexide-bd/references/findings-audit-assignment.xml.j2:27",
+   "summary": "assignment prompts still name bare references/ paths that do not exist in an installed repo, and the new link contract test skips .j2 templates.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.57",
+   "severity": "minor",
+   "location": "hexide-bd/references/phase-lifecycle.md:3,31",
+   "summary": "the installed document still says its paths are under plugins/hexide-bd/, which contradicts the repointed .claude/ paths and does not exist in a consumer repo.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.58",
+   "severity": "minor",
+   "location": "hexide-bd/simple_cron.py:29-42",
+   "summary": "worktree_values still requires a cwd argument that nothing reads once beads_repo was removed.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-rpt.59",
+   "severity": "minor",
+   "location": "hexide-bd/tests/test_installed_assets_current.py:32-45",
+   "summary": "the wave added a second copy of the stale-installed-copy loop instead of extending the existing one.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}
