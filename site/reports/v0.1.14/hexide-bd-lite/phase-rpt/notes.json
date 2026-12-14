@@ -1,0 +1,11 @@
+{
+ "S1": "delivered: reports land at site/reports/v<V>/hexide-bd-lite/phase-<x>/; report_dir dropped",
+ "S2": "delivered: phase rpt was poured with wave-end and phase-end (this report is that phase end)",
+ "S3": "not delivered: scripts/build-site.py and site/reports/hexide-bd/ are still on integrate/phase-rpt; held for the next phase",
+ "S4": "partly: hexide_retrospective is the phase_report step and the schema declares cancelled; the selector (.27) waits on atm-bd cancel",
+ "H7-0": "delivered: the build stamps the wheel version into SKILL.md",
+ "H7-1": "not delivered: the .atm-bd/python launchers remain; they broke dogfood cron on 0.25.24 (hxd-phase-rpt.60); next phase",
+ "H7-2": "not delivered: template paths -> {{ templates }} deferred; waits on Rand's template-layout ruling (.56)",
+ "H7-3": "delivered: floor only in pyproject; installed files committed and checked fresh in CI",
+ "H7b": "partly: dogfood ran on 0.25.24 and exposed .60; restored by hand"
+}
