@@ -1,0 +1,94 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-9, 38bad2b..c23ca89",
+ "frozen_head": "c23ca898145243245f5ee2b2a0b356294103fbe6",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.28",
+   "severity": "important",
+   "location": "plugins/hexide-bd/tests/test_installed_assets_current.py:44",
+   "summary": "stubs atm-bd's private _declared_languages with no linked upstream issue",
+   "net_line_delta": 1,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.30",
+   "severity": "important",
+   "location": ".github/workflows/compose-preview.yml:33",
+   "summary": "minimum-atm-bd job copies the preview job",
+   "net_line_delta": -15,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.29",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_report_schema.py:6",
+   "summary": "test restates schema keywords instead of validating panels",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.31",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_installed_assets_current.py:16",
+   "summary": "wheel-build block duplicated across two tests",
+   "net_line_delta": -25,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector names a field not yet written",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -39,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.28",
+   "call": "fix",
+   "reason": "CLAUDE.md upstream-gap rule: the issue is filed and linked in the same PR.",
+   "fix_bead": "hxd-phase-rpt.wave10-fix_link_upstream_stub"
+  },
+  {
+   "finding": "hxd-phase-rpt.30",
+   "call": "fix",
+   "reason": "One job with a matrix row, as the wave-9 bead allowed.",
+   "fix_bead": "hxd-phase-rpt.wave10-fix_ci_floor_matrix"
+  },
+  {
+   "finding": "hxd-phase-rpt.29",
+   "call": "fix",
+   "reason": "The bead asked for validation; this checks the shape, not the behaviour.",
+   "fix_bead": "hxd-phase-rpt.wave10-fix_schema_test_validates"
+  },
+  {
+   "finding": "hxd-phase-rpt.31",
+   "call": "fix",
+   "reason": "Removal.",
+   "fix_bead": "hxd-phase-rpt.wave10-fix_tests_conftest"
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Still held for atm-bd cancel (G6)."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 99,
+   "landed": 31,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 40
+  }
+ ],
+ "summary": "Wave 9 landed all three wave-8 fixes: committed copies now match a fresh install, CI tests the floor, and the schema declares cancelled. Each fix was a first cut. One copies a CI job instead of adding a matrix row, one tests keywords instead of validating panels, one duplicates a wheel-build helper, and one stubs an atm-bd private without the required upstream issue. All four go to wave 10 (-39 net). .27 stays held for atm-bd cancel. crates is empty because sc-lint counts only Rust crates."
+}
