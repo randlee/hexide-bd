@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,9 +14,10 @@ from atm_bd_types import Refusal, load_phase_config
 ROOT = Path(__file__).parents[1]
 TEMPLATE = ROOT / "references/phase.toml.j2"
 spec = importlib.util.spec_from_file_location(
-    "hexide_phase_profile", ROOT / "__init__.py"
+    "hexide_phase_profile", ROOT / "__init__.py", submodule_search_locations=[str(ROOT)]
 )
 profile = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = profile
 spec.loader.exec_module(profile)
 
 
@@ -121,9 +123,7 @@ def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
         identity="lead",
     )
     assert profile.PhaseProfile().queue_warnings(ctx) == ["controlled warning"]
-    assert observed["templates"] == str(
-        Path(profile.__file__).parent / "assets/references"
-    )
+    assert observed["templates"] == str(profile.TEMPLATES / "references")
 
 
 @pytest.mark.parametrize("hook", ["close", "start", "assign"])
@@ -191,3 +191,88 @@ def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
         ["register", "task.start"],
     ]
     assert all("cron" not in command for command in commands)
+
+
+def test_queue_warnings_render_ready_dev_from_wheel(
+    tmp_path, monkeypatch, staged_source, build_wheel
+):
+    import os
+    import sys
+    import zipfile
+
+    unpacked = tmp_path / "wheel"
+    with zipfile.ZipFile(build_wheel(staged_source)) as wheel:
+        wheel.extractall(unpacked)
+    package = unpacked / "hexide_bd"
+    spec = importlib.util.spec_from_file_location(
+        "test_wheel_hexide",
+        package / "__init__.py",
+        submodule_search_locations=[str(package)],
+    )
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
+    spec.loader.exec_module(module)
+    bead = {
+        "id": "dev-1",
+        "assignee": "dev",
+        "metadata": {
+            "template": "references/dev-assignment.xml.j2",
+            "branch": "wave/1",
+            "base_commit": "abc",
+            "module": "core",
+            "paths": "core",
+            "commands": "pytest",
+            "phase_lead": "lead",
+            "retry_limit": "1",
+        },
+    }
+    monkeypatch.setattr(
+        module, "Bd", lambda repo: SimpleNamespace(ready=lambda phase: [bead])
+    )
+    binary = tmp_path / "bin"
+    binary.mkdir()
+    for name, body in (
+        (
+            "atm",
+            'if [ "$1" = members ]; then echo \'{"members":[{"name":"dev"}]}\'; else echo "[]"; fi',
+        ),
+        ("git", 'printf "worktree /wave\\nbranch refs/heads/wave/1\\n\\n"'),
+    ):
+        path = binary / name
+        path.write_text("#!/bin/sh\n" + body + "\n")
+        path.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{binary}:{os.environ['PATH']}")
+    actions = []
+    assign = module.assign_actions
+
+    def capture(*args, **kwargs):
+        result = assign(*args, **kwargs)
+        actions.extend(result[0])
+        return result
+
+    monkeypatch.setattr(module, "assign_actions", capture)
+    ctx = SimpleNamespace(
+        config=SimpleNamespace(phase="p"),
+        beads_repo=tmp_path,
+        team="t",
+        identity="lead",
+    )
+    assert module.PhaseProfile().queue_warnings(ctx) == []
+    source = actions[0]["request"]["message_source"]["Template"]
+    variables = tmp_path / "vars.json"
+    variables.write_text(json.dumps(source["explicit_values"]))
+    result = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            source["canonical_template_path"],
+            "--var-file",
+            str(variables),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=unpacked,
+    )
+    assert result.returncode == 0, result.stderr
