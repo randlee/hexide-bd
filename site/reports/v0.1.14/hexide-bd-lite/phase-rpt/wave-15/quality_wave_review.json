@@ -1,0 +1,13 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd",
+    "tests",
+    "pyproject.toml"
+  ],
+  "frozen_head": "db735b9bbedf61bdd40587e88612f04f833ca9f6",
+  "crates": [],
+  "findings": [],
+  "net_line_delta": 0
+}
