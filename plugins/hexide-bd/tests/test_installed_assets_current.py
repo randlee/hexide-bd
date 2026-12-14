@@ -4,6 +4,7 @@ import tomllib
 import zipfile
 import json
 import os
+import re
 from pathlib import Path
 
 import yaml
@@ -64,6 +65,25 @@ def test_committed_profile_assets_match_fresh_install(
     manifest = tomllib.loads((target / ".atm-bd/installed.toml").read_text())
     paths = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
     assert ".claude/skills/hexide-bd-lite/SKILL.md" in paths
+    for source in (ROOT / "plugins/hexide-bd/references").iterdir():
+        if source.is_file():
+            for harness in (".claude", ".codex", ".cursor"):
+                old = f"{harness}/references/{source.name}"
+                assert not (ROOT / old).exists() or old in paths, old
+    # Repo-owned policy and assets supplied by other packages are outside this install.
+    external = (
+        ".claude/project/",
+        ".claude/assets/sc-rust/",
+        ".claude/skills/atm-bd-orchestration/",
+        ".claude/skills/atm-beads/",
+    )
+    for kind in ("references", "roles", "agents", "skills"):
+        for source in (ROOT / "plugins/hexide-bd" / kind).rglob("*"):
+            if source.is_file() and source.suffix != ".py":
+                for name in re.findall(r"\.claude/[\w./-]+", source.read_text()):
+                    name = name.rstrip(".,")
+                    if not name.startswith(external):
+                        assert (target / name).exists(), (source, name)
     for relative in paths:
         if relative.startswith((".claude/", ".codex/", ".cursor/")):
             committed = ROOT / relative

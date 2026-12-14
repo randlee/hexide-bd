@@ -34,6 +34,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
         "branch": "wave/1",
         "report_bead": "qa-1",
         "hexide_bd_repo": "/src/hexide-bd",
+        "templates": str(ROOT / "references"),
     }
     varfile = tmp_path / "vars.json"
     varfile.write_text(json.dumps(values))

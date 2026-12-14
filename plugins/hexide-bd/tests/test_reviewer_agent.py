@@ -71,6 +71,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
         pytest.skip("sc-compose required to render assignment")
     template = Path(__file__).parents[1] / "references/review-assignment.xml.j2"
     values = {
+        "templates": str(Path(__file__).parents[1] / "references"),
         "task_id": "review-1",
         "worktree_path": "/wave",
         "base_commit": "base",
@@ -126,7 +127,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
             "scripts/review.py",
             "bd close",
             "atm task close",
-            "--template .claude/references/report-close.md.j2",
+            f"--template {values['templates']}/report-close.md.j2",
         )
     )
 

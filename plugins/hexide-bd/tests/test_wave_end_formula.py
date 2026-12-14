@@ -77,6 +77,7 @@ def preview(
         "phase": "p9",
         "branch": "wave/1",
         "phase_lead": "lead",
+        "templates": str(ROOT / "references"),
         "scope": ["crates/core"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
@@ -240,6 +241,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         "task_id": "triage",
         "worktree_path": "/wave",
         "phase_lead": "lead",
+        "templates": str(ROOT / "references"),
     }
     variables_file = repo[0] / "triage-vars.json"
     variables_file.write_text(json.dumps(context))
@@ -438,6 +440,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             "phase_lead": "lead",
             "hexide_root": "/hexide",
             "repository_name": "project",
+            "templates": str(ROOT / "references"),
         }
         var_file = repo[0] / f"{step_id}.json"
         var_file.write_text(json.dumps(context))

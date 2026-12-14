@@ -4,6 +4,7 @@ version: 0.1.0
 description: Hot-fix architect plan finalize assignment
 format: xml
 required_variables:
+  - templates
   - task_id
   - worktree_path
   - branch
@@ -14,6 +15,7 @@ defaults:
 metadata:
   examples:
     default:
+      templates: "/wheel/references"
       task_id: "hxd-123"
       worktree_path: "/repo-worktrees/phase-a"
       branch: "phase-a"
@@ -30,14 +32,14 @@ metadata:
 bd list -l phase-<x> -l stage:finding --json
 ```
 Close each finding with its disposition (`fixed in plan`, `declined: <reason>`).]]></step>
-    <step id="c"><![CDATA[Pour the plan's dev work: a dev bead for each hard issue, and a fix bead (`"stage": "fix"`) wherever a clear issue's dev work differs from the plan. Pour nothing for clear work that already matches. Request: `.claude/references/pour-request.md`.
+    <step id="c"><![CDATA[Pour the plan's dev work: a dev bead for each hard issue, and a fix bead (`"stage": "fix"`) wherever a clear issue's dev work differs from the plan. Pour nothing for clear work that already matches. Request: `.claude/skills/hexide-bd-lite/references/pour-request.md`.
 ```
 sc-compose bead pour --request <hexide-wave.request.json> --json
 ```
 ]]></step>
     <step id="d"><![CDATA[Read and acknowledge all inbox messages; close with the final plan:
 ```
-printf '%s\n' '{"report":"<final plan summary>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template .claude/references/report-close.md.j2 --vars -
+printf '%s\n' '{"report":"<final plan summary>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/report-close.md.j2 --vars -
 ```
 ]]></step>
   </steps>

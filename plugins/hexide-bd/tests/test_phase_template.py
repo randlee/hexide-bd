@@ -103,6 +103,29 @@ def test_profile_inherits_framework_defaults():
         assert getattr(profile.PhaseProfile, name) is getattr(CoreProfile, name)
 
 
+def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        profile, "Bd", lambda repo: SimpleNamespace(ready=lambda phase: [])
+    )
+    observed = {}
+
+    def assign(envelope, beads, root, caller, *, extra_values):
+        observed.update(extra_values({}))
+        return [], [{"body": "controlled warning"}]
+
+    monkeypatch.setattr(profile, "assign_actions", assign)
+    ctx = SimpleNamespace(
+        config=SimpleNamespace(phase="p"),
+        beads_repo=tmp_path,
+        team="t",
+        identity="lead",
+    )
+    assert profile.PhaseProfile().queue_warnings(ctx) == ["controlled warning"]
+    assert observed["templates"] == str(
+        Path(profile.__file__).parent / "assets/references"
+    )
+
+
 @pytest.mark.parametrize("hook", ["close", "start", "assign"])
 def test_installed_hook_launcher_uses_recorded_python_and_preserves_request(
     tmp_path, hook

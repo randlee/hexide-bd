@@ -32,6 +32,7 @@ def worktree_values(bead, lookup=worktree_for, *, cwd):
     return {
         # Remove when atm-bd supplies this: https://github.com/randlee/atm-bd/issues/324
         "beads_repo": str(cwd),
+        "templates": str((ROOT / "references").resolve()),
         **({"worktree_path": lookup(branch)} if branch else {}),
     }
 

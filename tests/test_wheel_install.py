@@ -255,6 +255,15 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     )
     if shutil.which("sc-compose"):
         variables = repo / "reviewer-vars.json"
+        templates = subprocess.check_output(
+            [
+                str(python),
+                "-c",
+                "import hexide_bd; from pathlib import Path; print(Path(hexide_bd.__file__).parent / 'assets/references')",
+            ],
+            env=env,
+            text=True,
+        ).strip()
         variables.write_text(
             json.dumps(
                 {
@@ -266,6 +275,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
                     "report_bead": "findings",
                     "phase_lead": "lead",
                     "reviewers": ["hexide-bd-reviewer"],
+                    "templates": templates,
                 }
             )
         )

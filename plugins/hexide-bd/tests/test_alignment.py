@@ -71,7 +71,7 @@ def compose(template, values, tmp_path):
 def parse(command):
     args = shlex.split(JINJA.sub("x", command))
     name = args[args.index("--template") + 1]
-    template = ROOT / name[name.index(".claude/") + len(".claude/") :]
+    template = ROOT / "references" / Path(name).name
     value = args[args.index("--vars") + 1]
     return template, json.loads(args[2] if value == "-" else value)
 

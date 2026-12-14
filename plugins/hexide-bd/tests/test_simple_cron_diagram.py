@@ -96,6 +96,7 @@ def test_worktree_values_uses_injected_repository_path(tmp_path, monkeypatch):
     bead = {"metadata": {"branch": "wave/1"}}
     assert cron.worktree_values(bead, lambda branch: "/wave", cwd=repo) == {
         "beads_repo": str(repo),
+        "templates": str((cron.ROOT / "references").resolve()),
         "worktree_path": "/wave",
     }
 
@@ -347,11 +348,8 @@ def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
         check=True,
         cwd=ROOT.parent.parent,
     ).stdout
-    assert f"{tmp_path.resolve()}/.claude/references/dev-fixed.md.j2" in rendered
-    assert (
-        f"{tmp_path.resolve()}/.claude/references/dev-not-reproducible.md.j2"
-        in rendered
-    )
+    assert f"{values['templates']}/dev-fixed.md.j2" in rendered
+    assert f"{values['templates']}/dev-not-reproducible.md.j2" in rendered
 
 
 def test_cron_never_sends_description_as_prompt():

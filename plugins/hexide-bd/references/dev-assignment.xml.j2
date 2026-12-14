@@ -4,6 +4,7 @@ version: 0.1.1
 description: hexide-bd dev assignment. One bead per assignment in the wave; a module may have several beads, with parallel work coordinated into the wave's main worktree; the dev commits only its module and closes the bead, then the task; the dev closes the task with the dev-fixed or dev-not-reproducible template.
 format: xml
 required_variables:
+  - templates
   - task_id
   - worktree_path
   - base_commit
@@ -19,6 +20,7 @@ defaults:
 metadata:
   examples:
     default:
+      templates: "/wheel/references"
       task_id: "hxd-123"
       worktree_path: "/repo-worktrees/phase-a"
       base_commit: "0123abc"
@@ -48,11 +50,11 @@ metadata:
     <step id="h"><![CDATA[Read and acknowledge every inbox message.]]></step>
     <step id="i"><![CDATA[Close bead, then task. Fixed: `bd close {{ task_id | string | cdata_escape }} --reason "fixed at <full sha>"`. Not reproducible: `bd close {{ task_id | string | cdata_escape }} --reason "not_reproducible: <test or file:line>"`. Partial: leave bead and task open. Completed: then
 ```
-printf '%s\n' '{"fixed":"<full sha>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template "{{ beads_repo | string | cdata_escape }}/.claude/references/dev-fixed.md.j2" --vars -
+printf '%s\n' '{"fixed":"<full sha>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template "{{ templates | string | cdata_escape }}/dev-fixed.md.j2" --vars -
 ```
 Not reproducible:
 ```
-printf '%s\n' '{"not_reproducible":"<test or file:line>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template "{{ beads_repo | string | cdata_escape }}/.claude/references/dev-not-reproducible.md.j2" --vars -
+printf '%s\n' '{"not_reproducible":"<test or file:line>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template "{{ templates | string | cdata_escape }}/dev-not-reproducible.md.j2" --vars -
 ```
  atm rejects vars that do not match the template. Fix refusals; retry.]]></step>
   </steps>
