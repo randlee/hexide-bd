@@ -1,0 +1,53 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "hexide-bd wave rpt-3, c23a9d4..97dcf63",
+ "frozen_head": "97dcf63d935a52c5eabc8110d60ebf0c2543e34c",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.17",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/phase.toml.j2:14",
+   "summary": "phase-file reduce, consumers, retry_limit and the toml() macro have no reader",
+   "net_line_delta": -40,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.18",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:38",
+   "summary": "partial wave-end input list restated; it omits repository_name",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": -40,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.17",
+   "call": "fix",
+   "fix_bead": "hxd-phase-rpt.wave4-fix_phase_file_keys",
+   "reason": "No reader in hexide: retry_limit comes from formula defaults, reduce from plan.toml, consumers from context.md. Ruling .9: bead metadata is the seam. The wave-3 macro fix was therefore unnecessary; delete it with the keys, after checking atm-bd readers."
+  },
+  {
+   "finding": "hxd-phase-rpt.18",
+   "call": "fix",
+   "fix_bead": "hxd-phase-rpt.wave4-fix_planning_pointer",
+   "reason": "One source of truth: point to the formula's required_variables."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 58,
+   "landed": 18,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 40
+  }
+ ],
+ "summary": "Wave 3 landed all four triage fixes plus the phase.toml render fix, and closed findings .10-.16. The removals measured -7 (5ccd3ce) and -4 (678ae0a), so the phase has landed -18. Two new findings, both accepted into wave 4. B-6 shows the wave-3 toml fix (mine) solved a symptom: the keys it rendered have no reader. Deleting them (-40) is the real fix. Lesson: check for a reader before fixing a render. B-7 is the same restated-list drift as A-4, in a second file. crates is empty because sc-lint counts only Rust crates."
+}
