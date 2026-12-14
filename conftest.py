@@ -39,8 +39,6 @@ def build_wheel(tmp_path):
                 str(source),
             ],
             check=True,
-            capture_output=True,
-            text=True,
         )
         return next(wheels.glob("hexide_bd-*.whl"))
 

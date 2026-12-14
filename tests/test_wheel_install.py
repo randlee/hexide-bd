@@ -9,7 +9,6 @@ from pathlib import Path
 import subprocess
 import shutil
 import sys
-import tomllib
 import zipfile
 
 import pytest
@@ -47,18 +46,12 @@ def package_source(staged_source, request):
 
 
 @pytest.fixture
-def asset_inventory(package_source):
+def asset_inventory(package_source, wheel):
     assets = expected_assets(package_source / "plugins/hexide-bd")
-    skill = Path("skills/hexide-bd-lite/SKILL.md")
-    version = tomllib.loads((package_source / "pyproject.toml").read_text())["project"][
-        "version"
-    ]
-    text = assets[skill].decode()
-    front, body = text[4:].split("\n---", 1)
-    lines = [line for line in front.splitlines() if not line.startswith("version:")]
-    assets[skill] = (
-        "---\n" + "\n".join(lines) + f"\nversion: {version}\n---" + body
-    ).encode()
+    with zipfile.ZipFile(wheel) as archive:
+        assets[Path("skills/hexide-bd-lite/SKILL.md")] = archive.read(
+            "hexide_bd/assets/skills/hexide-bd-lite/SKILL.md"
+        )
     return assets
 
 
@@ -112,7 +105,8 @@ def test_wheel_does_not_bundle_sc_rust_qa_agents_or_templates(wheel):
     ]
 
 
-def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
+@pytest.fixture
+def installed_venv(tmp_path, wheel):
     atm_wheel = os.environ.get("ATM_BD_WHEEL")
     if not atm_wheel:
         pytest.skip("set ATM_BD_WHEEL to a local atm-bd wheel with plugin installation")
@@ -120,7 +114,7 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
     subprocess.run(
         ["uv", "venv", "--offline", "--python", sys.executable, str(venv)], check=True
     )
-    python = venv / "bin" / "python"
+    python = venv / "bin/python"
     subprocess.run(
         [
             "uv",
@@ -134,6 +128,14 @@ def test_wheel_installs_all_skills_and_agents(tmp_path, wheel, asset_inventory):
         ],
         check=True,
     )
+    return venv
+
+
+def test_wheel_installs_all_skills_and_agents(
+    tmp_path, wheel, asset_inventory, installed_venv
+):
+    venv = installed_venv
+    python = venv / "bin/python"
     repo = tmp_path / "repo"
     repo.mkdir()
     sentinel = repo / "existing.txt"
@@ -278,32 +280,8 @@ def test_expected_asset_inventory_ignores_a_controlled_render_log(tmp_path):
     assert expected_assets(tmp_path) == expected
 
 
-def test_runtime_asset_lookups_from_installed_wheel(tmp_path, wheel):
-    atm_wheel = os.environ.get("ATM_BD_WHEEL")
-    if not atm_wheel:
-        pytest.skip("set ATM_BD_WHEEL to a compatible local framework wheel")
-    venv = tmp_path / "venv"
-    subprocess.run(
-        ["uv", "venv", "--offline", "--python", sys.executable, str(venv)], check=True
-    )
-    python = venv / "bin/python"
-    subprocess.run(
-        ["uv", "pip", "install", "--offline", "--python", str(python), atm_wheel],
-        check=True,
-    )
-    subprocess.run(
-        [
-            "uv",
-            "pip",
-            "install",
-            "--offline",
-            "--no-deps",
-            "--python",
-            str(python),
-            str(wheel),
-        ],
-        check=True,
-    )
+def test_runtime_asset_lookups_from_installed_wheel(tmp_path, installed_venv):
+    python = installed_venv / "bin/python"
     subprocess.run(
         [
             str(python),
