@@ -1,0 +1,21 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd/tests",
+    "tests/test_wheel_install.py"
+  ],
+  "frozen_head": "4a00b910f80ab816b5e6517281962363c9e2a8cf",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-rpt.45",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/tests/test_installed_assets_current.py:1",
+      "summary": "the fake marketplace install fixture is defined twice and imported across test modules instead of living in conftest",
+      "net_line_delta": -15,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": -15
+}
