@@ -69,11 +69,13 @@ def staged_source(tmp_path):
     source.mkdir()
     for name in ("pyproject.toml", "setup.py", "LICENSE"):
         shutil.copy2(ROOT / name, source / name)
-    shutil.copytree(
-        ROOT / "plugins/hexide-bd",
-        source / "plugins/hexide-bd",
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".sc-compose"),
-    )
+    for package in ("hexide-bd", "hexide-bd-swarm"):
+        shutil.copytree(
+            ROOT / "plugins" / package,
+            source / "plugins" / package,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".sc-compose"),
+            symlinks=True,
+        )
     return source
 
 

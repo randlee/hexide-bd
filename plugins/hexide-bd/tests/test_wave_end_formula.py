@@ -12,7 +12,7 @@ from test_simple_cron_diagram import cron, install_close_templates, controlled_c
 ROOT = Path(__file__).parents[1]
 
 
-FORMULAS = Path(__file__).parents[1] / "formulas"
+FORMULAS = Path(__file__).parents[1] / "bases/hexide-bd/formulas"
 
 
 @pytest.fixture
