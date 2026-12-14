@@ -1,0 +1,103 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "final-review",
+ "scope": "hexide-bd phase rpt, waves 1-16",
+ "frozen_head": "c0167065773362bed215e33a6def1e2042d3ff87",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-rpt.56",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/findings-audit-assignment.xml.j2:27",
+   "summary": "assignment prompts name bare references/ paths",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.57",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/phase-lifecycle.md:3",
+   "summary": "doc says paths are under plugins/hexide-bd/",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.58",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/simple_cron.py:29",
+   "summary": "unused cwd parameter",
+   "net_line_delta": -11,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.59",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_installed_assets_current.py:32",
+   "summary": "duplicate stale-copy loop",
+   "net_line_delta": -4,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.55",
+   "severity": "minor",
+   "location": "installed reviewer agent",
+   "summary": "links a hexide-only guideline",
+   "net_line_delta": 0,
+   "outcome": "open"
+  },
+  {
+   "id": "hxd-phase-rpt.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:26",
+   "summary": "cancelled selector waits on atm-bd cancel",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": 0,
+ "triage": [
+  {
+   "finding": "hxd-phase-rpt.56",
+   "call": "decision",
+   "reason": "Deferred to the next phase (arch-ai 01M9STXXDP9PQ8C3B43WHSQQK7); waits on Rand's template-layout ruling. Fix bead wave17-fix_prompt_paths is deferred."
+  },
+  {
+   "finding": "hxd-phase-rpt.57",
+   "call": "decision",
+   "reason": "Deferred with .56, in the same bead."
+  },
+  {
+   "finding": "hxd-phase-rpt.58",
+   "call": "decision",
+   "reason": "Fixed at 2cf6460 on scratch/phase-rpt-17 but not integrated; carries to the next phase. Land the commit, don't redo it."
+  },
+  {
+   "finding": "hxd-phase-rpt.59",
+   "call": "decision",
+   "reason": "Same commit as .58."
+  },
+  {
+   "finding": "hxd-phase-rpt.55",
+   "call": "decision",
+   "reason": "Next phase (hex-lead)."
+  },
+  {
+   "finding": "hxd-phase-rpt.27",
+   "call": "decision",
+   "reason": "Next phase, after atm-bd G6."
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "removal_accounting": [
+  {
+   "crate": "hexide-bd",
+   "estimated": 7817,
+   "landed": 7554,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 15
+  }
+ ],
+ "summary": "Phase rpt is ready to end at integrate/phase-rpt c016706 (waves 1-16). Nothing blocking is open. What landed: the phase report, its schema and the cancelled list; the version-pinned install; CI on the floor and the latest atm-bd from one requirements list; the move to the atm-bd 0.25.24 install layout; and public-contract-only tests, including two layout contract tests against the built wheel. Removals: 7554 lines landed against 7817 estimated, mostly duplicate installed copies; 15 pending. Six findings carry to the next phase: .56 and .57 (prompt paths, waiting on Rand's template-layout ruling), .58 and .59 (already fixed at 2cf6460 on scratch-17 and need only landing), .55 and .27. No fix wave is poured, because the remaining work is deferred to the next phase by decision. Process lessons: refresh the installed copies after the final rebase onto develop; take bead commands from requirements.txt; contract tests catch layout regressions that per-file fixes keep missing (waves 14-16). crates is empty because sc-lint counts only Rust crates."
+}
