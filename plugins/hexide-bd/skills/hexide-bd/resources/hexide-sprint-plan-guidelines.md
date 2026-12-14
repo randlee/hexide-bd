@@ -29,6 +29,29 @@ Plan the smallest code that meets the records.
 - Every deliverable traces to a record. A plan adds a process artifact only with a named consumer, the observed defect it prevents and its retirement.
 - Line budgets and counting: hexide's `docs/guidelines/code-growth.md` (Proposed, not approved).
 
+## Naming
+
+One convention per repository, recorded under "Plan Naming" in the
+repository QA policy (`policy_path` in the repository configuration): phase id form, wave id form, and
+phase, wave and fix branch names. Its plan directory and file names do not
+apply. Every wave id and branch follows it. Rules that hold in every
+repository:
+
+- Phase ids are always lower case (`phase-m`) and run in order a, b, c, ...
+  z, aa, ab, ac, ...
+- Branch names, bead metadata values, labels and template variables are lower
+  case. Prose and titles may use the upper-case display form.
+- The slug is the same in the wave bead title and the wave branch name.
+- Slugs use `a-z`, `0-9` and `-` only. No dots, no underscores, no capitals.
+- All phase work happens on the phase integration branch. Wave and fix
+  branches are cut from it, or from the top of their track's stack, and their
+  PRs target it or the layer below. Only the final phase PR targets the
+  repository's base branch.
+- `feature/` is not used for wave work.
+- The worktree directory equals the branch name.
+- Phases before a naming rule keep their existing names. Do not rename merged
+  history.
+
 ## Mandatory wave review
 
 Every wave, including fix waves, pours a `hexide-bd-reviewer` review bead; no mode or wave size waives it. It removes unnecessary growth: each finding carries `removes` (expected lines), or the report records no supported candidate. The architect triages every removal finding into a next-wave fix bead or a decline with its reason (ADR-HXB-0001).
