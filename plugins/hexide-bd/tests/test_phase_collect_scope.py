@@ -27,6 +27,8 @@ FAKE_BD = textwrap.dedent(
 def test_reads_only_phase_beads(tmp_path):
     repo = tmp_path / "repo"
     (repo / "docs").mkdir(parents=True)
+    (repo / ".atm-bd").mkdir()
+    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "run-phase-h"\n')
     (repo / "docs" / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n')
     for c in (
         ["init", "-q"],
@@ -265,7 +267,6 @@ def test_report_renderer_accepts_zero_panels(tmp_path):
     assert 'href="decision-log.md"' not in page
 
 
-
 def test_non_row_notes_are_rendered(tmp_path):
     repo, env, cmd = collector_fixture(tmp_path)
     notes = tmp_path / "notes.json"
@@ -334,3 +335,35 @@ def test_headline_counts_match_reviewer_signal(tmp_path):
         == sum(row["fixed"] for row in report["reviewers"])
         == 2
     )
+
+
+def test_collector_includes_non_run_phase_root(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / ".atm-bd").mkdir()
+    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "hxd-phase-h"\n')
+    db = json.loads((tmp_path / "db.json").read_text())
+    db.extend(
+        [
+            {
+                "id": "hxd-phase-h",
+                "parent": None,
+                "labels": ["phase-h"],
+                "status": "closed",
+            },
+            {
+                "id": "hxd-phase-h.direct",
+                "parent": "hxd-phase-h",
+                "labels": ["phase-h"],
+                "status": "closed",
+            },
+        ]
+    )
+    (tmp_path / "db.json").write_text(json.dumps(db))
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    calls = [
+        json.loads(line) for line in (tmp_path / "bd.log").read_text().splitlines()
+    ]
+    query = next(call[1] for call in calls if call[0] == "sql")
+    assert "'hxd-phase-h'" in query and "'hxd-phase-h.direct'" in query

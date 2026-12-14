@@ -59,7 +59,8 @@ cfg = REPO / ".atm-bd" / f"phase-{PH}.toml"
 root = cfg.exists() and tomllib.loads(cfg.read_text())["plugin"]["root"]
 order = plan.get("beads", {}).get("waves") or [root]
 roots = {r: n for n, r in enumerate(order, start=1)}
-epic = f"run-phase-{PH}"
+epic = root
+bead_prefix = re.escape(root.split("-", 1)[0]) if root else r"(?!)"
 
 
 # ANC-143/145: read only the phase's beads through atm-bd's phase-scoped reader, never the whole database.
@@ -262,7 +263,7 @@ log = sh(
 bead = None
 for line in log.splitlines():
     if line.startswith("@"):
-        m = re.match(r"@(run-[\w.-]+?):", line)
+        m = re.match(rf"@({bead_prefix}-[\w.-]+?):", line)
         bead = m.group(1) if m else line[1:60]
     elif line.strip():
         a, d, path = line.split("\t")
@@ -345,7 +346,7 @@ for wdir in sorted(site.glob("wave-*")):
                         subj = git(
                             "log", "-1", "--format=%s", bl.split()[0].lstrip("^")
                         )
-                        mm = re.match(r"(run-[\w.-]+?):", subj)
+                        mm = re.match(rf"({bead_prefix}-[\w.-]+?):", subj)
                         caused[mm.group(1) if mm else "pre-phase or unlabelled"] += 1
 reviewers = [
     {
