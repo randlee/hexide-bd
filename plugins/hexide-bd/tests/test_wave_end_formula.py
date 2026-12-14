@@ -142,12 +142,14 @@ def test_wave_preview_has_independent_work(repo):
                 "title": "First",
                 "description": "First work",
                 "dev": "dev1",
+                "line_budget": 12,
             },
             {
                 "id": "two",
                 "title": "Second",
                 "description": "Second work",
                 "dev": "dev2",
+                "line_budget": 12,
             },
         ],
     }
@@ -158,6 +160,56 @@ def test_wave_preview_has_independent_work(repo):
     assert steps["one"]["metadata"]["template"] == "references/dev-assignment.xml.j2"
     assert_compiles(steps)
     assert not any(e["type"] == "blocks" for e in graph["edges"])
+
+
+@pytest.mark.parametrize("stage", ["dev", "fix", "clear"])
+@pytest.mark.parametrize(
+    "budget_fields",
+    [
+        {},
+        {"line_budget": None},
+        {"line_budget": "12"},
+        {"line_budget": True},
+        {"line_budget": 1.5},
+    ],
+)
+def test_missing_line_budget_refuses_before_pour(repo, stage, budget_fields):
+    name = "hexide-hotfix" if stage == "clear" else "hexide-wave"
+    item = {
+        "id": "budget_check",
+        "title": "Budget",
+        "description": "Budget",
+        "dev": "dev",
+    }
+    item.update({"path": "clear"} if stage == "clear" else {"stage": stage})
+    item.update(budget_fields)
+    variables = {"wave": "1", "base_commit": "base", "architect": "arch", "qa": "qa"}
+    variables["issues" if stage == "clear" else "work"] = [item]
+    with pytest.raises(Refusal) as error:
+        preview(repo, name, variables, extra_relations=[])
+    assert error.value.code == "BEADS_RENDER_FAILED"
+    assert "budget_check" in str(error.value)
+    assert "line_budget" in str(error.value)
+
+
+@pytest.mark.parametrize("stage", ["dev", "fix", "clear"])
+@pytest.mark.parametrize("budget", [-12, 0, 12])
+def test_line_budget_is_numeric_metadata(repo, stage, budget):
+    name = "hexide-hotfix" if stage == "clear" else "hexide-wave"
+    item = {
+        "id": "budget_check",
+        "title": "Budget",
+        "description": "Budget",
+        "dev": "dev",
+        "line_budget": budget,
+    }
+    item.update({"path": "clear"} if stage == "clear" else {"stage": stage})
+    variables = {"wave": "1", "base_commit": "base", "architect": "arch", "qa": "qa"}
+    variables["issues" if stage == "clear" else "work"] = [item]
+    _, steps = preview(repo, name, variables, extra_relations=[])
+    actual = steps["budget_check"]["metadata"]["line_budget"]
+    assert type(actual) is int
+    assert actual == budget
 
 
 def test_wave_preview_preserves_explicit_work_dependencies(repo):
@@ -172,12 +224,14 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
                 "title": "Contract",
                 "description": "Contract",
                 "dev": "dev1",
+                "line_budget": 12,
             },
             {
                 "id": "consumer",
                 "title": "Consumer",
                 "description": "Consumer",
                 "dev": "dev2",
+                "line_budget": 12,
                 "needs": ["contract"],
             },
         ],
@@ -362,8 +416,20 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
     """The repour request a lead sends for a changed wave renders and validates."""
     root, fake = repo
     revised_work = [
-        {"id": "one", "title": "Revised", "description": "Updated", "dev": "dev1"},
-        {"id": "two", "title": "Added", "description": "New", "dev": "dev2"},
+        {
+            "id": "one",
+            "title": "Revised",
+            "description": "Updated",
+            "dev": "dev1",
+            "line_budget": 12,
+        },
+        {
+            "id": "two",
+            "title": "Added",
+            "description": "New",
+            "dev": "dev2",
+            "line_budget": 12,
+        },
     ]
     rendered = root / ".atm-bd/pour/hexide-wave.formula.toml"
     rendered.parent.mkdir(parents=True)
@@ -603,9 +669,16 @@ def test_wave_formula_preserves_fix_stage(repo):
                 "title": "fix",
                 "description": "fix",
                 "dev": "dev",
+                "line_budget": 12,
                 "stage": "fix",
             },
-            {"id": "dev", "title": "dev", "description": "dev", "dev": "dev"},
+            {
+                "id": "dev",
+                "title": "dev",
+                "description": "dev",
+                "dev": "dev",
+                "line_budget": 12,
+            },
         ],
     }
     _, steps = preview(repo, "hexide-wave", variables)
