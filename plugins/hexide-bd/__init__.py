@@ -22,6 +22,6 @@ class PhaseProfile(CoreProfile):
             Bd(repo).ready(phase),
             TEMPLATES,
             AUDIT,
-            extra_values=lambda bead: worktree_values(bead, cwd=repo),
+            extra_values=worktree_values,
         )
         return [skip["body"] for skip in skips]

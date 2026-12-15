@@ -144,9 +144,7 @@ def test_phase_pours_assigns_and_closes(
         reply = cron.run(
             cron_envelope,
             cache.reader(read_atm),
-            lambda bead: cron.worktree_values(
-                bead, lambda b: f"/worktrees/{b}", cwd=root
-            ),
+            lambda bead: cron.worktree_values(bead, lambda b: f"/worktrees/{b}"),
         )
         for action in reply.get("atm-action", []):
             ident, agent = (

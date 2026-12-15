@@ -26,7 +26,7 @@ def command(*args, timeout):
     return json.loads(result.stdout)
 
 
-def worktree_values(bead, lookup=worktree_for, *, cwd):
+def worktree_values(bead, lookup=worktree_for):
     """Supply templates and resolve the bead's worktree when named."""
     branch = (bead.get("metadata") or {}).get("branch")
     return {
@@ -38,8 +38,7 @@ def worktree_values(bead, lookup=worktree_for, *, cwd):
 def run(envelope, read=None, values=None):
     end = time.monotonic() + BUDGET_S
     read = read or (lambda *a: command(*a, timeout=max(end - time.monotonic(), 0)))
-    cwd = Path.cwd()
-    values = values or (lambda bead: worktree_values(bead, cwd=cwd))
+    values = values or worktree_values
     step = "close"
     try:
         phase = envelope["phase"]

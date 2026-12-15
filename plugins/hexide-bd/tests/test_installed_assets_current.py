@@ -67,12 +67,8 @@ def test_committed_profile_assets_match_fresh_install(
             )
             assert result.returncode == 0, (profile, name, result.stderr)
             assert (target / "selected.txt").read_text() == profile
-    for source in (ROOT / "plugins/hexide-bd/references").iterdir():
-        if source.is_file():
-            for harness in (".claude", ".codex", ".cursor"):
-                old = f"{harness}/references/{source.name}"
-                assert not (ROOT / old).exists() or old in paths, old
     for kind, old_dir in (
+        ("references", "references"),
         ("roles", "roles"),
         ("formulas", "skills/hexide-bd-lite/formulas"),
     ):
