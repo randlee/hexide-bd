@@ -9,11 +9,6 @@ class BeadNotFound(Exception):
     """The bd show command reported that the requested issue does not exist."""
 
 
-def warn(stdin, refusal, hook):
-    """Warn on stderr: ATM refuses a self-addressed send and rolls the command back."""
-    return stderr(refusal.message(hook))
-
-
 def stderr(message):
     """Warn on stderr only and let the original command run."""
     print(message, file=sys.stderr)

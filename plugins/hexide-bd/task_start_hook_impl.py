@@ -8,14 +8,11 @@ import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 if __package__:
-    from .hexide_hook_io import BeadNotFound, read, stderr, warn
+    from .hexide_hook_io import BeadNotFound, read, stderr
     from .hexide_identity import caller_identity
 else:
-    from hexide_hook_io import BeadNotFound, read, stderr, warn
+    from hexide_hook_io import BeadNotFound, read, stderr
     from hexide_identity import caller_identity
-
-# atm-bd validates this literal against the registered phase hook timeout.
-TIMEOUT_MS = 2500
 
 
 def handle(req, cwd, io=subprocess.run, hook=types.Hook.TASK_START):
@@ -54,7 +51,7 @@ def run(stdin=None, cwd=None, runner=subprocess.run, hook=types.Hook.TASK_START)
     except Exception as error:
         reply = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
     if isinstance(reply, Refusal):
-        return warn(stdin, reply, hook)
+        return stderr(reply.message(hook))
     return reply.to_json(hook)
 
 

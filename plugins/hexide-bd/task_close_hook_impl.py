@@ -18,7 +18,6 @@ else:
     from hexide_hook_io import BeadNotFound, read
     from hexide_identity import caller_identity
 
-TIMEOUT_MS = 2500
 STAGES = (
     "stage:qa",
     "stage:findings-audit",

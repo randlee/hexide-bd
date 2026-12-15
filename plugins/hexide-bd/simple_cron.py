@@ -13,7 +13,7 @@ if __package__:
 else:
     from hexide_worktree import worktree_for
 
-ROOT = Path(__file__).parent / "assets"
+ROOT = Path(__file__).resolve().parent / "assets"
 TEMPLATES = (ROOT / "references").resolve().parent  # real dir, in source or wheel
 AUDIT = "hexide-bd-lite.cron"
 BUDGET_S = 28  # one deadline for the whole tick, under CRON_TIMEOUT_MS = 30000
