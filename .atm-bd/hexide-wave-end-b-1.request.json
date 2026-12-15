@@ -1,0 +1,124 @@
+{
+ "schema": "sc-compose/beads/v1",
+ "operation": "attach",
+ "working_directory": "/Users/randlee/github/hexide-bd-worktrees/plan/phase-b",
+ "template": ".atm-bd/hexide-bd-base/formulas/hexide-wave-end.formula.toml.j2",
+ "rendered_formula": "/Users/randlee/github/hexide-bd-worktrees/plan/phase-b/.atm-bd/hexide-wave-end-b-1.formula.toml",
+ "formula_name": "hexide-wave-end",
+ "parent": "hxd-phase-b",
+ "ref": "wave1_end",
+ "relations": [
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-compile_ci",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-install_290",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-fix_paths",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-fix_cron_tidy",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-fix_close_dedupe",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-fix_dead_code",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-fix_cron_ready",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-fix_test_seams",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-scit_ceiling",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-compile_ci",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-install_290",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-fix_paths",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-fix_cron_tidy",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-fix_close_dedupe",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-fix_dead_code",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-fix_cron_ready",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-fix_test_seams",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-scit_ceiling",
+   "type": "blocks"
+  }
+ ],
+ "compose_variables": {
+  "phase": "b",
+  "wave": "1",
+  "branch": "scratch/phase-b-1",
+  "mode": "aggressive",
+  "qa": "hex-quality",
+  "reduce": [
+   "plugins/hexide-bd"
+  ],
+  "base_commit": "2c10c88cb263bee540f5f3b8b66af59e87d02144",
+  "architect": "arch-hex",
+  "phase_lead": "hex-lead",
+  "report_bead": "quality_wave_review",
+  "scope": [
+   "plugins/hexide-bd"
+  ],
+  "hexide_root": "/Users/randlee/github/hexide-bd",
+  "records_root": "/Users/randlee/github/hexide-bd/docs",
+  "repository_name": "hexide-bd"
+ },
+ "bead_variables": {},
+ "pour_authorization": "CreatePersistentBeads"
+}

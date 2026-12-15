@@ -1,0 +1,122 @@
+formula = "hexide-phase-end"
+description = "Phase landing, reviews and stop for b."
+version = 2
+type = "workflow"
+
+[[steps]]
+id = "land_stack"
+title = "Land stack"
+assignee = "hex-lead"
+labels = ["stage:land", "phase-b"]
+[steps.metadata]
+phase = "b"
+template = "references/land-assignment.xml.j2"
+branch = "integrate/phase-b"
+
+[[steps]]
+id = "create_pr"
+title = "Open phase PR"
+assignee = "hex-lead"
+labels = ["stage:land", "phase-b"]
+needs = ["land_stack"]
+[steps.metadata]
+phase = "b"
+template = "references/land-assignment.xml.j2"
+branch = "integrate/phase-b"
+base = "develop"
+
+[[steps]]
+id = "phase_review"
+title = "Phase-end review"
+assignee = "hex-quality"
+labels = ["stage:qa", "phase-b"]
+needs = ["create_pr"]
+[steps.metadata]
+phase = "b"
+template = "references/quality-wave-review-assignment.xml.j2"
+base_commit = "2c10c88cb263bee540f5f3b8b66af59e87d02144"
+branch = "integrate/phase-b"
+report_bead = ""
+reviewers = []
+phase_lead = "hex-lead"
+
+[[steps]]
+id = "findings_audit"
+title = "Findings audit"
+assignee = "hex-quality"
+labels = ["stage:findings-audit", "phase-b"]
+needs = ["create_pr"]
+[steps.metadata]
+phase = "b"
+template = "references/findings-audit-assignment.xml.j2"
+phase_lead = "hex-lead"
+integration_branch = "integrate/phase-b"
+
+[[steps]]
+id = "architect_final_review"
+title = "Architect final review"
+assignee = "arch-hex"
+labels = ["stage:triage", "phase-b"]
+needs = ["create_pr"]
+[steps.metadata]
+phase = "b"
+template = "references/architect-final-review-assignment.xml.j2"
+base_commit = "2c10c88cb263bee540f5f3b8b66af59e87d02144"
+branch = "integrate/phase-b"
+report_bead = ""
+phase_lead = "hex-lead"
+
+[[steps]]
+id = "fixes_re_review"
+title = "Re-review integration fixes"
+assignee = "hex-quality"
+labels = ["stage:qa", "phase-b"]
+needs = ["phase_review", "findings_audit", "architect_final_review"]
+[steps.metadata]
+phase = "b"
+template = "references/quality-wave-review-assignment.xml.j2"
+base_commit = "2c10c88cb263bee540f5f3b8b66af59e87d02144"
+branch = "integrate/phase-b"
+report_bead = ""
+reviewers = []
+phase_lead = "hex-lead"
+
+[[steps]]
+id = "hexide_retrospective"
+title = "Hexide retrospective"
+assignee = "arch-hex"
+labels = ["stage:review", "phase-b"]
+needs = ["phase_review", "findings_audit", "architect_final_review"]
+[steps.metadata]
+phase = "b"
+template = "references/hexide-retrospective-assignment.xml.j2"
+action = "phase_report"
+phase_lead = "hex-lead"
+hexide_bd_repo = "/Users/randlee/github/hexide-bd"
+report = "retrospective.json"
+report_requires = ["retrospective", "summary"]
+report_files = ["wave-1/architect.json"]
+report_pr = ["retrospective.json", "index.html"]
+
+[[steps]]
+id = "complete_pr"
+title = "Complete PR to base"
+assignee = "hex-lead"
+labels = ["stage:land", "phase-b"]
+needs = ["fixes_re_review", "hexide_retrospective"]
+[steps.metadata]
+phase = "b"
+template = "references/land-assignment.xml.j2"
+branch = "integrate/phase-b"
+base = "develop"
+
+[[steps]]
+id = "stop_phase"
+title = "Stop phase"
+assignee = "hex-lead"
+labels = ["stage:land", "phase-b"]
+needs = ["complete_pr"]
+[steps.metadata]
+phase = "b"
+template = "references/land-assignment.xml.j2"
+branch = "integrate/phase-b"

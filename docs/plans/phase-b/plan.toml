@@ -16,3 +16,11 @@ blocks = "publish"
 check = "atm-bd lint"
 expect = "exit 0"
 upstream = "atm-bd abd-v9sy.3 (release after 0.25.34)"
+
+# Rand 15 Dec: "I would rather you complete a small phase than wait on a blocker
+# and have nothing to show." Phase b is one wave: compile CI, PR #290, and
+# arch-hex's approved fixes (hxd-phase-rpt.55-.59, hxd-d3za, hxd-mzu6, hxd-udbo,
+# hxd-rc71, hxd-scit). Not poured here, moved to a later phase: the work for
+# anchors ANC-001, ANC-002 and ANC-003 (bash to Python, release preflight
+# reports and phase-report check), hxd-du5c (Gantt) and PR #289 (hxd-nl1b).
+# Other pre-phase-b-backlog beads stay deferred until Rand approves them.

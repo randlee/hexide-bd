@@ -1,0 +1,34 @@
+{
+ "schema": "sc-compose/beads/v1",
+ "operation": "attach",
+ "working_directory": "/Users/randlee/github/hexide-bd-worktrees/plan/phase-b",
+ "template": ".atm-bd/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2",
+ "rendered_formula": "/Users/randlee/github/hexide-bd-worktrees/plan/phase-b/.atm-bd/hexide-phase-end-b.formula.toml",
+ "formula_name": "hexide-phase-end",
+ "parent": "hxd-phase-b",
+ "ref": "phase_end",
+ "relations": [
+  {
+   "from": "step:land_stack",
+   "to": "bead:hxd-phase-b.wave1_end-hexide_wave_report",
+   "type": "blocks"
+  }
+ ],
+ "compose_variables": {
+  "phase": "b",
+  "waves": [
+   "1"
+  ],
+  "phase_lead": "hex-lead",
+  "qa": "hex-quality",
+  "architect": "arch-hex",
+  "final_wave_beads": [
+   "hxd-phase-b.wave1_end-hexide_wave_report"
+  ],
+  "integration_branch": "integrate/phase-b",
+  "base_commit": "2c10c88cb263bee540f5f3b8b66af59e87d02144",
+  "hexide_bd_repo": "/Users/randlee/github/hexide-bd"
+ },
+ "bead_variables": {},
+ "pour_authorization": "CreatePersistentBeads"
+}
