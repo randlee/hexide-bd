@@ -294,13 +294,13 @@
  "overages": [
   {
    "crate": "plugins/hexide-bd",
-   "plan_followed": "partly: all 8 beads delivered, but the wave's production delta is +22 against summed line_budgets of -5 (QA hxd-phase-b.8)",
-   "over_designed": "fix_close_dedupe added hexide_close_common.py (+33) and saved 3 of 18; fix_doctor was +43 as budgeted",
+   "plan_followed": "partly: all 8 beads delivered, but the wave's production delta is +22 against a planned total of -43 (pour-time line_budgets per bd, checked by arch-ai; QA hxd-phase-b.8 summed post-edit budgets to -5)",
+   "over_designed": "fix_close_dedupe added hexide_close_common.py (+33) and saved 3 of 18; fix_paths saved 0 of 2",
    "wrong_layer": "no; doctor answering uses atm-bd's answer_doctor as planned",
    "missed_in_plan": "fix_cron_tidy was budgeted -11 from 2cf6460's original diff, which had already shrunk to -1 on develop; hxd-wuqq (+43) is justified: all four hooks failed atm doctor (hex-lead's and Rand's runs; the raw lines are on hxd-wuqq)",
    "action": "new beads hxd-phase-b.wave2-fix_hook_dedupe (-40) and fix_entry_points (-50) recover the missed deletions"
   }
  ],
  "limit_changes": [],
- "summary": "Wave 1 rows. Production delta +22 against summed dev/fix line_budget -5. Dev design questions: 0. Wave 1 delivered every approved bead, and QA caught the one real miss (hxd-phase-b.6). But it grew the crate when the plan was to shrink it: two deletion beads saved 4 of 29 lines, and the doctor addition dominates. The aggressive reviewer's first pass is good and hexide-aligned: 12 of 17 findings are real duplication or defects, and wave 2 takes them as 4 beads budgeted -105. The other 5 all land on the phase-report collector and renderer, which Rand froze. They are Rand's decision, not wave fixes, and are escalated through hex-lead. Removal accounting, phase-wide:\n| Crate | Estimated | Landed | Kept | Obsolete | Pending |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| plugins/hexide-bd | 300 | 21 | 0 | 3 | 244 |\n"
+ "summary": "Wave 1 rows. Production delta +22 against summed pour-time dev/fix line_budget -43 (not -5, which used budgets edited after the work, finding filed). Dev design questions: 0. Wave 1 delivered every approved bead, and QA caught the one real miss (hxd-phase-b.6). But it grew the crate when the plan was to shrink it: two deletion beads saved 4 of 29 lines, and the doctor addition dominates. The aggressive reviewer's first pass is good and hexide-aligned: 12 of 17 findings are real duplication or defects, and wave 2 takes them as 4 beads budgeted -105. The other 5 all land on the phase-report collector and renderer, which Rand froze. They are Rand's decision, not wave fixes, and are escalated through hex-lead. Removal accounting, phase-wide:\n| Crate | Estimated | Landed | Kept | Obsolete | Pending |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| plugins/hexide-bd | 300 | 21 | 0 | 3 | 244 |\n"
 }
