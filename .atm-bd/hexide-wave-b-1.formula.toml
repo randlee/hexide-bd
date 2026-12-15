@@ -153,12 +153,31 @@ module = "profile"
 paths = "plugins/hexide-bd/tests/, .github/workflows/pyright.yml"
 commands = "ATM_TEST_OLD_PYTHON=$(uv python find 3.10) uv run --no-project --python 3.12 --with-requirements plugins/hexide-bd/tests/requirements.txt --with atm-bd>=0.25.35 pytest tests plugins/hexide-bd/tests -q"
 [[steps]]
+id = "fix_doctor"
+title = "All four hexide hooks answer ATM's doctor request (hxd-wuqq)"
+description = "Module profile. Finding: hxd-wuqq (arch-ai and arch-hex approved; Rand's repro confirmed: atm doctor times out about 2.5 s per hook and atm members is slow, atm-core#2712). Records: REQ-HXB-0001, NFR-HXB-0001. Anchors: phase-a ANC-001 (close hook within 100 lines), phase-a ANC-009 (cron within 100 lines). Waits for fix_cron_ready (shares simple_cron.py). Designed result: 1) The three hook stubs plugins/hexide-bd/skills/hexide-bd-lite/scripts/task.assign.py, task.start.py and task.close.py reply to the doctor request with a result field, but ATM's contract is {success, message, findings}. Each stub reads the stdin envelope once and calls atm_bd.hook_protocol.answer_doctor(request) (returns {'success': True, 'message': 'ok', 'findings': []} for hook doctor, else None) before os.execv or any profile work, including the failure path; a non-None reply is printed as JSON and the stub exits 0. The stub already consumed stdin, so it passes the envelope text on to the exec'd process (read first, then hand it over); check that the exec'd hexide_bd.task_*_hook_impl modules read the same text. Check the swarm stubs under plugins/hexide-bd-swarm too and change only what is not already shared. 2) simple_cron.py run(envelope, ...) for envelope hook doctor returns answer_doctor's reply before close_parents or bd ready; it must not need ATM_IDENTITY (today it fails with ATM_IDENTITY_UNAVAILABLE), and the cron stub scripts/cron.py gets the same call as the other stubs. 3) Contract: every non-doctor path is byte-identical to base (check each stub path at base); public items: no new function, one import per stub. 4) Tests, deterministic: one per hook (assign, start, close, cron): a doctor envelope in, the success reply out, no subprocess, no bd, no atm (inject the exec and read seams the existing tests use). 5) line_budget +8 production lines. Floor for tests: atm-bd>=0.25.32 (answer_doctor), never ==. Close proof: re-run atm doctor as hexad after the fix and paste the raw output. Installed copies refresh in bead scit_ceiling. Dev commit: first line '<bead id>: <bead title>', trailer 'Bead: <bead id>'. Wave worktree is the one with branch scratch/phase-b-1 checked out, cut from base_commit. Edit only the listed paths; request anything else from the lead. Close only on proof; closing result states the commit sha, the commands run with their last lines, and the net production line count against line_budget."
+assignee = "senary"
+labels = ["stage:fix", "phase-b"]
+needs = ["fix_cron_ready"]
+[steps.metadata]
+line_budget = 8
+phase = "b"
+wave = "1"
+branch = "scratch/phase-b-1"
+base_commit = "2c10c88cb263bee540f5f3b8b66af59e87d02144"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "hex-lead"
+retry_limit = "10 tries, 1 minute apart"
+module = "profile"
+paths = "plugins/hexide-bd/skills/hexide-bd-lite/scripts/, plugins/hexide-bd/simple_cron.py, plugins/hexide-bd/tests/"
+commands = "ATM_TEST_OLD_PYTHON=$(uv python find 3.10) uv run --no-project --python 3.12 --with-requirements plugins/hexide-bd/tests/requirements.txt --with atm-bd>=0.25.32 pytest tests plugins/hexide-bd/tests -q"
+[[steps]]
 id = "scit_ceiling"
 title = "Line-budget ceiling to the real count; refresh installed copies (hxd-scit)"
 description = "Module install. Finding: hxd-scit (arch-hex B-5, approved): CEILING 1237 measured 1145. Records: REQ-HXB-0009. Anchors: phase-a ANC-008. Last bead of the wave; lands in the same PR as the last of the deletions. Tasks: 1) after every other bead is merged on the wave branch, run the workflow's own command (git ls-files 'plugins/hexide-bd/*.py' filtered to exclude /tests/, concatenated, line count) and set CEILING in line-budget.yml to that count; 2) refresh the installed copies the wave's source edits changed (fix_paths: agents and references; fix_dead_code: skills/hexide-bd-lite/scripts) with atm-bd install --repo using the wheel built from the wave branch, commit the regenerated files, never .atm.toml or uv.lock; 3) tests/test_installed_assets_current.py and the line-budget job pass. Designed result: no signatures; contract: installed files equal install output of the wave branch; public items none; tests: existing; line_budget 0 (a one-line ceiling edit). vertical_rationale: one closing step, the ceiling and the refresh both need the final tree. Close proof: the measured count and the CI link. Dev commit: first line '<bead id>: <bead title>', trailer 'Bead: <bead id>'. Wave worktree is the one with branch scratch/phase-b-1 checked out, cut from base_commit. Edit only the listed paths; request anything else from the lead. Close only on proof; closing result states the commit sha, the commands run with their last lines, and the net production line count against line_budget."
 assignee = "hexad"
 labels = ["stage:fix", "phase-b"]
-needs = ["install_290", "fix_paths", "fix_cron_tidy", "fix_close_dedupe", "fix_dead_code", "fix_cron_ready", "fix_test_seams"]
+needs = ["install_290", "fix_paths", "fix_cron_tidy", "fix_close_dedupe", "fix_dead_code", "fix_cron_ready", "fix_doctor", "fix_test_seams"]
 [steps.metadata]
 line_budget = 0
 phase = "b"

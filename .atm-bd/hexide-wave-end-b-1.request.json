@@ -50,6 +50,11 @@
   },
   {
    "from": "step:hexide_wave_review_1",
+   "to": "bead:hxd-phase-b.wave1-fix_doctor",
+   "type": "blocks"
+  },
+  {
+   "from": "step:hexide_wave_review_1",
    "to": "bead:hxd-phase-b.wave1-scit_ceiling",
    "type": "blocks"
   },
@@ -91,6 +96,11 @@
   {
    "from": "step:quality_wave_review",
    "to": "bead:hxd-phase-b.wave1-fix_test_seams",
+   "type": "blocks"
+  },
+  {
+   "from": "step:quality_wave_review",
+   "to": "bead:hxd-phase-b.wave1-fix_doctor",
    "type": "blocks"
   },
   {
