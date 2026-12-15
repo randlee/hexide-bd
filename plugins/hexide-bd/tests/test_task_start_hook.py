@@ -1,20 +1,17 @@
 """Test each terminal task.start diagram edge with controlled inputs."""
 
-import importlib.util
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
 SCRIPT = Path(__file__).parents[1] / "task_start_hook_impl.py"
-sys.path.insert(0, str(SCRIPT.parent))
-spec = importlib.util.spec_from_file_location("hexide_start", SCRIPT)
-hook = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(hook)
+from hexide_test_support import load
+
+hook = load("task_start_hook_impl")
 
 DIAGRAM = yaml.safe_load(
     (Path(hook.__file__).parent / "diagrams/task-start.yaml").read_text()
@@ -72,7 +69,7 @@ def test_terminal_edge(tmp_path, edge, monkeypatch, capsys):
     calls, timeouts = [], []
 
     def run(args, **kwargs):
-        assert os.environ.get("ATM_IDENTITY") == "dev"
+        assert kwargs["env"]["ATM_IDENTITY"] == "dev"
         calls.append(args)
         timeouts.append(kwargs["timeout"])
         if case["bead"] == "missing":

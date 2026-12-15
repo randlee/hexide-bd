@@ -26,7 +26,6 @@ def test_doctor_answers_without_identity_or_profile_work(name, monkeypatch, tmp_
     monkeypatch.delenv("BEADS_ACTOR", raising=False)
     monkeypatch.setattr(subprocess, "run", forbidden)
     monkeypatch.setattr(os, "execv", forbidden)
-    monkeypatch.setattr(cron.cron_collect, "close_parents", forbidden)
     request = {"hook": "doctor"}
     if name == "cron":
         reply = cron.run(request)

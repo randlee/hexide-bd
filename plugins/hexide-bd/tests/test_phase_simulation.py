@@ -1,6 +1,5 @@
 """Deterministic phase using the shipped formula previews and simple hooks."""
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -20,11 +19,9 @@ from test_qa_close_diagram import qa
 from test_task_start_hook import request
 
 ROOT = Path(__file__).parents[1]
-spec = importlib.util.spec_from_file_location(
-    "task_start_hook_impl", ROOT / "task_start_hook_impl.py"
-)
-ownership = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(ownership)
+from hexide_test_support import load
+
+ownership = load("task_start_hook_impl")
 SHA = "0123456789abcdef0123456789abcdef01234567"
 
 

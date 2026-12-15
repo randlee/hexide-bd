@@ -1,6 +1,5 @@
 """Drive each cron diagram edge with a controlled bd and ATM roster."""
 
-import importlib.util
 import json
 import subprocess
 import sys
@@ -12,10 +11,9 @@ import yaml
 from atm_bd_types import Stage, Status
 
 ROOT = Path(__file__).parents[1]
-sys.path.insert(0, str(ROOT))
-spec = importlib.util.spec_from_file_location("simple_cron", ROOT / "simple_cron.py")
-cron = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(cron)
+from hexide_test_support import load
+
+cron = load("simple_cron")
 
 DIAGRAM = yaml.safe_load((ROOT / "diagrams/cron.yaml").read_text())
 EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
@@ -361,7 +359,11 @@ def test_cron_never_sends_description_as_prompt():
 # must carry a boolean "stop"; anything else is HOOK.MALFORMED and no tick runs.
 def test_cron_stop_reply_is_boolean_stop():
     out = subprocess.run(
-        [sys.executable, str(ROOT / "simple_cron.py")],
+        [
+            sys.executable,
+            "-c",
+            f"import sys, runpy; sys.path.insert(0, {str(ROOT / 'tests')!r}); import hexide_test_support; runpy.run_module('hexide_bd_tests.simple_cron', run_name='__main__')",
+        ],
         input=json.dumps({"hook": "cron.stop"}),
         capture_output=True,
         text=True,
