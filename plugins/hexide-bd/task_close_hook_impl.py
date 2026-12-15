@@ -4,15 +4,9 @@ import subprocess
 
 from atm_bd_types import HookReply as Reply
 
-if __package__:
-    from . import dev_fix_task_close as dev, qa_task_close as qa
-    from .hexide_close_common import report_close
-    from .hexide_hook_io import run_hook
-else:
-    import dev_fix_task_close as dev
-    import qa_task_close as qa
-    from hexide_close_common import report_close
-    from hexide_hook_io import run_hook
+from . import dev_fix_task_close as dev, qa_task_close as qa
+from .hexide_close_common import report_close
+from .hexide_hook_io import run_hook
 
 
 def handle(req, envelope, cwd, io, bead, name, hook):

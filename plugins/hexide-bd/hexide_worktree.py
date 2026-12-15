@@ -1,6 +1,9 @@
 """A branch's worktree, found in `git worktree list --porcelain` (Rand 17:50 PT)."""
 
 import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent / "assets"
 
 
 class NoWorktree(LookupError):

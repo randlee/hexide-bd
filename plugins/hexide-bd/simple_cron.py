@@ -9,15 +9,11 @@ from atm_bd import cron_collect
 from atm_bd.bd import Bd
 from atm_bd.hook_protocol import answer_doctor
 
-if __package__:
-    from .hexide_worktree import worktree_for
-else:
-    from hexide_worktree import worktree_for
+from .hexide_worktree import ROOT, worktree_for
 
-ROOT = Path(__file__).resolve().parent / "assets"
-TEMPLATES = (ROOT / "references").resolve().parent  # real dir, in source or wheel
+TEMPLATES = (ROOT / "references").resolve().parent
 AUDIT = "hexide-bd-lite.cron"
-BUDGET_S = 28  # one deadline for the whole tick, under CRON_TIMEOUT_MS = 30000
+BUDGET_S = 28  # one deadline for the whole tick
 
 
 def worktree_values(bead, lookup=worktree_for):

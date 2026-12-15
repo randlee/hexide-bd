@@ -6,12 +6,7 @@ from typing import NoReturn
 
 from atm_bd_types import ErrorId, Refusal
 
-if __package__:
-    from .hexide_worktree import NoWorktree, worktree_for
-    from .simple_cron import ROOT
-else:
-    from hexide_worktree import NoWorktree, worktree_for
-    from simple_cron import ROOT
+from .hexide_worktree import ROOT, NoWorktree, worktree_for
 
 MODEL = "sonnet"
 

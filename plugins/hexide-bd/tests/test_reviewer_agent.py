@@ -145,12 +145,10 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
 
 def load_launcher():
     import functools
-    import importlib.util
 
-    path = Path(__file__).parents[1] / "review_impl.py"
-    spec = importlib.util.spec_from_file_location("review_launcher", path)
-    launcher = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(launcher)
+    from hexide_test_support import load
+
+    launcher = load("review_impl")
     worktrees = {"wave/1": "/source"}
     launcher.launch = functools.partial(launcher.launch, lookup=worktrees.__getitem__)
     return launcher

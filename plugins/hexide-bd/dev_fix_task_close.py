@@ -4,10 +4,7 @@ import subprocess
 
 from atm_bd_types import ErrorId as E, Refusal
 
-if __package__:
-    from .hexide_close_common import handle as close_handle, template_values
-else:
-    from hexide_close_common import handle as close_handle, template_values
+from .hexide_close_common import handle as close_handle, template_values
 
 
 def verify_dev_evidence(envelope, cwd, runner=subprocess.run):

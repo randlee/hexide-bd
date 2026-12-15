@@ -9,10 +9,7 @@ class PhaseProfile(CoreProfile):
     """Use the framework defaults for install and phase lifecycle."""
 
     def queue_warnings(self, ctx):
-        if __package__:
-            from .simple_cron import AUDIT, TEMPLATES, worktree_values
-        else:
-            from simple_cron import AUDIT, TEMPLATES, worktree_values
+        from .simple_cron import AUDIT, TEMPLATES, worktree_values
 
         assert ctx.config is not None
         repo, phase = ctx.beads_repo, ctx.config.phase

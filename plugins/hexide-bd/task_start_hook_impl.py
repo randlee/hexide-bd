@@ -6,10 +6,7 @@ import sys
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
-if __package__:
-    from .hexide_hook_io import run_hook, stderr
-else:
-    from hexide_hook_io import run_hook, stderr
+from .hexide_hook_io import run_hook, stderr
 
 
 def handle(req, envelope, cwd, io, bead, name, hook):

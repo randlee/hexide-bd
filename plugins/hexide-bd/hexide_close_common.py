@@ -5,10 +5,7 @@ import tomllib
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
-if __package__:
-    from .hexide_hook_io import read
-else:
-    from hexide_hook_io import read
+from .hexide_hook_io import read
 
 
 def template_values(envelope):

@@ -1,21 +1,17 @@
 """Every terminal close-diagram edge is exercised using controlled CLI responses."""
 
 import ast
-import importlib.util
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
 SCRIPT = Path(__file__).parents[1] / "task_close_hook_impl.py"
-sys.path.insert(0, str(SCRIPT.parent))
-spec = importlib.util.spec_from_file_location("hexide_owned_close", SCRIPT)
-close = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(close)
+from hexide_test_support import load
+close = load("task_close_hook_impl")
 DIAGRAM = yaml.safe_load((SCRIPT.parent / "diagrams/dev-fix-close.yaml").read_text())
 SHA = "0123456789abcdef0123456789abcdef01234567"
 EDGE_BY_ID = {

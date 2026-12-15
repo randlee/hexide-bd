@@ -4,12 +4,8 @@ import subprocess
 
 from atm_bd_types import ErrorId as E, Refusal
 
-if __package__:
-    from .hexide_close_common import handle as close_handle, template_values
-    from .hexide_hook_io import BeadNotFound, show
-else:
-    from hexide_close_common import handle as close_handle, template_values
-    from hexide_hook_io import BeadNotFound, show
+from .hexide_close_common import handle as close_handle, template_values
+from .hexide_hook_io import BeadNotFound, show
 
 
 def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=False):
