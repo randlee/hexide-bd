@@ -72,7 +72,7 @@ def test_terminal_edge(tmp_path, edge, monkeypatch, capsys):
     calls, timeouts = [], []
 
     def run(args, **kwargs):
-        assert os.environ.get("ATM_IDENTITY") == "dev"
+        assert kwargs["env"]["ATM_IDENTITY"] == "dev"
         calls.append(args)
         timeouts.append(kwargs["timeout"])
         if case["bead"] == "missing":

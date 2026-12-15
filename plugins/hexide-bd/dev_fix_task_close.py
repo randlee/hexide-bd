@@ -1,19 +1,17 @@
 """Dev/fix task.close (diagrams/dev-fix-close.yaml, locked)."""
 
 import subprocess
-import tomllib
 
 from atm_bd_types import ErrorId as E, Refusal
 
 if __package__:
-    from .hexide_close_common import close
+    from .hexide_close_common import handle as close_handle, template_values
 else:
-    from hexide_close_common import close
+    from hexide_close_common import handle as close_handle, template_values
 
 
 def verify_dev_evidence(envelope, cwd, runner=subprocess.run):
-    source = envelope["request"]["message_source"].get("Template") or {}
-    values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
+    values = template_values(envelope)
     evidence = {
         k: values[k] for k in ("fixed", "not_reproducible", "declined") if k in values
     }
@@ -32,8 +30,4 @@ def verify_dev_evidence(envelope, cwd, runner=subprocess.run):
 
 
 def handle(req, envelope, cwd, io, bead, name):
-    def verify():
-        config = tomllib.loads((cwd / ".atm-bd" / f"phase-{name}.toml").read_text())
-        return verify_dev_evidence(envelope, cwd / config.get("external_repo", "."), io)
-
-    return close(req, envelope, cwd, io, bead, name, verify)
+    return close_handle(verify_dev_evidence, False, req, envelope, cwd, io, bead, name)

@@ -5,16 +5,15 @@ import subprocess
 from atm_bd_types import ErrorId as E, Refusal
 
 if __package__:
-    from .hexide_close_common import close
-    from .hexide_hook_io import BeadNotFound, read
+    from .hexide_close_common import handle as close_handle, template_values
+    from .hexide_hook_io import BeadNotFound, show
 else:
-    from hexide_close_common import close
-    from hexide_hook_io import BeadNotFound, read
+    from hexide_close_common import handle as close_handle, template_values
+    from hexide_hook_io import BeadNotFound, show
 
 
 def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=False):
-    source = envelope["request"]["message_source"].get("Template") or {}
-    values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
+    values = template_values(envelope)
     findings = values.get("findings")
     if not isinstance(findings, list) or not all(
         isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"]
@@ -23,9 +22,7 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=Fals
         return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
     ids = [f["id"] for f in findings]
     try:  # one batched read: bd omits ids it cannot find, and fails only if none exist
-        shown = (
-            read("bd", "show", *ids, "--json", cwd=cwd, runner=runner) if ids else []
-        )
+        shown = show(ids, cwd, runner) if ids else []
     except BeadNotFound:
         shown = []
     records = {r["id"]: r for r in shown}
@@ -41,8 +38,4 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=Fals
 
 
 def handle(req, envelope, cwd, io, bead, name):
-    def verify():
-        audit = "stage:findings-audit" in bead.get("labels", [])
-        return verify_qa_findings(req, envelope, cwd, io, open_only=audit)
-
-    return close(req, envelope, cwd, io, bead, name, verify)
+    return close_handle(verify_qa_findings, True, req, envelope, cwd, io, bead, name)
