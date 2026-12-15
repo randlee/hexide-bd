@@ -17,6 +17,10 @@ def test_review_methods_preserve_their_sources():
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     original = aggressive.replace(
         "name: hexide-bd-reviewer\n", "name: hexide-review\n", 1
+    ).replace(
+        ".atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md",
+        "../../../docs/guidelines/code-growth.md",
+        1,
     )
     assert (
         hashlib.sha256(original.encode()).hexdigest()
@@ -32,6 +36,11 @@ def test_review_methods_preserve_their_sources():
         )
         .replace("<repository-name>", "sc-runtime")
         .replace("<consumer-name>", "sc-agent")
+        .replace(
+            ".atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md",
+            "docs/guidelines/code-growth.md",
+            1,
+        )
     )
     assert (
         hashlib.sha256(restored.encode()).hexdigest()
