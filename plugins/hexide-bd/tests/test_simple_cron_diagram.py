@@ -12,6 +12,7 @@ from atm_bd_types import Stage, Status
 
 ROOT = Path(__file__).parents[1]
 from hexide_test_support import load
+
 cron = load("simple_cron")
 
 DIAGRAM = yaml.safe_load((ROOT / "diagrams/cron.yaml").read_text())
@@ -358,7 +359,11 @@ def test_cron_never_sends_description_as_prompt():
 # must carry a boolean "stop"; anything else is HOOK.MALFORMED and no tick runs.
 def test_cron_stop_reply_is_boolean_stop():
     out = subprocess.run(
-        [sys.executable, "-c", f"import sys, runpy; sys.path.insert(0, {str(ROOT / 'tests')!r}); import hexide_test_support; runpy.run_module('hexide_bd_tests.simple_cron', run_name='__main__')"],
+        [
+            sys.executable,
+            "-c",
+            f"import sys, runpy; sys.path.insert(0, {str(ROOT / 'tests')!r}); import hexide_test_support; runpy.run_module('hexide_bd_tests.simple_cron', run_name='__main__')",
+        ],
         input=json.dumps({"hook": "cron.stop"}),
         capture_output=True,
         text=True,

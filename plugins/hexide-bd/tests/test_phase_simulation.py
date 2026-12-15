@@ -20,6 +20,7 @@ from test_task_start_hook import request
 
 ROOT = Path(__file__).parents[1]
 from hexide_test_support import load
+
 ownership = load("task_start_hook_impl")
 SHA = "0123456789abcdef0123456789abcdef01234567"
 

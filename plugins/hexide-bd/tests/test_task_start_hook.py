@@ -10,6 +10,7 @@ import yaml
 
 SCRIPT = Path(__file__).parents[1] / "task_start_hook_impl.py"
 from hexide_test_support import load
+
 hook = load("task_start_hook_impl")
 
 DIAGRAM = yaml.safe_load(

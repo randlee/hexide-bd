@@ -43,7 +43,11 @@ def optional_file(path):
     local = REPO / path
     if local.exists():
         return local.read_text()
-    return git("show", f"HEAD:{path}") if git("ls-tree", "--name-only", "HEAD", "--", path).strip() else ""
+    return (
+        git("show", f"HEAD:{path}")
+        if git("ls-tree", "--name-only", "HEAD", "--", path).strip()
+        else ""
+    )
 
 
 def ts(s):
@@ -200,8 +204,10 @@ sizes = {}
 for name, sha in points:
     sh("git", "rev-parse", "--verify", f"{sha}^{{commit}}", cwd=REPO)
     # A point without the repository's sc-lint configuration or Cargo root has no size data.
-    if any(not git("ls-tree", "--name-only", sha, "--", path).strip()
-           for path in ("sc-lint.toml", "Cargo.toml")):
+    if any(
+        not git("ls-tree", "--name-only", sha, "--", path).strip()
+        for path in ("sc-lint.toml", "Cargo.toml")
+    ):
         continue
     with tempfile.TemporaryDirectory(prefix="hexide-collect-") as directory:
         wt = Path(directory) / "worktree"
@@ -212,7 +218,9 @@ for name, sha in points:
                 (wt / ".sc-lint").mkdir(exist_ok=True)
                 if not (wt / ".sc-lint" / "venv").exists():
                     (wt / ".sc-lint" / "venv").symlink_to(venv)
-            cmd = "sc-lint lint line-counts --root . --config sc-lint.toml --json".split()
+            cmd = (
+                "sc-lint lint line-counts --root . --config sc-lint.toml --json".split()
+            )
             totals = json.loads(sh(*cmd, cwd=wt))["data"]["crate_totals"]
             sizes[name] = {r["crate"]: r["prod"] for r in totals}
         finally:
@@ -382,9 +390,10 @@ wave_reports = [p for w in sorted(site.glob("wave-*")) for p in reports(w)]
 rows = []
 for line in intent.splitlines():
     m = re.match(r"\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", line)
-    if m and (re.fullmatch(r"H\d+", m.group(1)) or any(
-        m.group(1) in w.get("deliverables", []) for w in waves.values()
-    )):
+    if m and (
+        re.fullmatch(r"H\d+", m.group(1))
+        or any(m.group(1) in w.get("deliverables", []) for w in waves.values())
+    ):
         wn = next(
             (n for n, w in waves.items() if m.group(1) in w.get("deliverables", [])), ""
         )

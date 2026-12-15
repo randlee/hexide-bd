@@ -51,21 +51,23 @@ def phase_bead(req, cwd, io):
 
 
 def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sink=None):
+    raw = ""
     try:
-        stdin = sys.stdin.read() if stdin is None else stdin
-        if (reply := answer_doctor(stdin)) is not None:
+        raw = sys.stdin.read() if stdin is None else stdin
+        if (reply := answer_doctor(raw)) is not None:
             return json.dumps(reply)
-        req = types.HookRequest.parse(stdin)
+        req = types.HookRequest.parse(raw)
     except Exception as error:
         req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
-    reply = req
-    if not isinstance(req, Refusal):
+    if isinstance(req, Refusal):
+        reply = req
+    else:
         try:
             root = (cwd or Path.cwd()).resolve()
             io = partial(runner, env={**os.environ, "ATM_IDENTITY": req.caller})
             scoped = phase_bead(req, root, io)
             reply = (
-                handle(req, json.loads(stdin), root, io, *scoped, hook)
+                handle(req, json.loads(raw), root, io, *scoped, hook)
                 if scoped
                 else Reply.not_applicable()
             )

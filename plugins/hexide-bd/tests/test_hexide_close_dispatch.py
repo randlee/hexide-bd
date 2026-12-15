@@ -11,6 +11,7 @@ import yaml
 
 SCRIPT = Path(__file__).parents[1] / "task_close_hook_impl.py"
 from hexide_test_support import load
+
 close = load("task_close_hook_impl")
 DIAGRAM = yaml.safe_load((SCRIPT.parent / "diagrams/dev-fix-close.yaml").read_text())
 SHA = "0123456789abcdef0123456789abcdef01234567"

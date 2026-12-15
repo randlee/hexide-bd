@@ -190,9 +190,13 @@ def test_deliverable_id_is_not_restricted_to_h_numbers(tmp_path):
     )
     (repo / "intent.md").write_text("| REQ-A | Ship reports | owner | done |\n")
     cmd[cmd.index("missing.md")] = "intent.md"
-    subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True)
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
     report = json.loads((tmp_path / "phase.json").read_text())
-    assert report["deliverables"] == [{"id": "REQ-A", "what": "Ship reports", "wave": 1, "status": ""}]
+    assert report["deliverables"] == [
+        {"id": "REQ-A", "what": "Ship reports", "wave": 1, "status": ""}
+    ]
 
 
 def test_blocked_time_keeps_interval_rounding_and_excludes_findings(tmp_path):
@@ -202,12 +206,22 @@ def test_blocked_time_keeps_interval_rounding_and_excludes_findings(tmp_path):
     db.append({"id": "w1.f", "parent": "w1", "labels": ["phase-h", "stage:finding"]})
     (tmp_path / "db.json").write_text(json.dumps(db))
     rows = [
-        {"id": bead, "status": "blocked", "assignee": "dev", "f": "2026-01-01T00:00:00Z", "l": "2026-01-01T00:06:00Z"}
+        {
+            "id": bead,
+            "status": "blocked",
+            "assignee": "dev",
+            "f": "2026-01-01T00:00:00Z",
+            "l": "2026-01-01T00:06:00Z",
+        }
         for bead in ("w1", "w1", "w1.f")
     ]
     bd = tmp_path / "bin/bd"
-    bd.write_text(FAKE_BD.replace('print("[]")', f'print({json.dumps(json.dumps(rows))})'))
-    subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True)
+    bd.write_text(
+        FAKE_BD.replace('print("[]")', f"print({json.dumps(json.dumps(rows))})")
+    )
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
     report = json.loads((tmp_path / "phase.json").read_text())
     assert report["waves"][0]["blocked_h"] == 0.2
 
