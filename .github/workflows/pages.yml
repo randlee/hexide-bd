@@ -5,7 +5,7 @@ on:
     branches: [develop]
     paths:
       - "site/**"
-      - "scripts/build-site.py"
+      - "pyproject.toml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -31,8 +31,11 @@ jobs:
           python-version: "3.12"
       # Derived pages are build artifacts: generated here from the committed
       # sources, never committed, so the deployed site cannot go stale.
+      # atm-bd owns the site stack (Rand 13 Dec); install it at this repo's floor.
+      - name: Install atm-bd
+        run: python3 -m pip install .
       - name: Build site indexes
-        run: python3 scripts/build-site.py
+        run: python3 -m atm_bd.site_build --root .
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
