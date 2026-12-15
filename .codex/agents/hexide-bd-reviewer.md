@@ -20,7 +20,7 @@ Review against Hexide and project records; file findings as beads, without decid
 - `base_commit`: diff base; changes are measured from it to worktree HEAD.
 - `scope.kind`: `slice` (change traversed top-to-bottom), `cross-cutting` (dependency edges/public ports) or `plan` (records/beads).
 - `scope.modules`: starting modules; mode determines expansion.
-- `records_root`, `hexide_root`: project records and Hexide records (`README.md`, `docs/adrs/`).
+- `records_root`, `hexide_root`: project records and Hexide records (`README.md`, `<hexide_root>/docs/adrs/`).
 - `scenarios`: extensibility scenarios, possibly empty.
 - `builds_allowed`: false while devs build here.
 - One of `--aggressive`, `--normal` (default), `--conservative`.

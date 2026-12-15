@@ -12,7 +12,7 @@ from test_simple_cron_diagram import cron, install_close_templates, controlled_c
 ROOT = Path(__file__).parents[1]
 
 
-FORMULAS = Path(__file__).parents[1] / "formulas"
+FORMULAS = Path(__file__).parents[1] / "bases/hexide-bd-base/formulas"
 
 
 @pytest.fixture
@@ -142,12 +142,14 @@ def test_wave_preview_has_independent_work(repo):
                 "title": "First",
                 "description": "First work",
                 "dev": "dev1",
+                "line_budget": 12,
             },
             {
                 "id": "two",
                 "title": "Second",
                 "description": "Second work",
                 "dev": "dev2",
+                "line_budget": 12,
             },
         ],
     }
@@ -158,6 +160,56 @@ def test_wave_preview_has_independent_work(repo):
     assert steps["one"]["metadata"]["template"] == "references/dev-assignment.xml.j2"
     assert_compiles(steps)
     assert not any(e["type"] == "blocks" for e in graph["edges"])
+
+
+@pytest.mark.parametrize("stage", ["dev", "fix", "clear"])
+@pytest.mark.parametrize(
+    "budget_fields",
+    [
+        {},
+        {"line_budget": None},
+        {"line_budget": "12"},
+        {"line_budget": True},
+        {"line_budget": 1.5},
+    ],
+)
+def test_missing_line_budget_refuses_before_pour(repo, stage, budget_fields):
+    name = "hexide-hotfix" if stage == "clear" else "hexide-wave"
+    item = {
+        "id": "budget_check",
+        "title": "Budget",
+        "description": "Budget",
+        "dev": "dev",
+    }
+    item.update({"path": "clear"} if stage == "clear" else {"stage": stage})
+    item.update(budget_fields)
+    variables = {"wave": "1", "base_commit": "base", "architect": "arch", "qa": "qa"}
+    variables["issues" if stage == "clear" else "work"] = [item]
+    with pytest.raises(Refusal) as error:
+        preview(repo, name, variables, extra_relations=[])
+    assert error.value.code == "BEADS_RENDER_FAILED"
+    assert "budget_check" in str(error.value)
+    assert "line_budget" in str(error.value)
+
+
+@pytest.mark.parametrize("stage", ["dev", "fix", "clear"])
+@pytest.mark.parametrize("budget", [-12, 0, 12])
+def test_line_budget_is_numeric_metadata(repo, stage, budget):
+    name = "hexide-hotfix" if stage == "clear" else "hexide-wave"
+    item = {
+        "id": "budget_check",
+        "title": "Budget",
+        "description": "Budget",
+        "dev": "dev",
+        "line_budget": budget,
+    }
+    item.update({"path": "clear"} if stage == "clear" else {"stage": stage})
+    variables = {"wave": "1", "base_commit": "base", "architect": "arch", "qa": "qa"}
+    variables["issues" if stage == "clear" else "work"] = [item]
+    _, steps = preview(repo, name, variables, extra_relations=[])
+    actual = steps["budget_check"]["metadata"]["line_budget"]
+    assert type(actual) is int
+    assert actual == budget
 
 
 def test_wave_preview_preserves_explicit_work_dependencies(repo):
@@ -172,12 +224,14 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
                 "title": "Contract",
                 "description": "Contract",
                 "dev": "dev1",
+                "line_budget": 12,
             },
             {
                 "id": "consumer",
                 "title": "Consumer",
                 "description": "Consumer",
                 "dev": "dev2",
+                "line_budget": 12,
                 "needs": ["contract"],
             },
         ],
@@ -251,7 +305,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
             "render",
             "--strict",
             "--file",
-            str(FORMULAS.parent / "references/architect-triage-assignment.xml.j2"),
+            str(ROOT / "references/architect-triage-assignment.xml.j2"),
             "--var-file",
             str(variables_file),
         ],
@@ -271,7 +325,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
             "render",
             "--strict",
             "--file",
-            str(FORMULAS.parent / "references/quality-wave-review-assignment.xml.j2"),
+            str(ROOT / "references/quality-wave-review-assignment.xml.j2"),
             "--var-file",
             str(variables_file),
         ],
@@ -317,7 +371,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
 
 
 def test_reviewer_uses_verbatim_aggressive_method():
-    text = (FORMULAS.parent / "agents/hexide-bd-reviewer-aggressive.md").read_text()
+    text = (ROOT / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     assert "Hunt for excess in every crate in scope" in text
     assert "`VALIDATION.INPUT`: a missing input" in text
 
@@ -362,8 +416,20 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
     """The repour request a lead sends for a changed wave renders and validates."""
     root, fake = repo
     revised_work = [
-        {"id": "one", "title": "Revised", "description": "Updated", "dev": "dev1"},
-        {"id": "two", "title": "Added", "description": "New", "dev": "dev2"},
+        {
+            "id": "one",
+            "title": "Revised",
+            "description": "Updated",
+            "dev": "dev1",
+            "line_budget": 12,
+        },
+        {
+            "id": "two",
+            "title": "Added",
+            "description": "New",
+            "dev": "dev2",
+            "line_budget": 12,
+        },
     ]
     rendered = root / ".atm-bd/pour/hexide-wave.formula.toml"
     rendered.parent.mkdir(parents=True)
@@ -419,7 +485,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             f"phase-1.wave_end-{step_id}",
         ) in edges
     spec = importlib.util.spec_from_file_location(
-        "scope_launcher", FORMULAS.parent / "review_impl.py"
+        "scope_launcher", ROOT / "review_impl.py"
     )
     launcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(launcher)
@@ -451,7 +517,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
                 "render",
                 "--strict",
                 "--file",
-                str(FORMULAS.parent / "references/review-assignment.xml.j2"),
+                str(ROOT / "references/review-assignment.xml.j2"),
                 "--var-file",
                 str(var_file),
                 "--output",
@@ -603,9 +669,16 @@ def test_wave_formula_preserves_fix_stage(repo):
                 "title": "fix",
                 "description": "fix",
                 "dev": "dev",
+                "line_budget": 12,
                 "stage": "fix",
             },
-            {"id": "dev", "title": "dev", "description": "dev", "dev": "dev"},
+            {
+                "id": "dev",
+                "title": "dev",
+                "description": "dev",
+                "dev": "dev",
+                "line_budget": 12,
+            },
         ],
     }
     _, steps = preview(repo, "hexide-wave", variables)

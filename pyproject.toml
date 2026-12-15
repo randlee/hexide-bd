@@ -4,19 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hexide-bd"
-version = "0.1.15"
+version = "0.1.17"
 description = "Hexide BD skills and agents"
 requires-python = ">=3.11"
-dependencies = ["atm-bd>=0.25.24", "PyYAML>=6"]
+dependencies = ["atm-bd>=0.25.32", "PyYAML>=6"]
 license = {text = "MIT"}
 readme = "plugins/hexide-bd/README.md"
 
 [project.entry-points."atm_bd.plugins"]
 hexide-bd-lite = "hexide_bd:PhaseProfile"
+hexide-bd-swarm = "hexide_bd_swarm:PhaseProfile"
 
 [tool.setuptools]
-packages = ["hexide_bd"]
-package-dir = {hexide_bd = "plugins/hexide-bd"}
+packages = ["hexide_bd", "hexide_bd_swarm"]
+package-dir = {hexide_bd = "plugins/hexide-bd", hexide_bd_swarm = "plugins/hexide-bd-swarm"}
 
 [tool.setuptools.package-data]
-hexide_bd = ["README.md", "assets/profile.toml", "assets/roles.toml", "assets/roles/*", "assets/skills/*/*", "assets/skills/*/references/*", "assets/skills/*/modes/*", "assets/skills/*/resources/*", "assets/skills/*/scripts/*", "assets/diagrams/*", "assets/agents/*", "assets/references/*", "assets/formulas/*"]
+hexide_bd = ["README.md", "assets/profile.toml", "assets/roles.toml", "assets/roles/*", "assets/skills/*/*", "assets/skills/*/references/*", "assets/skills/*/modes/*", "assets/skills/*/resources/*", "assets/skills/*/scripts/*", "assets/diagrams/*", "assets/agents/*", "assets/references/*", "assets/resources/*", "bases/*/formulas/*"]
+hexide_bd_swarm = ["assets/profile.toml", "assets/roles.toml", "assets/roles/*", "assets/resources/*", "assets/skills/*/*", "assets/skills/*/scripts/*", "bases/*/formulas/*"]

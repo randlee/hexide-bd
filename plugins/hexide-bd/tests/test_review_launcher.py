@@ -17,8 +17,9 @@ def test_installed_launcher_runs_package_review_impl(tmp_path):
     scripts = repo / ".claude" / "skills" / "hexide-bd" / "scripts"
     scripts.mkdir(parents=True)
     shutil.copy(LAUNCHER, scripts / "review.py")
-    (repo / ".atm-bd").mkdir()
-    (repo / ".atm-bd" / "python").write_text(sys.executable + "\n")
+    from conftest import fake_selector
+
+    fake_selector(repo, sys.executable)
     pkg = tmp_path / "site" / "hexide_bd"
     pkg.mkdir(parents=True)
     (pkg / "__init__.py").write_text("")

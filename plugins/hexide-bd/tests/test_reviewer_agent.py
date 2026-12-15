@@ -9,7 +9,9 @@ def test_review_methods_preserve_their_sources():
     root = Path(__file__).parents[1]
     normal = (root / "agents/hexide-bd-reviewer.md").read_bytes()
     assert (
-        hashlib.sha256(normal).hexdigest()
+        hashlib.sha256(
+            normal.replace(b"<hexide_root>/docs/adrs/", b"docs/adrs/")
+        ).hexdigest()
         == "021baa4544d47f537b792c2b09cfa5707ae4bddd62b82c49b99b61d6d2bf9706"
     )
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
@@ -247,9 +249,9 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
     import sys
 
     root = Path(__file__).parents[1]
-    phase = tmp_path / ".atm-bd"
-    phase.mkdir()
-    (phase / "python").write_text(sys.executable)
+    from conftest import fake_selector
+
+    fake_selector(tmp_path, sys.executable)
     binary = tmp_path / "bin"
     binary.mkdir()
     capture = tmp_path / "called.json"

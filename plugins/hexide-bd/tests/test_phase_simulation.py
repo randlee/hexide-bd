@@ -34,7 +34,6 @@ def test_phase_pours_assigns_and_closes(
 ):
     root, _ = repo
     from atm_bd import atm, cli, plugins
-    from test_phase_template import profile
 
     env = prepare_install(root, root / "fixtures")
     for key in ("HOME", "PATH", "UV_CACHE_DIR"):
@@ -67,17 +66,14 @@ def test_phase_pours_assigns_and_closes(
         check=True,
         capture_output=True,
     )
-    monkeypatch.setattr(
-        plugins, "registry", lambda: {"hexide-bd-lite": unpacked / "hexide_bd/assets"}
-    )
-    plugins.install("hexide-bd-lite", root)
+    profile = f"hexide-bd-{mode}"
+    plugins.install(profile, root)
     (root / ".atm-bd/phase-bo.toml").write_text(
-        'phase = "bo"\nteam = "t"\nphase-lead = "lead"\n[plugin]\nprofile = "hexide-bd-lite"\n'
+        f'phase = "bo"\nteam = "t"\nphase-lead = "lead"\n[plugin]\nprofile = "{profile}"\n'
     )
-    scripts = root / ".claude/skills/hexide-bd-lite/scripts"
+    scripts = root / ".claude/skills" / profile / "scripts"
     lifecycle = []
     monkeypatch.setenv("ATM_IDENTITY", "lead")
-    monkeypatch.setattr(plugins, "resolve", lambda *_: profile.PhaseProfile())
     monkeypatch.setattr(atm, "validate_phase_lead", lambda *_: None)
     monkeypatch.setattr(
         atm, "run_commands", lambda commands, *_: lifecycle.extend(commands)
@@ -250,6 +246,7 @@ def test_phase_pours_assigns_and_closes(
                 "title": "work",
                 "description": "work",
                 "dev": dev_agent,
+                "line_budget": 12,
             }
         ],
     }
@@ -349,6 +346,7 @@ def test_phase_pours_assigns_and_closes(
                 "title": "fix",
                 "description": "fix finding-1",
                 "dev": dev_agent,
+                "line_budget": 12,
                 "stage": "fix",
             },
             {
@@ -356,6 +354,7 @@ def test_phase_pours_assigns_and_closes(
                 "title": "work",
                 "description": "work",
                 "dev": dev_agent,
+                "line_budget": 12,
             },
         ],
     )

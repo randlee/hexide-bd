@@ -1,10 +1,11 @@
-"""Run hexide_bd/review_impl.py under the Python interpreter recorded by atm-bd install.
+"""Run hexide_bd/review_impl.py under hexide-bd-lite's python, as atm-bd selects it.
 
-The installed skill has no repo copy of atm_bd_bootstrap.py (hxd-r0v6), so the
-implementation is found through the hexide_bd package of the recorded interpreter.
+atm-bd's profile-python.py picks the venv from the installed SKILL.md version (G7);
+the implementation is found through that interpreter's hexide_bd package.
 """
 
 import os
+import runpy
 import sys
 from pathlib import Path
 
@@ -16,13 +17,14 @@ RUN = (
 )
 
 if __name__ == "__main__":
-    recorded = Path.cwd() / ".atm-bd" / "python"
-    interpreter = (
-        recorded.read_text(encoding="utf-8").strip() if recorded.is_file() else ""
-    )
-    if not os.path.isabs(interpreter) or not os.access(interpreter, os.X_OK):
+    selector = Path.cwd() / ".claude/skills/atm-beads/scripts/profile-python.py"
+    try:
+        interpreter = str(
+            runpy.run_path(str(selector))["selected"](Path.cwd(), "hexide-bd-lite")
+        )
+    except Exception as error:  # noqa: BLE001 - any failure must name the remedy
         raise SystemExit(
-            f"PHASE_CONFIG_INVALID: {recorded} has no runnable interpreter; "
+            f"PHASE_CONFIG_INVALID: select hexide-bd-lite python: {error}; "
             "remedy: run `atm-bd install` from the environment that has atm-bd."
         )
     os.execv(interpreter, [interpreter, "-c", RUN, *sys.argv[1:]])
