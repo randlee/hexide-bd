@@ -74,7 +74,9 @@ def test_phase_pours_assigns_and_closes(
     scripts = root / ".claude/skills" / profile / "scripts"
     lifecycle = []
     monkeypatch.setenv("ATM_IDENTITY", "lead")
+    # Public lifecycle test seam requested: https://github.com/randlee/atm-bd/issues/409
     monkeypatch.setattr(atm, "validate_phase_lead", lambda *_: None)
+    # Public lifecycle test seam requested: https://github.com/randlee/atm-bd/issues/409
     monkeypatch.setattr(
         atm, "run_commands", lambda commands, *_: lifecycle.extend(commands)
     )
