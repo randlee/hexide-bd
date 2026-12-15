@@ -1,6 +1,6 @@
 # Agent rules
 
-**Mandate (Rand, 15 Dec 2026): "All work follows /hexide-bd-lite".** Agents take work only as beads assigned by a started phase's cron, never from direct messages.
+**Mandate (Rand, 15 Dec 2026): "All work follows /hexide-bd-lite".**
 
 All work in this repository is done through the `hexide-bd-lite` profile: plan it with the `/hexide-bd-lite` planning skill. All work is done through a phase, and its phase-end report is mandatory, even for closed or cancelled phases. Urgent fixes may use the `hexide-bd-lite` hotfix path.
 
