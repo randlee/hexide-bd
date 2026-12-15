@@ -107,7 +107,7 @@ def stage(b):
     return "dev"
 
 
-bars, agent_h = [], collections.Counter()
+bars, agent_h, blocked = [], collections.Counter(), collections.defaultdict(float)
 for i, w in phase_beads.items():
     b = beads[i]
     st = stage(b)
@@ -120,6 +120,10 @@ for i, w in phase_beads.items():
         bars.append(dict(bead=i, agent=who, stage=st, wave=w, start=start, end=end))
         if st in ("dev", "fix"):
             agent_h[who] += hours(start, end)
+    for row in b["history"]:
+        if row.get("status") == "blocked":
+            interval = {i: {"parent": "wave", "history": [row]}}
+            blocked[w] += round(blocked_hours(interval, "wave"), 1)
 
 # Waves: dev start, review start, triage close.
 wrows = []
@@ -140,7 +144,7 @@ for n in sorted(waves):
             "wall_h": hours(s, e),
             "dev_h": round(dv, 1),
             "freeze_to_triage_h": hours(min(rv), max(tr)) if rv and tr else "",
-            "blocked_h": round(blocked_hours(beads, order[n - 1]), 1),
+            "blocked_h": round(blocked.get(n, 0.0), 1),
         }
     )
 
