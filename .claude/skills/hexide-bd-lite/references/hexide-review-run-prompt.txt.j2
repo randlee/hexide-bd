@@ -5,6 +5,16 @@ required_variables: [agent_path, worktree_path, hexide_root, revision, scope, re
 defaults:
   consumers: []
   consumer_name: "none"
+metadata:
+  examples:
+    default:
+      agent_path: /profiles/hexide-review.md
+      worktree_path: /worktree
+      hexide_root: /hexide
+      revision: abc123
+      scope: [crates/core]
+      repository_name: example
+      output_path: /reports/review.json
 ---
 You are the hexide-review agent. Your full instructions are in {{ agent_path }}: follow them exactly (read-only; one fenced JSON block, schema hexide-review/2). Read the hexide README defaults and .atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md and rust-python.md from the hexide repo ({{ hexide_root }}), and {{ repository_name }}'s .sc/hexide/ (context.md if present, exception.yaml; apply exceptions only by id).
 

@@ -10,21 +10,28 @@ from .hexide_hook_io import run_hook
 
 
 def handle(req, envelope, cwd, io, bead, name, hook):
-    routes = {
-        "stage:qa": qa.handle,
-        "stage:findings-audit": qa.handle,
-        "stage:dev": dev.handle,
-        "stage:fix": dev.handle,
-        "stage:plan": report_close,
-        "stage:review": report_close,
-        "stage:triage": report_close,
-        "stage:land": report_close,
-    }
-    labels = bead.get("labels") or []
-    route = next((route for stage, route in routes.items() if stage in labels), None)
-    return (
-        route(req, envelope, cwd, io, bead, name) if route else Reply.not_applicable()
+    stages = (
+        "stage:qa",
+        "stage:findings-audit",
+        "stage:dev",
+        "stage:fix",
+        "stage:plan",
+        "stage:review",
+        "stage:triage",
+        "stage:land",
     )
+    labels = bead.get("labels") or []
+    stage = next((stage for stage in stages if stage in labels), None)
+    # Compile dispatch-table support: https://github.com/randlee/atm-bd/issues/427
+    match stage:
+        case "stage:qa" | "stage:findings-audit":
+            return qa.handle(req, envelope, cwd, io, bead, name)
+        case "stage:dev" | "stage:fix":
+            return dev.handle(req, envelope, cwd, io, bead, name)
+        case "stage:plan" | "stage:review" | "stage:triage" | "stage:land":
+            return report_close(req, envelope, cwd, io, bead, name)
+        case _:
+            return Reply.not_applicable()
 
 
 def run(stdin=None, cwd=None, runner=subprocess.run):
