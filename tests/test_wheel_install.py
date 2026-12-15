@@ -352,7 +352,7 @@ def test_runtime_asset_lookups_from_installed_wheel(tmp_path, installed_venv):
 from hexide_bd import review_impl
 assert (review_impl.ROOT / 'agents/hexide-bd-reviewer.md').is_file()
 assert (review_impl.ROOT / 'agents/hexide-bd-reviewer-aggressive.md').is_file()
-assert (review_impl.ROOT / 'references/hexide-review-run-prompt.txt').is_file()
+assert (review_impl.ROOT / 'references/hexide-review-run-prompt.txt.j2').is_file()
 import json
 import subprocess
 import xml.etree.ElementTree as ET

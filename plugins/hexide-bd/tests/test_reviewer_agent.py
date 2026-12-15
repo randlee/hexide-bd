@@ -26,7 +26,37 @@ def test_review_methods_preserve_their_sources():
         hashlib.sha256(original.encode()).hexdigest()
         == "ca2588edaf5f9d6c0d0d12d045e110f228e7c20ba86c3cc3b0a51df66d5873ed"
     )
-    prompt = (root / "references/hexide-review-run-prompt.txt").read_text()
+    import json
+    import subprocess
+
+    variables = {
+        "agent_path": "<agent-path>",
+        "worktree_path": "<repository-root>",
+        "hexide_root": "<path to hexide checkout at db38b1c>",
+        "revision": "<wave-1 head sha>",
+        "scope": ["<scope>"],
+        "repository_name": "<repository-name>",
+        "consumers": ["<consumer-checkouts>"],
+        "consumer_name": "<consumer-name>",
+        "output_path": "<out-dir>/<scope-name>.json",
+    }
+    prompt = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--root",
+            str(root),
+            "--file",
+            "references/hexide-review-run-prompt.txt.j2",
+            "--strict",
+            "--var-file",
+            "-",
+        ],
+        input=json.dumps(variables),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     restored = (
         prompt.replace("<agent-path>", "<path>/hexide-review-agent-0.2.0.md")
         .replace("<repository-root>", "<sc-runtime worktree>")
@@ -221,6 +251,38 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
         launcher.launch(path, runner=lambda *a, **k: pytest.fail("must refuse first"))
 
 
+@pytest.mark.parametrize("case", ["xml", "json", "mode", "mode-invalid", "output-path"])
+def test_bad_review_input_is_a_typed_refusal(tmp_path, case):
+    import json
+    import xml.etree.ElementTree as ET
+    from atm_bd_types import ErrorId
+
+    launcher = load_launcher()
+    path = rendered_assignment(tmp_path)
+    if case == "xml":
+        path.write_text("<atm-task")
+    else:
+        task = ET.parse(path)
+        if case == "json":
+            task.find("inputs").text = "{"
+        elif case.startswith("mode"):
+            inputs = json.loads(task.findtext("inputs"))
+            inputs.pop("mode")
+            if case == "mode-invalid":
+                inputs["mode"] = "invalid"
+            task.find("inputs").text = json.dumps(inputs)
+        else:
+            task.getroot().remove(task.find("output-path"))
+        task.write(path)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("invalid review input reached lookup or launch")
+
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(path, runner=forbidden, lookup=forbidden)
+    assert failure.value.refusal.id == ErrorId.PHASE_CONFIG_INVALID
+
+
 @pytest.mark.parametrize("key", ["scope", "hexide_root"])
 def test_empty_review_inputs_refused_before_launch(tmp_path, key):
     from atm_bd_types import ErrorId
@@ -292,7 +354,8 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
     assert command[command.index("--model") + 1] == "sonnet"
 
 
-def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
+@pytest.mark.parametrize("consumers", [[], None])
+def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path, consumers):
     import json
     import subprocess
 
@@ -305,7 +368,7 @@ def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
 
     launcher.launch(
         rendered_assignment(
-            tmp_path, consumers=[], consumer_name="", reduce=["extra:20"]
+            tmp_path, consumers=consumers, consumer_name="", reduce=["extra:20"]
         ),
         runner=runner,
     )

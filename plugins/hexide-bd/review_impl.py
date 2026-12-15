@@ -29,8 +29,18 @@ def refuse(cause: str = "", *, reason: str = "") -> NoReturn:
 
 
 def launch(path, *, runner=subprocess.run, lookup=worktree_for):
-    task = ET.parse(path).getroot()
-    inputs = json.loads(task.findtext("inputs") or "")
+    try:
+        task = ET.parse(path).getroot()
+        inputs = json.loads(task.findtext("inputs") or "")
+    except (ET.ParseError, json.JSONDecodeError) as error:
+        refuse(f"review input parse failed: {error}")
+    if not isinstance(inputs, dict):
+        refuse("review inputs must be an object")
+    if inputs.get("mode") not in ("aggressive", "normal", "conservative"):
+        refuse("review missing or invalid mode; use aggressive, normal or conservative")
+    output = task.findtext("output-path")
+    if not output or not output.strip():
+        refuse("review missing output-path; supply a review output path")
     launcher = task.find("launcher")
     if launcher is None or launcher.get("model") != MODEL:
         refuse(f"review requires model={MODEL}; remove the override")
@@ -62,25 +72,37 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
             )
         if not isinstance(inputs["scope"], dict):
             inputs["scope"] = {"kind": "slice", "modules": scopes}
-    output = task.findtext("output-path")
     suffix = "-aggressive" if aggressive else ""
     agent = ROOT / "agents" / f"hexide-bd-reviewer{suffix}.md"
-    prompt = json.dumps({**inputs, "output_path": output})
     if aggressive:
-        prompt = (ROOT / "references/hexide-review-run-prompt.txt").read_text()
-        values = {
-            "<agent-path>": str(agent),
-            "<repository-root>": worktree,
-            "<path to hexide checkout at db38b1c>": inputs["hexide_root"],
-            "<wave-1 head sha>": inputs["revision"],
-            "<scope>": ", ".join(scopes),
-            "<consumer-checkouts>": ", ".join(inputs.get("consumers") or []) or "none",
-            "<repository-name>": inputs["repository_name"],
-            "<consumer-name>": inputs.get("consumer_name") or "none",
-            "<out-dir>/<scope-name>.json": output,
-        }
-        for key, value in values.items():
-            prompt = prompt.replace(key, value)
+        template = (ROOT / "references/hexide-review-run-prompt.txt.j2").resolve()
+        prompt = subprocess.run(
+            [
+                "sc-compose",
+                "render",
+                "--root",
+                str(template.parent),
+                "--file",
+                str(template),
+                "--strict",
+                "--var-file",
+                "-",
+            ],
+            input=json.dumps(
+                {
+                    **inputs,
+                    "agent_path": str(agent),
+                    "scope": scopes,
+                    "output_path": output,
+                }
+            ),
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        ).stdout
+    else:
+        prompt = json.dumps({**inputs, "output_path": output})
     reviewer = {
         "description": "Read-only pinned review",
         "prompt": agent.read_text(),
