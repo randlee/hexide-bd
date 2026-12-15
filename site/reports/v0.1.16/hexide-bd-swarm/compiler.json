@@ -1,0 +1,11 @@
+{
+  "profile": "hexide-bd-swarm",
+  "version": "0.25.34",
+  "issues": [
+    {
+      "status": "REPORT GENERATION FAILED",
+      "where": "hexide-bd-swarm",
+      "message": "PLUGIN_UNAVAILABLE: plugin=hexide-bd-swarm, reason=profile.toml is not installed in this repository Install the package that provides the hexide-bd-swarm profile into this interpreter (<venv>/bin/python), then run `atm-bd install hexide-bd-swarm`. Installed profiles: atm-bd-lite, hexide-bd-lite, hexide-bd-swarm."
+    }
+  ]
+}
