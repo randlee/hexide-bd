@@ -7,6 +7,7 @@ from pathlib import Path
 
 from atm_bd import cron_collect
 from atm_bd.bd import Bd
+from atm_bd.hook_protocol import answer_doctor
 
 if __package__:
     from .hexide_worktree import worktree_for
@@ -29,6 +30,8 @@ def worktree_values(bead, lookup=worktree_for):
 
 
 def run(envelope, values=None):
+    if (reply := answer_doctor(envelope)) is not None:
+        return reply
     end = time.monotonic() + BUDGET_S
     values = values or worktree_values
     step = "close"

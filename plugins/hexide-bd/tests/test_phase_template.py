@@ -123,7 +123,7 @@ def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
         identity="lead",
     )
     assert profile.PhaseProfile().queue_warnings(ctx) == ["controlled warning"]
-    assert observed["templates"] == str(profile.TEMPLATES / "references")
+    assert observed["templates"] == str(ROOT / "references")
 
 
 @pytest.mark.parametrize("hook", ["close", "start", "assign"])

@@ -1,8 +1,11 @@
 """Owned start flow (diagrams/task-start.yaml); copied from atm-bd task-start hook."""
 
+import json
 import subprocess
 import sys
 from pathlib import Path
+
+from atm_bd.hook_protocol import answer_doctor
 
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
@@ -38,6 +41,8 @@ def handle(req, cwd, io=subprocess.run, hook=types.Hook.TASK_START):
 def run(stdin=None, cwd=None, runner=subprocess.run, hook=types.Hook.TASK_START):
     try:
         stdin = sys.stdin.read() if stdin is None else stdin
+        if (reply := answer_doctor(stdin)) is not None:
+            return json.dumps(reply)
         req = types.HookRequest.parse(stdin)
     except Exception as error:
         req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
