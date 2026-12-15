@@ -18,4 +18,4 @@
 
 Other formulas: change `template`, `rendered_formula` and `formula_name`, and pass the variables in their `required_variables`.
 
-Every wave `work` item and hotfix `clear` issue requires an integer `line_budget`: net production lines (negative for removals; zero is allowed). Pour refuses missing or noninteger budgets before creating beads; the architect compares their sum with the wave’s actual net delta at triage.
+Every wave `work` item and hotfix `clear` issue requires an integer `line_budget`: net production lines, excluding tests (`tests/`, `test_*.py`, `*_tests.rs`, inline `#[cfg(test)]` blocks). A negative budget means the bead must remove that many production lines net; 0 means no growth. Pour refuses missing or noninteger budgets; the architect compares their sum with the wave’s net production delta at triage. Rand (14 Dec 21:07): "line budgets count production code only; test lines never count toward a budget. Never delete a test to get under a budget. A test may be removed only when another test is shown to cover the same behavior, and that proof goes in the PR. Deleting a test to fit is a coverage cut, and QA fails it."
