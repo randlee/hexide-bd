@@ -62,16 +62,26 @@ def hours(a, b):
 plan = tomllib.loads(optional_file(A.plan))
 intent = optional_file(A.intent)
 waves = {w["n"]: w for w in plan.get("waves", [])}
-# Wave roots: plan [beads] waves, in wave order; else the phase file's [plugin] root (hot-fix).
+# ANC-143/145: read only the phase's beads through atm-bd's phase-scoped reader, never the whole database.
+beads = load_beads(Path(A.beads), PH)
+# The phase file may be removed at stop; the plan or phase root bead remains.
 cfg = REPO / ".atm-bd" / f"phase-{PH}.toml"
-root = tomllib.loads(cfg.read_text())["plugin"]["root"]
+root = plan.get("beads", {}).get("root") or plan.get("root")
+if not root and cfg.is_file():
+    root = tomllib.loads(cfg.read_text())["plugin"]["root"]
+if not root:
+    candidates = [
+        i
+        for i, b in beads.items()
+        if (i == f"phase-{PH}" or i.endswith(f"-phase-{PH}"))
+        and b.get("issue_type") == "epic"
+    ]
+    if len(candidates) != 1:
+        raise SystemExit(f"cannot determine phase root for {PH}: {candidates}")
+    root = candidates[0]
 order = plan.get("beads", {}).get("waves") or [root]
 roots = {r: n for n, r in enumerate(order, start=1)}
 bead_prefix = re.escape(root.split("-", 1)[0])
-
-
-# ANC-143/145: read only the phase's beads through atm-bd's phase-scoped reader, never the whole database.
-beads = load_beads(Path(A.beads), PH)
 
 
 def wave_of(i):
@@ -229,7 +239,7 @@ for name, sha in points:
 if len(sizes) != len(points):
     sizes.clear()
 
-limits = {r["crate"]: r.get("target") for r in plan.get("reduce", [])}
+limits = dict.fromkeys(plan.get("reduce", []))
 limits.update(
     {
         k: v.get("target")
@@ -389,6 +399,13 @@ fixes = [x for x in bars if x["stage"] == "fix"]
 wave_reports = [p for w in sorted(site.glob("wave-*")) for p in reports(w)]
 rows = []
 for line in intent.splitlines():
+    if numbered := re.match(r"^(\d+)\.\s+(.+?)\s*$", line):
+        ident, what = numbered.groups()
+        wn = next(
+            (n for n, w in waves.items() if ident in w.get("deliverables", [])), ""
+        )
+        rows.append({"id": ident, "what": re.sub(r"\*\*|`", "", what), "wave": wn})
+        continue
     m = re.match(r"\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", line)
     if m and (
         re.fullmatch(r"H\d+", m.group(1))
