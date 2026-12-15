@@ -18,6 +18,10 @@ try:
 except Exception as error:  # noqa: BLE001 - any failure must reply
     reason = f"select {profile} python: {error}; run atm-bd install again"
     print(f"PHASE_CONFIG_INVALID step=bootstrap: {reason}", file=sys.stderr)
-    if json.loads(sys.stdin.read() or "{}").get("hook") != "cron.stop":
+    request = json.loads(sys.stdin.read() or "{}")
+    if request.get("hook") == "doctor":
+        print(json.dumps({"success": False, "message": reason, "findings": []}))
+    elif request.get("hook") != "cron.stop":
         sys.exit(1)  # a failed tick: ATM logs the run, no silent pass-through
-    print('{"stop": false}')
+    else:
+        print('{"stop": false}')
