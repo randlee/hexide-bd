@@ -5,3 +5,13 @@ integration_branch = "integrate/phase-b"
 base = "develop"
 ceiling = "aggressive"
 reduce = ["plugins/hexide-bd"]
+
+# Rand 15 Dec: "It's a gate for phase-b". Phase b doesn't start until
+# `atm-bd lint` on the installed profile passes (0 issues). That needs the
+# atm-bd release carrying abd-v9sy.3, which removes the docs/architecture.md
+# REFERENCE_NOT_FOUND lines, and the release is installed here at preflight.
+[[gates]]
+name = "profile-lint-clean"
+check = "atm-bd lint"
+expect = "exit 0"
+upstream = "atm-bd abd-v9sy.3 (release after 0.25.34)"
