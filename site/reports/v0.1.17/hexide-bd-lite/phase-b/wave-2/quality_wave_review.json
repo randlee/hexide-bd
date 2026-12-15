@@ -1,0 +1,35 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "5a29ef30be3a512befe868e7459c62b017c684d9",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-b.28",
+      "severity": "blocking",
+      "location": "plugins/hexide-bd/hexide_hook_io.py:68",
+      "summary": "pyright fails: req.caller is str|None and req.phase is not narrowed in run_hook; CI pyright red",
+      "net_line_delta": 2,
+      "outcome": "fixed 5cc231b"
+    },
+    {
+      "id": "hxd-phase-b.29",
+      "severity": "blocking",
+      "location": "plugins/hexide-bd/references/hexide-phase-collect.py:46",
+      "summary": "ruff format --check fails on 14 files (CI ruff red); run ruff format",
+      "net_line_delta": 0,
+      "outcome": "fixed 5cc231b"
+    },
+    {
+      "id": "hxd-phase-b.30",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/references/hexide-phase-collect.py:1",
+      "summary": "wave production .py delta about -70 against summed line_budgets -195 (phase_report -1 vs -90, review_input +22 vs -15); ceiling 1138 vs real 1068; for triage",
+      "net_line_delta": 0
+    }
+  ],
+  "net_line_delta": 2
+}
