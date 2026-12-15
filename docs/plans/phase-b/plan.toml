@@ -5,24 +5,3 @@ integration_branch = "integrate/phase-b"
 base = "develop"
 ceiling = "aggressive"
 reduce = ["plugins/hexide-bd"]
-
-[[waves]]
-n = 1
-title = "atm-bd 0.25.25 adaptation: stubs and templates (.60, H7-1/H7-2); land 2cf6460 (.58/.59)"
-work = ["hxd-phase-rpt.60", "hxd-phase-rpt.58", "hxd-phase-rpt.59"]
-
-[[waves]]
-n = 2
-title = "installed reference text (.55-.57) and retrospective cancelled-bead step (.27)"
-work = ["hxd-phase-rpt.55", "hxd-phase-rpt.56", "hxd-phase-rpt.57", "hxd-phase-rpt.27", "hxd-phase-b.4"]
-
-[[waves]]
-n = 3
-title = "arch-hex removals and upstream links"
-work = ["hxd-d3za", "hxd-mzu6", "hxd-udbo", "hxd-scit", "hxd-rc71"]
-
-[[waves]]
-n = 4
-title = "after atm-bd phase b: S3 site stack, hxd-188i on atm-bd shared verify, H7b dogfood run"
-work = ["S3", "hxd-188i", "H7b"]
-blocked_on = "atm-bd phase b (on hold for Rand's plan review)"

@@ -1,17 +1,12 @@
 # phase-b intent
 
-Started by arch-ai 01M9TKQ74S1KQ7MC5TRKK1KKQK: "plan/pour the next hexide phase (next letter): adapt to 0.25.25, .60 (P1 stubs exec .atm-bd/python), .55-.59, .27, held work, arch-hex beads."
+Rand, 15 Dec 2026, verbatim:
 
-Rand's words this phase delivers:
+1. "Skills use Python, not bash."
+2. "compile and lint reports are preflight requirements"
+3. "Hexide phase report is preflight requirement"
+4. "All work follows /hexide-bd-lite"
 
-- 13 Dec 19:38 PT: "a) Ability to fix issues and swap broken parts with minimum down-time. b) full validation process from atm-bd-orchestration for both atm-bd-lite and hexide-bd-lite/-swarm".
-- 13 Dec 19:05 PT (via arch-ai): "bash is banned on all skill work everywhere."
-- Ruling (b), via arch-ai: atm-bd 0.25.25 writes template copies into the repo under `.atm-bd/<profile>/templates/` until the sc-compose drop-in ships (ANC-140).
+Also Rand, 15 Dec: "You have phase report. I do not want it changed at all except gaant improvements I spec'ed a few days ago that I think were lost." "The phase report is NOT open to interpretation/change." The Gantt spec is Rand 11 Dec 15:58, quoted in hxd-du5c, with Rand's "atm-bd first cut looked good but added 50k java script every report. Bad include hygiene."
 
-Items:
-
-- W1: hexide stubs and templates follow the atm-bd 0.25.25 layout; nothing reads `.atm-bd/python` (.60, H7-1/H7-2). Land 2cf6460 for .58/.59 rather than redo it.
-- W2: installed references name only installed paths (.55-.57); the retrospective lists cancelled beads correctly (.27).
-- W3: arch-hex's removals (hxd-d3za, hxd-mzu6, hxd-udbo, hxd-scit); every test patch of atm-bd internals links an atm-bd issue or is removed (hxd-rc71).
-- W4, after atm-bd phase b: S3 site-stack move, hxd-188i re-scoped to atm-bd's shared verify (no hexide validation code), H7b dogfood run.
-- Decision for Rand: replace the bash in skills (hexide-report-render.sh into an `atm-bd phase-report` subcommand, and the rest of the 13 Dec inventory).
+Rand's bug reports that he believed were fixed join this phase when he names them. Nothing else is in scope; the earlier backlog is deferred (label pre-phase-b-backlog).
