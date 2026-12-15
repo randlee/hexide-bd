@@ -172,6 +172,57 @@ def collector_fixture(tmp_path, with_lint=False):
     return repo, env, cmd
 
 
+def test_phase_plan_with_string_reduce_numbered_intent_and_no_phase_file(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / ".atm-bd/phase-h.toml").unlink()
+    (repo / "plan.toml").write_text('phase = "h"\nreduce = ["plugins/hexide-bd"]\n')
+    (repo / "intent.md").write_text(
+        '# intent\n\n1. "First deliverable"\n2. "Second deliverable"\n'
+    )
+    db = json.loads((tmp_path / "db.json").read_text())
+    db[0]["parent"] = "run-phase-h"
+    db.append(
+        {
+            "id": "run-phase-h",
+            "parent": None,
+            "labels": ["phase-h"],
+            "issue_type": "epic",
+        }
+    )
+    (tmp_path / "db.json").write_text(json.dumps(db))
+    cmd[cmd.index("missing.md")] = "intent.md"
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert [(r["id"], r["what"]) for r in report["deliverables"]] == [
+        ("1", '"First deliverable"'),
+        ("2", '"Second deliverable"'),
+    ]
+    assert report["gantt"]["bars"]
+
+
+def test_string_reduce_entries_are_accepted(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / "plan.toml").write_text(
+        'reduce = ["plugins/hexide-bd"]\n[beads]\nwaves = ["w1"]\n'
+    )
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+
+
+def test_numbered_intent_items_are_deliverables(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / "intent.md").write_text('1. "First deliverable"\n2. "Second deliverable"\n')
+    cmd[cmd.index("missing.md")] = "intent.md"
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert [r["id"] for r in report["deliverables"]] == ["1", "2"]
+
+
 def test_git_failure_stops_collection(tmp_path):
     repo, env, cmd = collector_fixture(tmp_path)
     git = tmp_path / "bin/git"
@@ -424,9 +475,24 @@ def test_collector_includes_non_run_phase_root(tmp_path):
     assert "'hxd-phase-h'" in query and "'hxd-phase-h.direct'" in query
 
 
-def test_missing_phase_file_fails(tmp_path):
+def test_missing_phase_root_fails(tmp_path):
     repo, env, cmd = collector_fixture(tmp_path)
     (repo / ".atm-bd/phase-h.toml").unlink()
     result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
     assert result.returncode != 0
-    assert "phase-h.toml" in result.stderr
+    assert "cannot determine phase root" in result.stderr
+
+
+def test_ambiguous_phase_roots_fail(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / ".atm-bd/phase-h.toml").unlink()
+    db = json.loads((tmp_path / "db.json").read_text())
+    db.extend(
+        {"id": root, "labels": ["phase-h"], "issue_type": "epic"}
+        for root in ("run-phase-h", "hxd-phase-h")
+    )
+    (tmp_path / "db.json").write_text(json.dumps(db))
+    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "cannot determine phase root" in result.stderr
+    assert "run-phase-h" in result.stderr and "hxd-phase-h" in result.stderr
