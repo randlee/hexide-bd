@@ -77,8 +77,10 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
                     )
                     == content
                 )
+        assert "hexide_bd/hexide_identity.py" not in archive.namelist()
         for relative in (
-            "hexide_identity.py",
+            "hexide_hook_io.py",
+            "hexide_close_common.py",
             "task_start_hook_impl.py",
             "task_close_hook_impl.py",
             "dev_fix_task_close.py",
@@ -350,7 +352,7 @@ def test_runtime_asset_lookups_from_installed_wheel(tmp_path, installed_venv):
 from hexide_bd import review_impl
 assert (review_impl.ROOT / 'agents/hexide-bd-reviewer.md').is_file()
 assert (review_impl.ROOT / 'agents/hexide-bd-reviewer-aggressive.md').is_file()
-assert (review_impl.ROOT / 'references/hexide-review-run-prompt.txt').is_file()
+assert (review_impl.ROOT / 'references/hexide-review-run-prompt.txt.j2').is_file()
 import json
 import subprocess
 import xml.etree.ElementTree as ET

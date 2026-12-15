@@ -17,12 +17,46 @@ def test_review_methods_preserve_their_sources():
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     original = aggressive.replace(
         "name: hexide-bd-reviewer\n", "name: hexide-review\n", 1
+    ).replace(
+        "restricting code growth: `.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md`",
+        "[restricting code growth](../../../docs/guidelines/code-growth.md)",
+        1,
     )
     assert (
         hashlib.sha256(original.encode()).hexdigest()
         == "ca2588edaf5f9d6c0d0d12d045e110f228e7c20ba86c3cc3b0a51df66d5873ed"
     )
-    prompt = (root / "references/hexide-review-run-prompt.txt").read_text()
+    import json
+    import subprocess
+
+    variables = {
+        "agent_path": "<agent-path>",
+        "worktree_path": "<repository-root>",
+        "hexide_root": "<path to hexide checkout at db38b1c>",
+        "revision": "<wave-1 head sha>",
+        "scope": ["<scope>"],
+        "repository_name": "<repository-name>",
+        "consumers": ["<consumer-checkouts>"],
+        "consumer_name": "<consumer-name>",
+        "output_path": "<out-dir>/<scope-name>.json",
+    }
+    prompt = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--root",
+            str(root),
+            "--file",
+            "references/hexide-review-run-prompt.txt.j2",
+            "--strict",
+            "--var-file",
+            "-",
+        ],
+        input=json.dumps(variables),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     restored = (
         prompt.replace("<agent-path>", "<path>/hexide-review-agent-0.2.0.md")
         .replace("<repository-root>", "<sc-runtime worktree>")
@@ -32,6 +66,11 @@ def test_review_methods_preserve_their_sources():
         )
         .replace("<repository-name>", "sc-runtime")
         .replace("<consumer-name>", "sc-agent")
+        .replace(
+            ".atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md",
+            "docs/guidelines/code-growth.md",
+            1,
+        )
     )
     assert (
         hashlib.sha256(restored.encode()).hexdigest()
@@ -136,12 +175,10 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
 
 def load_launcher():
     import functools
-    import importlib.util
 
-    path = Path(__file__).parents[1] / "review_impl.py"
-    spec = importlib.util.spec_from_file_location("review_launcher", path)
-    launcher = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(launcher)
+    from hexide_test_support import load
+
+    launcher = load("review_impl")
     worktrees = {"wave/1": "/source"}
     launcher.launch = functools.partial(launcher.launch, lookup=worktrees.__getitem__)
     return launcher
@@ -177,6 +214,7 @@ def rendered_assignment(tmp_path, **updates):
 def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     import json
     import subprocess
+    import xml.etree.ElementTree as ET
 
     launcher = load_launcher()
     calls = []
@@ -206,10 +244,43 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     )
     assert agent["prompt"] == (launcher.ROOT / "agents" / filename).read_text()
     assert kwargs["cwd"] == "/source" and kwargs["timeout"] == 1800
+    task = ET.parse(path)
+    task.find("launcher").set("model", "opus")
+    task.write(path)
     with pytest.raises(launcher.ReviewFailure, match="model=sonnet"):
-        launcher.launch(
-            path, model="opus", runner=lambda *a, **k: pytest.fail("must refuse first")
-        )
+        launcher.launch(path, runner=lambda *a, **k: pytest.fail("must refuse first"))
+
+
+@pytest.mark.parametrize("case", ["xml", "json", "mode", "mode-invalid", "output-path"])
+def test_bad_review_input_is_a_typed_refusal(tmp_path, case):
+    import json
+    import xml.etree.ElementTree as ET
+    from atm_bd_types import ErrorId
+
+    launcher = load_launcher()
+    path = rendered_assignment(tmp_path)
+    if case == "xml":
+        path.write_text("<atm-task")
+    else:
+        task = ET.parse(path)
+        if case == "json":
+            task.find("inputs").text = "{"
+        elif case.startswith("mode"):
+            inputs = json.loads(task.findtext("inputs"))
+            inputs.pop("mode")
+            if case == "mode-invalid":
+                inputs["mode"] = "invalid"
+            task.find("inputs").text = json.dumps(inputs)
+        else:
+            task.getroot().remove(task.find("output-path"))
+        task.write(path)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("invalid review input reached lookup or launch")
+
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(path, runner=forbidden, lookup=forbidden)
+    assert failure.value.refusal.id == ErrorId.PHASE_CONFIG_INVALID
 
 
 @pytest.mark.parametrize("key", ["scope", "hexide_root"])
@@ -283,7 +354,8 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
     assert command[command.index("--model") + 1] == "sonnet"
 
 
-def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
+@pytest.mark.parametrize("consumers", [[], None])
+def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path, consumers):
     import json
     import subprocess
 
@@ -296,7 +368,7 @@ def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
 
     launcher.launch(
         rendered_assignment(
-            tmp_path, consumers=[], consumer_name="", reduce=["extra:20"]
+            tmp_path, consumers=consumers, consumer_name="", reduce=["extra:20"]
         ),
         runner=runner,
     )
@@ -315,7 +387,6 @@ def test_normal_missing_records_refused_before_launch(tmp_path, key, mode):
             rendered_assignment(tmp_path, mode=mode, **{key: ""}),
             runner=lambda *a, **k: pytest.fail("blank records launched"),
         )
-    assert failure.value.code == "RECORDS.MISSING"
     assert str(failure.value) == f"RECORDS.MISSING: supply {key} and retry the review."
 
 

@@ -172,6 +172,60 @@ def collector_fixture(tmp_path, with_lint=False):
     return repo, env, cmd
 
 
+def test_git_failure_stops_collection(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    git = tmp_path / "bin/git"
+    git.write_text('#!/bin/sh\necho "controlled git failure" >&2\nexit 1\n')
+    git.chmod(0o755)
+    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "controlled git failure" in result.stderr
+    assert not (tmp_path / "phase.json").exists()
+
+
+def test_deliverable_id_is_not_restricted_to_h_numbers(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / "plan.toml").write_text(
+        '[beads]\nwaves = ["w1"]\n[[waves]]\nn = 1\ndeliverables = ["REQ-A"]\n'
+    )
+    (repo / "intent.md").write_text("| REQ-A | Ship reports | owner | done |\n")
+    cmd[cmd.index("missing.md")] = "intent.md"
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["deliverables"] == [
+        {"id": "REQ-A", "what": "Ship reports", "wave": 1, "status": ""}
+    ]
+
+
+def test_blocked_time_keeps_interval_rounding_and_excludes_findings(tmp_path):
+    repo, env, cmd = collector_fixture(tmp_path)
+    (repo / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n[[waves]]\nn = 1\n')
+    db = json.loads((tmp_path / "db.json").read_text())
+    db.append({"id": "w1.f", "parent": "w1", "labels": ["phase-h", "stage:finding"]})
+    (tmp_path / "db.json").write_text(json.dumps(db))
+    rows = [
+        {
+            "id": bead,
+            "status": "blocked",
+            "assignee": "dev",
+            "f": "2026-01-01T00:00:00Z",
+            "l": "2026-01-01T00:06:00Z",
+        }
+        for bead in ("w1", "w1", "w1.f")
+    ]
+    bd = tmp_path / "bin/bd"
+    bd.write_text(
+        FAKE_BD.replace('print("[]")', f"print({json.dumps(json.dumps(rows))})")
+    )
+    subprocess.run(
+        cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
+    )
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["waves"][0]["blocked_h"] == 0.2
+
+
 def test_report_without_sc_lint_has_no_crate_sizes(tmp_path):
     repo, env, cmd = collector_fixture(tmp_path)
     subprocess.run(

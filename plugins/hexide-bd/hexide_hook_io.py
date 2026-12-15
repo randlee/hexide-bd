@@ -1,17 +1,20 @@
-"""Read hook inputs and distinguish a missing bead from an I/O failure."""
+"""Shared hook protocol, phase scope and child-command boundary."""
 
+from functools import partial
 import json
+import os
+from pathlib import Path
 import subprocess
 import sys
+
+from atm_bd.bd import Bd, BdError
+from atm_bd.hook_protocol import answer_doctor
+import atm_bd_types as types
+from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 
 class BeadNotFound(Exception):
     """The bd show command reported that the requested issue does not exist."""
-
-
-def warn(stdin, refusal, hook):
-    """Warn on stderr: ATM refuses a self-addressed send and rolls the command back."""
-    return stderr(refusal.message(hook))
 
 
 def stderr(message):
@@ -20,13 +23,60 @@ def stderr(message):
     return json.dumps({"result": "pass-through"})
 
 
+def show(ids, cwd, runner):
+    try:
+        return Bd(
+            cwd, timeout=2.5, runner=lambda args, **kw: runner(tuple(args), **kw)
+        ).show(ids)
+    except BdError as error:
+        # Remove parsing when typed missing IDs ship: https://github.com/randlee/atm-bd/issues/414
+        if "no issue" in str(error.__cause__).lower():
+            raise BeadNotFound(ids[-1]) from error
+        raise RuntimeError(str(error.__cause__)) from error
+
+
 def read(*args, cwd=None, runner=subprocess.run):
     result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=2.5)
     if result.returncode:
-        if (
-            args[:2] == ("bd", "show")
-            and "no issue" in (result.stderr + result.stdout).lower()
-        ):
-            raise BeadNotFound(args[-2])
         raise RuntimeError(result.stderr or result.stdout)
     return json.loads(result.stdout)
+
+
+def phase_bead(req, cwd, io):
+    bead = show([req.task_id], cwd, io)[0]
+    name = (bead.get("metadata") or {}).get("phase")
+    if name != req.phase or not isinstance(name, str) or Path(name).name != name:
+        return None
+    return (bead, name) if (cwd / ".atm-bd" / f"phase-{name}.toml").is_file() else None
+
+
+def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sink=None):
+    raw = ""
+    try:
+        raw = sys.stdin.read() if stdin is None else stdin
+        if (reply := answer_doctor(raw)) is not None:
+            return json.dumps(reply)
+        req = types.HookRequest.parse(raw)
+    except Exception as error:
+        req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
+    if isinstance(req, Refusal):
+        reply = req
+    else:
+        try:
+            root = (cwd or Path.cwd()).resolve()
+            io = partial(runner, env={**os.environ, "ATM_IDENTITY": req.caller})
+            scoped = phase_bead(req, root, io)
+            reply = (
+                handle(req, json.loads(raw), root, io, *scoped, hook)
+                if scoped
+                else Reply.not_applicable()
+            )
+        except BeadNotFound:
+            reply = Reply.not_applicable()
+        except Exception as error:
+            reply = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
+    if isinstance(reply, Refusal):
+        if refusal_sink:
+            return refusal_sink(reply.message(hook))
+        reply = Reply.refused(reply)
+    return reply.to_json(hook)

@@ -2,18 +2,14 @@
 
 import subprocess
 
-import atm_bd_types as types
-from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
+from atm_bd_types import ErrorId as E, Refusal
 
-if __package__:
-    from .hexide_hook_io import BeadNotFound, read
-else:
-    from hexide_hook_io import BeadNotFound, read
+from .hexide_close_common import handle as close_handle, template_values
+from .hexide_hook_io import BeadNotFound, show
 
 
 def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=False):
-    source = envelope["request"]["message_source"].get("Template") or {}
-    values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
+    values = template_values(envelope)
     findings = values.get("findings")
     if not isinstance(findings, list) or not all(
         isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"]
@@ -22,9 +18,7 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=Fals
         return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
     ids = [f["id"] for f in findings]
     try:  # one batched read: bd omits ids it cannot find, and fails only if none exist
-        shown = (
-            read("bd", "show", *ids, "--json", cwd=cwd, runner=runner) if ids else []
-        )
+        shown = show(ids, cwd, runner) if ids else []
     except BeadNotFound:
         shown = []
     records = {r["id"]: r for r in shown}
@@ -40,25 +34,4 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=Fals
 
 
 def handle(req, envelope, cwd, io, bead, name):
-    actions = [types.HookAction.close_original(req)]
-    actions.append(types.HookAction.cron_trigger(name))
-    outcome = envelope["request"]["task_op"]["outcome"]
-    if outcome in ("refused", "cancelled"):
-        claimed = bead.get("status") in ("in_progress", "hooked")
-        if claimed and bead.get("assignee") == req.caller:
-            return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
-        return Reply.handled(actions)
-    audit = "stage:findings-audit" in bead.get("labels", [])
-    refusal = verify_qa_findings(req, envelope, cwd, io, open_only=audit)
-    if refusal is not None:
-        return refusal
-    if bead.get("status") != "closed" and bead.get("assignee") == req.caller:
-        return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
-    caller = f"{req.caller}@{envelope['team']}"
-    counts = read("atm", "list", caller, "--json", "--limit", "1", cwd=cwd, runner=io)[
-        "bucket_counts"
-    ]
-    unread, pending = counts["unread"], counts["pending_ack"]
-    if unread != 0 or pending != 0:
-        return Refusal(E.INBOX_NOT_CLEAR, unread=str(unread), pending_ack=str(pending))
-    return Reply.handled(actions)
+    return close_handle(verify_qa_findings, True, req, envelope, cwd, io, bead, name)

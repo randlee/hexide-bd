@@ -41,23 +41,13 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
         }
         return request
 
-    real_read = qa.read
+    record = json.loads(FINDING.read_text())[0]  # real bd show --json
+    record["id"] = "p-1"
+    if scenario["findings"] != "closed":
+        record["status"] = "open"
+    if scenario["findings"] == "not-poured":
+        record["labels"].remove("stage:finding")
 
-    def read(*args, **kwargs):
-        if args[:3] == ("bd", "show", "p-1"):
-            record = json.loads(FINDING.read_text())[0]  # real bd show --json
-            record["id"] = "p-1"  # bd show returns the requested id
-            if scenario["findings"] != "closed":
-                record["status"] = "open"
-            if scenario["findings"] == "not-poured":
-                record["labels"].remove("stage:finding")
-            return [record]
-        result = real_read(*args, **kwargs)
-        if args[:2] == ("bd", "show"):
-            result[0]["metadata"]["wave"] = "1"
-        return result
-
-    monkeypatch.setattr(qa, "read", read)
     monkeypatch.setattr(harness, "envelope", envelope)
     stage = {"dev-fix": "dev", "findings-audit": "findings-audit"}.get(
         scenario["route"], "qa"
@@ -67,7 +57,7 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
         monkeypatch.setattr(
             harness.close.dev, "handle", lambda *a: Reply.not_applicable()
         )
-    reply, _ = execute(tmp_path, scenario, stage=stage)
+    reply, _ = execute(tmp_path, scenario, stage=stage, finding_records=[record])
     target = edge["to"]
     nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
     while target in nodes:
@@ -98,18 +88,10 @@ def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, stat
         }
         return payload
 
-    real_read = qa.read
-
-    def read(*args, **kwargs):
-        if args[:3] == ("bd", "show", "missing"):
-            raise qa.BeadNotFound()
-        result = real_read(*args, **kwargs)
-        result[0]["metadata"]["wave"] = "1"
-        return result
-
     monkeypatch.setattr(harness, "envelope", envelope)
-    monkeypatch.setattr(qa, "read", read)
-    reply, _ = execute(tmp_path, {"bead": status, "claim": "caller"}, stage="qa")
+    reply, _ = execute(
+        tmp_path, {"bead": status, "claim": "caller"}, stage="qa", finding_records=[]
+    )
     assert reply["message"].startswith("FINDINGS_NOT_POURED:")
 
 

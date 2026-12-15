@@ -6,6 +6,10 @@ on:
 jobs:
   compile:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hexide-bd-lite, hexide-bd-swarm]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
@@ -13,22 +17,17 @@ jobs:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
       - run: cargo install sc-compose --version 1.9.0 --locked
-      - name: Compile both shared-base profiles
+      - name: Install and compile profile
+        env:
+          PROFILE: ${{ matrix.profile }}
         run: |
-          # Remove this staging when atm-bd compiles shared bases: https://github.com/randlee/atm-bd/issues/378
-          stage="$RUNNER_TEMP/hexide-compile"
-          mkdir -p "$stage/plugins"
-          cp pyproject.toml "$stage/"
-          for profile in hexide-bd-lite hexide-bd-swarm; do
-            target="$stage/plugins/$profile"
-            cp -R plugins/hexide-bd "$target"
-            cp -R plugins/hexide-bd/bases/hexide-bd-base/formulas "$target/formulas"
-            if [ "$profile" = hexide-bd-swarm ]; then
-              cp plugins/hexide-bd-swarm/assets/profile.toml "$target/profile.toml"
-              cp -R plugins/hexide-bd-swarm/assets/skills/hexide-bd-swarm "$target/skills/"
-            fi
-          done
-          cd "$stage"
-          for profile in hexide-bd-lite hexide-bd-swarm; do
-            uv run --no-project --python 3.12 --with "$GITHUB_WORKSPACE" --with pyyaml atm-bd compile "$profile"
-          done
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheels" "$GITHUB_WORKSPACE"
+          uv venv --python 3.12 "$RUNNER_TEMP/hexide-venv"
+          uv pip install --python "$RUNNER_TEMP/hexide-venv/bin/python" "$RUNNER_TEMP"/wheels/hexide_bd-*.whl
+          repo="$RUNNER_TEMP/$PROFILE"
+          git clone --quiet --no-local "$GITHUB_WORKSPACE" "$repo"
+          git -C "$repo" checkout --quiet --detach "$GITHUB_SHA"
+          cd "$repo"
+          "$RUNNER_TEMP/hexide-venv/bin/atm-bd" install hexide-bd-lite
+          "$RUNNER_TEMP/hexide-venv/bin/atm-bd" install hexide-bd-swarm
+          "$RUNNER_TEMP/hexide-venv/bin/atm-bd" compile "$PROFILE"

@@ -50,9 +50,7 @@ def assert_compiles(steps):
         install_close_templates(Path(repo))
         for name, step in steps.items():
             values = {**step["metadata"], "task_id": name}
-            values |= cron.worktree_values(
-                step, lambda branch: f"/worktrees/{branch}", cwd=repo
-            )
+            values |= cron.worktree_values(step, lambda branch: f"/worktrees/{branch}")
             with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
                 json.dump(values, var_file)
                 var_file.flush()
@@ -457,7 +455,6 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
 
 
 def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
-    import importlib.util
     import subprocess
     import xml.etree.ElementTree as ET
 
@@ -484,11 +481,9 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             "phase-1.wave_end-hexide_wave_triage",
             f"phase-1.wave_end-{step_id}",
         ) in edges
-    spec = importlib.util.spec_from_file_location(
-        "scope_launcher", ROOT / "review_impl.py"
-    )
-    launcher = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(launcher)
+    from hexide_test_support import load
+
+    launcher = load("review_impl")
     for step_id, scope in zip(
         review_ids, ["crates/core", "crates/store/cache", "crates/store/ports"]
     ):

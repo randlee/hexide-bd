@@ -95,9 +95,7 @@ def runner(cmd, **_):
 
 
 def dev(values):
-    return close.dev.verify_dev_evidence(
-        SimpleNamespace(task_id="T"), envelope(values), ROOT, runner
-    )
+    return close.dev.verify_dev_evidence(envelope(values), ROOT, runner)
 
 
 HOOK_READS = {
