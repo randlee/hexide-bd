@@ -11,3 +11,5 @@ Also Rand, 15 Dec: "You have phase report. I do not want it changed at all excep
 Rand's bug reports that he believed were fixed join this phase when he names them. Nothing else is in scope; the earlier backlog is deferred (label pre-phase-b-backlog).
 
 Mandate, not a phase item (Rand 15 Dec): "All work follows /hexide-bd-lite", in CLAUDE.md and AGENTS.md.
+
+Rand 15 Dec: "You need to install every release immediately" / "You need to install at preflight and smoke test". Release preflight installs the candidate into hexide-bd and smoke-tests it before publishing.
