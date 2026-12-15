@@ -18,8 +18,8 @@ def test_review_methods_preserve_their_sources():
     original = aggressive.replace(
         "name: hexide-bd-reviewer\n", "name: hexide-review\n", 1
     ).replace(
-        ".atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md",
-        "../../../docs/guidelines/code-growth.md",
+        "restricting code growth: `.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md`",
+        "[restricting code growth](../../../docs/guidelines/code-growth.md)",
         1,
     )
     assert (
