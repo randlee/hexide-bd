@@ -267,7 +267,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
             text=True,
         ).stdout
         assert "<reviewer><![CDATA[hexide-bd-reviewer]]></reviewer>" in rendered
-        assert ".claude/agents/<reviewer>.md" in rendered
+        assert "<harness>/agents/<reviewer>.md" in rendered
     subprocess.run(
         [
             str(python),

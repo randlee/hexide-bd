@@ -246,6 +246,7 @@ def test_phase_pours_assigns_and_closes(
                 "title": "work",
                 "description": "work",
                 "dev": dev_agent,
+                "line_budget": 12,
             }
         ],
     }
@@ -345,6 +346,7 @@ def test_phase_pours_assigns_and_closes(
                 "title": "fix",
                 "description": "fix finding-1",
                 "dev": dev_agent,
+                "line_budget": 12,
                 "stage": "fix",
             },
             {
@@ -352,6 +354,7 @@ def test_phase_pours_assigns_and_closes(
                 "title": "work",
                 "description": "work",
                 "dev": dev_agent,
+                "line_budget": 12,
             },
         ],
     )

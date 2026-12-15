@@ -65,4 +65,4 @@ Before closing its last task, an agent files every known issue as a bead for the
 | Phase TOML | names the installed Hexide profile; hooks and cron come from the profile |
 | `task_start_hook_impl.py` | own assignee check on task start and assign |
 | `task_close_hook_impl.py` | own dev/fix hook |
-| `.claude/skills/hexide-bd-lite/references/*-assignment.xml.j2` | assignment templates |
+| `*-assignment.xml.j2` | assignment templates |
