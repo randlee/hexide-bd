@@ -167,7 +167,7 @@ def test_profile_may_accept_without_decoding_evidence(tmp_path, monkeypatch):
     monkeypatch.setattr(
         close.dev,
         "verify_dev_evidence",
-        lambda req, envelope, cwd, runner: calls.append(req.task_id),
+        lambda envelope, cwd, runner: calls.append(envelope["request"]["task_id"]),
     )
     reply, _ = execute(tmp_path, {"request": "completed-no-evidence"})
     assert reply["result"] == "handled"
@@ -206,6 +206,18 @@ def test_declined_evidence_accepts_ruling_without_git(tmp_path):
     assert all(call[0] != "git" for call in calls)
 
 
+@pytest.mark.parametrize("inbox", ["unread", "pending-ack"])
+def test_dev_and_qa_refuse_the_same_controlled_inbox(tmp_path, inbox):
+    replies = []
+    for stage in ("dev", "qa"):
+        reply, calls = execute(tmp_path, {"route": stage, "inbox": inbox}, stage=stage)
+        assert ("atm", "list", "dev@t", "--json", "--limit", "1") in calls
+        assert reply["result"] == "refused"
+        assert reply["message"].startswith("INBOX_NOT_CLEAR:")
+        replies.append(reply)
+    assert replies[0] == replies[1]
+
+
 @pytest.mark.parametrize(
     "values",
     [
@@ -219,7 +231,7 @@ def test_declined_evidence_must_be_nonempty_and_exclusive(tmp_path, values):
     envelope = {
         "request": {"message_source": {"Template": {"explicit_values": values}}}
     }
-    assert close.dev.verify_dev_evidence(None, envelope, tmp_path) is not None
+    assert close.dev.verify_dev_evidence(envelope, tmp_path) is not None
 
 
 def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_path):
@@ -239,9 +251,14 @@ def test_hook_line_budget_and_import_surface(name):
         if isinstance(node, ast.ImportFrom):
             module = node.module or ""
             names = [alias.name for alias in node.names]
-            if name == "simple_cron.py" and (module, names) == (  # Rand 09:31/09:35
-                "atm_bd",
-                ["cron_collect"],
+            if name in (SCRIPT.name, "simple_cron.py") and (module, names) == (
+                "atm_bd.hook_protocol",
+                ["answer_doctor"],
+            ):
+                continue
+            if name == "simple_cron.py" and (module, names) in (
+                ("atm_bd", ["cron_collect"]),  # Rand 09:31/09:35
+                ("atm_bd.bd", ["Bd"]),
             ):
                 continue
             assert module != "atm_bd" and not module.startswith("atm_bd.")

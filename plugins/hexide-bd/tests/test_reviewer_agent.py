@@ -17,6 +17,10 @@ def test_review_methods_preserve_their_sources():
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     original = aggressive.replace(
         "name: hexide-bd-reviewer\n", "name: hexide-review\n", 1
+    ).replace(
+        ".atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md",
+        "../../../docs/guidelines/code-growth.md",
+        1,
     )
     assert (
         hashlib.sha256(original.encode()).hexdigest()
@@ -32,6 +36,11 @@ def test_review_methods_preserve_their_sources():
         )
         .replace("<repository-name>", "sc-runtime")
         .replace("<consumer-name>", "sc-agent")
+        .replace(
+            ".atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md",
+            "docs/guidelines/code-growth.md",
+            1,
+        )
     )
     assert (
         hashlib.sha256(restored.encode()).hexdigest()
@@ -177,6 +186,7 @@ def rendered_assignment(tmp_path, **updates):
 def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     import json
     import subprocess
+    import xml.etree.ElementTree as ET
 
     launcher = load_launcher()
     calls = []
@@ -206,10 +216,11 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     )
     assert agent["prompt"] == (launcher.ROOT / "agents" / filename).read_text()
     assert kwargs["cwd"] == "/source" and kwargs["timeout"] == 1800
+    task = ET.parse(path)
+    task.find("launcher").set("model", "opus")
+    task.write(path)
     with pytest.raises(launcher.ReviewFailure, match="model=sonnet"):
-        launcher.launch(
-            path, model="opus", runner=lambda *a, **k: pytest.fail("must refuse first")
-        )
+        launcher.launch(path, runner=lambda *a, **k: pytest.fail("must refuse first"))
 
 
 @pytest.mark.parametrize("key", ["scope", "hexide_root"])
@@ -315,7 +326,6 @@ def test_normal_missing_records_refused_before_launch(tmp_path, key, mode):
             rendered_assignment(tmp_path, mode=mode, **{key: ""}),
             runner=lambda *a, **k: pytest.fail("blank records launched"),
         )
-    assert failure.value.code == "RECORDS.MISSING"
     assert str(failure.value) == f"RECORDS.MISSING: supply {key} and retry the review."
 
 

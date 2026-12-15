@@ -74,7 +74,9 @@ def test_phase_pours_assigns_and_closes(
     scripts = root / ".claude/skills" / profile / "scripts"
     lifecycle = []
     monkeypatch.setenv("ATM_IDENTITY", "lead")
+    # Public lifecycle test seam requested: https://github.com/randlee/atm-bd/issues/409
     monkeypatch.setattr(atm, "validate_phase_lead", lambda *_: None)
+    # Public lifecycle test seam requested: https://github.com/randlee/atm-bd/issues/409
     monkeypatch.setattr(
         atm, "run_commands", lambda commands, *_: lifecycle.extend(commands)
     )
@@ -141,12 +143,10 @@ def test_phase_pours_assigns_and_closes(
         }
 
     def tick(findings_for=None):
+        cache.reader(read_atm)
         reply = cron.run(
             cron_envelope,
-            cache.reader(read_atm),
-            lambda bead: cron.worktree_values(
-                bead, lambda b: f"/worktrees/{b}", cwd=root
-            ),
+            lambda bead: cron.worktree_values(bead, lambda b: f"/worktrees/{b}"),
         )
         for action in reply.get("atm-action", []):
             ident, agent = (

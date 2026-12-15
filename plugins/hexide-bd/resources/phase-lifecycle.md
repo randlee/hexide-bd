@@ -1,6 +1,6 @@
 # Phase lifecycle
 
-Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the modes differ only in roster (the `hexide-bd` skill). Paths are under `plugins/hexide-bd/`. Rows marked (#131) or (#134) describe those PRs' shipped state, which this doc lands with. Reports: the `hexide-bd` skill, Reports.
+Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the modes differ only in roster (the `hexide-bd` skill). Rows marked (#131) or (#134) describe those PRs' shipped state, which this doc lands with. Reports: the `hexide-bd` skill, Reports.
 
 "There should beads for all reviews/triage poured as part of plan." (Rand)
 
@@ -28,7 +28,7 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 
 "Declined finding is closed with reason. Findings with fix have reference or edge to fix." (Rand)
 
-Every close goes through the `task.close` hook. Its behavior is the diagram in `plugins/hexide-bd/diagrams/dev-fix-close.yaml` and `qa-close.yaml`, each naming its own ADR; nothing here restates it.
+Every close goes through the `task.close` hook. Its behavior is the diagrams `dev-fix-close.yaml` and `qa-close.yaml` (shipped in the hexide-bd wheel under diagrams/), each naming its own ADR; nothing here restates it.
 
 ## Land
 

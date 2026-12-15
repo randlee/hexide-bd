@@ -2,17 +2,18 @@ import json
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from pathlib import Path
 from typing import NoReturn
 
 from atm_bd_types import ErrorId, Refusal
 
 if __package__:
     from .hexide_worktree import NoWorktree, worktree_for
+    from .simple_cron import ROOT
 else:
     from hexide_worktree import NoWorktree, worktree_for
+    from simple_cron import ROOT
 
-ROOT = Path(__file__).resolve().parent / "assets"
+MODEL = "sonnet"
 
 
 class ReviewFailure(ValueError):
@@ -22,7 +23,7 @@ class ReviewFailure(ValueError):
 
 
 class RecordsMissing(ReviewFailure):
-    code = "RECORDS.MISSING"
+    """The review has no records root."""
 
 
 def refuse(cause: str = "", *, reason: str = "") -> NoReturn:
@@ -32,12 +33,12 @@ def refuse(cause: str = "", *, reason: str = "") -> NoReturn:
     )
 
 
-def launch(path, *, model="sonnet", runner=subprocess.run, lookup=worktree_for):
+def launch(path, *, runner=subprocess.run, lookup=worktree_for):
     task = ET.parse(path).getroot()
     inputs = json.loads(task.findtext("inputs") or "")
     launcher = task.find("launcher")
-    if model != "sonnet" or launcher is None or launcher.get("model") != "sonnet":
-        refuse("review requires model=sonnet; remove the override")
+    if launcher is None or launcher.get("model") != MODEL:
+        refuse(f"review requires model={MODEL}; remove the override")
     aggressive = inputs["mode"] == "aggressive"
     keys = ["scope", "hexide_root", "branch", "revision"]
     keys += ["repository_name", "reduce"] if aggressive else []
@@ -88,15 +89,15 @@ def launch(path, *, model="sonnet", runner=subprocess.run, lookup=worktree_for):
     reviewer = {
         "description": "Read-only pinned review",
         "prompt": agent.read_text(),
-        "model": "sonnet",
+        "model": MODEL,
         "tools": ["Read", "Glob", "Grep", "Bash", "Write"],
     }
     request = (
-        "Use Agent once, subagent_type=hexide-review, model=sonnet; pass this JSON-decoded prompt verbatim: "
+        f"Use Agent once, subagent_type=hexide-review, model={MODEL}; pass this JSON-decoded prompt verbatim: "
         f"{json.dumps(prompt)} Save the returned review JSON to {output}; return completion status only."
     )
     command = (
-        "claude --print --model sonnet --no-session-persistence --tools Agent,Read,Glob,Grep,Bash,Write "
+        f"claude --print --model {MODEL} --no-session-persistence --tools Agent,Read,Glob,Grep,Bash,Write "
         "--allowedTools Agent,Read,Glob,Grep,Bash,Write --permission-mode dontAsk --output-format stream-json --verbose"
     ).split()
     try:

@@ -1,3 +1,4 @@
+import json
 import os
 import runpy
 from pathlib import Path
@@ -13,5 +14,13 @@ try:
     python = str(selector(Path.cwd(), profile))
     os.execv(python, [python, "-m", "hexide_bd.task_close_hook_impl"])
 except Exception as error:  # noqa: BLE001 - any failure must reply
-    print(f"PHASE_CONFIG_INVALID: {error}; run atm-bd install again", file=sys.stderr)
-    print('{"result":"not-applicable"}')
+    reason = f"PHASE_CONFIG_INVALID: {error}; run atm-bd install again"
+    print(reason, file=sys.stderr)
+    try:
+        request = json.loads(sys.stdin.read() or "{}")
+    except (ValueError, TypeError):
+        request = {}
+    if isinstance(request, dict) and request.get("hook") == "doctor":
+        print(json.dumps({"success": False, "message": reason, "findings": []}))
+    else:
+        print('{"result":"not-applicable"}')
