@@ -9,10 +9,11 @@ Wave points are each wave-<n>/*.json frozen_head; final is origin/integrate/phas
 Everything is read from the sources; nothing is estimated. Missing data stays absent.
 """
 
-import argparse, collections, textwrap, datetime as dt, json, re, subprocess, tomllib
+import argparse, collections, textwrap, datetime as dt, json, re, subprocess, tempfile, tomllib
 from pathlib import Path
 
-from atm_bd.bd import Bd
+from atm_bd.bd import Bd, apply_status_history, blocked_hours
+from atm_bd.phase_report import load_beads, stage as bead_stage
 
 ap = argparse.ArgumentParser()
 for a in ("--repo", "--beads", "--phase", "--plan", "--intent"):
@@ -27,15 +28,22 @@ A = ap.parse_args()
 REPO, PH = Path(A.repo), A.phase
 
 
-def sh(*cmd, cwd=None, ok=False):
+def sh(*cmd, cwd=None):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-    if r.returncode and not ok:
+    if r.returncode:
         raise SystemExit(f"{' '.join(cmd)}: {r.stderr[:400]}")
     return r.stdout
 
 
 def git(*a):
-    return sh("git", *a, cwd=REPO, ok=True)
+    return sh("git", *a, cwd=REPO)
+
+
+def optional_file(path):
+    local = REPO / path
+    if local.exists():
+        return local.read_text()
+    return git("show", f"HEAD:{path}") if git("ls-tree", "--name-only", "HEAD", "--", path).strip() else ""
 
 
 def ts(s):
@@ -47,12 +55,8 @@ def hours(a, b):
 
 
 # A hot-fix has no plan.toml or intent.md: both read as empty.
-plan = tomllib.loads(
-    (REPO / A.plan).read_text()
-    if (REPO / A.plan).exists()
-    else git("show", f"HEAD:{A.plan}")
-)
-intent = git("show", f"HEAD:{A.intent}")
+plan = tomllib.loads(optional_file(A.plan))
+intent = optional_file(A.intent)
 waves = {w["n"]: w for w in plan.get("waves", [])}
 # Wave roots: plan [beads] waves, in wave order; else the phase file's [plugin] root (hot-fix).
 cfg = REPO / ".atm-bd" / f"phase-{PH}.toml"
@@ -63,27 +67,26 @@ bead_prefix = re.escape(root.split("-", 1)[0])
 
 
 # ANC-143/145: read only the phase's beads through atm-bd's phase-scoped reader, never the whole database.
-beads = {b["id"]: b for b in Bd(Path(A.beads)).phase(PH, include_closed=True)}
+beads = load_beads(Path(A.beads), PH)
 
 
 def wave_of(i):
-    seen = 0
-    while i and seen < 12:
+    seen = set()
+    while i:
+        if i in seen:
+            raise SystemExit(f"cycle in bead parent chain: {i}")
+        seen.add(i)
         if i in roots:
             return roots[i]
         if i == root:
             return 0
         i = (beads.get(i) or {}).get("parent")
-        seen += 1
     return None
 
 
 phase_beads = {i: wave_of(i) for i in beads if wave_of(i) is not None}
 
-# Status history: one row per (bead, status, assignee) with first/last time seen.
-hist = collections.defaultdict(list)
-for r in Bd(Path(A.beads)).history(sorted(phase_beads)):
-    hist[r["id"]].append(r)
+apply_status_history(beads, Bd(Path(A.beads)).history(sorted(phase_beads)))
 
 
 def stage(b):
@@ -96,34 +99,27 @@ def stage(b):
         return "qa"
     if "hexide_wave_review" in i:
         return "review"
-    for s in ("dev", "fix", "review", "triage", "qa", "land"):
-        if f"stage:{s}" in labels:
-            return s
+    s = bead_stage(b)
+    if s in ("dev", "fix", "review", "triage", "qa", "land"):
+        return s
     if b.get("issue_type") == "decision":
         return "decision"
     return "dev"
 
 
-bars, agent_h, blocked = [], collections.Counter(), collections.defaultdict(float)
+bars, agent_h = [], collections.Counter()
 for i, w in phase_beads.items():
     b = beads[i]
     st = stage(b)
     if st == "finding":
         continue
-    start = ts(b.get("started_at")) or min(
-        (ts(r["f"]) for r in hist[i] if r["status"] == "in_progress"), default=None
-    )
+    start = ts(b.get("started_at"))
     end = ts(b.get("closed_at"))
-    who = b.get("assignee") or next(
-        (r["assignee"] for r in hist[i] if r["assignee"]), None
-    )
+    who = b.get("assignee")
     if start and end and who:
         bars.append(dict(bead=i, agent=who, stage=st, wave=w, start=start, end=end))
         if st in ("dev", "fix"):
             agent_h[who] += hours(start, end)
-    for r in hist[i]:
-        if r["status"] == "blocked":
-            blocked[w] += hours(ts(r["f"]), ts(r["l"]))
 
 # Waves: dev start, review start, triage close.
 wrows = []
@@ -144,7 +140,7 @@ for n in sorted(waves):
             "wall_h": hours(s, e),
             "dev_h": round(dv, 1),
             "freeze_to_triage_h": hours(min(rv), max(tr)) if rv and tr else "",
-            "blocked_h": round(blocked.get(n, 0.0), 1),
+            "blocked_h": round(blocked_hours(beads, order[n - 1]), 1),
         }
     )
 
@@ -200,26 +196,23 @@ sizes = {}
 for name, sha in points:
     sh("git", "rev-parse", "--verify", f"{sha}^{{commit}}", cwd=REPO)
     # A point without the repository's sc-lint configuration or Cargo root has no size data.
-    if any(
-        subprocess.run(
-            ["git", "cat-file", "-e", f"{sha}:{path}"], cwd=REPO, capture_output=True
-        ).returncode
-        for path in ("sc-lint.toml", "Cargo.toml")
-    ):
+    if any(not git("ls-tree", "--name-only", sha, "--", path).strip()
+           for path in ("sc-lint.toml", "Cargo.toml")):
         continue
-    wt = Path(f"/tmp/hexide-collect-{name}")
-    sh("git", "worktree", "add", "-q", "--detach", str(wt), sha, cwd=REPO)
-    try:
-        venv = Path(A.sc_lint_cwd or REPO) / ".sc-lint" / "venv"
-        if venv.exists():
-            (wt / ".sc-lint").mkdir(exist_ok=True)
-            if not (wt / ".sc-lint" / "venv").exists():
-                (wt / ".sc-lint" / "venv").symlink_to(venv)
-        cmd = "sc-lint lint line-counts --root . --config sc-lint.toml --json".split()
-        totals = json.loads(sh(*cmd, cwd=wt))["data"]["crate_totals"]
-        sizes[name] = {r["crate"]: r["prod"] for r in totals}
-    finally:
-        sh("git", "worktree", "remove", "--force", str(wt), cwd=REPO)
+    with tempfile.TemporaryDirectory(prefix="hexide-collect-") as directory:
+        wt = Path(directory) / "worktree"
+        sh("git", "worktree", "add", "-q", "--detach", str(wt), sha, cwd=REPO)
+        try:
+            venv = Path(A.sc_lint_cwd or REPO) / ".sc-lint" / "venv"
+            if venv.exists():
+                (wt / ".sc-lint").mkdir(exist_ok=True)
+                if not (wt / ".sc-lint" / "venv").exists():
+                    (wt / ".sc-lint" / "venv").symlink_to(venv)
+            cmd = "sc-lint lint line-counts --root . --config sc-lint.toml --json".split()
+            totals = json.loads(sh(*cmd, cwd=wt))["data"]["crate_totals"]
+            sizes[name] = {r["crate"]: r["prod"] for r in totals}
+        finally:
+            sh("git", "worktree", "remove", "--force", str(wt), cwd=REPO)
 # Partial snapshots cannot support a truthful across-point size comparison.
 if len(sizes) != len(points):
     sizes.clear()
@@ -384,8 +377,10 @@ fixes = [x for x in bars if x["stage"] == "fix"]
 wave_reports = [p for w in sorted(site.glob("wave-*")) for p in reports(w)]
 rows = []
 for line in intent.splitlines():
-    m = re.match(r"\|\s*(H\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", line)
-    if m:
+    m = re.match(r"\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", line)
+    if m and (re.fullmatch(r"H\d+", m.group(1)) or any(
+        m.group(1) in w.get("deliverables", []) for w in waves.values()
+    )):
         wn = next(
             (n for n, w in waves.items() if m.group(1) in w.get("deliverables", [])), ""
         )
