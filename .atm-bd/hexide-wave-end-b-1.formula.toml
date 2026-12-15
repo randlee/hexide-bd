@@ -1,0 +1,91 @@
+formula = "hexide-wave-end"
+description = "Review, triage and report a frozen wave; the next wave's devs never wait on it."
+version = 4
+type = "workflow"
+
+[[steps]]
+id = "hexide_wave_review_1"
+title = "hexide-wave-review plugins/hexide-bd"
+description = """
+Assignee: hex-lead (phase lead). Mode: aggressive.
+Review the entire listed scope plugins/hexide-bd at frozen commit , not the wave diff or an earlier review. Report lines reviewed per crate.Base commit: 2c10c88cb263bee540f5f3b8b66af59e87d02144. Report bead: quality_wave_review.
+"""
+assignee = "hex-lead"
+labels = ["stage:review", "phase-b"]
+[steps.metadata]
+phase = "b"
+branch = "scratch/phase-b-1"
+template = "references/review-assignment.xml.j2"
+phase_lead = "hex-lead"
+report = "wave-1/hexide_wave_review_1.json"
+mode = "aggressive"
+reduce = ["plugins/hexide-bd"]
+scope = ["plugins/hexide-bd"]
+repository_name = "hexide-bd"
+hexide_root = "/Users/randlee/github/hexide-bd"
+records_root = "/Users/randlee/github/hexide-bd/docs"
+base_commit = "2c10c88cb263bee540f5f3b8b66af59e87d02144"
+frozen_commit = ""
+report_bead = "quality_wave_review"
+
+[[steps]]
+id = "quality_wave_review"
+title = "quality-wave-review"
+description = """
+Assignee: hex-quality. Wave: 1. Mode: aggressive.
+Base commit: 2c10c88cb263bee540f5f3b8b66af59e87d02144. Frozen commit: . Report bead: quality_wave_review.
+"""
+assignee = "hex-quality"
+labels = ["stage:qa", "phase-b"]
+[steps.metadata]
+phase = "b"
+branch = "scratch/phase-b-1"
+template = "references/quality-wave-review-assignment.xml.j2"
+phase_lead = "hex-lead"
+reviewers = []
+report = "wave-1/quality_wave_review.json"
+wave_end_role = "quality-wave-review"
+wave = "1"
+mode = "aggressive"
+base_commit = "2c10c88cb263bee540f5f3b8b66af59e87d02144"
+frozen_commit = ""
+report_bead = "quality_wave_review"
+
+[[steps]]
+id = "hexide_wave_triage"
+title = "hexide-wave-triage"
+description = """
+Assignee: arch-hex (hexide-bd-architect).
+Base commit: 2c10c88cb263bee540f5f3b8b66af59e87d02144. Frozen commit: . Report bead: quality_wave_review.
+"""
+assignee = "arch-hex"
+labels = ["stage:triage", "phase-b"]
+needs = ["hexide_wave_review_1", "quality_wave_review"]
+[steps.metadata]
+phase = "b"
+branch = "scratch/phase-b-1"
+template = "references/architect-triage-assignment.xml.j2"
+phase_lead = "hex-lead"
+report = "wave-1/architect.json"
+report_requires = ["triage", "overages", "limit_changes", "summary"]
+wave_end_role = "triage"
+mode = "aggressive"
+base_commit = "2c10c88cb263bee540f5f3b8b66af59e87d02144"
+frozen_commit = ""
+report_bead = "quality_wave_review"
+
+[[steps]]
+id = "hexide_wave_report"
+title = "hexide-wave-report"
+description = """
+Assignee: hex-lead (phase lead). Render, commit and PR the phase-b wave 1 hexide-review report per references/land-assignment.xml.j2.
+"""
+assignee = "hex-lead"
+labels = ["stage:land", "phase-b"]
+needs = ["hexide_wave_triage"]
+[steps.metadata]
+phase = "b"
+branch = "scratch/phase-b-1"
+template = "references/land-assignment.xml.j2"
+wave = "1"
+report_pr = ["wave-1/hexide_wave_review_1.json", "wave-1/quality_wave_review.json", "wave-1/architect.json", "hexide-wave-1-report.html"]

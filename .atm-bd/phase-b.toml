@@ -1,0 +1,9 @@
+# Copied from atm-bd docs/atm-bd/phase-template.toml at da9ee97.
+phase = "b"
+team = "hexide-bd"
+phase-lead = "hex-lead"
+integration_branch = "integrate/phase-b"
+
+[plugin]
+profile = "hexide-bd-lite"
+root = "hxd-phase-b"
