@@ -1,0 +1,77 @@
+{
+ "reviewer": "hexide-bd-architect arch-hex",
+ "mode": "triage",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "5a29ef30be3a512befe868e7459c62b017c684d9",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1068,
+   "limit": 1138
+  }
+ ],
+ "findings": [
+  {
+   "id": "hxd-phase-b.28",
+   "severity": "important",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:68",
+   "summary": "pyright red: req.caller str|None into env (fix_hook_dedupe)",
+   "net_line_delta": 0,
+   "outcome": "fix"
+  },
+  {
+   "id": "hxd-phase-b.29",
+   "severity": "important",
+   "location": "plugins/hexide-bd",
+   "summary": "ruff format --check fails on 14 files from wave-2 commits",
+   "net_line_delta": 0,
+   "outcome": "fix"
+  },
+  {
+   "id": "hxd-phase-b.30",
+   "severity": "minor",
+   "location": "plugins/hexide-bd",
+   "summary": "wave-2 production delta against summed line_budget",
+   "net_line_delta": 0,
+   "outcome": "decision"
+  },
+  {
+   "id": "hxd-phase-b.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd",
+   "summary": "nothing creates a wave's scratch branch",
+   "net_line_delta": 0,
+   "outcome": "decision"
+  }
+ ],
+ "net_line_delta": 0,
+ "triage": [
+  {
+   "finding": "hxd-phase-b.28",
+   "call": "fix",
+   "reason": "defect in this phase's own change; CI red blocks landing; landed 5cc231b",
+   "fix_bead": "hxd-phase-b.wave2-fix_ci_red"
+  },
+  {
+   "finding": "hxd-phase-b.29",
+   "call": "fix",
+   "reason": "defect in this phase's own change, grouped with .28 in one fix; landed 5cc231b",
+   "fix_bead": "hxd-phase-b.wave2-fix_ci_red"
+  },
+  {
+   "finding": "hxd-phase-b.30",
+   "call": "decision",
+   "reason": "budget misses are not fixable defects; reported here; carried to phase c"
+  },
+  {
+   "finding": "hxd-phase-b.27",
+   "call": "decision",
+   "reason": "profile gap not caused by phase b, worked around by hand, doesn't block landing; phase c"
+  }
+ ],
+ "overages": [],
+ "limit_changes": [],
+ "summary": "Wave 2 panel written at phase end: the wave-2 review, triage and report beads were deferred (Rand 08:14, no needless token burn), so this panel is from the architect final review at the integration head. Wave row: production delta -77 against summed dev/fix line_budget -195; dev design questions this wave: 3 (scope questions on fix_phase_report, fix_entry_points, and the cron fallback), all answered same-hour. 4 findings to 1 fix bead."
+}

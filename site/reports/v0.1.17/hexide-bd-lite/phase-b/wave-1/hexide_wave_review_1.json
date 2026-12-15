@@ -1,0 +1,154 @@
+{
+  "reviewer": "hexide-bd-reviewer hex-lead",
+  "mode": "aggressive",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "e891eca3665ad9e1671721e803e6fb71c7a3527c",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd",
+      "lines": 964,
+      "limit": 1138
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-b.9",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/task_close_hook_impl.py:36",
+      "summary": "The same six-line phase-bead gate is written again in task_start_hook_impl.py:22-27. The two run() functions (task_close_hook_impl.py:62-84 and task_start_hook_impl.py:41-60) also repeat the same skeleton: answer_doctor, HookRequest.parse, caller_identity, BeadNotFound to not_applicable, any other e",
+      "net_line_delta": -18,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.10",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/skills/hexide-bd-lite/scripts/task.assign.py:9",
+      "summary": "task.assign.py, task.start.py, task.close.py and cron.py are the same 24-27 line bootstrap (select the profile python, exec a module, fall back to a reply) and differ in one module name. A fifth copy is skills/hexide-bd/scripts/review.py. The fallbacks have drifted: cron.py exits 1, the task scripts",
+      "net_line_delta": -45,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.11",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/skills/hexide-bd/scripts/review.py:12",
+      "summary": "The interpreter already has hexide_bd installed, so `python -m hexide_bd.review_impl` runs it. The code builds a Python one-liner to locate the file and then runs it by path. That is the reason review_impl.py (and every other module) keeps a dual import path. task.assign.py does it with `-m`.",
+      "net_line_delta": -7,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.12",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/task_close_hook_impl.py:13",
+      "summary": "The same `if __package__: relative import / else: bare import` dual path is written in 8 modules (__init__, dev_fix_task_close, qa_task_close, hexide_close_common, task_close_hook_impl, task_start_hook_impl, review_impl, simple_cron). Every entry point already runs as `-m hexide_bd.<module>` or thro",
+      "net_line_delta": -24,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.13",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/review_impl.py:70",
+      "summary": "Two defects. (1) Placeholders are matched by literal prose, including a pinned sha (`db38b1c`) and `wave-1`. The prompt file and the code must be edited together, and the replacement silently misses if the prose changes. sc-compose is already the project's template engine, and a named `{{ var }}` wo",
+      "net_line_delta": -12,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.14",
+      "severity": "important",
+      "location": "plugins/hexide-bd/review_impl.py:37",
+      "summary": "Bad request input escapes as an exception. ET.ParseError, json.JSONDecodeError and the KeyError on `inputs[\"mode\"]` are not in the `except (ReviewFailure, OSError, SubprocessError)` at line 119, so the caller gets a traceback instead of a refusal. A missing `output-path` gives `output = None`, and `",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.15",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/simple_cron.py:17",
+      "summary": "(a) `TEMPLATES` resolves to `ROOT.resolve()`, and worktree_values spells the same directory a third way. (b) review_impl.py imports ROOT from the cron module, so the reviewer launcher depends on cron code for a path. (c) BUDGET_S restates CRON_TIMEOUT_MS from cron.py in a comment: two copies of one ",
+      "net_line_delta": -8,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.16",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/task_close_hook_impl.py:23",
+      "summary": "The stage list is written twice, once as the STAGES tuple and again as the `match` case patterns. Adding a stage means editing both. The routing is a table, so it is data written as code.",
+      "net_line_delta": -12,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.17",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/qa_task_close.py:16",
+      "summary": "These two lines are written identically in dev_fix_task_close.py:15-16. The decoder for the Template message source belongs with the other shared close code. The two handle() closures (`def verify(): ... return close(...)`) also repeat.",
+      "net_line_delta": -2,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.18",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/hexide_hook_io.py:18",
+      "summary": "atm_bd.bd.Bd already provides `Bd(cwd, timeout=, runner=).show(ids)`, with a timeout, a runner seam, JSON decoding and a typed BdError, and cron code already uses it. The hooks run `bd show` through this hand-written reader and sniff stderr for \"no issue\". Only the `atm list` call is not covered. I ",
+      "net_line_delta": -6,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.19",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/hexide_identity.py:6",
+      "summary": "This is process-global environment mutation with save and restore (14 lines, a whole module) for hooks that run as one-shot processes. The need is that the child commands (`bd`, `atm`) see the caller. Passing `env=` to the runner meets it without global state.",
+      "net_line_delta": -12,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.20",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/references/hexide-phase-collect.py:83",
+      "summary": "atm-bd ships its own phase.json collector (atm_bd/phase_report.py): load_beads, stage(), apply_status_history and blocked_hours over the same Bd.history rows. This 453-line script builds a second phase.json from the same beads, with its own stage(), its own blocked-hours loop (lines 124-126) and its",
+      "net_line_delta": -90,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.21",
+      "severity": "important",
+      "location": "plugins/hexide-bd/references/hexide-phase-collect.py:37",
+      "summary": "(a) Every `git()` call passes ok=True, so a failed `git show HEAD:plan`, `git blame` or `git log` returns an empty string and the report is built from nothing. The comment says 'Missing data stays absent', but that hides a failure rather than returning it. (b) wave_of() stops at 12 parents and retur",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.22",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/references/hexide-phase-collect.py:387",
+      "summary": "The deliverables table is scraped from intent.md markdown with a regex that only matches ids shaped `H<n>`. That fits the one phase that used H-numbered deliverables. Any other plan gets an empty deliverables list with no error. The same file hard-codes `crates`, `.rs` and `Cargo.toml` (lines 202-20",
+      "net_line_delta": -8,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.23",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/references/hexide-report-render.sh:21",
+      "summary": "This is 34 lines of shell with a 7-line jq program that computes report rows (outcome counts, fix beads, over-limit crates, links). It is business logic written as shell in a templates folder. Two memory rules apply: 'No bash in skills/templates/hooks' (Rand 13 Dec) and 'No site stack in hexide: atm",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.24",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/agents/registry.yaml:1",
+      "summary": "Each agent's version is written in the registry and in the agent's own frontmatter, and test_registry_lists_every_agent_with_its_version exists only to keep the two equal. The comment points at `references/scripts-needed.md`, but the file is resources/scripts-needed.md. The `skills.depends_on` block",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-b.25",
+      "severity": "important",
+      "location": "plugins/hexide-bd:1",
+      "summary": "The crate in scope has no budget (the owner will set it from these findings). The largest part is one script: references/hexide-phase-collect.py is 396 of about 964 production lines, which is 41 percent.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": -244
+}

@@ -1,0 +1,33 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "e891eca3665ad9e1671721e803e6fb71c7a3527c",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-b.6",
+      "severity": "important",
+      "location": "plugins/hexide-bd/agents/hexide-bd-reviewer-aggressive.md:53",
+      "summary": "fix_paths .55 link is relative to .claude/agents/, so atm-bd lint still reports it not found in all 3 harness copies; use ../../.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md",
+      "net_line_delta": 0
+    },
+    {
+      "id": "hxd-phase-b.7",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/tests/test_doctor_hooks.py:29",
+      "summary": "test patches atm-bd cron_collect.close_parents with no upstream issue link; it is only a tripwire, delete it or link an issue",
+      "net_line_delta": -1
+    },
+    {
+      "id": "hxd-phase-b.8",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/hexide_close_common.py:1",
+      "summary": "wave production .py delta +22 against summed line_budgets -5 (close_dedupe -3 vs -18, cron_tidy -1 vs -11); for triage",
+      "net_line_delta": 0
+    }
+  ],
+  "net_line_delta": -1
+}

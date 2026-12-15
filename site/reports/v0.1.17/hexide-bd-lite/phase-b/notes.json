@@ -1,0 +1,6 @@
+{
+ "1": "not delivered: hexide-report-render.sh is still bash (.23, carried to the ANC-001 phase)",
+ "2": "not delivered: compile_ci deferred to phase c; released atm-bd compile fails on hexide (atm-bd#408)",
+ "3": "not delivered: the phase report is not a preflight step; Gantt bead hxd-du5c is still open",
+ "preflight-install": "not delivered: install_290 deferred"
+}

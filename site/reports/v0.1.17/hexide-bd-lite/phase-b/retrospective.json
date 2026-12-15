@@ -1,0 +1,33 @@
+{
+ "reviewer": "hexide-bd-architect arch-hex",
+ "mode": "retrospective",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "e93706089801c64f0bd9b7fa8fe94f379a2fdf48",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1068,
+   "limit": 1138
+  }
+ ],
+ "findings": [],
+ "net_line_delta": 0,
+ "summary": "Phase b was meant as one small wave of approved fixes plus three preflight intents. It shipped the fixes, not the intents. Of Rand's three items, none is delivered: the bash renderer still exists (.23 deferred), compile/lint reports are not in preflight (compile_ci deferred; atm-bd compile fails on released 0.25.34, atm-bd#408), and the phase report is not yet a preflight step (hxd-du5c, the Gantt list, is still open). The code got smaller: 126 production lines landed net across both waves, mostly fix_entry_points (-98). But the process churned. My wave-1 triage turned 20 findings into 4 fix beads and a whole second wave, inside a phase planned as one wave, and Rand had to stop it ('consolidate and eliminate churn', 08:13). Budgets were unreliable in both directions: two wave-1 budgets were edited to match results, and fix_phase_report kept a -90 budget after I rescoped it to -1 of work. The useful signals came from real runs: atm doctor failing on all four hooks justified hxd-wuqq, and QA's installed-lint run caught the broken link (.6) that unit tests passed.",
+ "retrospective": {
+  "went_sideways": "(1) Wave-1 triage made a second wave from simplification findings (about 3.5 findings per fix) instead of consolidating or deferring; Rand's target is about 10:1. (2) line_budget values were edited after work (fix_dead_code, fix_cron_ready) and not lowered after a rescope (fix_phase_report -90 to -1 of work), so budget-vs-actual meant nothing. (3) My wave-2 pour copied a test command pinning an unreleased atm-bd (>=0.25.35), which blocked hexad until hex-lead fixed the beads by hand. (4) My first pour created a detached root instead of attaching to hxd-phase-b; it was deleted and re-attached. (5) None of the three intent items was delivered; the phase spent its time on reviewer findings instead.",
+  "helped": "(1) Real-run evidence over argument: atm doctor output on hxd-wuqq, and atm-bd lint on a real install for .6. (2) Dev scope questions answered within the hour (fix_phase_report collector-only, entry-point helper with atm-bd#416, per-hook fallbacks), which kept growth out. (3) Per-finding triage metadata (triage_call, reason, decider) made every decision auditable after the fact.",
+  "real_issues": "(1) atm-bd 0.25.34 compile_profile looks for profile.toml in the harness skill dir, so every hexide compile report fails (atm-bd#408). (2) No profile step creates a wave's scratch branch (.27). (3) atm-bd has no shared hook bootstrap; hexide carries a local helper (atm-bd#416). (4) review_impl let bad input escape as a traceback (.14), fixed in wave 2. (5) The phase-report collector crashed on phase b's plan (reduce as strings), found 0 numbered intent items and needed a phase toml that's gone after the phase; hxd-vfoj fixed it at 691cf4f (+22 against budget 0, a recorded miss) and this report is generated from the fixed collector.",
+  "recommendations": "(1) Triage groups by root cause and module, about 10 findings per fix bead; a finding that doesn't share a fix is deferred, not given a bead. (2) Triage compares each fix's actual delta with its pour-time line_budget, and a rescope re-pours the budget. (3) Pour test commands only at the floor that is on PyPI. (4) Start a phase with its intent items as wave-1 beads; reviewer findings fill remaining capacity only.",
+  "beads": [
+   {
+    "repo": ".",
+    "ids": [
+     "hxd-vfoj"
+    ]
+   }
+  ],
+  "cancelled": []
+ }
+}
