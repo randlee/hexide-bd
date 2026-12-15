@@ -1,12 +1,12 @@
 """Cron tick from diagrams/cron.yaml: close_parents -> bd ready -> assign_actions (Rand 09:35)."""
 
 import json
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 from atm_bd import cron_collect
+from atm_bd.bd import Bd
 
 if __package__:
     from .hexide_worktree import worktree_for
@@ -19,13 +19,6 @@ AUDIT = "hexide-bd-lite.cron"
 BUDGET_S = 28  # one deadline for the whole tick, under CRON_TIMEOUT_MS = 30000
 
 
-def command(*args, timeout):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
-    if result.returncode:
-        raise RuntimeError(f"{' '.join(args)}: {result.stderr.strip()}")
-    return json.loads(result.stdout)
-
-
 def worktree_values(bead, lookup=worktree_for):
     """Supply templates and resolve the bead's worktree when named."""
     branch = (bead.get("metadata") or {}).get("branch")
@@ -35,17 +28,15 @@ def worktree_values(bead, lookup=worktree_for):
     }
 
 
-def run(envelope, read=None, values=None):
+def run(envelope, values=None):
     end = time.monotonic() + BUDGET_S
-    read = read or (lambda *a: command(*a, timeout=max(end - time.monotonic(), 0)))
     values = values or worktree_values
     step = "close"
     try:
         phase = envelope["phase"]
         cron_collect.close_parents(phase, ROOT, deadline=end)
         step = "ready"
-        scope = ("-l", f"phase-{phase}", "--exclude-label", "anchor", "-n", "0")
-        ready = read("bd", "ready", *scope, "--json")
+        ready = Bd(Path.cwd(), deadline=end).ready(phase)
         step = "assign"
         actions, skips = cron_collect.assign_actions(
             envelope, ready, TEMPLATES, AUDIT, values, deadline=end

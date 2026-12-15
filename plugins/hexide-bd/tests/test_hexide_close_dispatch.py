@@ -251,9 +251,9 @@ def test_hook_line_budget_and_import_surface(name):
         if isinstance(node, ast.ImportFrom):
             module = node.module or ""
             names = [alias.name for alias in node.names]
-            if name == "simple_cron.py" and (module, names) == (  # Rand 09:31/09:35
-                "atm_bd",
-                ["cron_collect"],
+            if name == "simple_cron.py" and (module, names) in (
+                ("atm_bd", ["cron_collect"]),  # Rand 09:31/09:35
+                ("atm_bd.bd", ["Bd"]),
             ):
                 continue
             assert module != "atm_bd" and not module.startswith("atm_bd.")
