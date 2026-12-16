@@ -20,10 +20,12 @@ A module is an owned crate, package, repository, dependency or dependant.
 
 ## Step 1 — Verify CLI Installation
 
-```bash
-for c in bd git gh atm atm-bd; do command -v "$c" >/dev/null && echo "ok $c" || echo "MISSING $c"; done
-bd version           # stop below 1.3.0
-gh stack --version   # check gh-stack extension
+```python
+import shutil, subprocess
+for cli in ('bd', 'git', 'gh', 'atm', 'atm-bd'):
+    print(f"ok {cli}" if shutil.which(cli) else f"MISSING {cli}")
+subprocess.run(["bd", "version"], check=True)  # stop below 1.3.0
+subprocess.run(["gh", "stack", "--version"], check=True)
 ```
 
 Missing/off-PATH CLI: read `.atm-bd/hexide-bd-lite/resources/installation-and-troubleshooting.md` before proceeding; do not continue without the CLI.

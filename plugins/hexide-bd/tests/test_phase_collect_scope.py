@@ -357,9 +357,9 @@ def test_report_renderer_accepts_zero_panels(tmp_path):
     subprocess.run(
         cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
     )
-    render = SCRIPT.parent / "hexide-report-render.sh"
+    render = SCRIPT.parent / "hexide-report-render.py"
     result = subprocess.run(
-        ["sh", str(render), "index.html", "Phase h report"],
+        [sys.executable, str(render), "index.html", "Phase h report"],
         cwd=tmp_path,
         env=env,
         capture_output=True,
@@ -395,8 +395,8 @@ def test_non_row_notes_are_rendered(tmp_path):
     )
     subprocess.run(
         [
-            "sh",
-            str(SCRIPT.parent / "hexide-report-render.sh"),
+            sys.executable,
+            str(SCRIPT.parent / "hexide-report-render.py"),
             "index.html",
             "Phase h report",
         ],

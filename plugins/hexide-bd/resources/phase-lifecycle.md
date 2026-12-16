@@ -23,7 +23,7 @@ Owner: Rand, 5 Dec 2026. The same for hexide-bd-lite and hexide-bd-swarm; the mo
 | 5a | Dev work | dev | prompt `dev-assignment.xml.j2` | cron: `task.assign` to the bead's assignee; dev: `atm task start <id>`, then the fenced `atm task close` in `dev-assignment.xml.j2` |
 | 5b | Wave-end review | `hexide-bd-reviewer` + quality-mgr | prompts `review-assignment.xml.j2`, `quality-wave-review-assignment.xml.j2` | cron `task.assign` when the wave's dev beads close |
 | 5c | Triage (pour fix beads) | `hexide-bd-architect` | prompt `architect-triage-assignment.xml.j2`; fixes poured with `hexide-wave.formula` into the next wave | cron `task.assign` when both reviews close |
-| 5d | hexide-review report | lead | `hexide_wave_report`: `land-assignment.xml.j2`, `hexide-report-render.sh`; PR off `develop` into `develop` | cron `task.assign` when triage closes; next-wave dev never waits on it |
+| 5d | hexide-review report | lead | `hexide_wave_report`: `land-assignment.xml.j2`, `hexide-report-render.py`; PR off `develop` into `develop` | cron `task.assign` when triage closes; next-wave dev never waits on it |
 | 6 | Fix all findings | dev | as 5a | as 5a |
 
 "Declined finding is closed with reason. Findings with fix have reference or edge to fix." (Rand)

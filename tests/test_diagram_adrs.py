@@ -45,7 +45,7 @@ def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path
     stale = subprocess.run(check, capture_output=True, text=True, timeout=1800)
     assert stale.returncode != 0 and "Mermaid differs" in stale.stderr
     subprocess.run(
-        ["sh", str(diagrams / "render.sh")],
+        [sys.executable, str(diagrams / "render.py")],
         cwd=tmp_path,
         capture_output=True,
         text=True,
