@@ -1,0 +1,109 @@
+{
+  "schema": "plan-anchoring/anchors/1",
+  "plan": "phase-b",
+  "intent_ref": "docs/plans/phase-b/intent.md",
+  "anchors": [
+    {
+      "id": "ANC-001",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "No installed hexide skill, template or hook contains a .sh file or a bash code block.",
+      "quote": "Skills use Python, not bash.",
+      "kind": "prohibition",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-15",
+      "context": "planning session",
+      "summary": "",
+      "scope": "",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-15T12:48:19+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-002",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "A hexide release's preflight fails unless that version's compile and lint reports exist under site/reports/v<version>/<profile>/ and show 0 issues.",
+      "quote": "compile and lint reports are preflight requirements",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-15",
+      "context": "planning session",
+      "summary": "",
+      "scope": "",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-15T12:48:20+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "ANC-003",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "A hexide release's preflight fails unless every completed phase has its Hexide phase report, unchanged except for Rand's 11 Dec Gantt list.",
+      "quote": "Hexide phase report is preflight requirement",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-15",
+      "context": "planning session",
+      "summary": "",
+      "scope": "",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-15T12:48:20+00:00",
+          "event": "created",
+          "status": "locked"
+        }
+      ]
+    }
+  ]
+}
