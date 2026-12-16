@@ -28,7 +28,7 @@ bd version   # stop if older than 1.3.0
 
 For a missing CLI or PATH entry, read `.atm-bd/hexide-bd-lite/resources/installation-and-troubleshooting.md`; require every CLI.
 
-Then refresh the Hexide references, so planning reads current content: from the Hexide checkout at `origin/develop`, copy Hexide's review-rules.md and repo-context.md (in plugins/hexide/fragments/) and code-growth.md, cross-repo.md and deterministic-tests.md (in docs/guidelines/) to the same paths under `plugins/hexide-bd/resources/hexide/`, run `atm-bd install` to refresh the installed copies, and commit any change before planning. Read `.sc/hexide/context.md`.
+Then refresh the Hexide references: run `python3 .github/scripts/hexide_refs.py --update`, then `atm-bd install`, and commit any change before planning (CI `hexide-refs` fails on stale copies). Read `.sc/hexide/context.md`.
 
 ## Step 2 — Create the phase
 
