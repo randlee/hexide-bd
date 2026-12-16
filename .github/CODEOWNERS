@@ -4,6 +4,8 @@
 /plugins/hexide-bd/diagrams/task-start.yaml @randlee
 /plugins/hexide-bd/task_close_hook_impl.py @randlee
 /plugins/hexide-bd/task_start_hook_impl.py @randlee
+/plugins/hexide-bd/task_assign_hook_impl.py @randlee
+/plugins/hexide-bd/hexide_names.py @randlee
 /plugins/hexide-bd/dev_fix_task_close.py @randlee
 /plugins/hexide-bd/qa_task_close.py @randlee
 /plugins/hexide-bd/hexide_close_common.py @randlee

@@ -9,6 +9,8 @@ import yaml
 from hexide_test_support import load
 
 hook = load("task_start_hook_impl")
+assign = load("task_assign_hook_impl")
+names = load("hexide_names")
 
 DIAGRAM = yaml.safe_load(
     (Path(hook.__file__).parent / "diagrams/task-start.yaml").read_text()
@@ -94,19 +96,26 @@ def test_terminal_edge(tmp_path, edge, capsys):
     assert capsys.readouterr().err == ""
 
 
-@pytest.mark.parametrize(
-    "assignee, caller, result",
-    [
-        ("comp", "comp@sc-compose", "pass-through"),
-        ("comp@sc-compose", "comp@sc-compose", "pass-through"),
-        ("comp@hermes", "comp@hermes", "pass-through"),
-        ("comp", "comp@hermes", "refused"),
-        ("comp@sc-compose", "comp@hermes", "refused"),
-        ("comp@hermes", "comp@sc-compose", "refused"),
-        ("comp", "other@sc-compose", "refused"),
-        (None, "comp@sc-compose", "refused"),
-    ],
-)
+TABLE = [
+    ("comp", "comp@sc-compose", "pass-through"),
+    ("comp@sc-compose", "comp@sc-compose", "pass-through"),
+    ("comp@hermes", "comp@hermes", "pass-through"),
+    ("comp", "comp@hermes", "refused"),
+    ("comp@sc-compose", "comp@hermes", "refused"),
+    ("comp@hermes", "comp@sc-compose", "refused"),
+    ("comp", "other@sc-compose", "refused"),
+    (None, "comp@sc-compose", "refused"),
+]
+
+
+@pytest.mark.parametrize("assignee, caller, result", TABLE)
+def test_same_agent(assignee, caller, result):
+    identity, team = caller.split("@")
+    same = names.same_agent(assignee, identity, team, "sc-compose")
+    assert same == (result == "pass-through")
+
+
+@pytest.mark.parametrize("assignee, caller, result", TABLE)
 def test_assignee_matches_name_and_team(tmp_path, assignee, caller, result):
     identity, team = caller.split("@")
     payload = request()
@@ -124,7 +133,7 @@ def test_assignee_matches_name_and_team(tmp_path, assignee, caller, result):
 
 
 @pytest.mark.parametrize(
-    "owner, target, refused",
+    "owner, target, warn",
     [
         ("dev", "dev", False),
         ("dev", "dev@t", False),
@@ -135,7 +144,7 @@ def test_assignee_matches_name_and_team(tmp_path, assignee, caller, result):
     ],
 )
 def test_assign_compares_bead_owner_to_target_not_caller(
-    tmp_path, owner, target, refused
+    tmp_path, capsys, owner, target, warn
 ):
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
@@ -158,9 +167,7 @@ def test_assign_compares_bead_owner_to_target_not_caller(
         result = json.dumps([bead]) if args[:2] == ("bd", "show") else ""
         return subprocess.CompletedProcess(args, 0, result, "")
 
-    result = json.loads(
-        hook.run(json.dumps(payload), tmp_path, runner, hook.types.Hook.TASK_ASSIGN)
-    )
-    assert result["result"] == ("refused" if refused else "pass-through")
-    assert result.get("message", "").startswith("TASK_NOT_ASSIGNEE:") == refused
+    result = json.loads(assign.run(json.dumps(payload), tmp_path, runner))
+    assert result == {"result": "pass-through"} and "atm-action" not in result
+    assert ("TASK_NOT_ASSIGNEE:" in capsys.readouterr().err) == warn
     assert all(call[:2] == ("bd", "show") for call in calls)

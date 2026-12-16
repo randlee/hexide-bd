@@ -82,6 +82,8 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
             "hexide_hook_io.py",
             "hexide_close_common.py",
             "task_start_hook_impl.py",
+            "task_assign_hook_impl.py",
+            "hexide_names.py",
             "task_close_hook_impl.py",
             "dev_fix_task_close.py",
             "qa_task_close.py",
