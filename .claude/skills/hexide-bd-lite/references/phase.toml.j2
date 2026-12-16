@@ -1,6 +1,6 @@
 ---
 name: hexide-bd-phase
-version: 0.1.0
+version: 0.2.0
 description: Hexide phase configuration
 format: toml
 required_variables:
@@ -23,6 +23,8 @@ metadata:
 phase = {{ phase | tojson }}
 team = {{ team | tojson }}
 phase-lead = {{ phase_lead | tojson }}
+root = {{ root | tojson }}
+plan = {{ ("plans/phase-" ~ phase ~ "/phase-" ~ phase ~ ".jsonl") | tojson }}
 {% if integration_branch %}
 integration_branch = {{ integration_branch | tojson }}
 {% endif %}

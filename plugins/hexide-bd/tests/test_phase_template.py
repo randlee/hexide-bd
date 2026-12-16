@@ -11,6 +11,8 @@ from types import SimpleNamespace
 import pytest
 from atm_bd_types import Refusal, load_phase_config
 
+import atm_bd.profile as atm_bd_profile
+
 ROOT = Path(__file__).parents[1]
 TEMPLATE = ROOT / "references/phase.toml.j2"
 spec = importlib.util.spec_from_file_location(
@@ -26,7 +28,7 @@ spec.loader.exec_module(profile)
     "integration_branch", [None, "", "integrate/phase-template-test"]
 )
 def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
-    tmp_path, external_repo, integration_branch
+    tmp_path, monkeypatch, external_repo, integration_branch
 ):
     values = {
         "phase": "template-test",
@@ -70,6 +72,8 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     assert data.get("integration_branch") == (integration_branch or None)
     assert "integration_branch" not in data["plugin"]
     assert config.phase_lead == values["phase_lead"]
+    assert data["root"] == values["root"]
+    assert data["plan"] == "plans/phase-template-test/phase-template-test.jsonl"
     assert data["phase-lead"] == values["phase_lead"]
     assert "lead" not in data["plugin"] and "phase-lead" not in data["plugin"]
     context = SimpleNamespace(
@@ -79,7 +83,21 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         beads_repo=tmp_path,
         main_repo=tmp_path,
     )
-    assert profile.PhaseProfile().validate(context) == []
+
+    # root at top level turns on atm-bd plan checks; a fake Bd proves they run.
+    class Reached(Exception):
+        pass
+
+    class FakeBd:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def phase(self, *args, **kwargs):
+            raise Reached
+
+    monkeypatch.setattr(atm_bd_profile, "Bd", FakeBd)
+    with pytest.raises(Reached):
+        profile.PhaseProfile().validate(context)
     assert config.plugin.profile == "hexide-bd-lite"
     assert "hooks" not in data and "cron" not in data
     assert config.plugin.settings == {

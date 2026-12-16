@@ -1,0 +1,15 @@
+phase = "c"
+phase-lead = "hex-lead"
+architect = "arch-hex"
+integration_branch = "integrate/phase-c"
+base = "develop"
+ceiling = "aggressive"
+reduce = ["plugins/hexide-bd"]
+
+# Rand 15 Dec: aggressive on the first round, conservative on the last.
+[review_modes]
+wave1 = "aggressive"
+wave2 = "conservative"
+
+# Rand 15 Dec: at most one fix round; findings about ten per fix.
+max_fix_rounds = 1
