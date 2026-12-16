@@ -32,7 +32,7 @@ For a missing CLI or PATH entry, read `.atm-bd/hexide-bd-lite/resources/installa
 
 Names and phase fields: `references/naming.md`; record lookup: `references/records.md`.
 
-1. Create the phase epic in beads. Phase plan `docs/plans/phase-<x>/plan.toml` names `phase-lead` (task assigner), `architect`, `integration_branch`, `base` (default `develop`), `reduce` crates and targets, and review `ceiling` (default `aggressive`).
+1. Create the phase epic and its stack ledger from `<harness>/skills/atm-beads/templates/plan-root.json.j2` and `stack-bead.json.j2` (render, `bd import`). Phase plan `docs/plans/phase-<x>/plan.toml` names `phase-lead` (task assigner), `architect`, `integration_branch`, `base` (default `develop`), `reduce` crates and targets, and review `ceiling` (default `aggressive`).
 2. Create the plan branch and worktree off the trunk.
 3. Create the integration branch and worktree off the trunk or the branch the user names.
 4. Supply the `required_variables` from `hexide-wave-end.formula.toml.j2` to every hexide-wave-end pour; `hexide_root` is the Hexide records checkout (README.md, docs/adrs/), distinct from project `records_root`. Use sc-compose to render `.atm-bd/phase-<x>.toml` from `<harness>/skills/hexide-bd-lite/references/phase.toml.j2`; never hand-edit the generated file.

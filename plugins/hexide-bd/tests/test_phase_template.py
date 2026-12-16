@@ -70,6 +70,8 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     assert data.get("integration_branch") == (integration_branch or None)
     assert "integration_branch" not in data["plugin"]
     assert config.phase_lead == values["phase_lead"]
+    assert data["root"] == values["root"]
+    assert data["plan"] == "plans/phase-template-test/phase-template-test.jsonl"
     assert data["phase-lead"] == values["phase_lead"]
     assert "lead" not in data["plugin"] and "phase-lead" not in data["plugin"]
     context = SimpleNamespace(
@@ -79,7 +81,10 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         beads_repo=tmp_path,
         main_repo=tmp_path,
     )
-    assert profile.PhaseProfile().validate(context) == []
+    # root at top level turns on atm-bd plan checks, which read the beads DB;
+    # tmp_path has none, so reaching them is the proof they run.
+    with pytest.raises(Exception, match="beads database"):
+        profile.PhaseProfile().validate(context)
     assert config.plugin.profile == "hexide-bd-lite"
     assert "hooks" not in data and "cron" not in data
     assert config.plugin.settings == {
