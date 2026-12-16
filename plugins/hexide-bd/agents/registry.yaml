@@ -1,7 +1,7 @@
 # Paths are relative to the plugin root. Registry validation is not yet run; see resources/scripts-needed.md.
 agents:
   hexide-bd-reviewer:
-    version: 0.4.1
+    version: 0.5.0
     path: agents/hexide-bd-reviewer.md
   hexide-bd-reviewer-aggressive:
     version: 0.2.0

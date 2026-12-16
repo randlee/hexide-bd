@@ -12,7 +12,7 @@ def test_review_methods_preserve_their_sources():
         hashlib.sha256(
             normal.replace(b"<hexide_root>/docs/adrs/", b"docs/adrs/")
         ).hexdigest()
-        == "021baa4544d47f537b792c2b09cfa5707ae4bddd62b82c49b99b61d6d2bf9706"
+        == "8950d70cdea0369be5178b1bd6be8e1238cb3ed9168e0b2508c3dd89edd1ee22"
     )
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     original = aggressive.replace(
