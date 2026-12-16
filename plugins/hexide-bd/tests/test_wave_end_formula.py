@@ -541,9 +541,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         launcher.launch(
             assignment, runner=capture, lookup={"wave/1": "/source"}.__getitem__
         )
-        prompt = json.JSONDecoder().raw_decode(calls[0][-1].split("verbatim: ", 1)[1])[
-            0
-        ]
+        prompt = calls[0][-1]
         assert f"revision=frozen, scope={scope}, consumers=[none]" in prompt
         if scope.startswith("crates/store/"):
             assert "scope=crates/store," not in prompt

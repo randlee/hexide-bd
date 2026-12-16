@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: hexide-bd shipped Python under budget
         env:
-          CEILING: 1263 # measured shipped Python after hxd-phase-c.wave2fix3-fix_cron; target 1000
+          CEILING: 1253 # measured shipped Python after hxd-phase-c.wave2fix3-fix_review_impl; target 1000
           TARGET: 1000
         run: |
           N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | wc -l)

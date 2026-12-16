@@ -7,7 +7,7 @@ name = "hexide-bd"
 version = "0.1.17"
 description = "Hexide BD skills and agents"
 requires-python = ">=3.11"
-dependencies = ["atm-bd>=0.25.35"]
+dependencies = ["atm-bd>=0.25.35", "sc-compose>=1.9.0"]
 license = {text = "MIT"}
 readme = "plugins/hexide-bd/README.md"
 
