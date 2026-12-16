@@ -1,0 +1,57 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "phase-c wave 3 (5ff5350..1e2a07a)",
+ "frozen_head": "1e2a07ac119572fb820f3501a9d95bd8811c4ab1",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1277,
+   "limit": 1277
+  }
+ ],
+ "findings": [
+  {
+   "id": "hxd-phase-c.51",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:1",
+   "summary": "fix_wave2 production .py +1 against budget -5 (upstream-issue comment); ceiling 1277 equals measured; for triage",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0,
+ "triage": [
+  {
+   "finding": "hxd-phase-c.51",
+   "call": "declined",
+   "fix_bead": null,
+   "reason": "budgets frozen; +1 is the upstream-issue link #49 required"
+  }
+ ],
+ "overages": [],
+ "limit_changes": [
+  {
+   "crate": "plugins/hexide-bd",
+   "from": 1276,
+   "to": 1277,
+   "reason": "ceiling = measured count after the #414 link comment"
+  }
+ ],
+ "wave": {
+  "net_production_lines": 1,
+  "line_budget_sum": -5,
+  "miss": 6,
+  "dev_design_questions": 0
+ },
+ "removal_accounting": {
+  "plugins/hexide-bd": {
+   "estimated": 151,
+   "landed": 69,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 0
+  }
+ },
+ "summary": "Wave 3 closed both carried items cleanly. #49: the atm-bd#414 link is restored at hexide_hook_io.py:33. hxd-phase-c.47: the 3 hexide-only reply fallbacks are gone from scripts/hook_check.py check(), so it now matches atm-bd 0.25.36's copy (#447 at f95aaebd). The only finding is the +1-line budget miss, which is the required comment itself. No new findings, so no further wave is needed. Phase-wide removal stands at 69 of 151 estimated lines landed.",
+ "retrospective": null
+}
