@@ -1,23 +1,73 @@
-"""QA close contracts beyond the generic hook spec outcome checks."""
+"""Exercise the draft QA close diagram with controlled hook inputs."""
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from atm_bd_types import HookReply as Reply
+import yaml
 
 from test_hexide_close_dispatch import execute
 import test_hexide_close_dispatch as harness
 
+ROOT = Path(__file__).parents[1]
 qa = harness.close.qa
+DIAGRAM = yaml.safe_load((ROOT / "diagrams/qa-close.yaml").read_text())
+FINDING = ROOT / "tests/fixtures/bd-show-finding.json"
+EDGES = [edge for node in DIAGRAM["decisions"] for edge in node["edges"]]
 
 
-def test_dev_route_never_calls_qa_handler(tmp_path, monkeypatch):
-    """Keep the call-boundary assertion beyond the route.dev spec outcome."""
-    monkeypatch.setattr(qa, "handle", lambda *a: pytest.fail("QA close ran"))
-    monkeypatch.setattr(harness.close.dev, "handle", lambda *a: Reply.not_applicable())
-    reply, _ = execute(tmp_path, stage="dev")
-    assert reply["result"] == "not-applicable"
+@pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
+def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
+    scenario = {**DIAGRAM["baseline"], **edge.get("given", {})}
+    if edge["id"] == "claim.no":
+        scenario["request"] = "refused"
+    finding = {"code": "RBP-003", "id": "p-1", "blocking": True}
+    findings = [] if scenario["findings"] == "none" else [finding]
+    original = harness.envelope
+
+    def envelope(values):
+        request = original(values)
+        request["request"]["message_source"] = {
+            "Template": {
+                "canonical_template_path": "qa-close.j2",
+                "canonical_template_root": ".",
+                "raw_file_bytes": [],
+                "var_file_values": {},
+                "explicit_values": {"findings": [{"id": f["id"]} for f in findings]},
+                "environment_values": {},
+            }
+        }
+        return request
+
+    record = json.loads(FINDING.read_text())[0]  # real bd show --json
+    record["id"] = "p-1"
+    if scenario["findings"] != "closed":
+        record["status"] = "open"
+    if scenario["findings"] == "not-poured":
+        record["labels"].remove("stage:finding")
+
+    monkeypatch.setattr(harness, "envelope", envelope)
+    stage = {"dev-fix": "dev", "findings-audit": "findings-audit"}.get(
+        scenario["route"], "qa"
+    )
+    if stage == "dev":  # the single match sends dev/fix beads to dev_fix_task_close
+        monkeypatch.setattr(qa, "handle", lambda *a: pytest.fail("QA close ran"))
+        monkeypatch.setattr(
+            harness.close.dev, "handle", lambda *a: Reply.not_applicable()
+        )
+    reply, _ = execute(tmp_path, scenario, stage=stage, finding_records=[record])
+    target = edge["to"]
+    nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
+    while target in nodes:
+        target = next(e for e in nodes[target]["edges"] if e.get("baseline"))["to"]
+    outcome = DIAGRAM["outcomes"][target]
+    assert reply["result"] == outcome["result"]
+    if outcome["result"] == "refused":
+        assert reply["message"].startswith(outcome["error"] + ":")
+    if outcome["result"] == "handled":
+        assert [a["command"] for a in reply["atm-action"]] == outcome["actions"]
 
 
 @pytest.mark.parametrize("status", ["closed", "open"])
