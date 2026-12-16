@@ -125,15 +125,21 @@ def test_profile_inherits_framework_defaults():
 
 def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        profile, "Bd", lambda repo: SimpleNamespace(ready=lambda phase: [])
+        importlib.import_module(profile.__name__ + ".simple_cron"),
+        "Bd",
+        lambda repo, *, deadline: SimpleNamespace(ready=lambda phase: []),
     )
     observed = {}
 
-    def assign(envelope, beads, root, caller, *, extra_values):
+    def assign(envelope, beads, root, caller, *, extra_values, deadline):
         observed.update(extra_values({}))
         return [], [{"body": "controlled warning"}]
 
-    monkeypatch.setattr(profile, "assign_actions", assign)
+    monkeypatch.setattr(
+        importlib.import_module(profile.__name__ + ".simple_cron").cron_collect,
+        "assign_actions",
+        assign,
+    )
     ctx = SimpleNamespace(
         config=SimpleNamespace(phase="p"),
         beads_repo=tmp_path,
@@ -245,7 +251,9 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         },
     }
     monkeypatch.setattr(
-        module, "Bd", lambda repo: SimpleNamespace(ready=lambda phase: [bead])
+        importlib.import_module(module.__name__ + ".simple_cron"),
+        "Bd",
+        lambda repo, *, deadline: SimpleNamespace(ready=lambda phase: [bead]),
     )
     binary = tmp_path / "bin"
     binary.mkdir()
@@ -261,14 +269,15 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         path.chmod(0o755)
     monkeypatch.setenv("PATH", f"{binary}:{os.environ['PATH']}")
     actions = []
-    assign = module.assign_actions
+    cron = importlib.import_module(module.__name__ + ".simple_cron")
+    assign = cron.cron_collect.assign_actions
 
     def capture(*args, **kwargs):
         result = assign(*args, **kwargs)
         actions.extend(result[0])
         return result
 
-    monkeypatch.setattr(module, "assign_actions", capture)
+    monkeypatch.setattr(cron.cron_collect, "assign_actions", capture)
     ctx = SimpleNamespace(
         config=SimpleNamespace(phase="p"),
         beads_repo=tmp_path,

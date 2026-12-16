@@ -12,4 +12,3 @@ A dev agent finding a missing lower-module API requests a task; it never edits t
 
 Requests undecidable under Hexide rules become decision beads (`decisions.md`); follow-ups stay blocked pending decision; all other work continues.
 
-Implementation status: `scripts-needed.md`.

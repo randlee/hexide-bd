@@ -12,6 +12,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from hexide_outcome import outcome
+
+# Ordered profile panels/page gap: https://github.com/randlee/atm-bd/issues/446
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -43,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
                 ],
                 cwd=work,
                 check=True,
+                timeout=1800,
             )
 
         for number, filename in enumerate(args.reports, 1):
@@ -69,10 +74,7 @@ def main(argv: list[str] | None = None) -> int:
             outcomes = (
                 ["fixed" if item["call"] == "fix" else item["call"] for item in triage]
                 if triage
-                else [
-                    item.get("outcome", "open").split(" ")[0].removesuffix(":")
-                    for item in report["findings"]
-                ]
+                else [outcome(item.get("outcome")) for item in report["findings"]]
             )
             rows.append(
                 {
@@ -93,11 +95,11 @@ def main(argv: list[str] | None = None) -> int:
                     else f"#{panel_id}",
                 }
             )
-        phase = Path("phase.json")
+        phase = output.parent / "phase.json"
         page = {
             "title": args.title,
             "phase": json.loads(phase.read_text())
-            if output.name == "index.html" and phase.is_file()
+            if output.name == "index.html"
             else None,
             "sections": sections,
             "rows": rows,

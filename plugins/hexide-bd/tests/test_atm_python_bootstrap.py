@@ -33,7 +33,9 @@ def test_installed_cron_uses_selected_python(tmp_path, monkeypatch):
     with pytest.raises(ExecCalled):
         runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
     interpreter = str(Path(sys.executable).absolute())
-    assert calls == [(interpreter, [interpreter, "-m", "hexide_bd.simple_cron"])]
+    assert calls == [
+        (interpreter, [interpreter, "-m", "hexide_bd.simple_cron", "hexide-bd-lite"])
+    ]
 
 
 def test_installed_cron_without_recorded_python_fails_visibly(

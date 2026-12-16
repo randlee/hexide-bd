@@ -1,5 +1,5 @@
 ---
-name: hexide-bd-reviewer
+name: hexide-bd-reviewer-aggressive
 version: 0.2.0
 description: Read-only Hexide review of one scope at one revision. Returns fenced JSON findings, each with file, line, quoted evidence, rule and fix.
 ---

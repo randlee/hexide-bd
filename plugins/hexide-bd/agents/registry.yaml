@@ -1,4 +1,4 @@
-# Paths are relative to the plugin root. Registry validation is not yet run; see resources/scripts-needed.md.
+# Paths are relative to the plugin root.
 agents:
   hexide-bd-reviewer:
     version: 0.5.0

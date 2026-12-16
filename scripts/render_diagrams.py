@@ -11,8 +11,8 @@ import yaml
 
 
 def main(argv: list[str] | None = None) -> int:
-    here = Path(__file__).resolve().parent
-    root = here.parents[2]
+    root = Path(__file__).resolve().parents[1]
+    here = root / "plugins/hexide-bd/diagrams"
     site = root / "site/diagrams"
     site.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
                     ],
                     cwd=here,
                     check=True,
+                    timeout=1800,
                     capture_output=True,
                 )
             subprocess.run(
@@ -53,11 +54,13 @@ def main(argv: list[str] | None = None) -> int:
                 ],
                 cwd=here,
                 check=True,
+                timeout=1800,
             )
     subprocess.run(
         [sys.executable, str(root / "scripts/sync-design-pages.py")],
         cwd=here,
         check=True,
+        timeout=1800,
     )
     return 0
 

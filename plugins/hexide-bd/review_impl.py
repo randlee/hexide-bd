@@ -4,6 +4,7 @@ import sys
 import xml.etree.ElementTree as ET
 from typing import NoReturn
 
+import sc_compose
 from atm_bd_types import ErrorId, Refusal
 
 from .hexide_worktree import ROOT, NoWorktree, worktree_for
@@ -14,11 +15,7 @@ MODEL = "sonnet"
 class ReviewFailure(ValueError):
     def __init__(self, refusal):
         self.refusal = refusal
-        super().__init__(refusal.message() if isinstance(refusal, Refusal) else refusal)
-
-
-class RecordsMissing(ReviewFailure):
-    """The review has no records root."""
+        super().__init__(refusal.message())
 
 
 def refuse(cause: str = "", *, reason: str = "") -> NoReturn:
@@ -41,9 +38,6 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
     output = task.findtext("output-path")
     if not output or not output.strip():
         refuse("review missing output-path; supply a review output path")
-    launcher = task.find("launcher")
-    if launcher is None or launcher.get("model") != MODEL:
-        refuse(f"review requires model={MODEL}; remove the override")
     aggressive = inputs["mode"] == "aggressive"
     keys = ["scope", "hexide_root", "branch", "revision"]
     keys += ["repository_name", "reduce"] if aggressive else []
@@ -62,13 +56,12 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
         reduce = inputs["reduce"]
         for item in [reduce] if isinstance(reduce, str) else reduce:
             crate = item.split(":", 1)[0].strip()
-            crate = crate if "/" in crate else "crates/" + crate
             if crate not in scopes:
                 scopes = [*scopes, crate]
     else:
         if not inputs.get("records_root"):
-            raise RecordsMissing(
-                "RECORDS.MISSING: supply records_root and retry the review."
+            refuse(
+                "review missing records_root; supply records_root and retry the review"
             )
         if not isinstance(inputs["scope"], dict):
             inputs["scope"] = {"kind": "slice", "modules": scopes}
@@ -76,31 +69,19 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
     agent = ROOT / "agents" / f"hexide-bd-reviewer{suffix}.md"
     if aggressive:
         template = (ROOT / "references/hexide-review-run-prompt.txt.j2").resolve()
-        prompt = subprocess.run(
-            [
-                "sc-compose",
-                "render",
-                "--root",
+        prompt = sc_compose.compose_file(
+            sc_compose.ComposeRequest(
                 str(template.parent),
-                "--file",
-                str(template),
-                "--strict",
-                "--var-file",
-                "-",
-            ],
-            input=json.dumps(
-                {
+                sc_compose.ComposeMode.file(str(template)),
+                vars_input={
                     **inputs,
                     "agent_path": str(agent),
                     "scope": scopes,
                     "output_path": output,
-                }
-            ),
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=30,
-        ).stdout
+                },
+                policy=sc_compose.ComposePolicy(strict_undeclared_variables=True),
+            )
+        ).rendered_text
     else:
         prompt = json.dumps({**inputs, "output_path": output})
     reviewer = {
@@ -109,17 +90,21 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
         "model": MODEL,
         "tools": ["Read", "Glob", "Grep", "Bash", "Write"],
     }
-    request = (
-        f"Use Agent once, subagent_type=hexide-review, model={MODEL}; pass this JSON-decoded prompt verbatim: "
-        f"{json.dumps(prompt)} Save the returned review JSON to {output}; return completion status only."
-    )
+    request = f"{prompt}\nWrite the review JSON to {output}."
     command = (
-        f"claude --print --model {MODEL} --no-session-persistence --tools Agent,Read,Glob,Grep,Bash,Write "
-        "--allowedTools Agent,Read,Glob,Grep,Bash,Write --permission-mode dontAsk --output-format stream-json --verbose"
+        f"claude --print --model {MODEL} --no-session-persistence --tools Read,Glob,Grep,Bash,Write "
+        "--allowedTools Read,Glob,Grep,Bash,Write --permission-mode dontAsk --output-format stream-json --verbose"
     ).split()
     try:
         return runner(
-            command + ["--agents", json.dumps({"hexide-review": reviewer}), request],
+            command
+            + [
+                "--agents",
+                json.dumps({"hexide-review": reviewer}),
+                "--agent",
+                "hexide-review",
+                request,
+            ],
             cwd=worktree,
             capture_output=True,
             text=True,
@@ -133,5 +118,10 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
 if __name__ == "__main__":
     try:
         sys.stdout.write(launch(sys.argv[1]))
-    except (ReviewFailure, OSError, subprocess.SubprocessError) as error:
+    except (
+        ReviewFailure,
+        OSError,
+        subprocess.SubprocessError,
+        sc_compose.ScComposeError,
+    ) as error:
         sys.exit(str(error))

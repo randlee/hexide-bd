@@ -93,7 +93,11 @@ def test_committed_profile_assets_match_fresh_install(
     )
     for kind in ("references", "roles", "agents", "skills"):
         for source in (ROOT / "plugins/hexide-bd" / kind).rglob("*"):
-            if source.is_file() and source.suffix != ".py":
+            if (
+                source.is_file()
+                and "__pycache__" not in source.parts
+                and source.suffix not in (".py", ".pyc")
+            ):
                 for name in re.findall(r"\.claude/[\w./-]+", source.read_text()):
                     name = name.rstrip(".,")
                     if not name.startswith(external):

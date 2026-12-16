@@ -21,9 +21,7 @@ def sync(variables: Path, markdown: Path, adr_root: Path, check: bool = False) -
     prefix, _, suffix = original.partition(found[0])
     rendered = prefix + diagrams[0] + suffix
     if check and rendered != original:
-        raise ValueError(
-            f"{target}: Mermaid differs; run plugins/hexide-bd/diagrams/render.py"
-        )
+        raise ValueError(f"{target}: Mermaid differs; run scripts/render_diagrams.py")
     if not check and rendered != original:
         target.write_bytes(rendered)
 

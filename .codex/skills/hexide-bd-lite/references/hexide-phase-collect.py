@@ -11,6 +11,9 @@ Everything is read from the sources; nothing is estimated. Missing data stays ab
 
 import argparse, collections, textwrap, datetime as dt, json, re, subprocess, tempfile, tomllib
 from pathlib import Path
+from functools import cache
+
+from hexide_outcome import outcome
 
 from atm_bd.bd import Bd, apply_status_history, blocked_hours
 from atm_bd.phase_report import load_beads, stage as bead_stage
@@ -28,11 +31,16 @@ A = ap.parse_args()
 REPO, PH = Path(A.repo), A.phase
 
 
-def sh(*cmd, cwd=None):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-    if r.returncode:
+def sh(*cmd, cwd=None, check=True):
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=1800)
+    except subprocess.TimeoutExpired as error:
+        raise SystemExit(
+            f"{' '.join(cmd)}: timed out after {error.timeout}s"
+        ) from error
+    if r.returncode and check:
         raise SystemExit(f"{' '.join(cmd)}: {r.stderr[:400]}")
-    return r.stdout
+    return r.stdout if not r.returncode else ""
 
 
 def git(*a):
@@ -82,6 +90,28 @@ if not root:
 order = plan.get("beads", {}).get("waves") or [root]
 roots = {r: n for n, r in enumerate(order, start=1)}
 bead_prefix = re.escape(root.split("-", 1)[0])
+
+SUBJECT = re.compile(rf"({bead_prefix}-[\w.-]+?):")
+
+
+def bead_of_subject(subject):
+    match = SUBJECT.match(subject)
+    return match.group(1) if match else None
+
+
+def short_title(bead_id, width):
+    return textwrap.shorten(
+        (beads.get(bead_id) or {}).get("title", ""),
+        width,
+        placeholder="",
+        break_on_hyphens=False,
+    )
+
+
+# Intent metrics are not exposed upstream: https://github.com/randlee/atm-bd/issues/446
+def deliverable_row(ident, what):
+    wave = next((n for n, w in waves.items() if ident in w.get("deliverables", [])), "")
+    return {"id": ident, "what": re.sub(r"\*\*|`", "", what), "wave": wave}
 
 
 def wave_of(i):
@@ -139,6 +169,7 @@ for i, w in phase_beads.items():
             interval = {i: {"parent": "wave", "history": [row]}}
             blocked[w] += round(blocked_hours(interval, "wave"), 1)
 
+# Bead wave timing/Gantt gap: https://github.com/randlee/atm-bd/issues/446
 # Waves: dev start, review start, triage close.
 wrows = []
 for n in sorted(waves):
@@ -163,9 +194,9 @@ for n in sorted(waves):
     )
 
 # Gantt geometry (px), one row per agent.
-t0 = min(x["start"] for x in bars)
-t1 = max(x["end"] for x in bars)
-span = max((t1 - t0).total_seconds(), 1)
+t0 = min((x["start"] for x in bars), default=None)
+t1 = max((x["end"] for x in bars), default=None)
+span = max((t1 - t0).total_seconds(), 1) if bars else 1
 W = 900
 agents = sorted({x["agent"] for x in bars})
 rows = [{"agent": a, "y": 20 + 24 * k} for k, a in enumerate(agents)]
@@ -181,8 +212,8 @@ for x in bars:
             "label": f"{x['bead']} ({x['stage']}, {hours(x['start'], x['end'])} h)",
         }
     )
-h = t0.replace(minute=0, second=0)
-while h <= t1:
+h = t0.replace(minute=0, second=0) if t0 else None
+while h and h <= t1:
     if h >= t0 and h.hour % 3 == 0:
         gantt["ticks"].append(
             {
@@ -193,13 +224,14 @@ while h <= t1:
     h += dt.timedelta(hours=1)
 
 # Crate sizes at each point (sc-lint production lines) and limits.
+wave_dirs = sorted((int(p.name.split("-")[1]), p) for p in Path(".").glob("wave-*"))
 if A.points:
     points = [p.split(":", 1) for p in A.points]
 else:
     if not A.base:
         raise SystemExit("--base or --points is required")
     points = [["base", A.base]]
-    for wd in sorted(Path(".").glob("wave-*"), key=lambda d: int(d.name.split("-")[1])):
+    for n, wd in wave_dirs:
         heads = {
             json.loads(f.read_text()).get("frozen_head") for f in wd.glob("*.json")
         } - {None, ""}
@@ -207,18 +239,21 @@ else:
             raise SystemExit(
                 f"{wd}: frozen_head values {sorted(heads)}; need exactly one, else pass --points"
             )
-        points.append([f"w{wd.name.split('-')[1]}", heads.pop()])
+        points.append([f"w{n}", heads.pop()])
     final = sh("git", "rev-parse", f"origin/integrate/phase-{PH}", cwd=REPO)
     points.append(["final", final.strip()])
-sizes = {}
-for name, sha in points:
+
+
+# Profile production snapshots gap: https://github.com/randlee/atm-bd/issues/446
+@cache
+def snapshot(sha):
     sh("git", "rev-parse", "--verify", f"{sha}^{{commit}}", cwd=REPO)
     # A point without the repository's sc-lint configuration or Cargo root has no size data.
     if any(
         not git("ls-tree", "--name-only", sha, "--", path).strip()
         for path in ("sc-lint.toml", "Cargo.toml")
     ):
-        continue
+        return None
     with tempfile.TemporaryDirectory(prefix="hexide-collect-") as directory:
         wt = Path(directory) / "worktree"
         sh("git", "worktree", "add", "-q", "--detach", str(wt), sha, cwd=REPO)
@@ -232,9 +267,12 @@ for name, sha in points:
                 "sc-lint lint line-counts --root . --config sc-lint.toml --json".split()
             )
             totals = json.loads(sh(*cmd, cwd=wt))["data"]["crate_totals"]
-            sizes[name] = {r["crate"]: r["prod"] for r in totals}
+            return {r["crate"]: r["prod"] for r in totals}
         finally:
             sh("git", "worktree", "remove", "--force", str(wt), cwd=REPO)
+
+
+sizes = {name: value for name, sha in points if (value := snapshot(sha)) is not None}
 # Partial snapshots cannot support a truthful across-point size comparison.
 if len(sizes) != len(points):
     sizes.clear()
@@ -260,31 +298,21 @@ crate_rows = [
 ]
 total = {n: sum(sizes[n].values()) for n, _ in points} if sizes else {}
 
-# Growth contributors: src lines per crate per bead id from commit subjects, base..final.
-contrib = collections.defaultdict(lambda: collections.Counter())
+# Growth uses the same sc-lint production snapshots as the point totals.
+contrib = collections.defaultdict(collections.Counter)
 rng = f"{points[0][1]}..{points[-1][1]}"
-log = sh(
-    "git",
-    "log",
-    "--no-merges",
-    "--format=@%s",
-    "--numstat",
-    rng,
-    "--",
-    "crates",
-    cwd=REPO,
-)
-bead = None
-for line in log.splitlines():
-    if line.startswith("@"):
-        m = re.match(rf"@({bead_prefix}-[\w.-]+?):", line)
-        bead = m.group(1) if m else line[1:60]
-    elif line.strip():
-        a, d, path = line.split("\t")
-        if a == "-" or "/tests/" in path or not path.endswith(".rs"):
-            continue
-        c = path.split("/")[1]
-        contrib[c][bead] += int(a) - int(d)
+if crate_rows:
+    log = git("log", "--no-merges", "--format=%H%x09%P%x09%s", rng, "--", "crates")
+    for line in log.splitlines():
+        sha, parent, subject = line.split("\t", 2)
+        before, after = snapshot(parent), snapshot(sha)
+        if before is None or after is None:
+            raise SystemExit(
+                f"{sha}: production snapshot unavailable; restore sc-lint.toml and Cargo.toml"
+            )
+        bead = bead_of_subject(subject) or subject[:59]
+        for crate in before.keys() | after.keys():
+            contrib[crate][bead] += after.get(crate, 0) - before.get(crate, 0)
 growth = []
 for r in crate_rows:
     top = contrib[r["crate"]].most_common(1)
@@ -296,19 +324,12 @@ for r in crate_rows:
                 "crate": r["crate"],
                 "delta": r["delta"],
                 "top_growth": ", ".join(f"{k} (+{v})" for k, v in grow[:3]),
-                "top_title": textwrap.shorten(
-                    (beads.get(grow[0][0]) or {}).get("title", ""),
-                    90,
-                    placeholder="",
-                    break_on_hyphens=False,
-                )
-                if grow
-                else "",
+                "top_title": short_title(grow[0][0], 90) if grow else "",
             }
         )
 
+# Frozen-review metrics gap: https://github.com/randlee/atm-bd/issues/446
 # Findings: reviewer signal, repeats, fix verification, caused-by (blame).
-site = Path(".")
 fam = collections.defaultdict(collections.Counter)
 locs, verify, caused = [], collections.Counter(), collections.Counter()
 
@@ -320,8 +341,7 @@ def reports(wdir):  # names the wave-end steps write
 
 
 LOC = re.compile(r"([\w./{}*-]+\.\w+):(\d+)(?:[-–,](\d+))?")
-for wdir in sorted(site.glob("wave-*")):
-    w = int(wdir.name.split("-")[1])
+for w, wdir in wave_dirs:
     frozen = None
     for p in reports(wdir):
         n = "quality" if p.name.startswith("quality") else "review"
@@ -335,7 +355,7 @@ for wdir in sorted(site.glob("wave-*")):
                 if n == "review"
                 else (code.group(1) if code else "quality-mgr")
             )
-            o = (f.get("outcome") or "open").split()[0].rstrip(":")
+            o = outcome(f.get("outcome"))
             fam[family][o] += 1
             fam[family]["total"] += 1
             m = LOC.search(f.get("location", ""))
@@ -353,15 +373,25 @@ for wdir in sorted(site.glob("wave-*")):
                         "fix touches file" if hit else "fix does not touch file"
                     ] += 1
                 if frozen:
-                    bl = git(
-                        "blame", "-l", "-L", f"{lo},{lo}", frozen, "--", m.group(1)
+                    bl = sh(
+                        "git",
+                        "blame",
+                        "-l",
+                        "-L",
+                        f"{lo},{lo}",
+                        frozen,
+                        "--",
+                        m.group(1),
+                        cwd=REPO,
+                        check=False,
                     )
                     if bl:
                         subj = git(
                             "log", "-1", "--format=%s", bl.split()[0].lstrip("^")
                         )
-                        mm = re.match(rf"({bead_prefix}-[\w.-]+?):", subj)
-                        caused[mm.group(1) if mm else "pre-phase or unlabelled"] += 1
+                        caused[bead_of_subject(subj) or "pre-phase or unlabelled"] += 1
+                    else:
+                        verify["unresolved location"] += 1
 reviewers = [
     {
         "reviewer": k,
@@ -396,26 +426,19 @@ url = A.pr or next(
 )
 pr = [{"url": url, "number": url.rstrip("/").rsplit("/", 1)[-1]}] if url else []
 fixes = [x for x in bars if x["stage"] == "fix"]
-wave_reports = [p for w in sorted(site.glob("wave-*")) for p in reports(w)]
+wave_reports = [p for _, w in wave_dirs for p in reports(w)]
 rows = []
 for line in intent.splitlines():
     if numbered := re.match(r"^(\d+)\.\s+(.+?)\s*$", line):
         ident, what = numbered.groups()
-        wn = next(
-            (n for n, w in waves.items() if ident in w.get("deliverables", [])), ""
-        )
-        rows.append({"id": ident, "what": re.sub(r"\*\*|`", "", what), "wave": wn})
+        rows.append(deliverable_row(ident, what))
         continue
     m = re.match(r"\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", line)
     if m and (
         re.fullmatch(r"H\d+", m.group(1))
         or any(m.group(1) in w.get("deliverables", []) for w in waves.values())
     ):
-        wn = next(
-            (n for n, w in waves.items() if m.group(1) in w.get("deliverables", [])), ""
-        )
-        what = re.sub(r"\*\*|`", "", m.group(2))
-        rows.append({"id": m.group(1), "what": what, "wave": wn})
+        rows.append(deliverable_row(m.group(1), m.group(2)))
 notes = json.loads(Path(A.notes).read_text()) if A.notes else {}
 for r in rows:
     r["status"] = notes.pop(r["id"], "")
@@ -424,9 +447,15 @@ out = {
     "pr": pr[0] if pr else None,
     "base": points[0][1],
     "final": points[-1][1],
-    "start": t0.strftime("%Y-%m-%d %H:%M UTC"),
-    "end": t1.strftime("%Y-%m-%d %H:%M UTC"),
-    "wall_h": hours(t0, t1),
+    **(
+        {
+            "start": t0.strftime("%Y-%m-%d %H:%M UTC"),
+            "end": t1.strftime("%Y-%m-%d %H:%M UTC"),
+            "wall_h": hours(t0, t1),
+        }
+        if bars
+        else {}
+    ),
     "headline": {
         **(
             {
@@ -463,12 +492,7 @@ out = {
         {
             "bead": k,
             "findings": v,
-            "title": textwrap.shorten(
-                (beads.get(k) or {}).get("title", ""),
-                80,
-                placeholder="",
-                break_on_hyphens=False,
-            ),
+            "title": short_title(k, 80),
         }
         for k, v in caused.most_common(10)
     ],

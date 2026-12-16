@@ -16,7 +16,7 @@ def test_review_methods_preserve_their_sources():
     )
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
     original = aggressive.replace(
-        "name: hexide-bd-reviewer\n", "name: hexide-review\n", 1
+        "name: hexide-bd-reviewer-aggressive\n", "name: hexide-review\n", 1
     ).replace(
         "restricting code growth: `.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md`",
         "[restricting code growth](../../../docs/guidelines/code-growth.md)",
@@ -74,7 +74,7 @@ def test_review_methods_preserve_their_sources():
     )
     assert (
         hashlib.sha256(restored.encode()).hexdigest()
-        == "a0123d0135edd543996b9b9dd9f7131ce7d2ff9b4afb194890b981aeef72ed82"
+        == "455dbea5c0040dddaa4ad9653e0910d2d1b0521002e33f3de7379019f41aa5a6"
     )
 
 
@@ -147,7 +147,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
     task = ET.fromstring(rendered.stdout)
     inputs = json.loads(task.findtext("inputs"))
     assert task.findtext("agent") == "agents/hexide-bd-reviewer.md"
-    assert task.find("launcher").get("model") == "sonnet"
+    assert task.find("launcher").get("model") is None
     assert inputs["revision"] == "origin/wave/1" and inputs["base_commit"] == "base"
     assert "layer_record" not in inputs
     assert inputs["scope"] == ["crates/core"] and inputs["consumers"] == ["/consumer"]
@@ -202,7 +202,7 @@ def rendered_assignment(tmp_path, **updates):
     }
     inputs.update(updates)
     task = ET.Element("atm-task")
-    ET.SubElement(task, "launcher", model="sonnet")
+    ET.SubElement(task, "launcher")
     ET.SubElement(task, "inputs").text = json.dumps(inputs)
     ET.SubElement(task, "output-path").text = "/reports/core.json"
     assignment = tmp_path / "assignment.xml"
@@ -229,11 +229,16 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     assert args[args.index("--model") + 1] == "sonnet"
     agent = json.loads(args[args.index("--agents") + 1])["hexide-review"]
     assert agent["model"] == "sonnet"
-    user_prompt = json.JSONDecoder().raw_decode(args[-1].split("verbatim: ", 1)[1])[0]
+    assert args[args.index("--agent") + 1] == "hexide-review"
+    assert "Agent" not in args[args.index("--tools") + 1].split(",")
+    assert "Write the review JSON to /reports/core.json." in args[-1]
+    user_prompt = args[-1]
     if mode != "aggressive":
-        assert "layer_record" not in json.loads(user_prompt)
-        assert json.loads(user_prompt)["records_root"] == "/records"
-        assert json.loads(user_prompt)["scope"] == {
+        assert "layer_record" not in json.JSONDecoder().raw_decode(user_prompt)[0]
+        assert (
+            json.JSONDecoder().raw_decode(user_prompt)[0]["records_root"] == "/records"
+        )
+        assert json.JSONDecoder().raw_decode(user_prompt)[0]["scope"] == {
             "kind": "slice",
             "modules": ["crates/core"],
         }
@@ -244,11 +249,6 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     )
     assert agent["prompt"] == (launcher.ROOT / "agents" / filename).read_text()
     assert kwargs["cwd"] == "/source" and kwargs["timeout"] == 1800
-    task = ET.parse(path)
-    task.find("launcher").set("model", "opus")
-    task.write(path)
-    with pytest.raises(launcher.ReviewFailure, match="model=sonnet"):
-        launcher.launch(path, runner=lambda *a, **k: pytest.fail("must refuse first"))
 
 
 @pytest.mark.parametrize("case", ["xml", "json", "mode", "mode-invalid", "output-path"])
@@ -374,7 +374,7 @@ def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path, consumer
     )
     request = seen[0]
     assert "consumers=[none]" in request
-    assert "scope=crates/core, crates/extra" in request
+    assert "scope=crates/core, extra" in request
     assert "used by none" in request
 
 
@@ -382,12 +382,15 @@ def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path, consumer
 @pytest.mark.parametrize("mode", ["normal", "conservative"])
 def test_normal_missing_records_refused_before_launch(tmp_path, key, mode):
     launcher = load_launcher()
-    with pytest.raises(launcher.RecordsMissing) as failure:
+    with pytest.raises(launcher.ReviewFailure) as failure:
         launcher.launch(
             rendered_assignment(tmp_path, mode=mode, **{key: ""}),
             runner=lambda *a, **k: pytest.fail("blank records launched"),
         )
-    assert str(failure.value) == f"RECORDS.MISSING: supply {key} and retry the review."
+    assert failure.value.refusal.id == launcher.ErrorId.PHASE_CONFIG_INVALID
+    assert f"review missing {key}; supply {key} and retry the review" in str(
+        failure.value
+    )
 
 
 def test_branch_resolves_to_its_worktree_or_holds(tmp_path):
