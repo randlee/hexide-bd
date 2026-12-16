@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from time import monotonic
 
 from atm_bd.bd import Bd, BdError
 from atm_bd.hook_protocol import answer_doctor
@@ -15,12 +14,6 @@ from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 class BeadNotFound(Exception):
     """The bd show command reported that the requested issue does not exist."""
-
-
-def stderr(message):
-    """Warn on stderr only and let the original command run."""
-    print(message, file=sys.stderr)
-    return json.dumps({"result": "pass-through"})
 
 
 def show(ids, cwd, runner):
@@ -51,8 +44,7 @@ def phase_bead(req, cwd, io):
     return (bead, name) if (cwd / ".atm-bd" / f"phase-{name}.toml").is_file() else None
 
 
-def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sink=None):
-    deadline = monotonic() + 2.5
+def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE):
     raw = ""
     try:
         raw = sys.stdin.read() if stdin is None else stdin
@@ -68,17 +60,8 @@ def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sin
             root = (cwd or Path.cwd()).resolve()
 
             def io(args, **kwargs):
-                remaining = deadline - monotonic()
-                if remaining <= 0:
-                    raise subprocess.TimeoutExpired(args, 2.5)
-                return runner(
-                    args,
-                    **{
-                        **kwargs,
-                        "timeout": remaining,
-                        "env": {**os.environ, "ATM_IDENTITY": req.caller},
-                    },
-                )
+                env = {**os.environ, "ATM_IDENTITY": req.caller}
+                return runner(args, **{**kwargs, "env": env})
 
             scoped = phase_bead(req, root, io)
             reply = (
@@ -91,7 +74,5 @@ def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sin
         except Exception as error:
             reply = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
     if isinstance(reply, Refusal):
-        if refusal_sink:
-            return refusal_sink(reply.message(hook))
         reply = Reply.refused(reply)
     return reply.to_json(hook)

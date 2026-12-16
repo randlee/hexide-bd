@@ -124,7 +124,7 @@ def test_assignee_matches_name_and_team(tmp_path, assignee, caller, result):
 
 
 @pytest.mark.parametrize(
-    "owner, target, warn",
+    "owner, target, refused",
     [
         ("dev", "dev", False),
         ("dev", "dev@t", False),
@@ -135,7 +135,7 @@ def test_assignee_matches_name_and_team(tmp_path, assignee, caller, result):
     ],
 )
 def test_assign_compares_bead_owner_to_target_not_caller(
-    tmp_path, capsys, owner, target, warn
+    tmp_path, owner, target, refused
 ):
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
@@ -161,6 +161,6 @@ def test_assign_compares_bead_owner_to_target_not_caller(
     result = json.loads(
         hook.run(json.dumps(payload), tmp_path, runner, hook.types.Hook.TASK_ASSIGN)
     )
-    assert result == {"result": "pass-through"} and "atm-action" not in result
-    assert ("TASK_NOT_ASSIGNEE:" in capsys.readouterr().err) == warn
+    assert result["result"] == ("refused" if refused else "pass-through")
+    assert result.get("message", "").startswith("TASK_NOT_ASSIGNEE:") == refused
     assert all(call[:2] == ("bd", "show") for call in calls)
