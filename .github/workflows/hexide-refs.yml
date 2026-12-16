@@ -3,10 +3,23 @@ on:
   schedule:
     - cron: "0 13 * * *"
   workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
 jobs:
   current:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Hexide references match hexide develop
-        run: python3 .github/scripts/hexide_refs.py
+        id: check
+        run: python3 .github/scripts/hexide_refs.py | tee stale.txt
+      - name: Notify the team
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="hexide-refs: Hexide references are stale"
+          body="$(cat stale.txt)"$'\n\n'"Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"$'\n\n'"-- hexide-refs workflow"
+          n=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi

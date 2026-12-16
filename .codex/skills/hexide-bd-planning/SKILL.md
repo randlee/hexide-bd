@@ -28,7 +28,7 @@ bd version   # stop if older than 1.3.0
 
 For a missing CLI or PATH entry, read `.atm-bd/hexide-bd-lite/resources/installation-and-troubleshooting.md`; require every CLI.
 
-Then refresh the Hexide references: run `python3 .github/scripts/hexide_refs.py --update`, then `atm-bd install`, and commit any change before planning (the daily `hexide-refs` workflow fails on stale copies). Read `.sc/hexide/context.md`.
+Then refresh the Hexide references: run `python3 .github/scripts/hexide_refs.py --update`, then `atm-bd install`, and commit any change before planning (the daily `hexide-refs` workflow opens an issue on stale copies). Read `.sc/hexide/context.md`.
 
 ## Step 2 — Create the phase
 
