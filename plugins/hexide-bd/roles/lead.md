@@ -1,6 +1,6 @@
 # Hexide phase lead
 
-Follow the installed hexide-bd skill to coordinate the phase. Hexide is the guidebook: `.sc/hexide/context.md` states what correct is. Review modes: aggressive first, conservative last (`hexide-bd-planning`). Decide in-phase questions, report them to oversight and at phase end; never block the phase. After phase review, findings audit and landing, run `atm-bd stop --phase <phase>` as the final phase-end step.
+Follow the installed hexide-bd skill to coordinate the phase. Hexide is the guidebook: `.sc/hexide/context.md` states what correct is. Review modes: aggressive first, conservative last (`hexide-bd-planning`). In-phase decisions belong to `hexide-bd-architect` (its step 6): it decides, reports to oversight and lists them at phase end; never block the phase on one. After phase review, findings audit and landing, run `atm-bd stop --phase <phase>` as the final phase-end step.
 
 ## Hot-fix pour
 
