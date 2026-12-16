@@ -1,11 +1,11 @@
 """Shared hook protocol, phase scope and child-command boundary."""
 
-from functools import partial
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from time import monotonic
 
 from atm_bd.bd import Bd, BdError
 from atm_bd.hook_protocol import answer_doctor
@@ -24,12 +24,12 @@ def stderr(message):
 
 
 def show(ids, cwd, runner):
+    # Bd.ids omits hooked/pinned until fixed: https://github.com/randlee/atm-bd/issues/448
     try:
         return Bd(
             cwd, timeout=2.5, runner=lambda args, **kw: runner(tuple(args), **kw)
         ).show(ids)
     except BdError as error:
-        # Remove parsing when typed missing IDs ship: https://github.com/randlee/atm-bd/issues/414
         if "no issue" in str(error.__cause__).lower():
             raise BeadNotFound(ids[-1]) from error
         raise RuntimeError(str(error.__cause__)) from error
@@ -51,6 +51,7 @@ def phase_bead(req, cwd, io):
 
 
 def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sink=None):
+    deadline = monotonic() + 2.5
     raw = ""
     try:
         raw = sys.stdin.read() if stdin is None else stdin
@@ -64,7 +65,20 @@ def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sin
     else:
         try:
             root = (cwd or Path.cwd()).resolve()
-            io = partial(runner, env={**os.environ, "ATM_IDENTITY": req.caller})
+
+            def io(args, **kwargs):
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(args, 2.5)
+                return runner(
+                    args,
+                    **{
+                        **kwargs,
+                        "timeout": remaining,
+                        "env": {**os.environ, "ATM_IDENTITY": req.caller},
+                    },
+                )
+
             scoped = phase_bead(req, root, io)
             reply = (
                 handle(req, json.loads(raw), root, io, *scoped, hook)

@@ -4,7 +4,7 @@ import subprocess
 
 from atm_bd_types import ErrorId as E, Refusal
 
-from .hexide_close_common import handle as close_handle, template_values
+from .hexide_close_common import close as close_handle, template_values
 from .hexide_hook_io import BeadNotFound, show
 
 
@@ -34,4 +34,18 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=Fals
 
 
 def handle(req, envelope, cwd, io, bead, name):
-    return close_handle(verify_qa_findings, True, req, envelope, cwd, io, bead, name)
+    return close_handle(
+        req,
+        envelope,
+        cwd,
+        io,
+        bead,
+        name,
+        lambda: verify_qa_findings(
+            req,
+            envelope,
+            cwd,
+            io,
+            open_only="stage:findings-audit" in bead.get("labels", []),
+        ),
+    )
