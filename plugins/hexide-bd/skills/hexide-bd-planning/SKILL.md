@@ -64,7 +64,7 @@ Across rounds, planners write:
 - **b. Modules and responsibilities**: the named-layer record and each module's boundary file.
 - **c. Beads**: phase → waves → dev, review and finding beads; the phase also holds the findings audit. Attribute deliverables to modules by label or assignee, not parent. Before cutting a bead, apply `hexide-bd-architect`'s first check: name the need and the record or owner decision it comes from; with neither, cut nothing. Cut beads, including the Designed result for each fix or dev bead, and pour the mandatory wave review per `.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md`; wave size and parallel work follow `.atm-bd/hexide-bd-lite/resources/parallel-work.md`. Each record/work bead has a brief; record briefs require covering every source obligation. Include delivered types/traits/method signatures as code, record ids and anchors. The architect labels each planned performance bead `hot-path:<NFR-id>` (ADR-HXB-0002; Rand 16:22). Edges run from beads needing another module's item to beads writing it. Set `base_commit` to the full 40-hex SHA (`git rev-parse HEAD`); pour per `references/start-and-transition.md`.
 
-File decision-needed lines as phase decision beads; other modules continue.
+File decision-needed lines as phase decision beads and bring them to the owner as `<what-must-be-decided>|<recommended>|<options>` (`hexide-bd-architect` step 6); other modules continue.
 
 ## Step 5 — Transition
 
