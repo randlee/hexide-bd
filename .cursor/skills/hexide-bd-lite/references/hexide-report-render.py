@@ -14,6 +14,8 @@ import tempfile
 
 from hexide_outcome import outcome
 
+# Ordered profile panels/page gap: https://github.com/randlee/atm-bd/issues/446
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)

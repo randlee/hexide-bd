@@ -500,7 +500,9 @@ def test_ambiguous_phase_roots_fail(tmp_path):
     assert "run-phase-h" in result.stderr and "hxd-phase-h" in result.stderr
 
 
-def controlled_collector(tmp_path, monkeypatch, *, beads=None, timeout=None):
+def controlled_collector(
+    tmp_path, monkeypatch, *, beads=None, timeout=None, snapshots=None, history=None
+):
     """Run collection against fixed reads, including git failures and timeouts."""
     import runpy
     from atm_bd import bd, phase_report
@@ -529,15 +531,28 @@ def controlled_collector(tmp_path, monkeypatch, *, beads=None, timeout=None):
     )
     monkeypatch.setattr(bd.Bd, "history", lambda *args: [])
     monkeypatch.setattr(bd, "apply_status_history", lambda *args: None)
-    calls = []
+    calls, worktrees = [], {}
 
     def run(args, **kwargs):
         calls.append((args, kwargs))
         if args[0] == timeout:
             raise subprocess.TimeoutExpired(args, kwargs.get("timeout"))
         if args[0] == "sc-lint":
+            totals = (snapshots or {}).get(worktrees.get(Path(kwargs["cwd"])), {})
             return subprocess.CompletedProcess(
-                args, 0, '{"data":{"crate_totals":[]}}', ""
+                args,
+                0,
+                json.dumps(
+                    {
+                        "data": {
+                            "crate_totals": [
+                                {"crate": key, "prod": value}
+                                for key, value in totals.items()
+                            ]
+                        }
+                    }
+                ),
+                "",
             )
         if args[1] == "blame":
             path = args[-1]
@@ -549,12 +564,28 @@ def controlled_collector(tmp_path, monkeypatch, *, beads=None, timeout=None):
                 "invalid location" if bad else "",
             )
         if args[1] == "ls-tree":
-            output = args[-1] if timeout == "sc-lint" else ""
+            output = args[-1] if timeout == "sc-lint" or snapshots is not None else ""
         elif args[1:3] == ("worktree", "add"):
             Path(args[-2]).mkdir()
+            worktrees[Path(args[-2])] = args[-1]
             output = ""
+        elif history and args[1] == "log":
+            if "--numstat" in args:
+                output = (
+                    "@phase-42: production change\n100\t0\tcrates/core/src/lib.rs\n"
+                )
+            elif "--format=%H%x09%P%x09%s" in args:
+                output = f"{'b' * 40}\t{'a' * 40}\tphase-42: production change\n"
+            else:
+                output = "phase-42: production change"
         else:
             output = "a" * 40 if args[1] == "rev-parse" else ""
+            if (
+                history
+                and args[1] == "rev-parse"
+                and "origin/integrate/phase-h" in args
+            ):
+                output = "b" * 40
         return subprocess.CompletedProcess(args, 0, output, "")
 
     monkeypatch.setattr(subprocess, "run", run)
@@ -667,3 +698,48 @@ def test_cancelled_phase_summary_renders_without_invented_duration(
     page = (tmp_path / "index.html").read_text()
     assert "Cancelled phase" in page
     assert "wall time" not in page
+
+
+def test_growth_attribution_uses_production_snapshots_not_raw_diff(
+    tmp_path, monkeypatch
+):
+    beads = [
+        {"id": "w1", "history": []},
+        {"id": "phase-42", "parent": "w1", "title": "Production change", "history": []},
+    ]
+    collect, calls = controlled_collector(
+        tmp_path,
+        monkeypatch,
+        beads=beads,
+        history=True,
+        snapshots={"a" * 40: {"core": 10}, "b" * 40: {"core": 11}},
+    )
+    monkeypatch.setattr(sys, "argv", [*sys.argv[:-1], "a" * 40])
+    collect()
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["growth"] == [
+        {
+            "crate": "core",
+            "delta": 1,
+            "top_growth": "phase-42 (+1)",
+            "top_title": "Production change",
+        }
+    ]
+    assert not any("--numstat" in args for args, _ in calls)
+    assert sum(args[0] == "sc-lint" for args, _ in calls) == 2
+
+
+def test_deliverable_formats_use_the_same_wave_and_markup_rules(tmp_path, monkeypatch):
+    collect, _ = controlled_collector(tmp_path, monkeypatch)
+    (tmp_path / "repo/plan.toml").write_text(
+        '[beads]\nroot="phase-h"\nwaves=["w1"]\n[[waves]]\nn=2\ndeliverables=["1","H2"]\n'
+    )
+    (tmp_path / "repo/intent.md").write_text(
+        "1. **First**\n| H2 | `Second` | owner | done |\n"
+    )
+    collect()
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["deliverables"] == [
+        {"id": "1", "what": "First", "wave": 2, "status": ""},
+        {"id": "H2", "what": "Second", "wave": 2, "status": ""},
+    ]
