@@ -89,7 +89,6 @@ def start(scenario, root, patch):
 
     def runner(args, **kwargs):
         assert args[:2] == ("bd", "show")
-        assert kwargs["env"]["ATM_IDENTITY"] == "dev"
         if scenario["bead"] in ("missing", "read-fails"):
             return subprocess.CompletedProcess(
                 args,

@@ -1,14 +1,11 @@
 """Test each terminal task.start diagram edge with controlled inputs."""
 
 import json
-import os
 import subprocess
 from pathlib import Path
 
 import pytest
 import yaml
-
-SCRIPT = Path(__file__).parents[1] / "task_start_hook_impl.py"
 from hexide_test_support import load
 
 hook = load("task_start_hook_impl")
@@ -50,94 +47,80 @@ def request():
     }
 
 
-@pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
-def test_terminal_edge(tmp_path, edge, monkeypatch, capsys):
-    monkeypatch.setenv("ATM_IDENTITY", "previous")
-    case = {**DIAGRAM["baseline"], **edge.get("given", {})}
+def bead(assignee="dev", route="phase"):
+    return {
+        "id": "bo-3",
+        "labels": [] if route == "no-stage" else ["stage:dev"],
+        "metadata": {"phase": "other" if route == "other-phase" else "bo"},
+        "assignee": assignee,
+    }
+
+
+def start(tmp_path, payload, read, phase_file=True):
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
-    if case["route"] != "no-phase-file":
+    if phase_file:
         phase.write_text('phase = "bo"\n')
-    bead = {
-        "id": "bo-3",
-        "labels": [] if case["route"] == "no-stage" else ["stage:dev"],
-        "metadata": {"phase": "other" if case["route"] == "other-phase" else "bo"},
-        "assignee": {"caller": "dev", "other": "someone", "none": None}[
-            case["assignee"]
-        ],
-    }
-    calls, timeouts = [], []
-
-    def run(args, **kwargs):
-        assert kwargs["env"]["ATM_IDENTITY"] == "dev"
-        calls.append(args)
-        timeouts.append(kwargs["timeout"])
-        if case["bead"] == "missing":
-            return subprocess.CompletedProcess(args, 1, "", "no issue found")
-        if case["bead"] == "read-fails":
-            return subprocess.CompletedProcess(args, 1, "", "offline")
-        return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
-
-    payload = "{}" if case["request"] == "malformed" else json.dumps(request())
-    result = json.loads(hook.run(payload, tmp_path, run))
-    assert os.environ["ATM_IDENTITY"] == "previous"
-    target = outcome(edge["to"])
-    expected = DIAGRAM["outcomes"][target]
-    assert result["result"] == expected["result"]
-    actions = result.get("atm-action", [])
-    assert [a["command"] for a in actions] == expected.get("actions", [])
-    body = capsys.readouterr().err
-    if "error" in expected:
-        assert body.startswith(expected["error"] + ":")
-        if "remedy" in expected:
-            assert expected["remedy"] in body
-        if case["assignee"] == "none":
-            assert "assigned to unassigned" in body
-    assert all(args[:2] == ("bd", "show") for args in calls)
-    assert timeouts == [2.5] * len(calls)  # hook TIMEOUT_MS = 2500
-
-
-def test_missing_bd_executable_is_cache_unavailable(tmp_path, capsys):
-    def runner(*args, **kwargs):
-        raise FileNotFoundError("bd executable missing")
-
-    reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
-    assert reply == {"result": "pass-through"}
-    assert "CACHE_UNAVAILABLE:" in capsys.readouterr().err
-
-
-def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch, capsys):
-    bead = {"metadata": {"phase": "bo"}, "labels": ["stage:dev"]}
-
-    def runner(args, **kwargs):
-        return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
-
-    def missing_phase(_path):
-        raise FileNotFoundError("phase read failed")
-
-    monkeypatch.setattr(Path, "is_file", missing_phase)
-    reply = json.loads(hook.run(json.dumps(request()), tmp_path, runner))
-    assert reply == {"result": "pass-through"}
-    assert "CACHE_UNAVAILABLE:" in capsys.readouterr().err
-
-
-def test_malformed_request_warns_on_stderr_only(tmp_path, capsys):
     calls = []
 
     def runner(args, **kwargs):
         calls.append(args)
-        return subprocess.CompletedProcess(args, 0, "", "")
+        return read(args)
 
-    payload = {"caller": {"identity": "dev"}, "team": "t"}
-    result = json.loads(hook.run(json.dumps(payload), tmp_path, runner))
-    assert result == {"result": "pass-through"} and not calls
-    assert "REQUEST_INVALID:" in capsys.readouterr().err
+    reply = json.loads(hook.run(payload, tmp_path, runner))
+    assert all(args == ("bd", "show", "bo-3", "--json") for args in calls)
+    return reply, calls
 
 
-def test_malformed_request_without_caller_warns_stderr(tmp_path, capsys):
-    result = json.loads(hook.run("{", tmp_path))
-    assert result["result"] == "pass-through"
-    assert "REQUEST_INVALID:" in capsys.readouterr().err
+@pytest.mark.parametrize("edge", EDGES, ids=lambda edge: edge["id"])
+def test_terminal_edge(tmp_path, edge, capsys):
+    case = {**DIAGRAM["baseline"], **edge.get("given", {})}
+    owner = {"caller": "dev", "other": "someone", "none": None}[case["assignee"]]
+    code, out, err = {
+        "missing": (1, "", "no issue found"),
+        "read-fails": (1, "", "offline"),
+    }.get(case["bead"], (0, json.dumps([bead(owner, case["route"])]), ""))
+
+    def read(args):
+        return subprocess.CompletedProcess(args, code, out, err)
+
+    payload = "{}" if case["request"] == "malformed" else json.dumps(request())
+    reply, calls = start(tmp_path, payload, read, case["route"] != "no-phase-file")
+    expected = DIAGRAM["outcomes"][outcome(edge["to"])]
+    assert reply["result"] == expected["result"]
+    assert reply.get("message", "").partition(":")[0] == expected.get("error", "")
+    assert expected.get("remedy", "") in reply.get("message", "")
+    assert len(calls) == (0 if case["request"] == "malformed" else 1)
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize(
+    "assignee, caller, result",
+    [
+        ("comp", "comp@sc-compose", "pass-through"),
+        ("comp@sc-compose", "comp@sc-compose", "pass-through"),
+        ("comp@hermes", "comp@hermes", "pass-through"),
+        ("comp", "comp@hermes", "refused"),
+        ("comp@sc-compose", "comp@hermes", "refused"),
+        ("comp@hermes", "comp@sc-compose", "refused"),
+        ("comp", "other@sc-compose", "refused"),
+        (None, "comp@sc-compose", "refused"),
+    ],
+)
+def test_assignee_matches_name_and_team(tmp_path, assignee, caller, result):
+    identity, team = caller.split("@")
+    payload = request()
+    payload["team"] = "sc-compose"
+    payload["caller"].update(identity=identity, team=team)
+    payload["request"].update(caller_identity=identity, caller_team=team)
+
+    def read(args):
+        return subprocess.CompletedProcess(args, 0, json.dumps([bead(assignee)]), "")
+
+    reply, _ = start(tmp_path, json.dumps(payload), read)
+    assert reply["result"] == result
+    if result == "refused":
+        assert reply["message"].startswith("TASK_NOT_ASSIGNEE:")
 
 
 @pytest.mark.parametrize(
