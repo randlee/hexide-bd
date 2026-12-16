@@ -107,15 +107,11 @@ def check(spec: dict, run: Callable[[Scenario], dict]) -> list[Result]:
                 reply = run(scenario)
             actual = reply.get("result", "missing result")
             error = outcome.get("error")
-            observed = reply.get("error") or reply.get("message", "").partition(":")[0]
-            actions = reply.get(
-                "actions", [a["command"] for a in reply.get("atm-action", [])]
-            )
+            observed = reply.get("error")
+            actions = reply.get("actions")
             ok = actual == goal
             if error:
-                ok &= (
-                    bool(observed) if error == "profile refusal" else observed == error
-                )
+                ok &= observed == error
             if "actions" in outcome:
                 ok &= actions == outcome["actions"]
             if not ok and actual == goal:

@@ -30,6 +30,7 @@ def show(ids, cwd, runner):
             cwd, timeout=2.5, runner=lambda args, **kw: runner(tuple(args), **kw)
         ).show(ids)
     except BdError as error:
+        # Typed missing IDs are absent: https://github.com/randlee/atm-bd/issues/414
         if "no issue" in str(error.__cause__).lower():
             raise BeadNotFound(ids[-1]) from error
         raise RuntimeError(str(error.__cause__)) from error

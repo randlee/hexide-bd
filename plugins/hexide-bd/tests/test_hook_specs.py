@@ -25,6 +25,17 @@ def _observation(reply, warnings=""):
     return reply
 
 
+def _normalise(reply):
+    error = reply.get("error") or reply.get("message", "").partition(":")[0]
+    return {
+        "result": reply["result"],
+        "error": "profile refusal" if error == "FIX_EVIDENCE" else error or None,
+        "actions": reply.get(
+            "actions", [a["command"] for a in reply.get("atm-action", [])]
+        ),
+    }
+
+
 def dev(scenario, root, patch):
     warnings = io.StringIO()
     with redirect_stderr(warnings):
@@ -182,7 +193,7 @@ def test_all_hook_spec_edges(path, tmp_path, monkeypatch):
         case.mkdir()
         with monkeypatch.context() as patch:
             patch.chdir(case)
-            return ADAPTERS[path.stem](scenario, case, patch)
+            return _normalise(ADAPTERS[path.stem](scenario, case, patch))
 
     results = hook_check.check(spec, run)
     assert len(results) == len(hook_check.edges(spec))
@@ -281,3 +292,56 @@ def test_adapter_processes_refuse_before_execution(command):
 
     results = hook_check.check(controlled_spec(), run)
     assert all(not r["ok"] and "ADAPTER_COMMAND:" in r["actual"] for r in results)
+
+
+@pytest.mark.parametrize(
+    "outcome,reply",
+    [
+        (
+            {"result": "handled", "error": "CONTROLLED"},
+            {"result": "handled", "message": "CONTROLLED: raw wire reply"},
+        ),
+        (
+            {"result": "handled", "actions": ["task.close"]},
+            {"result": "handled", "atm-action": [{"command": "task.close"}]},
+        ),
+        (
+            {"result": "handled", "error": "profile refusal"},
+            {"result": "handled", "error": "UNRELATED"},
+        ),
+    ],
+)
+def test_checker_requires_normalized_adapter_fields(outcome, reply):
+    spec = controlled_spec()
+    spec["outcomes"]["accept"] = outcome
+    results = hook_check.check(spec, lambda scenario: reply)
+    assert all(not result["ok"] for result in results)
+
+
+@pytest.mark.parametrize(
+    "reply,expected",
+    [
+        (
+            {"result": "handled", "atm-action": [{"command": "task.close"}]},
+            {"result": "handled", "error": None, "actions": ["task.close"]},
+        ),
+        (
+            {"result": "refused", "message": "FIX_EVIDENCE: invalid sha"},
+            {"result": "refused", "error": "profile refusal", "actions": []},
+        ),
+        (
+            {"result": "refused", "message": "CACHE_UNAVAILABLE: offline"},
+            {"result": "refused", "error": "CACHE_UNAVAILABLE", "actions": []},
+        ),
+        (
+            {"result": "pass-through", "error": "REQUEST_INVALID"},
+            {"result": "pass-through", "error": "REQUEST_INVALID", "actions": []},
+        ),
+        (
+            {"result": "action", "actions": ["bd.close"]},
+            {"result": "action", "error": None, "actions": ["bd.close"]},
+        ),
+    ],
+)
+def test_hexide_adapter_normalizes_wire_replies(reply, expected):
+    assert _normalise(reply) == expected
