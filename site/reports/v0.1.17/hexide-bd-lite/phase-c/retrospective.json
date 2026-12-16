@@ -34,17 +34,17 @@
    "The diagram renderer shipped in the wheel but could not run there. Moved in wave 1's fix."
   ],
   "recommendations": [
-   "Fix briefs name the existing API to call (hxd-nk9g).",
-   "Don't plan an adoption sprint on an unpublished upstream version (hxd-5ro8).",
+   "Fix briefs name the existing API to call (proposed, pending Rand's sign-off: hxd-nk9g).",
+   "Don't plan an adoption sprint on an unpublished upstream version (proposed, pending Rand's sign-off: hxd-5ro8).",
    "Discount aggressive removal estimates by half when setting fix budgets: 69 of 151 landed.",
-   "Keep deferred findings deferred unless the phase's round limit allows them (hxd-i4yn)."
+   "Keep deferred findings deferred unless the phase's round limit allows them (proposed, pending Rand's sign-off: hxd-i4yn)."
   ],
   "beads": {
    "/Users/randlee/github/hexide-bd": [
-    "hxd-nk9g",
-    "hxd-xogg",
-    "hxd-5ro8",
-    "hxd-i4yn"
+    "hxd-nk9g (proposed, pending Rand's sign-off)",
+    "hxd-xogg (proposed, pending Rand's sign-off)",
+    "hxd-5ro8 (proposed, pending Rand's sign-off)",
+    "hxd-i4yn (proposed, pending Rand's sign-off)"
    ]
   },
   "cancelled": []

@@ -7,8 +7,8 @@
  "base": "f5c45662aea495f33fe3586b328ad0b970d5f46c",
  "final": "a13cfb64d066adf0652325f48f4d8b3687fff0ca",
  "start": "2026-12-16 01:52 UTC",
- "end": "2026-12-16 10:54 UTC",
- "wall_h": 9.0,
+ "end": "2026-12-16 11:08 UTC",
+ "wall_h": 9.3,
  "headline": {
   "dev_hours": 1.5,
   "findings": 33,
@@ -45,9 +45,10 @@
   "H1": "delivered: no .sh file or bash block in the installed skills, templates or hooks (ANC-001)",
   "H2": "delivered: release preflight fails without 0-issue compile and lint reports (ANC-002)",
   "H3": "partly: preflight requires every phase report; the Gantt adoption (hxd-du5c) was carried to phase d, waiting for atm-bd 0.25.37",
-  "H4": "partly: hook check built and tested in hexide, and atm-bd #447 approved; atm-bd 0.25.36 not yet published, so hexide's adoption was carried to phase d",
+  "H4": "partly: hook check built and tested in hexide; atm-bd #447 content approved at f95aaebd; line budget awaiting Rand; 0.25.36 not published; hexide's adoption carried to phase d",
   "hxd-kobh": "delivered: wave-1 triage template",
-  "hxd-du5c": "not delivered: carried to phase d with gantt_adopt"
+  "hxd-du5c": "not delivered: carried to phase d with gantt_adopt",
+  "hxd-phase-c.22": "partly: review_impl fixed; the rest carried to phase d: bases/hexide-bd-base/formulas/hexide-wave-end.formula.toml.j2:39 still rewrites bare names to crates/"
  },
  "agents": [
   {
@@ -179,232 +180,246 @@
   ],
   "ticks": [
    {
-    "x": 251.7,
+    "x": 248.8,
     "label": "16 03h"
    },
    {
-    "x": 551.0,
+    "x": 540.2,
     "label": "16 06h"
    },
    {
-    "x": 850.2,
+    "x": 831.6,
     "label": "16 09h"
    }
   ],
   "bars": [
    {
-    "x": 961.6,
-    "w": 22.2,
+    "x": 940.1,
+    "w": 21.6,
     "y": 46,
     "stage": "land",
     "label": "hxd-phase-c.wave3_end-hexide_wave_report (land, 0.2 h)"
    },
    {
-    "x": 957.5,
+    "x": 936.1,
     "w": 2,
     "y": 46,
     "stage": "review",
     "label": "hxd-phase-c.wave3_end-hexide_wave_review_1 (review, 0.0 h)"
    },
    {
-    "x": 960.6,
+    "x": 939.1,
     "w": 2,
     "y": 22,
     "stage": "triage",
     "label": "hxd-phase-c.wave3_end-hexide_wave_triage (triage, 0.0 h)"
    },
    {
-    "x": 957.1,
+    "x": 935.7,
     "w": 2,
     "y": 70,
     "stage": "qa",
     "label": "hxd-phase-c.wave3_end-quality_wave_review (qa, 0.0 h)"
    },
    {
-    "x": 947.9,
-    "w": 9.1,
+    "x": 926.7,
+    "w": 8.8,
     "y": 118,
     "stage": "fix",
     "label": "hxd-phase-c.wave3fix-fix_wave2 (fix, 0.1 h)"
    },
    {
-    "x": 516.9,
-    "w": 7.3,
+    "x": 507.0,
+    "w": 7.1,
     "y": 118,
     "stage": "fix",
     "label": "hxd-phase-c.wave2fix3-fix_agents_docs (fix, 0.1 h)"
    },
    {
-    "x": 524.2,
-    "w": 13.2,
+    "x": 514.1,
+    "w": 12.9,
     "y": 118,
     "stage": "fix",
     "label": "hxd-phase-c.wave2fix3-fix_collect_dedupe (fix, 0.1 h)"
    },
    {
-    "x": 512.0,
-    "w": 12.3,
+    "x": 502.3,
+    "w": 12.0,
     "y": 94,
     "stage": "fix",
     "label": "hxd-phase-c.wave2fix3-fix_cron (fix, 0.1 h)"
    },
    {
-    "x": 537.5,
-    "w": 19.4,
+    "x": 527.1,
+    "w": 18.9,
     "y": 118,
     "stage": "fix",
     "label": "hxd-phase-c.wave2fix3-fix_hook_io (fix, 0.2 h)"
    },
    {
-    "x": 525.3,
-    "w": 12.8,
+    "x": 515.2,
+    "w": 12.5,
     "y": 94,
     "stage": "fix",
     "label": "hxd-phase-c.wave2fix3-fix_review_impl (fix, 0.1 h)"
    },
    {
-    "x": 508.7,
-    "w": 8.1,
+    "x": 499.1,
+    "w": 7.9,
     "y": 118,
     "stage": "fix",
     "label": "hxd-phase-c.wave2fix2-fix_phase_collect (fix, 0.1 h)"
    },
    {
-    "x": 381.6,
-    "w": 9.8,
+    "x": 375.3,
+    "w": 9.6,
     "y": 118,
     "stage": "fix",
     "label": "hxd-phase-c.wave2fix-fix_wave1_port (fix, 0.1 h)"
    },
    {
     "x": 140.0,
-    "w": 2.1,
+    "w": 2,
     "y": 70,
     "stage": "dev",
     "label": "hxd-phase-c.6 (dev, 0.0 h)"
    },
    {
-    "x": 1037.9,
+    "x": 1014.4,
     "w": 2,
     "y": 22,
     "stage": "triage",
     "label": "hxd-phase-c.phase_end-architect_final_review (triage, 0.0 h)"
    },
    {
-    "x": 1037.3,
+    "x": 1019.2,
+    "w": 20.8,
+    "y": 46,
+    "stage": "land",
+    "label": "hxd-phase-c.phase_end-complete_pr (land, 0.2 h)"
+   },
+   {
+    "x": 1013.8,
     "w": 2,
     "y": 46,
     "stage": "land",
     "label": "hxd-phase-c.phase_end-create_pr (land, 0.0 h)"
    },
    {
-    "x": 1037.9,
+    "x": 1014.4,
     "w": 2,
     "y": 70,
     "stage": "dev",
     "label": "hxd-phase-c.phase_end-findings_audit (dev, 0.0 h)"
    },
    {
-    "x": 1039.8,
+    "x": 1016.2,
     "w": 2,
     "y": 70,
     "stage": "qa",
     "label": "hxd-phase-c.phase_end-fixes_re_review (qa, 0.0 h)"
    },
    {
-    "x": 985.6,
-    "w": 51.4,
+    "x": 1016.3,
+    "w": 2.3,
+    "y": 22,
+    "stage": "review",
+    "label": "hxd-phase-c.phase_end-hexide_retrospective (review, 0.0 h)"
+   },
+   {
+    "x": 963.5,
+    "w": 50.1,
     "y": 46,
     "stage": "land",
     "label": "hxd-phase-c.phase_end-land_stack (land, 0.5 h)"
    },
    {
-    "x": 1038.7,
+    "x": 1015.1,
     "w": 2,
     "y": 70,
     "stage": "qa",
     "label": "hxd-phase-c.phase_end-phase_review (qa, 0.0 h)"
    },
    {
-    "x": 946.3,
-    "w": 10.9,
+    "x": 925.2,
+    "w": 10.7,
     "y": 46,
     "stage": "land",
     "label": "hxd-phase-c.wave2_end-hexide_wave_report (land, 0.1 h)"
    },
    {
-    "x": 935.7,
-    "w": 5.5,
+    "x": 914.8,
+    "w": 5.4,
     "y": 46,
     "stage": "review",
     "label": "hxd-phase-c.wave2_end-hexide_wave_review_1 (review, 0.1 h)"
    },
    {
-    "x": 942.3,
-    "w": 3.0,
+    "x": 921.3,
+    "w": 2.9,
     "y": 22,
     "stage": "triage",
     "label": "hxd-phase-c.wave2_end-hexide_wave_triage (triage, 0.0 h)"
    },
    {
-    "x": 935.7,
-    "w": 2.4,
+    "x": 914.9,
+    "w": 2.3,
     "y": 70,
     "stage": "qa",
     "label": "hxd-phase-c.wave2_end-quality_wave_review (qa, 0.0 h)"
    },
    {
-    "x": 381.7,
-    "w": 11.9,
+    "x": 375.4,
+    "w": 11.6,
     "y": 46,
     "stage": "land",
     "label": "hxd-phase-c.wave1_end-hexide_wave_report (land, 0.1 h)"
    },
    {
-    "x": 367.7,
-    "w": 8.1,
+    "x": 361.7,
+    "w": 7.9,
     "y": 46,
     "stage": "review",
     "label": "hxd-phase-c.wave1_end-hexide_wave_review_1 (review, 0.1 h)"
    },
    {
-    "x": 377.1,
-    "w": 3.8,
+    "x": 370.9,
+    "w": 3.7,
     "y": 22,
     "stage": "triage",
     "label": "hxd-phase-c.wave1_end-hexide_wave_triage (triage, 0.0 h)"
    },
    {
-    "x": 367.6,
+    "x": 361.6,
     "w": 2.4,
     "y": 70,
     "stage": "qa",
     "label": "hxd-phase-c.wave1_end-quality_wave_review (qa, 0.0 h)"
    },
    {
-    "x": 316.4,
-    "w": 13.9,
+    "x": 311.8,
+    "w": 13.5,
     "y": 118,
     "stage": "dev",
     "label": "hxd-phase-c.wave1-hook_check (dev, 0.1 h)"
    },
    {
-    "x": 330.3,
-    "w": 3.7,
+    "x": 325.3,
+    "w": 3.6,
     "y": 118,
     "stage": "dev",
     "label": "hxd-phase-c.wave1-kobh_triage (dev, 0.0 h)"
    },
    {
-    "x": 315.8,
-    "w": 16.2,
+    "x": 311.2,
+    "w": 15.8,
     "y": 94,
     "stage": "dev",
     "label": "hxd-phase-c.wave1-preflight_reports (dev, 0.2 h)"
    },
    {
-    "x": 334.1,
-    "w": 33.3,
+    "x": 329.0,
+    "w": 32.4,
     "y": 118,
     "stage": "dev",
     "label": "hxd-phase-c.wave1-skills_python (dev, 0.3 h)"
