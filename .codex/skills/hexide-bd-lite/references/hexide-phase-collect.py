@@ -30,11 +30,16 @@ A = ap.parse_args()
 REPO, PH = Path(A.repo), A.phase
 
 
-def sh(*cmd, cwd=None):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-    if r.returncode:
+def sh(*cmd, cwd=None, check=True):
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=1800)
+    except subprocess.TimeoutExpired as error:
+        raise SystemExit(
+            f"{' '.join(cmd)}: timed out after {error.timeout}s"
+        ) from error
+    if r.returncode and check:
         raise SystemExit(f"{' '.join(cmd)}: {r.stderr[:400]}")
-    return r.stdout
+    return r.stdout if not r.returncode else ""
 
 
 def git(*a):
@@ -165,9 +170,9 @@ for n in sorted(waves):
     )
 
 # Gantt geometry (px), one row per agent.
-t0 = min(x["start"] for x in bars)
-t1 = max(x["end"] for x in bars)
-span = max((t1 - t0).total_seconds(), 1)
+t0 = min((x["start"] for x in bars), default=None)
+t1 = max((x["end"] for x in bars), default=None)
+span = max((t1 - t0).total_seconds(), 1) if bars else 1
 W = 900
 agents = sorted({x["agent"] for x in bars})
 rows = [{"agent": a, "y": 20 + 24 * k} for k, a in enumerate(agents)]
@@ -183,8 +188,8 @@ for x in bars:
             "label": f"{x['bead']} ({x['stage']}, {hours(x['start'], x['end'])} h)",
         }
     )
-h = t0.replace(minute=0, second=0)
-while h <= t1:
+h = t0.replace(minute=0, second=0) if t0 else None
+while h and h <= t1:
     if h >= t0 and h.hour % 3 == 0:
         gantt["ticks"].append(
             {
@@ -195,13 +200,14 @@ while h <= t1:
     h += dt.timedelta(hours=1)
 
 # Crate sizes at each point (sc-lint production lines) and limits.
+wave_dirs = sorted((int(p.name.split("-")[1]), p) for p in Path(".").glob("wave-*"))
 if A.points:
     points = [p.split(":", 1) for p in A.points]
 else:
     if not A.base:
         raise SystemExit("--base or --points is required")
     points = [["base", A.base]]
-    for wd in sorted(Path(".").glob("wave-*"), key=lambda d: int(d.name.split("-")[1])):
+    for n, wd in wave_dirs:
         heads = {
             json.loads(f.read_text()).get("frozen_head") for f in wd.glob("*.json")
         } - {None, ""}
@@ -209,7 +215,7 @@ else:
             raise SystemExit(
                 f"{wd}: frozen_head values {sorted(heads)}; need exactly one, else pass --points"
             )
-        points.append([f"w{wd.name.split('-')[1]}", heads.pop()])
+        points.append([f"w{n}", heads.pop()])
     final = sh("git", "rev-parse", f"origin/integrate/phase-{PH}", cwd=REPO)
     points.append(["final", final.strip()])
 sizes = {}
@@ -310,7 +316,6 @@ for r in crate_rows:
         )
 
 # Findings: reviewer signal, repeats, fix verification, caused-by (blame).
-site = Path(".")
 fam = collections.defaultdict(collections.Counter)
 locs, verify, caused = [], collections.Counter(), collections.Counter()
 
@@ -322,8 +327,7 @@ def reports(wdir):  # names the wave-end steps write
 
 
 LOC = re.compile(r"([\w./{}*-]+\.\w+):(\d+)(?:[-–,](\d+))?")
-for wdir in sorted(site.glob("wave-*")):
-    w = int(wdir.name.split("-")[1])
+for w, wdir in wave_dirs:
     frozen = None
     for p in reports(wdir):
         n = "quality" if p.name.startswith("quality") else "review"
@@ -355,8 +359,17 @@ for wdir in sorted(site.glob("wave-*")):
                         "fix touches file" if hit else "fix does not touch file"
                     ] += 1
                 if frozen:
-                    bl = git(
-                        "blame", "-l", "-L", f"{lo},{lo}", frozen, "--", m.group(1)
+                    bl = sh(
+                        "git",
+                        "blame",
+                        "-l",
+                        "-L",
+                        f"{lo},{lo}",
+                        frozen,
+                        "--",
+                        m.group(1),
+                        cwd=REPO,
+                        check=False,
                     )
                     if bl:
                         subj = git(
@@ -364,6 +377,8 @@ for wdir in sorted(site.glob("wave-*")):
                         )
                         mm = re.match(rf"({bead_prefix}-[\w.-]+?):", subj)
                         caused[mm.group(1) if mm else "pre-phase or unlabelled"] += 1
+                    else:
+                        verify["unresolved location"] += 1
 reviewers = [
     {
         "reviewer": k,
@@ -398,7 +413,7 @@ url = A.pr or next(
 )
 pr = [{"url": url, "number": url.rstrip("/").rsplit("/", 1)[-1]}] if url else []
 fixes = [x for x in bars if x["stage"] == "fix"]
-wave_reports = [p for w in sorted(site.glob("wave-*")) for p in reports(w)]
+wave_reports = [p for _, w in wave_dirs for p in reports(w)]
 rows = []
 for line in intent.splitlines():
     if numbered := re.match(r"^(\d+)\.\s+(.+?)\s*$", line):
@@ -426,9 +441,15 @@ out = {
     "pr": pr[0] if pr else None,
     "base": points[0][1],
     "final": points[-1][1],
-    "start": t0.strftime("%Y-%m-%d %H:%M UTC"),
-    "end": t1.strftime("%Y-%m-%d %H:%M UTC"),
-    "wall_h": hours(t0, t1),
+    **(
+        {
+            "start": t0.strftime("%Y-%m-%d %H:%M UTC"),
+            "end": t1.strftime("%Y-%m-%d %H:%M UTC"),
+            "wall_h": hours(t0, t1),
+        }
+        if bars
+        else {}
+    ),
     "headline": {
         **(
             {
