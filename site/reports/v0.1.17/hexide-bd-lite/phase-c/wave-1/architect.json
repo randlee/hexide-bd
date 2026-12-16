@@ -1,0 +1,443 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "phase-c wave 1 (f5c4566..3406243)",
+ "frozen_head": "34062439b4475c5bb7b33e9b09c0b40aa550ff49",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1092,
+   "limit": 1316
+  }
+ ],
+ "findings": [
+  {
+   "id": "hxd-phase-c.15",
+   "severity": "minor",
+   "location": ".github/workflows/line-budget.yml:13",
+   "summary": "CEILING 1316 is 53 above the real production count 1263; set it to the measured count",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.16",
+   "severity": "minor",
+   "location": "plans/phase-c/phase-c.beads.jsonl:14",
+   "summary": "skills_python acceptance grep still matches the committed plan export; exclude plans/ in the bead",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.17",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-report-render.py:1",
+   "summary": "wave production .py +178 against summed budgets +80 (skills_python +178 vs +80); for triage",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.18",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/review_impl.py:113",
+   "summary": "The launcher starts a Claude session whose only job is to start the reviewer as a subagent, copy the prompt verbatim and save the reply. That model hop meets no separate requirement and adds a second place where the prompt or output can be altered. The claude CLI already selects the session's agent ",
+   "net_line_delta": -3
+  },
+  {
+   "id": "hxd-phase-c.19",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/review_impl.py:79",
+   "summary": "review_impl runs under the profile interpreter, where atm-bd's dependency sc-compose is importable (atm_bd.cron_collect already imports sc_compose). The hand-built argv, JSON-over-stdin and PATH lookup reimplement sc_compose.compose_file, and this effect bypasses the function's injected runner.",
+   "net_line_delta": -14
+  },
+  {
+   "id": "hxd-phase-c.20",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/review_impl.py:45",
+   "summary": "The model is written in MODEL and again in review-assignment.xml.j2 (`<launcher model=\"sonnet\">`); this code exists only to check that the two copies agree. The attribute configures nothing because MODEL is what is passed to claude.",
+   "net_line_delta": -3
+  },
+  {
+   "id": "hxd-phase-c.21",
+   "severity": "major",
+   "location": "plugins/hexide-bd/review_impl.py:70",
+   "summary": "Every other refusal in this surface is a Refusal with an atm_bd_types.ErrorId. This one invents a string id and needs an extra subclass plus an isinstance branch in ReviewFailure to carry it.",
+   "net_line_delta": -5
+  },
+  {
+   "id": "hxd-phase-c.22",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/review_impl.py:65",
+   "summary": "The consuming repository's source layout is a value that varies, but it is hard-coded as Cargo's `crates/` directory. A reduce target of `hexide-bd` in a repository with a `plugins/` layout silently becomes a scope that does not exist. The same assumption is repeated in hexide-phase-collect.py lines",
+   "net_line_delta": -1
+  },
+  {
+   "id": "hxd-phase-c.23",
+   "severity": "major",
+   "location": "plugins/hexide-bd/agents/hexide-bd-reviewer-aggressive.md:2",
+   "summary": "Two different agent definitions (reviewer.md v0.5.0, which files beads, and reviewer-aggressive.md v0.2.0, which returns JSON and files nothing) declare the same frontmatter name, while registry.yaml registers this one as hexide-bd-reviewer-aggressive. Which definition a harness loads for the name i",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.24",
+   "severity": "major",
+   "location": "plugins/hexide-bd/references/hexide-review-run-prompt.txt.j2:19",
+   "summary": "No rust-python.md exists in the hexide checkout or in hexide-bd at this revision, so every aggressive review is told to read a file it cannot read. The sentence also places a consumer-repository path under the hexide repo.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.25",
+   "severity": "major",
+   "location": "plugins/hexide-bd/simple_cron.py:36",
+   "summary": "ROOT is hard-wired to hexide_bd/assets and AUDIT to \"hexide-bd-lite.cron\" (line 15). The swarm profile runs this same module, so close_types in plugins/hexide-bd-swarm/assets/profile.toml is never read (editing it has no effect) and swarm assignments are audited as lite's cron.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.26",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/simple_cron.py:16",
+   "summary": "The tick deadline is 28 here and the hook timeout is CRON_TIMEOUT_MS = 30000 in skills/hexide-bd-lite/scripts/cron.py line 5. The required relation (inner deadline below outer timeout) is stored as two unrelated literals in two files.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/simple_cron.py:23",
+   "summary": "The references path is resolved here and again on line 14, where it is resolved only to take .parent. The template root and the templates variable are one fact written twice.",
+   "net_line_delta": -1
+  },
+  {
+   "id": "hxd-phase-c.28",
+   "severity": "major",
+   "location": "plugins/hexide-bd/__init__.py:17",
+   "summary": "Bd(repo) has neither timeout nor deadline and assign_actions is called without deadline, so bd ready, atm task list and atm members can each wait forever. This is a second copy of the ready-plus-assign wiring in simple_cron.run, and it has already lost that copy's deadline.",
+   "net_line_delta": -5
+  },
+  {
+   "id": "hxd-phase-c.29",
+   "severity": "major",
+   "location": "plugins/hexide-bd/hexide_worktree.py:20",
+   "summary": "git worktree list has no timeout. It is called once per ready bead from the cron tick, which otherwise enforces one deadline, so one hung git defeats that deadline.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.30",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:29",
+   "summary": "The hook's outer budget is TIMEOUT_MS = 2500, but each child read gets its own 2 or 2.5 s timeout (this line, line 39, and dev_fix_task_close.py line 22). A close does several serial reads, so the children can legally take several times the hook budget and the hook is killed from outside instead of ",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.31",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:33",
+   "summary": "The linked atm_bd.bd.Bd already has ids(ids), a `bd list --id ...` read that omits missing ids and returns [] when none exist. Using it removes error-message parsing, the BeadNotFound type and both except branches that translate it (hexide_hook_io.py line 74, qa_task_close.py line 22).",
+   "net_line_delta": -10
+  },
+  {
+   "id": "hxd-phase-c.32",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_close_common.py:24",
+   "summary": "The shared close policy switches on a boolean to know both routes' verifier signatures and owns their route-specific logic (audit label, external_repo). `close` already takes a verify callable, so this layer is a second dispatcher and a new route would require editing it.",
+   "net_line_delta": -5
+  },
+  {
+   "id": "hxd-phase-c.33",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:77",
+   "summary": "context.md says hooks never fail fast and never block an agent from closing. On task.close any bd, atm, git or config read failure becomes a refusal of the close, which is what diagrams/dev-fix-close.yaml and qa-close.yaml specify (refused-read). The two owner sources disagree on what correct is.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.34",
+   "severity": "major",
+   "location": "plugins/hexide-bd/diagrams/render.py:10",
+   "summary": "render.py is a repository development tool: it calls <repo>/scripts/sync-diagram-adrs.py and sync-design-pages.py and writes to <repo>/site, none of which exist in an installed wheel. It ships to every consumer as assets/diagrams/*, and it is the only non-test importer of yaml in this scope, so it a",
+   "net_line_delta": -59
+  },
+  {
+   "id": "hxd-phase-c.35",
+   "severity": "major",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:166",
+   "summary": "A phase with no bead that has start, end and assignee (for example a cancelled phase, for which the phase-end report is still mandatory) makes bars empty and the collector dies with an untyped ValueError. The script's own contract is that missing data stays absent.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.36",
+   "severity": "major",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:323",
+   "summary": "Wave directories are enumerated three times: numerically on line 202 and lexically here and on line 399. From wave 10 on, wave-10 sorts before wave-2, and the repeats detection on line 381 (`b[0] > a[0]`, which depends on locs being in wave order) silently misses repeated findings.",
+   "net_line_delta": -2
+  },
+  {
+   "id": "hxd-phase-c.37",
+   "severity": "major",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:356",
+   "summary": "m.group(1) comes from reviewer-written location text, and LOC accepts `*` and `{}`. A path absent at frozen_head or a line past the end makes git blame fail, and sh raises SystemExit, so one bad finding location aborts the whole phase report. The `if bl:` guard shows absence was meant to be tolerate",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.38",
+   "severity": "major",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:32",
+   "summary": "All git and sc-lint calls of the collector go through this helper with no timeout, so an agent's report step can hang indefinitely. hexide-report-render.py line 29 and diagrams/render.py lines 28, 43 and 57 are unbounded in the same way.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.39",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:338",
+   "summary": "The same outcome-string decoder is written again in hexide-report-render.py line 73 with different semantics (split(\" \") and removesuffix(\":\"), no empty-string fallback), so the wave page and the phase summary can classify one finding differently. hexide-report.schema.json is the owner of this shape",
+   "net_line_delta": -4
+  },
+  {
+   "id": "hxd-phase-c.40",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:414",
+   "summary": "The deliverable-to-wave lookup and markup stripping are written twice (lines 404-407 and 414-418), the bead-subject regex twice (lines 280 and 363), and the bead-title shortening call twice (lines 299-304 and 466-471).",
+   "net_line_delta": -14
+  },
+  {
+   "id": "hxd-phase-c.41",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:284",
+   "summary": "Production lines are defined by sc-lint, which this script already runs at each point (line 232). Growth attribution uses a second definition (raw numstat of .rs files outside /tests/, counting comments, blanks and inline test modules), so top_growth and delta in one table row measure different thin",
+   "net_line_delta": -25
+  },
+  {
+   "id": "hxd-phase-c.42",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:16",
+   "summary": "534 production lines here (collector 431, report renderer 103) form a phase report stack in this plugin, while the linked atm-bd ships phase_report and site_build and already owns bead loading, stage and blocked-hours. It is unclear which parts (gantt, wave timing, renderer) atm-bd can produce today",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.43",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-report-render.py:96",
+   "summary": "The output path is resolved explicitly but phase.json is looked up in the ambient working directory, and is_file() silently turns a wrong cwd into an index page with no phase summary.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.44",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/resources/scripts-needed.md:1",
+   "summary": "A backlog and changelog (\"After a first test\", \"Dropped since the first draft\") ships to every consumer as a resource. Work is tracked in beads, so this is a second source of truth for open work and is not needed to run the profile.",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": -151,
+ "triage": [
+  {
+   "finding": "hxd-phase-c.15",
+   "call": "fix",
+   "fix_bead": "hxd-phase-c.wave2fix-fix_wave1_port",
+   "reason": "defect in code this phase changed (port/render/budget); wave 2"
+  },
+  {
+   "finding": "hxd-phase-c.16",
+   "call": "fix",
+   "fix_bead": "hxd-phase-c.wave2fix-fix_wave1_port",
+   "reason": "defect in code this phase changed (port/render/budget); wave 2"
+  },
+  {
+   "finding": "hxd-phase-c.17",
+   "call": "declined",
+   "fix_bead": null,
+   "reason": "hex-lead ceiling ruling stands; +178 vs +80 reported as a miss (budgets frozen)"
+  },
+  {
+   "finding": "hxd-phase-c.18",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.19",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.20",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.21",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.22",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.23",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.24",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.25",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.26",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.27",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.28",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.29",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.30",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.31",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.32",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.33",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.34",
+   "call": "fix",
+   "fix_bead": "hxd-phase-c.wave2fix-fix_wave1_port",
+   "reason": "defect in code this phase changed (port/render/budget); wave 2"
+  },
+  {
+   "finding": "hxd-phase-c.35",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.36",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.37",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.38",
+   "call": "fix",
+   "fix_bead": "hxd-phase-c.wave2fix-fix_wave1_port",
+   "reason": "defect in code this phase changed (port/render/budget); wave 2"
+  },
+  {
+   "finding": "hxd-phase-c.39",
+   "call": "fix",
+   "fix_bead": "hxd-phase-c.wave2fix-fix_wave1_port",
+   "reason": "defect in code this phase changed (port/render/budget); wave 2"
+  },
+  {
+   "finding": "hxd-phase-c.40",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.41",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.42",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  },
+  {
+   "finding": "hxd-phase-c.43",
+   "call": "fix",
+   "fix_bead": "hxd-phase-c.wave2fix-fix_wave1_port",
+   "reason": "defect in code this phase changed (port/render/budget); wave 2"
+  },
+  {
+   "finding": "hxd-phase-c.44",
+   "call": "decision",
+   "fix_bead": null,
+   "reason": "deferred to phase d (label phase-d-carry): code predates phase c and is outside its anchors; not a landing blocker"
+  }
+ ],
+ "overages": [
+  {
+   "crate": "python-lines (repo)",
+   "plan_followed": true,
+   "over_designed": false,
+   "wrong_layer": false,
+   "missed_in_plan": true,
+   "action": "ceiling raised by the ported lines (hex-lead); fix bead sets ceiling = measured count (hxd-phase-c.15)"
+  }
+ ],
+ "limit_changes": [
+  {
+   "crate": "python-lines (repo)",
+   "from": 1138,
+   "to": 1316,
+   "reason": "bash\u2192Python port of skills scripts (ANC-001); bash was uncounted"
+  }
+ ],
+ "wave": {
+  "net_production_lines": 178,
+  "line_budget_sum": 80,
+  "miss": 98,
+  "dev_design_questions": 0
+ },
+ "removal_accounting": {
+  "plugins/hexide-bd": {
+   "estimated": 151,
+   "landed": 0,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 151
+  }
+ },
+ "summary": "Wave 1 delivered its four sprints, and no review finding blocks. The line budget was missed: +178 against +80, because the bash-to-Python port was sized on Python lines while the 49 bash lines it replaced were never counted. That is a planning miss, not over-design. 6 of 30 findings fall on code this phase touched (render.py ships in the wheel, unbounded subprocess calls, a duplicated outcome decoder, cwd-relative phase.json, ceiling drift, the grep scope) and go into one wave-2 fix bead. 23 aggressive findings concern code older than phase c. They are deferred to phase d, labelled phase-d-carry, so this phase's scope does not grow; 4 of them are real report-collector defects (#35 crashes on a cancelled phase, #36 sorts waves lexically, #37, #38) and should lead phase d. The aggressive reviewer stayed on substance, with almost no nits.",
+ "retrospective": null
+}
