@@ -21,9 +21,11 @@ A module is an owned crate, package, repository, dependency or dependant.
 
 ## Step 1 — Verify CLI Installation
 
-```bash
-for c in bd git gh sc-compose atm atm-bd; do command -v "$c" >/dev/null && echo "ok $c" || echo "MISSING $c"; done
-bd version   # stop if older than 1.3.0
+```python
+import shutil, subprocess
+for cli in ('bd', 'git', 'gh', 'sc-compose', 'atm', 'atm-bd'):
+    print(f"ok {cli}" if shutil.which(cli) else f"MISSING {cli}")
+subprocess.run(["bd", "version"], check=True)  # stop below 1.3.0
 ```
 
 For a missing CLI or PATH entry, read `.atm-bd/hexide-bd-lite/resources/installation-and-troubleshooting.md`; require every CLI.

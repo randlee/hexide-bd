@@ -4,9 +4,13 @@ CLIs this skill needs: `bd` (1.3.0 or newer), `git`, `gh` with the `gh stack` ex
 
 ## Check First
 
-```bash
-for c in bd git gh sc-compose atm atm-bd; do command -v "$c" && "$c" --version; done
-gh stack --version
+```python
+import shutil, subprocess
+for cli in ("bd", "git", "gh", "sc-compose", "atm", "atm-bd"):
+    if path := shutil.which(cli):
+        print(path)
+        subprocess.run([path, "--version"])
+subprocess.run(["gh", "stack", "--version"])
 ```
 
 Skip installation for any CLI this finds.
@@ -15,12 +19,14 @@ Skip installation for any CLI this finds.
 
 Claude Code's shell may not share PATH with the interactive shell. Look in the common locations before installing:
 
-```bash
-for c in bd gh sc-compose atm atm-bd; do
-  for p in "$HOME/.local/bin/$c" "$HOME/.cargo/bin/$c" "/opt/homebrew/bin/$c" "/usr/local/bin/$c"; do
-    [ -x "$p" ] && echo "Found $c at: $p" && break
-  done
-done
+```python
+import os
+from pathlib import Path
+for cli in ("bd", "gh", "sc-compose", "atm", "atm-bd"):
+    for directory in (Path.home() / ".local/bin", Path.home() / ".cargo/bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")):
+        if os.access(path := directory / cli, os.X_OK):
+            print(f"Found {cli} at: {path}")
+            break
 ```
 
 If found off PATH, use the full path or `export PATH="<dir>:$PATH"` for the session.
@@ -49,8 +55,10 @@ A CLI that works in a terminal and is missing here is a PATH difference: shell i
 
 ## Validation
 
-```bash
-bd version && git --version && gh --version && gh stack --version && sc-compose --version && atm --version && atm-bd --version
+```python
+import subprocess
+for command in (["bd", "version"], ["git", "--version"], ["gh", "--version"], ["gh", "stack", "--version"], ["sc-compose", "--version"], ["atm", "--version"], ["atm-bd", "--version"]):
+    subprocess.run(command, check=True)
 ```
 
 ## Known Issues
