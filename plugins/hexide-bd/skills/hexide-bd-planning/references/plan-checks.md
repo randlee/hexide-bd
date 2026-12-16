@@ -9,7 +9,7 @@ Checks use files and beads without model calls. Reviewers retain judgement; thei
 
 | # | Check | Example line |
 |---|---|---|
-| C1 | Generated phase file parses through atm-bd’s `load_phase_config`; its `[plugin]` profile imports | `phase-o.toml: PHASE_CONFIG_INVALID. Fix: regenerate with corrected inputs` |
+| C1 | Generated phase file parses through atm-bd’s `load_phase_config`; its `[plugin]` profile imports; after `atm-bd plan-export --phase <x>`, `atm-bd verify --phase <x> --plan plans/phase-<x>/phase-<x>.beads.jsonl` prints `valid`; `plans/phase-<x>/` is committed with the plan | `phase-o.toml: PHASE_CONFIG_INVALID. Fix: regenerate with corrected inputs` |
 | C2 | Phase epic exists with the title pattern | |
 | C3 | Intent file exists and is nonempty; anchors file parses; each anchor contains the user's verbatim words; each locked anchor has a recorded passing screen | `ANC-004: no provenance. Fix: quote the user` |
 | C4 | Each layer-record module has a boundary file and a record folder containing records; boundary lint passes | `docs/<module>/: no records. Fix: write the module's requirements with the record template` |
