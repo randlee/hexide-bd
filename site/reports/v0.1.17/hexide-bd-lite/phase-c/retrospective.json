@@ -1,0 +1,52 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "retrospective",
+ "scope": "phase c",
+ "frozen_head": "a13cfb64d066adf0652325f48f4d8b3687fff0ca",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1277,
+   "limit": 1277
+  }
+ ],
+ "findings": [],
+ "net_line_delta": 0,
+ "triage": [],
+ "overages": [],
+ "limit_changes": [],
+ "summary": "Phase c delivered the two preflights and the hook-check design, but finished neither upstream adoption. It also broke two of its own rules: at most one fix round, and about ten findings per fix. The best result was cross-repo: hexide built and tested the hook check first and atm-bd copied it as-is, with 6 rules agreed in advance, as Rand asked. The worst was size: three waves, three budget misses, and a plugin that grew to its ceiling while reviewers estimated 151 lines could go. 69 went. The aggressive wave-1 review gave real defects with few nits, but pulling all 19 deferred findings into the phase doubled the fix work for one developer and caused the second fix round.",
+ "retrospective": {
+  "went_sideways": [
+   "Wave-2 fix beads grew code they were meant to shrink (cron +38 vs -6, hook_io +20 vs -15), rebuilding timeouts that atm-bd's Bd already provides.",
+   "Three wave-2 sprints waited on unpublished atm-bd releases and were carried to phase d after a stall.",
+   "A wave-2 fix dropped an upstream-issue link, causing a blocking finding and a second fix round (wave 3).",
+   "The phase-end repour did not create the land_stack edge (sc-compose#1164); it was added by hand."
+  ],
+  "helped": [
+   "Copy-first across repos: hexide's tested hook_check became atm-bd's reference, and the 6 agreed rules held at review.",
+   "A deterministic adapter guard (Popen and os.system blocked) made the hook tests free of timing.",
+   "Pinning the head SHA in every review, approval and triage report kept the change-after-approval loop cheap (#447 re-reviewed in one pass)."
+  ],
+  "real_issues": [
+   "Phase-report collector defects: a cancelled phase crashed it, and waves sorted lexically. Fixed in wave 2.",
+   "A swarm profile reading lite's settings (simple_cron ROOT). Fixed in wave 2.",
+   "The diagram renderer shipped in the wheel but could not run there. Moved in wave 1's fix."
+  ],
+  "recommendations": [
+   "Fix briefs name the existing API to call (hxd-nk9g).",
+   "Don't plan an adoption sprint on an unpublished upstream version (hxd-5ro8).",
+   "Discount aggressive removal estimates by half when setting fix budgets: 69 of 151 landed.",
+   "Keep deferred findings deferred unless the phase's round limit allows them (hxd-i4yn)."
+  ],
+  "beads": {
+   "/Users/randlee/github/hexide-bd": [
+    "hxd-nk9g",
+    "hxd-xogg",
+    "hxd-5ro8",
+    "hxd-i4yn"
+   ]
+  },
+  "cancelled": []
+ }
+}
