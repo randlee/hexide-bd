@@ -213,5 +213,7 @@ if __name__ == "__main__":
                     )
             if new != text:
                 if "--check" in sys.argv:
-                    sys.exit(f"{page} is out of date with {spec.name}; run render.sh")
+                    sys.exit(
+                        f"{page} is out of date with {spec.name}; run scripts/render_diagrams.py"
+                    )
                 page.write_text(new)

@@ -236,6 +236,43 @@ jobs:
           echo "release_tag=$tag" >> "$GITHUB_OUTPUT"
           echo "release_version=${tag#v}" >> "$GITHUB_OUTPUT"
 
+      - id: report_tools
+        name: Install profile report tools
+        if: ${{ always() && steps.meta.outcome == 'success' }}
+        continue-on-error: true
+        run: python -m pip install .
+
+      - id: generate_reports
+        name: Generate compile and lint reports
+        if: ${{ always() && steps.meta.outcome == 'success' && steps.report_tools.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.release_version }}
+        run: |
+          set -euo pipefail
+          status=0
+          for profile in hexide-bd-lite hexide-bd-swarm; do
+            atm-bd install "$profile" --repo . || status=1
+          done
+          for profile in hexide-bd-lite hexide-bd-swarm; do
+            directory="site/reports/v${RELEASE_VERSION}/${profile}"
+            mkdir -p "$directory"
+            rm -f "$directory/compiler.json"
+            atm-bd compile "$profile" || status=1
+            # Replace text/exit-status lint reports when https://github.com/randlee/atm-bd/issues/437 ships.
+            atm-bd lint --profile "$profile" --repo . > "$directory/lint.txt" || status=1
+          done
+          exit "$status"
+
+      - id: release_reports
+        name: Check required release reports
+        if: ${{ always() && steps.meta.outcome == 'success' && steps.report_tools.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.release_version }}
+        run: python3 .github/scripts/check_release_reports.py --version "$RELEASE_VERSION"
+
       - id: manifest
         name: Validate manifest completeness
         continue-on-error: true
@@ -492,6 +529,9 @@ jobs:
           PACKAGE_CHECKS: ${{ steps.package_checks.outcome }}
           GITHUB_RELEASE_PERMISSIONS: ${{ steps.github_release_permissions.outcome }}
           CHANNEL_RESULTS: ${{ steps.channel_results.outcome }}
+          REPORT_TOOLS: ${{ steps.report_tools.outcome }}
+          GENERATE_REPORTS: ${{ steps.generate_reports.outcome }}
+          RELEASE_REPORTS: ${{ steps.release_reports.outcome }}
         run: |
           set -euo pipefail
           failed=()
@@ -529,6 +569,9 @@ jobs:
           record unpublished-version "${UNPUBLISHED}"
           record github-release-permissions "${GITHUB_RELEASE_PERMISSIONS}"
           record channel-results "${CHANNEL_RESULTS}"
+          record report-tools "${REPORT_TOOLS}"
+          record generate-reports "${GENERATE_REPORTS}"
+          record release-reports "${RELEASE_REPORTS}"
           printf 'Preflight complete: failed=[%s] blocked=[%s]\n' \
             "$(IFS=,; echo "${failed[*]}")" "$(IFS=,; echo "${blocked[*]}")"
           if [[ "${#failed[@]}" -gt 0 || "${#blocked[@]}" -gt 0 ]]; then

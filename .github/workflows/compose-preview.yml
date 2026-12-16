@@ -42,5 +42,5 @@ jobs:
       - name: Regenerate diagram ADRs from YAML and reject drift
         if: matrix.atm_bd == 'latest'
         run: |
-          uv run --python 3.12 --no-project --with pyyaml sh plugins/hexide-bd/diagrams/render.sh
+          uv run --python 3.12 --no-project --with pyyaml python scripts/render_diagrams.py
           git diff --exit-code -- plugins/hexide-bd/diagrams docs/hexide-bd/adr site/diagrams

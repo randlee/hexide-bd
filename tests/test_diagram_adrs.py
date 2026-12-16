@@ -22,7 +22,11 @@ def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path
     records = tmp_path / "docs/hexide-bd/adr"
     shutil.copytree(ROOT / "docs/hexide-bd/adr", records)
     (tmp_path / "scripts").mkdir()
-    for script in ("sync-diagram-adrs.py", "sync-design-pages.py"):
+    for script in (
+        "sync-diagram-adrs.py",
+        "sync-design-pages.py",
+        "render_diagrams.py",
+    ):
         shutil.copy2(ROOT / "scripts" / script, tmp_path / "scripts")
     shutil.copytree(ROOT / "site/design", tmp_path / "site/design")
     target = records / "ADR-HXB-0003.md"
@@ -45,7 +49,7 @@ def test_render_regenerates_adr_mermaid_and_preserves_authored_sections(tmp_path
     stale = subprocess.run(check, capture_output=True, text=True, timeout=1800)
     assert stale.returncode != 0 and "Mermaid differs" in stale.stderr
     subprocess.run(
-        ["sh", str(diagrams / "render.sh")],
+        [sys.executable, str(tmp_path / "scripts/render_diagrams.py")],
         cwd=tmp_path,
         capture_output=True,
         text=True,

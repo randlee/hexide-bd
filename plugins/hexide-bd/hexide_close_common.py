@@ -1,7 +1,5 @@
 """Shared close policy; each route supplies its evidence verifier."""
 
-import tomllib
-
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
@@ -19,17 +17,6 @@ def close_actions(req, name):
 
 def report_close(req, envelope, cwd, io, bead, name):
     return Reply.handled(close_actions(req, name))
-
-
-def handle(check, findings, req, envelope, cwd, io, bead, name):
-    def verify():
-        if findings:
-            audit = "stage:findings-audit" in bead.get("labels", [])
-            return check(req, envelope, cwd, io, open_only=audit)
-        config = tomllib.loads((cwd / ".atm-bd" / f"phase-{name}.toml").read_text())
-        return check(envelope, cwd / config.get("external_repo", "."), io)
-
-    return close(req, envelope, cwd, io, bead, name, verify)
 
 
 def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:

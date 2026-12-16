@@ -69,7 +69,9 @@ defaults:
       <div class="card"><div class="big">{{ ph.headline.prod_delta | e }}</div>production lines ({{ ph.headline.prod_base | e }} &rarr; {{ ph.headline.prod_final | e }}, sc-lint)</div>
 {% endif %}
       <div class="card"><div class="big">{{ ph.headline.dev_hours | e }} h</div>agent dev/fix time</div>
+{% if 'start' in ph and 'end' in ph and 'wall_h' in ph %}
       <div class="card"><div class="big">{{ ph.wall_h | e }} h</div>wall time ({{ ph.start | e }} &rarr; {{ ph.end | e }})</div>
+{% endif %}
 {% if 'findings' in ph.headline %}
       <div class="card"><div class="big">{{ ph.headline.fixed | e }} / {{ ph.headline.findings | e }}</div>findings fixed, in {{ ph.headline.fix_beads | e }} fix beads</div>
 {% endif %}

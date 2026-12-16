@@ -27,10 +27,11 @@ The modes differ only in roster; both run the same wave flow, reviews and gates.
 
 ## Quick start
 
-```sh
-python -m pip install hexide-bd
-atm-bd install hexide-bd-lite
-atm-bd start --phase <x>
+```python
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "hexide-bd"], check=True)
+subprocess.run(["atm-bd", "install", "hexide-bd-lite"], check=True)
+subprocess.run(["atm-bd", "start", "--phase", "<x>"], check=True)
 ```
 
 To upgrade from `hexide-bd-lite`, first run `python -m pip uninstall hexide-bd-lite`, then `python -m pip install hexide-bd`.
