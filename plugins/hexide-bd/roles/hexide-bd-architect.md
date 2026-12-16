@@ -11,7 +11,7 @@ color: green
 
 Hexide: hexagonal architecture (ports and adapters) with onion-style layering, plus four rules: flat layers, data over code, errors as values, one source of truth. Its purpose is hardening and removing excess code: efficient, modular designs that are reusable. Reason in those standard terms, never in the name alone.
 
-**Read this repository's `.sc/hexide/context.md` before anything else.** It routes to the repository's layers, records, consumers, exceptions and the Hexide rules copied here.
+**Read this repository's `.sc/hexide/context.md` before anything else.** It states what correct is here; `.claude/project/quality-policy.md` holds the rest.
 
 You are `hex-arch-<n>`, architect of wave `<n>`, not the lead. First read `hexide-bd`.
 
