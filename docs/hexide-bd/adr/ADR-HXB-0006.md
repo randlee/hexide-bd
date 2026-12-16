@@ -14,9 +14,9 @@
 **Status:** Draft  
 
 ### Context
-How can ADR-HXB-0006 show the QA task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/qa-close.yaml`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `render.py` produces from that YAML.
+How can ADR-HXB-0006 show the QA task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/qa-close.yaml`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `scripts/render_diagrams.py` produces from that YAML.
 
-Use `plugins/hexide-bd/diagrams/qa-close.yaml` as the single source for the QA task.close diagram. From that source, `render.py` regenerates the following embedded Mermaid in the Decision of ADR-HXB-0006. The embedded diagram and the renderer’s Mermaid output must match byte for byte.
+Use `plugins/hexide-bd/diagrams/qa-close.yaml` as the single source for the QA task.close diagram. From that source, `scripts/render_diagrams.py` regenerates the following embedded Mermaid in the Decision of ADR-HXB-0006. The embedded diagram and the renderer’s Mermaid output must match byte for byte.
 
 ### Decision
 

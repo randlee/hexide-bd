@@ -12,6 +12,8 @@ Everything is read from the sources; nothing is estimated. Missing data stays ab
 import argparse, collections, textwrap, datetime as dt, json, re, subprocess, tempfile, tomllib
 from pathlib import Path
 
+from hexide_outcome import outcome
+
 from atm_bd.bd import Bd, apply_status_history, blocked_hours
 from atm_bd.phase_report import load_beads, stage as bead_stage
 
@@ -335,7 +337,7 @@ for wdir in sorted(site.glob("wave-*")):
                 if n == "review"
                 else (code.group(1) if code else "quality-mgr")
             )
-            o = (f.get("outcome") or "open").split()[0].rstrip(":")
+            o = outcome(f.get("outcome"))
             fam[family][o] += 1
             fam[family]["total"] += 1
             m = LOC.search(f.get("location", ""))
