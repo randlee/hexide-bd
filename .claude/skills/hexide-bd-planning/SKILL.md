@@ -1,6 +1,6 @@
 ---
 name: hexide-bd-planning
-version: 0.1.2
+version: 0.1.3
 description: Plan a Hexide phase as anchors, records, modules and wave beads; iterate until mechanical checks pass. Use for a new phase, "plan phase", "hexide planning", "write the plan", or planning to start hexide-bd.
 requires:
   cli:
@@ -28,11 +28,13 @@ bd version   # stop if older than 1.3.0
 
 For a missing CLI or PATH entry, read `.atm-bd/hexide-bd-lite/resources/installation-and-troubleshooting.md`; require every CLI.
 
+Then refresh the Hexide references: run `python3 .github/scripts/hexide_refs.py --update`, then `atm-bd install`, and commit any change before planning (the daily `hexide-refs` workflow opens an issue on stale copies). Read `.sc/hexide/context.md`.
+
 ## Step 2 — Create the phase
 
 Names and phase fields: `references/naming.md`; record lookup: `references/records.md`.
 
-1. Create the phase epic and its stack ledger from `<harness>/skills/atm-beads/templates/plan-root.json.j2` and `stack-bead.json.j2` (render, `bd import`; hexide lands by branch, the ledger only satisfies atm-bd verify: randlee/atm-bd#432). Phase plan `docs/plans/phase-<x>/plan.toml` names `phase-lead` (task assigner), `architect`, `integration_branch`, `base` (default `develop`), `reduce` crates and targets, and review `ceiling` (default `aggressive`).
+1. Create the phase epic and its stack ledger from `<harness>/skills/atm-beads/templates/plan-root.json.j2` and `stack-bead.json.j2` (render, `bd import`; hexide lands by branch, the ledger only satisfies atm-bd verify: randlee/atm-bd#432). Phase plan `docs/plans/phase-<x>/plan.toml` names `phase-lead` (task assigner), `architect`, `integration_branch`, `base` (default `develop`), `reduce` crates and targets, and review `ceiling` (default `aggressive`). Review mode per wave, Rand (15 Dec): "conservative is used on last round or two to allow phase to close.  aggressive on first round (possibly 2 when 3+ are planned)."; normal between.
 2. Create the plan branch and worktree off the trunk.
 3. Create the integration branch and worktree off the trunk or the branch the user names.
 4. Supply the `required_variables` from `hexide-wave-end.formula.toml.j2` to every hexide-wave-end pour; `hexide_root` is the Hexide records checkout (README.md, docs/adrs/), distinct from project `records_root`. Use sc-compose to render `.atm-bd/phase-<x>.toml` from `<harness>/skills/hexide-bd-lite/references/phase.toml.j2`; never hand-edit the generated file.
@@ -60,9 +62,9 @@ Across rounds, planners write:
 
 - **a. Records**: requirements and decisions using the project's record template, in each module's record folder.
 - **b. Modules and responsibilities**: the named-layer record and each module's boundary file.
-- **c. Beads**: phase → waves → dev, review and finding beads; the phase also holds the findings audit. Attribute deliverables to modules by label or assignee, not parent. Cut beads, including the Designed result for each fix or dev bead, and pour the mandatory wave review per `.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md`; wave size and parallel work follow `.atm-bd/hexide-bd-lite/resources/parallel-work.md`. Each record/work bead has a brief; record briefs require covering every source obligation. Include delivered types/traits/method signatures as code, record ids and anchors. The architect labels each planned performance bead `hot-path:<NFR-id>` (ADR-HXB-0002; Rand 16:22). Edges run from beads needing another module's item to beads writing it. Set `base_commit` to the full 40-hex SHA (`git rev-parse HEAD`); pour per `references/start-and-transition.md`.
+- **c. Beads**: phase → waves → dev, review and finding beads; the phase also holds the findings audit. Attribute deliverables to modules by label or assignee, not parent. Before cutting a bead, apply `hexide-bd-architect`'s first check: name the need and the record or owner decision it comes from; with neither, cut nothing. Cut beads, including the Designed result for each fix or dev bead, and pour the mandatory wave review per `.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md`; wave size and parallel work follow `.atm-bd/hexide-bd-lite/resources/parallel-work.md`. Each record/work bead has a brief; record briefs require covering every source obligation. Include delivered types/traits/method signatures as code, record ids and anchors. The architect labels each planned performance bead `hot-path:<NFR-id>` (ADR-HXB-0002; Rand 16:22). Edges run from beads needing another module's item to beads writing it. Set `base_commit` to the full 40-hex SHA (`git rev-parse HEAD`); pour per `references/start-and-transition.md`.
 
-File decision-needed lines as phase decision beads; other modules continue.
+File decision-needed lines as phase decision beads and bring them to the owner as `<what-must-be-decided>|<recommended>|<options>` (`hexide-bd-architect` step 6); other modules continue.
 
 ## Step 5 — Transition
 
