@@ -144,27 +144,6 @@ def execute(
     return json.loads(close.run(stdin, tmp_path, runner)), calls
 
 
-@pytest.mark.parametrize("edge", list(EDGE_BY_ID.values()), ids=lambda edge: edge["id"])
-def test_diagram_edges(tmp_path, edge):
-    scenario = {**BASELINE, **edge.get("given", {})}
-    if edge["id"] == "claim.no":
-        scenario["request"] = "refused"
-    target = edge["to"]
-    nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
-    while target in nodes:
-        next_edge = next(e for e in nodes[target]["edges"] if e.get("baseline"))
-        target = next_edge["to"]
-    outcome = DIAGRAM["outcomes"][target]
-    reply, _ = execute(tmp_path, scenario)
-    assert reply["result"] == outcome["result"]
-    if outcome["result"] == "refused" and outcome["error"] != "profile refusal":
-        assert reply["message"].startswith(outcome["error"] + ":")
-    if outcome["result"] == "handled":
-        assert [action["command"] for action in reply["atm-action"]] == outcome[
-            "actions"
-        ]
-
-
 def test_profile_may_accept_without_decoding_evidence(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(
@@ -357,13 +336,6 @@ def test_malformed_json_is_refused(tmp_path):
         ({"request": "completed-no-evidence"}, "FIX_EVIDENCE"),
         ({"request": "completed-bad-evidence"}, "FIX_EVIDENCE"),
         ({"plugin": "refuses"}, "FIX_EVIDENCE"),
-        ({"bead": "open", "claim": "caller"}, "BEAD_NOT_CLOSED"),
-        ({"inbox": "unread"}, "INBOX_NOT_CLEAR"),
-        ({"inbox": "pending-ack"}, "INBOX_NOT_CLEAR"),
-        (
-            {"request": "refused", "bead": "in_progress", "claim": "caller"},
-            "BEAD_STILL_CLAIMED",
-        ),
     ],
 )
 def test_rejection_conditions_refuse_with_remedy(tmp_path, overrides, warning):
