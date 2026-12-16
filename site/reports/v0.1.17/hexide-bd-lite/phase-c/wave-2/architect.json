@@ -1,0 +1,79 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "triage",
+ "scope": "phase-c wave 2 (3406243..5ff5350)",
+ "frozen_head": "5ff53500860563bbe00f7d6c3468c14798113442",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1276,
+   "limit": 1276
+  }
+ ],
+ "findings": [
+  {
+   "id": "hxd-phase-c.48",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/simple_cron.py:1",
+   "summary": "wave production .py +13 against fix budgets -136; cron +38 vs -6, collect_dedupe +3 vs -39, hook_io +20 vs -15, review_impl -10 vs -26; for triage",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-c.49",
+   "severity": "blocking",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:33",
+   "summary": "Wave 2 removed the atm-bd#414 issue link from the 'no issue' string-parsing workaround, which is still present, leaving it unlinked (CLAUDE.md upstream-gap rule). Fix: restore the one-line comment.",
+   "net_line_delta": 1
+  }
+ ],
+ "net_line_delta": 1,
+ "triage": [
+  {
+   "finding": "hxd-phase-c.48",
+   "call": "declined",
+   "fix_bead": null,
+   "reason": "budgets frozen; the misses are reported at phase end"
+  },
+  {
+   "finding": "hxd-phase-c.49",
+   "call": "fix",
+   "fix_bead": "hxd-phase-c.wave3fix-fix_wave2",
+   "reason": "real CLAUDE.md upstream-gap violation; wave 3, blocks land_stack"
+  }
+ ],
+ "overages": [
+  {
+   "crate": "plugins/hexide-bd",
+   "plan_followed": true,
+   "over_designed": true,
+   "wrong_layer": false,
+   "missed_in_plan": false,
+   "action": "fix_cron +38 vs -6: hand-rolled deadline plumbing even though Bd already takes deadline= (arch-hex flagged it at the alert); hook_io +20 vs -15. The misses are reported; no budget edits."
+  }
+ ],
+ "limit_changes": [
+  {
+   "crate": "plugins/hexide-bd",
+   "from": 1316,
+   "to": 1276,
+   "reason": "ceiling set to the measured count (hxd-phase-c.15)"
+  }
+ ],
+ "wave": {
+  "net_production_lines": 13,
+  "line_budget_sum": -136,
+  "miss": 149,
+  "dev_design_questions": 0
+ },
+ "removal_accounting": {
+  "plugins/hexide-bd": {
+   "estimated": 151,
+   "landed": 69,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 0
+  }
+ },
+ "summary": "Wave 2 was a pure fix wave: 7 fix beads (wave1_port, phase_collect and 5 pulled back from phase d at Rand's request) all closed, but it grew the plugin by 13 lines against a budget of -136. The removal estimates were largely not realised: 69 of 151 estimated lines were saved, almost all from moving render.py out of the plugin (-59) and from review_impl (-10). The cron, hook_io and collector fixes each grew code that was meant to shrink. For cron, the developer built timeout plumbing that atm-bd's Bd already provides. That is the main lesson: aggressive-review removal estimates are optimistic, and fix briefs should name the existing API to call. One blocking regression: an upstream-workaround link was dropped (#49). The fix is in wave 3 together with hxd-phase-c.47, the hook_check reply normalisation that matches atm-bd 0.25.36. The reviewer's signal was precise, with one finding and no nits.",
+ "retrospective": null
+}

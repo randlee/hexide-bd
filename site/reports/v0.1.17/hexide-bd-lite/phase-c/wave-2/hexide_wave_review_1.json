@@ -1,0 +1,26 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "5ff53500860563bbe00f7d6c3468c14798113442",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1276,
+   "limit": 1276
+  }
+ ],
+ "findings": [
+  {
+   "id": "hxd-phase-c.49",
+   "severity": "blocking",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:33",
+   "summary": "Wave 2 removed the atm-bd#414 issue link from the 'no issue' string-parsing workaround, which is still present, leaving it unlinked (CLAUDE.md upstream-gap rule). Fix: restore the one-line comment.",
+   "net_line_delta": 1,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": 1
+}

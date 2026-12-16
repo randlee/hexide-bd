@@ -1,0 +1,21 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd",
+    "scripts",
+    "tests"
+  ],
+  "frozen_head": "5ff53500860563bbe00f7d6c3468c14798113442",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-c.48",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/simple_cron.py:1",
+      "summary": "wave production .py +13 against fix budgets -136; cron +38 vs -6, collect_dedupe +3 vs -39, hook_io +20 vs -15, review_impl -10 vs -26; for triage",
+      "net_line_delta": 0
+    }
+  ],
+  "net_line_delta": 0
+}
