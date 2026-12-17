@@ -48,6 +48,7 @@ def test_hook_specs_implementations_and_tests_are_owned():
                 "test_qa_close_diagram.py",
                 "test_simple_cron_diagram.py",
                 "test_task_start_hook.py",
+                "test_hook_strategy.py",
                 "test_doctor_hooks.py",
                 "test_hook_specs.py",
             )

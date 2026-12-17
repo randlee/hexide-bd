@@ -2,6 +2,7 @@
 /plugins/hexide-bd/diagrams/dev-fix-close.yaml @randlee
 /plugins/hexide-bd/diagrams/qa-close.yaml @randlee
 /plugins/hexide-bd/diagrams/task-start.yaml @randlee
+/plugins/hexide-bd/diagrams/task-assign.yaml @randlee
 /plugins/hexide-bd/task_close_hook_impl.py @randlee
 /plugins/hexide-bd/task_start_hook_impl.py @randlee
 /plugins/hexide-bd/task_assign_hook_impl.py @randlee
@@ -21,6 +22,7 @@
 /plugins/hexide-bd/tests/test_qa_close_diagram.py @randlee
 /plugins/hexide-bd/tests/test_simple_cron_diagram.py @randlee
 /plugins/hexide-bd/tests/test_task_start_hook.py @randlee
+/plugins/hexide-bd/tests/test_hook_strategy.py @randlee
 /plugins/hexide-bd/tests/test_doctor_hooks.py @randlee
 /plugins/hexide-bd/tests/test_hook_specs.py @randlee
 /scripts/hook_check.py @randlee

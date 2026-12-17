@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tomllib
 from time import monotonic
 
 from atm_bd.bd import Bd, BdError
@@ -15,12 +16,6 @@ from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 class BeadNotFound(Exception):
     """The bd show command reported that the requested issue does not exist."""
-
-
-def stderr(message):
-    """Warn on stderr only and let the original command run."""
-    print(message, file=sys.stderr)
-    return json.dumps({"result": "pass-through"})
 
 
 def show(ids, cwd, runner):
@@ -51,18 +46,44 @@ def phase_bead(req, cwd, io):
     return (bead, name) if (cwd / ".atm-bd" / f"phase-{name}.toml").is_file() else None
 
 
-def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sink=None):
+def owned(req, bead, same):
+    """Stage-labelled bead: pass-through for its assignee, else TASK_NOT_ASSIGNEE."""
+    if not any(label.startswith("stage:") for label in bead.get("labels") or []):
+        return Reply.not_applicable()
+    if same:
+        return Reply.pass_through()
+    agent = bead.get("assignee") or "unassigned"
+    return Refusal(E.TASK_NOT_ASSIGNEE, bead=req.task_id, agent=agent)
+
+
+def hexide_phase(raw, cwd):
+    """The request phase's registered file names a hexide-bd profile."""
+    phase = Path(json.loads(raw)["phase"]).name
+    path = (cwd or Path.cwd()).resolve() / ".atm-bd" / f"phase-{phase}.toml"
+    return tomllib.loads(path.read_text())["plugin"]["profile"].startswith("hexide-bd")
+
+
+def run_hook(
+    handle,
+    stdin=None,
+    cwd=None,
+    runner=subprocess.run,
+    hook=types.Hook.TASK_CLOSE,
+    passive=False,
+):
     deadline = monotonic() + 2.5
     raw = ""
     try:
         raw = sys.stdin.read() if stdin is None else stdin
         if (reply := answer_doctor(raw)) is not None:
             return json.dumps(reply)
+        if passive and not hexide_phase(raw, cwd):
+            return Reply.not_applicable().to_json(hook)
         req = types.HookRequest.parse(raw)
     except Exception as error:
         req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
     if isinstance(req, Refusal):
-        reply = req
+        reply = Reply.not_applicable() if passive else req
     else:
         try:
             root = (cwd or Path.cwd()).resolve()
@@ -91,7 +112,5 @@ def run_hook(handle, stdin, cwd, runner, hook=types.Hook.TASK_CLOSE, refusal_sin
         except Exception as error:
             reply = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
     if isinstance(reply, Refusal):
-        if refusal_sink:
-            return refusal_sink(reply.message(hook))
         reply = Reply.refused(reply)
     return reply.to_json(hook)

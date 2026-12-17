@@ -20,6 +20,8 @@ Paths in the hook policy, scheduling and review rows are under
 `plugins/hexide-bd/` unless otherwise shown. The profile uses atm-bd for
 installation, bead access, compile checks and shared protocol types.
 
+Hook rules: [hook-strategy.md](../plugins/hexide-bd/diagrams/hook-strategy.md).
+
 ## Profiles
 
 `hexide-bd-lite` uses the current team for wave development;

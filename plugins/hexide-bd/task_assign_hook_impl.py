@@ -1,29 +1,21 @@
-"""Owned task.assign routing; owner compared by bare agent name."""
+"""Owned task.assign routing (diagrams/task-assign.yaml)."""
 
-import subprocess
+from functools import partial
 
 import atm_bd_types as types
-from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
-from .hexide_hook_io import run_hook, stderr
+from .hexide_hook_io import owned, run_hook
+from .hexide_names import same_agent
 
 
 def handle(req, envelope, cwd, io, bead, name, hook):
-    if not any(label.startswith("stage:") for label in bead.get("labels") or []):
-        return Reply.not_applicable()
-    owner = (bead.get("assignee") or "").split("@")[0]
-    if not req.assignee or owner != req.assignee.split("@")[0]:
-        return Refusal(
-            E.TASK_NOT_ASSIGNEE,
-            bead=req.task_id,
-            agent=bead.get("assignee") or "unassigned",
-        )
-    return Reply.pass_through()
+    agent, _, team = (req.assignee or "").partition("@")
+    hook_team = envelope["team"]
+    same = same_agent(bead.get("assignee"), agent, team or hook_team, hook_team)
+    return owned(req, bead, same)
 
 
-def run(stdin=None, cwd=None, runner=subprocess.run, hook=types.Hook.TASK_ASSIGN):
-    return run_hook(handle, stdin, cwd, runner, hook, stderr)
-
+run = partial(run_hook, handle, hook=types.Hook.TASK_ASSIGN, passive=True)
 
 if __name__ == "__main__":
     print(run())
