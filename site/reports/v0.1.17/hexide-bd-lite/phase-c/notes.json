@@ -2,7 +2,7 @@
  "H1": "delivered: no .sh file or bash block in the installed skills, templates or hooks (ANC-001)",
  "H2": "delivered: release preflight fails without 0-issue compile and lint reports (ANC-002)",
  "H3": "partly: preflight requires every phase report; the Gantt adoption (hxd-du5c) was carried to phase d, waiting for atm-bd 0.25.37",
- "H4": "partly: hook check built and tested in hexide; atm-bd #447 content approved at f95aaebd; line budget awaiting Rand; 0.25.36 not published; hexide's adoption carried to phase d",
+ "H4": "partly: hook check built and tested in hexide; hexide's adoption carried to phase d; the Bd.ids migration (hxd-phase-c.31) did not land and is carried to phase d as hxd-opae; atm-bd #448 moved to atm-bd's phase d; #447 pulled for budget",
  "hxd-kobh": "delivered: wave-1 triage template",
  "hxd-du5c": "not delivered: carried to phase d with gantt_adopt",
  "hxd-phase-c.22": "partly: review_impl fixed; the rest carried to phase d: bases/hexide-bd-base/formulas/hexide-wave-end.formula.toml.j2:39 still rewrites bare names to crates/"
