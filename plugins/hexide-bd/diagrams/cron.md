@@ -15,10 +15,11 @@ flowchart TD
   assign["action<br/>task.assign"]
   close["action<br/>bd.close"]
   done["none"]
+  failed["none"]
   stopped["none"]
   stop_request -->|"stop"| stopped
   stop_request -->|"tick"| cache
-  cache -->|"fails"| done
+  cache -->|"fails"| failed
   cache -->|"ok"| phase
   phase -->|"other phase"| done
   phase -->|"this phase"| parent
@@ -34,5 +35,6 @@ flowchart TD
   style assign fill:#dcfae6,stroke:#067647
   style close fill:#dcfae6,stroke:#067647
   style done fill:#dcfae6,stroke:#067647
+  style failed fill:#dcfae6,stroke:#067647
   style stopped fill:#dcfae6,stroke:#067647
 ```
