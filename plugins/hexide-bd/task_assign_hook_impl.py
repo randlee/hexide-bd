@@ -9,6 +9,7 @@ from .hexide_names import same_agent
 
 
 def handle(req, envelope, cwd, io, bead, name, hook):
+    # Workaround: atm-bd HookRequest.assignee() drops to.team (https://github.com/randlee/atm-bd/issues/449); remove when it lands.
     agent, _, team = (req.assignee or "").partition("@")
     hook_team = envelope["team"]
     same = same_agent(bead.get("assignee"), agent, team or hook_team, hook_team)
