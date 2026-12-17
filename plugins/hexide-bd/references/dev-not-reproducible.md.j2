@@ -9,5 +9,15 @@ metadata:
   examples:
     default:
       not_reproducible: "<test or file:line>"
+    self_certified:
+      not_reproducible: "<test or file:line>"
+      self_certify:
+        bead: "<bead>"
+        bd_state: closed
+        commit: "<commit>"
+        pr: 12
+        reason: "ATM_HOOK_TIMEOUT after one retry"
+        at: "<timestamp>"
+        acknowledgement: "I certify <bead> is complete at <commit>"
 ---
 # Not reproducible: {{ not_reproducible }}

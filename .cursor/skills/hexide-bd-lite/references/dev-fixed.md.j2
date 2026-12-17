@@ -12,6 +12,16 @@ metadata:
       fixed: "<full sha>"
     declined:
       declined: "<architect ruling>"
+    self_certified:
+      fixed: "<full sha>"
+      self_certify:
+        bead: "<bead>"
+        bd_state: closed
+        commit: "<commit>"
+        pr: 12
+        reason: "ATM_HOOK_TIMEOUT after one retry"
+        at: "<timestamp>"
+        acknowledgement: "I certify <bead> is complete at <commit>"
 ---
 {% if declined %}
 # Declined: {{ declined }}

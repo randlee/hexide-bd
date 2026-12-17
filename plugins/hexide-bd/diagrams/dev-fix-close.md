@@ -34,6 +34,8 @@ flowchart TD
   request -->|"untyped or not a bead (Rand 16 Dec: untyped is not-applicable)"| not_applicable
   request -->|"yes"| certify
   certify -->|"malformed"| refused_certify
+  certify -->|"missing acknowledgement (ANC-151)"| refused_certify
+  certify -->|"wrong acknowledgement (ANC-151)"| refused_certify
   certify -->|"valid: no bd calls"| certified_verify
   certify -->|"absent"| bead
   certified_verify -->|"refusal"| refused_plugin

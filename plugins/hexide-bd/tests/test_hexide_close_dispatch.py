@@ -31,6 +31,7 @@ CERTIFIED = {
     "bead": "bo-3",
     "bd_state": "closed",
     "commit": SHA,
+    "acknowledgement": f"I certify bo-3 is complete at {SHA}",
     "pr": 12,
     "reason": "bd timed out twice",
     "at": "2026-12-16T10:00:00Z",
@@ -50,8 +51,13 @@ def envelope(scenario):
         values = {"fixed": 7}
     if scenario.get("route") == "qa":
         values = {"findings": []}
-    if scenario.get("certify") == "valid":
-        values = {**values, "self_certify": CERTIFIED}
+    if scenario.get("certify") in ("valid", "missing-ack", "wrong-ack"):
+        form = dict(CERTIFIED)
+        if scenario.get("certify") == "missing-ack":
+            form.pop("acknowledgement")
+        if scenario.get("certify") == "wrong-ack":
+            form["acknowledgement"] = "I completed something else"
+        values = {**values, "self_certify": form}
     if scenario.get("certify") == "malformed":
         values = {**values, "self_certify": {**CERTIFIED, "pr": "12"}}
     return {
@@ -455,3 +461,14 @@ def test_close_without_outcome_is_not_applicable(tmp_path, monkeypatch, certify)
     monkeypatch.setattr(sys.modules[__name__], "envelope", no_outcome)
     reply, _ = execute(tmp_path, {"certify": certify} if certify else {})
     assert reply == {"result": "not-applicable"}
+
+
+@pytest.mark.parametrize("route", ["dev-fix", "qa"])
+@pytest.mark.parametrize("certify", ["missing-ack", "wrong-ack"])
+def test_self_certify_requires_completion_acknowledgement(tmp_path, route, certify):
+    reply, calls = execute(tmp_path, {"route": route, "certify": certify})
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("REQUEST_INVALID:")
+    assert "self_certify" in reply["message"]
+    assert "acknowledgement" in reply["message"]
+    assert calls == []

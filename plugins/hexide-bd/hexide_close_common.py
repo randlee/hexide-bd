@@ -64,11 +64,13 @@ def certified(req, envelope, cwd, io, verify):
         isinstance(form, dict)
         and form.get("bead") == req.task_id
         and form.get("bd_state") == "closed"
+        and form.get("acknowledgement")
+        == f"I certify {req.task_id} is complete at {form.get('commit')}"
         and re.fullmatch(r"[0-9a-f]{40}", str(form.get("commit")))
         and type(form.get("pr")) is int
         and all(isinstance(form.get(k), str) and form[k] for k in ("reason", "at"))
     ):
-        remedy = "fix the self_certify fields, then close again"
+        remedy = "fix the self_certify fields (acknowledgement: 'I certify <bead> is complete at <commit>'), then close again"
         return Refusal(E.REQUEST_INVALID, field="self_certify", cause=remedy)
     refusal = verify() or inbox(envelope, cwd, io)
     return refusal or Reply.handled(close_actions(req, req.phase))
