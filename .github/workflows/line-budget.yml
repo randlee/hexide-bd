@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: hexide-bd shipped Python under budget
         env:
-          CEILING: 1271 # develop 1255 -> 1271: +5 same_agent (Rand 16 Dec), +11 phase.other gate (diagram-required; classified (a) by arch-hex, hxd-phase-d.wave1-pr311_rewrite); returned by adopt_router
+          CEILING: 1281 # develop 1255 -> 1281: +5 same_agent, +11 phase.other gate, +10 per-hook files (hook-strategy rule 5); planning gaps classified (a) by arch-hex, hxd-phase-d.wave1-pr311_unfold; returned by adopt_router
           TARGET: 1000
         run: |
           N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | grep -v -E '^[[:space:]]*#' | wc -l)
