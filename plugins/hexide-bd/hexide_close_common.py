@@ -4,6 +4,7 @@ import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 from .hexide_hook_io import read
+from .hexide_names import same_agent
 
 
 def template_values(envelope):
@@ -19,6 +20,10 @@ def report_close(req, envelope, cwd, io, bead, name):
     return Reply.handled(close_actions(req, name))
 
 
+def caller_inbox(envelope):
+    return f"{envelope['caller']['identity']}@{envelope['caller']['team']}"
+
+
 def inbox(address, cwd, io):
     counts = read("atm", "list", address, "--json", "--limit", "1", cwd=cwd, runner=io)[
         "bucket_counts"
@@ -28,12 +33,12 @@ def inbox(address, cwd, io):
         return Refusal(E.INBOX_NOT_CLEAR, unread=str(unread), pending_ack=str(pending))
 
 
-def close(
-    req, envelope, cwd, io, bead, name, verify, owns=None, address=None
-) -> Reply | Refusal:
-    """Shared close; dev/fix passes `owns` and `address`, QA keeps the defaults."""
-    owns = owns or (lambda assignee: assignee == req.caller)
-    address = address or f"{req.caller}@{envelope['team']}"
+def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
+    who = envelope["caller"]
+
+    def owns(assignee):
+        return same_agent(assignee, who["identity"], who["team"], envelope["team"])
+
     actions = close_actions(req, name)
     outcome = envelope["request"]["task_op"]["outcome"]
     if outcome in ("refused", "cancelled"):
@@ -46,4 +51,4 @@ def close(
         return refusal
     if bead.get("status") != "closed" and owns(bead.get("assignee")):
         return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
-    return inbox(address, cwd, io) or Reply.handled(actions)
+    return inbox(caller_inbox(envelope), cwd, io) or Reply.handled(actions)

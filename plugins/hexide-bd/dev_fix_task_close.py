@@ -6,9 +6,13 @@ import tomllib
 
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
-from .hexide_close_common import close as close_handle, close_actions, inbox
+from .hexide_close_common import (
+    caller_inbox,
+    close as close_handle,
+    close_actions,
+    inbox,
+)
 from .hexide_close_common import template_values
-from .hexide_names import same_agent
 
 
 def verify_dev_evidence(envelope, cwd, runner=subprocess.run):
@@ -36,14 +40,8 @@ def verify(envelope, cwd, io, name):
 
 
 def handle(req, envelope, cwd, io, bead, name):
-    who = envelope["caller"]
-
-    def owns(assignee):
-        return same_agent(assignee, who["identity"], who["team"], envelope["team"])
-
-    address = f"{who['identity']}@{who['team']}"
     check = lambda: verify(envelope, cwd, io, name)  # noqa: E731
-    return close_handle(req, envelope, cwd, io, bead, name, check, owns, address)
+    return close_handle(req, envelope, cwd, io, bead, name, check)
 
 
 def self_certified(req, envelope, cwd, io):
@@ -62,9 +60,8 @@ def self_certified(req, envelope, cwd, io):
     ):
         remedy = "fix the self_certify fields, then close again"
         return Refusal(E.REQUEST_INVALID, field="self_certify", cause=remedy)
-    who = envelope["caller"]
     return (
         verify(envelope, cwd, io, req.phase)
-        or inbox(f"{who['identity']}@{who['team']}", cwd, io)
+        or inbox(caller_inbox(envelope), cwd, io)
         or Reply.handled(close_actions(req, req.phase))
     )

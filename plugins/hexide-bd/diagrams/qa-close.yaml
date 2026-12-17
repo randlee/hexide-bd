@@ -12,9 +12,9 @@ inputs:
   request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
   bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
-  claim: {values: [caller, other, none], read: "bead assignee = caller?"}
+  claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team) (Rand 16 Dec)"}
   findings: {values: [none, poured, not-poured, closed], read: "findings[] of {id} from the close's --template/--vars (no parsing; missing or ill-typed: REQUEST_INVALID); each id is a stage:finding bead under the phase root (Rand 20:14)"}
-  inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts"}
+  inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller.identity>@<caller.team> --json --limit 1: bucket_counts (caller's own team, Rand 16 Dec)"}
 
 baseline: {request: completed, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
 

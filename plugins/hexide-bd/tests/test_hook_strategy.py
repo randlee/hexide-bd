@@ -154,8 +154,8 @@ def test_terminal_edge(tmp_path, name, edge, capsys):
     assert capsys.readouterr().err == ""
 
 
-def close_call(root, party="dev@sc-compose", assignee="dev", **case):
-    """Run the dev/fix task.close hook; the checked party is the caller."""
+def close_call(root, party="dev@sc-compose", assignee="dev", stage="dev", **case):
+    """Run the task.close hook (dev/fix or QA); the checked party is the caller."""
     case = {"status": "open", "bead": "present", "route": "phase", **case}
     phase = root / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
@@ -166,11 +166,11 @@ def close_call(root, party="dev@sc-compose", assignee="dev", **case):
     payload["caller"].update(identity=identity, team=team)
     payload["request"].update(caller_identity=identity, caller_team=team)
     values = payload["request"]["message_source"]["Template"]["explicit_values"]
-    values.update(case.get("values", {}))
+    values.update({"findings": []} if stage == "qa" else case.get("values", {}))
     bead = {
         "id": "bo-3",
         "status": case["status"],
-        "labels": ["stage:dev"],
+        "labels": [f"stage:{stage}"],
         "metadata": {"phase": "other" if case["route"] == "other-phase" else "bo"},
         "assignee": assignee,
     }
@@ -193,18 +193,20 @@ def close_call(root, party="dev@sc-compose", assignee="dev", **case):
     return json.loads(close_harness.close.run(stdin, root, runner)), calls
 
 
+@pytest.mark.parametrize("stage", ["dev", "qa"])
 @pytest.mark.parametrize("assignee, party, same", TABLE)
-def test_close_name_table(tmp_path, assignee, party, same):
+def test_close_name_table(tmp_path, assignee, party, same, stage):
     """An open bead refuses only its own assignee (caller checked by same_agent)."""
-    reply, _ = close_call(tmp_path, party, assignee)
+    reply, _ = close_call(tmp_path, party, assignee, stage)
     if same == "pass-through":
         assert reply["message"].startswith("BEAD_NOT_CLOSED:")
     else:
         assert reply["result"] == "handled"
 
 
-def test_close_reads_callers_own_team_inbox(tmp_path):
-    _, calls = close_call(tmp_path, "comp@hermes", None, status="closed")
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+def test_close_reads_callers_own_team_inbox(tmp_path, stage):
+    _, calls = close_call(tmp_path, "comp@hermes", None, stage, status="closed")
     assert ("atm", "list", "comp@hermes", "--json", "--limit", "1") in calls
 
 
