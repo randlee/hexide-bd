@@ -11,17 +11,23 @@ hook: cron (one tick)
 records: [ADR-HXB-0001]
 
 inputs:
+  event: {values: [tick, stop], read: "ATM cron event; cron.stop performs no reads or assignments"}
   cache: {values: [ok, read-fails], read: "live bd: bd list --all and bd ready, -l phase-<phase> --exclude-label anchor (Rand 18:44)"}
   phase: {values: [ours, other], read: "bd queries scoped to the phase label"}
   parent: {values: [no-child, empty, open-child, blocked, not-closable], read: "children and blockers in the cache, counting closes this tick; closable = bd type in the installed profile close_types and no assignee"}
   ready: {values: [ready, not-ready], read: "open, every blocker closed, no open ATM task"}
   load: {values: [under, at-cap], read: "assignee's ASSIGNED + ACTIVE ATM tasks vs 2x its max open: atm members --json, members[].extra.max_tasks (unset = 1)"}
 
-baseline: {cache: ok, phase: ours, parent: no-child, ready: ready, load: under}
+baseline: {event: tick, cache: ok, phase: ours, parent: no-child, ready: ready, load: under}
 
-start: cache
+start: stop-request
 
 decisions:
+  - id: stop-request
+    ask: "cron.stop?"
+    edges:
+      - {id: cron.stop, when: "stop", given: {event: stop}, to: stopped, rule: [3, "cron.stop", "Return stop false without reading beads or assigning tasks (arch-hex, Rand 17 Dec delegation)."]}
+      - {id: cron.tick, when: "tick", baseline: true, to: cache}
   - id: cache
     ask: "live bd list / bd ready succeed? (Rand 18:44)"
     page: {title: "Read bd live", sub: "Fails: end the tick, no report"}
@@ -56,6 +62,7 @@ decisions:
       - {id: load.under, when: "under", baseline: true, to: assign, rule: [2, "an assignable bead (cron page: open, blockers closed, no open ATM task)", "assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1), with its poured template (metadata template) and vars assigned_by = hexide-bd-lite.cron. \"When cron assigns task? Yes, use template.\""]}
 
 outcomes:
+  stopped: {result: none, stop: false, page: "cron.stop: stop false"}
   close: {result: action, page: "Close parent", actions: [bd.close]}
   assign: {result: action, page: "Assign", actions: [task.assign]}
   done: {result: none}

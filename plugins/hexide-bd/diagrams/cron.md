@@ -5,7 +5,8 @@ Rendered by sc-compose from `cron.yaml` with `flow.md.j2`. Do not edit; edit the
 ```mermaid
 flowchart TD
   start["cron (one tick)"]
-  start --> cache
+  start --> stop_request
+  stop_request["cron.stop?"]
   cache["live bd list / bd ready succeed? (Rand 18:44)"]
   phase["bead belongs to this phase?"]
   parent["closable parent (profile close_types, no assignee) with no open child and no open blocker?"]
@@ -14,6 +15,9 @@ flowchart TD
   assign["action<br/>task.assign"]
   close["action<br/>bd.close"]
   done["none"]
+  stopped["none"]
+  stop_request -->|"stop"| stopped
+  stop_request -->|"tick"| cache
   cache -->|"fails"| done
   cache -->|"ok"| phase
   phase -->|"other phase"| done
@@ -30,4 +34,5 @@ flowchart TD
   style assign fill:#dcfae6,stroke:#067647
   style close fill:#dcfae6,stroke:#067647
   style done fill:#dcfae6,stroke:#067647
+  style stopped fill:#dcfae6,stroke:#067647
 ```
