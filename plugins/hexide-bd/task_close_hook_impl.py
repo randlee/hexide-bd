@@ -20,8 +20,10 @@ def handle(req, envelope, cwd, io, bead, name, shown):
             return qa.handle(req, envelope, cwd, io, bead, name, shown)
         case "stage:dev" | "stage:fix":
             return dev.handle(req, envelope, cwd, io, bead, name, shown)
-        case _:
-            return Reply.not_applicable()
+        case "stage:plan" | "stage:review" | "stage:triage" | "stage:land" | _:
+            return (
+                Reply.not_applicable()
+            )  # report closes: no close diagram (Rand 16 Dec)
 
 
 def certify(req, envelope, cwd, io):

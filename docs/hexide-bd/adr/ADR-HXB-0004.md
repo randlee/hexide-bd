@@ -63,8 +63,9 @@ flowchart TD
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
   bead -->|"bead"| phase
-  phase -->|"no stage: label, a stage in no close diagram (plan, review, triage, land; Rand 16 Dec), or no phase file"| not_applicable
+  phase -->|"no stage: label, or no phase file"| not_applicable
   phase -->|"this phase"| route
+  route -->|"stage:plan, review, triage or land: report close, no checks (Rand 16 Dec)"| not_applicable
   route -->|"stage:qa"| qa_delegated
   route -->|"stage:dev or stage:fix"| outcome
   outcome -->|"completed"| verify

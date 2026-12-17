@@ -109,7 +109,7 @@ def execute(
     }
     if scenario["route"] == "qa":
         bead["labels"] = ["stage:qa"]
-    if scenario["route"] == "other-stage":
+    if scenario["route"] in ("other-stage", "report"):
         bead["labels"] = ["stage:review"]
     if scenario["route"] == "other-phase":
         bead["metadata"]["phase"] = "other"

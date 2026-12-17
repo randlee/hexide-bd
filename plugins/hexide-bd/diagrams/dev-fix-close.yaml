@@ -13,7 +13,7 @@ inputs:
   request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
   certify: {values: [absent, valid, malformed], read: "close template var self_certify {bead, bd_state, commit, pr, reason, at}; bead = task, bd_state closed, commit 40-hex, pr int, reason and at non-empty (Rand 16 Dec)"}
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
-  route: {values: [dev-fix, qa, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
+  route: {values: [dev-fix, qa, report, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team), from the bead read (Rand 16 Dec)"}
   plugin: {values: [ok, refuses, git-fails], read: "profile verify_dev_evidence: exactly one of the close template vars fixed | not_reproducible | declined (Rand 13 Dec); fixed: git rev-parse --verify --quiet <sha>^{commit} in the phase file's external_repo (Rand 16 Dec)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller.identity>@<caller.team> --json --limit 1: bucket_counts (Rand 5 Dec; caller's own team, Rand 16 Dec)"}
@@ -56,11 +56,12 @@ decisions:
   - id: phase
     ask: "bead belongs to this phase?"
     edges:
-      - {id: route.other, rule: [1, "not this phase's bead (no stage: label, or no phase file)", "ignore"],  when: "no stage: label, a stage in no close diagram (plan, review, triage, land; Rand 16 Dec), or no phase file", given: {route: other-phase}, to: not-applicable}
+      - {id: route.other, rule: [1, "not this phase's bead (no stage: label, or no phase file)", "ignore"],  when: "no stage: label, or no phase file", given: {route: other-phase}, to: not-applicable}
       - {id: phase.owned, when: "this phase", baseline: true, to: route}
   - id: route
     ask: "this phase's dev/fix bead?"
     edges:
+      - {id: route.report, when: "stage:plan, review, triage or land: report close, no checks (Rand 16 Dec)", given: {route: report}, to: not-applicable}
       - {id: route.qa, rule: [1, "a QA bead", "delegate to the QA close hook"],  when: "stage:qa", given: {route: qa}, to: qa-delegated}
       - {id: route.dev, when: "stage:dev or stage:fix", baseline: true, to: outcome}
   - id: outcome
