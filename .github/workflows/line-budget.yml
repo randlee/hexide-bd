@@ -15,4 +15,4 @@ jobs:
         run: |
           N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | wc -l)
           echo "hexide-bd Python: $N lines, ceiling $CEILING, target $TARGET"
-          if [ "$N" -gt "$CEILING" ]; then echo "::error::hexide-bd Python: $N lines > ceiling $CEILING (target $TARGET)"; exit 1; fi
+          if [ "$N" -gt "$CEILING" ]; then echo "::error::hexide-bd Python: $N lines > ceiling $CEILING (target $TARGET). Over line_budget: file it for the architect's triage (architect role, \"Line-budget overruns\"); never route it to the owner."; exit 1; fi

@@ -25,7 +25,7 @@ Before pouring a fix or dev bead, the architect reads the current code at the ba
 3. the public items it adds or removes;
 4. the behaviour of each changed path, checked against the code. Never assert "behaviour unchanged" without checking each path, and list every consumer of each changed seam;
 5. the tests to add or keep (deterministic only);
-6. the line budget (`line_budget`, #278).
+6. the line budget (`line_budget`, #278). Set each line_budget from the estimate: an increase gets 110-120% of the estimated added lines; a decrease gets 80-90% of the estimated removed lines (e.g. estimate -100 -> budget -90 to -80) (Rand, 17 Dec).
 
 **Measure:** a dev question about contract or design during a sprint is an architect planning defect. The wave-end triage report counts these per wave, as one row next to the line-budget row.
 
