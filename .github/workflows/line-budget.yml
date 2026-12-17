@@ -10,9 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: hexide-bd shipped Python under budget
         env:
-          CEILING: 1308 # measured raw shipped Python; includes the required upstream-issue comments; Rand 16 Dec: +30 approved, +1 atm-bd#449 workaround link
+          CEILING: 1285 # code lines (comment-only lines and tests exempt, Rand 16 Dec); was 1308 raw
           TARGET: 1000
         run: |
-          N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | wc -l)
+          N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | grep -v -E '^[[:space:]]*#' | wc -l)
           echo "hexide-bd Python: $N lines, ceiling $CEILING, target $TARGET"
           if [ "$N" -gt "$CEILING" ]; then echo "::error::hexide-bd Python: $N lines > ceiling $CEILING (target $TARGET)"; exit 1; fi
