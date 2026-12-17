@@ -36,7 +36,7 @@ type = "workflow"
 {% if mode not in ["aggressive", "normal", "conservative"] %}{{ "mode must be aggressive, normal or conservative" | int }}{% elif mode == "aggressive" %}
 {% for target in targets %}
 {% set parts = target | split(":") | list %}
-{% set crate = parts[0] if "/" in parts[0] else "crates/" ~ parts[0] %}
+{% set crate = parts[0] %}
 {% set module = parts[1] if parts | length > 1 and (parts[1] | list | reject("in", "0123456789") | list | length > 0) else "" %}
 {% set target_scope = crate ~ "/" ~ module if module else crate %}
 {{ target_scope }}

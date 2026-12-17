@@ -241,12 +241,29 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
     }
 
 
+@pytest.mark.parametrize("target", ["plugins/hexide-bd", "hexide-bd"])
+def test_aggressive_reduce_scope_preserves_repository_relative_path(repo, target):
+    variables = {
+        "mode": "aggressive",
+        "wave": "1",
+        "qa": "quality-mgr",
+        "reduce": [target],
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "architect": "architect",
+        "report_bead": "findings",
+    }
+    _, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    metadata = steps["hexide_wave_review_1"]["metadata"]
+    assert metadata["scope"] == metadata["reduce"] == [target]
+
+
 def test_wave_end_preview_contains_every_mandatory_review(repo):
     variables = {
         "mode": "aggressive",
         "wave": "1",
         "qa": "quality-mgr",
-        "reduce": "core:20",
+        "reduce": "crates/core:20",
         "base_commit": "abc123",
         "frozen_commit": "def456",
         "architect": "arch",
@@ -462,7 +479,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         "mode": "aggressive",
         "wave": "2",
         "qa": "quality-mgr",
-        "reduce": ["core", "store:cache", "store:ports"],
+        "reduce": ["crates/core", "crates/store:cache", "crates/store:ports"],
         "base_commit": "base",
         "frozen_commit": "frozen",
         "architect": "architect",
@@ -548,7 +565,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
 
 
 @pytest.mark.parametrize("mode", ["aggressive", "normal", "conservative"])
-@pytest.mark.parametrize("reduce", ["", [], ["core", "core:20"]])
+@pytest.mark.parametrize("reduce", ["", [], ["crates/core", "crates/core:20"]])
 def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
     repo, mode, reduce
 ):
