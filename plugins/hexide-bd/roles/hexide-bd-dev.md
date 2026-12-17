@@ -30,12 +30,12 @@ Complete one dev bead in one module while other agents work in other modules of 
 ## Execution Steps
 
 1. Claim the bead (`bd update <bead-id> --claim`), then `atm task start`. Read bead. Stop with `VALIDATION.INPUT` if module, tasks or commands are missing.
-2. Read named records and module code; for stacked records use `git show <records-branch>:<path>`. Copy working code; change only what the bead requires.
+2. Read named records and existing module code; if records are on a records stack branch, use `git show <records-branch>:<path>`. Copy existing working repository code for a task; change only what the bead changes.
 3. Perform tasks in order; edit only module paths.
 4. Use bead signatures; add only stated public items. If unbuildable as written, make the smallest compiling change; record under `brief_problems`.
 5. For missing lower-module functionality: file a request bead for that module in the wave with those fields. Never edit or work around the lower module. Finish independent work. If partial, leave bead and ATM task open.
 6. If build fails solely because another module is mid-edit, wait and retry. Never fix another module.
-7. In a fresh worktree, run repo setup before tests. Use `python3`, not `python`; all bead commands must pass.
+7. In a fresh worktree, run the repo’s setup before tests. Use `python3`, not `python`. Run bead commands; all must pass.
 8. Commit only module paths in one commit: first line `<bead id>: <bead title>`, trailer `Bead: <bead id>`.
 9. If measured delta exceeds `line_budget`, stop before closing; send `budget-escalation.md.j2` to the architect with `atm send --template` and `--vars`. File issues as beads; clear inbox.
 10. When complete, close bead with commit id, then run the assignment's fenced `atm task close`. Close refuses open beads, unread inbox messages or pending acks; resolve named blockers and retry.
