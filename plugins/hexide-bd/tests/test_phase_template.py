@@ -161,7 +161,7 @@ def test_installed_hook_launcher_uses_selected_python_and_preserves_request(
     package.mkdir()
     (package / "__init__.py").write_text("")
     (package / f"task_{hook}_hook_impl.py").write_text(
-        "import sys\nprint(sys.stdin.read(), end='')\n"
+        "def run(stdin):\n    return stdin\n"
     )
     from conftest import fake_selector
 
@@ -178,22 +178,21 @@ def test_installed_hook_launcher_uses_selected_python_and_preserves_request(
         text=True,
         check=True,
     )
-    assert result.stdout == request
+    assert result.stdout == request + "\n"
 
 
 def launcher_phase(root, profile):
     (root / ".atm-bd").mkdir(exist_ok=True)
-    (root / ".atm-bd/phase-bo.toml").write_text(f'[plugin]\nprofile = "{profile}"\n')
+    (root / ".atm-bd/phase-bo.toml").write_text(
+        f'phase = "bo"\nteam = "t"\nroot = "r"\nplan = "p"\n[plugin]\nprofile = "{profile}"\n'
+    )
 
 
 @pytest.mark.parametrize("hook", ["close", "start", "assign"])
-@pytest.mark.parametrize("profile", ["hexide-bd-lite", "atm-bd-lite", None])
-def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook, profile):
-    """Profile first (Rand 16 Dec): only a hexide phase loads hexide; its failure refuses."""
+def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
+    """No interpreter for the profile: refuse with a remedy, never warn (rule 3)."""
     import sys
 
-    if profile:
-        launcher_phase(tmp_path, profile)
     script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
     result = subprocess.run(
         [sys.executable, str(script)],
@@ -204,14 +203,43 @@ def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook, pro
         check=True,
     )
     reply = json.loads(result.stdout)
+    assert result.stderr == "" and reply["result"] == "refused"
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+    assert "atm-bd install" in reply["message"]
+
+
+@pytest.mark.parametrize("hook", ["close", "start", "assign"])
+@pytest.mark.parametrize("profile", ["hexide-bd-lite", "atm-bd-lite", None])
+def test_launcher_reads_profile_before_hexide_loads(tmp_path, hook, profile):
+    """Rand 16 Dec: atm_bd reads the profile first; only a hexide phase loads hexide."""
+    import os
+    import sys
+
+    from conftest import fake_selector
+
+    package = tmp_path / "hexide_bd"
+    package.mkdir()
+    (package / "__init__.py").write_text("raise ImportError('hexide broken')\n")
+    fake_selector(tmp_path, sys.executable)
+    if profile:
+        launcher_phase(tmp_path, profile)
+    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        input='{"phase":"bo"}',
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    reply = json.loads(result.stdout)
     assert result.stderr == ""
     if profile != "hexide-bd-lite":
         assert reply == {"result": "not-applicable"}
-        return
-    # hook-strategy rule 3: refuse with a remedy, never warn.
-    assert reply["result"] == "refused"
-    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
-    assert "atm-bd install" in reply["message"]
+    else:
+        assert reply["result"] == "refused"
+        assert reply["message"].startswith("CACHE_UNAVAILABLE: hexide broken.")
 
 
 def test_core_profile_registers_installed_hooks_without_cron(tmp_path):

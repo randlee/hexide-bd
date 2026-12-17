@@ -35,9 +35,7 @@ def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
         return same_agent(assignee, who["identity"], who["team"], envelope["team"])
 
     actions = close_actions(req, name)
-    if (outcome := close_outcome(envelope)) is None:
-        return Reply.not_applicable()
-    if outcome in ("refused", "cancelled"):
+    if close_outcome(envelope) in ("refused", "cancelled"):
         claimed = bead.get("status") in ("in_progress", "hooked")
         if claimed and owns(bead.get("assignee")):
             return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
@@ -72,7 +70,5 @@ def certified(req, envelope, cwd, io, verify):
     ):
         remedy = "fix the self_certify fields, then close again"
         return Refusal(E.REQUEST_INVALID, field="self_certify", cause=remedy)
-    if close_outcome(envelope) is None:
-        return Reply.not_applicable()
     refusal = verify() or inbox(envelope, cwd, io)
     return refusal or Reply.handled(close_actions(req, req.phase))

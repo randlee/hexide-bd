@@ -48,6 +48,10 @@ def phase_file(cwd, name):
     return Path(cwd).resolve() / ".atm-bd" / f"phase-{Path(str(name)).name}.toml"
 
 
+def phase_config(cwd, name):
+    return tomllib.loads(phase_file(cwd, name).read_text())
+
+
 def phase_bead(req, cwd, io, extra=()):
     """One `bd show` of the task plus `extra` ids; None outside this phase."""
     shown = {r["id"]: r for r in show([req.task_id, *extra], cwd, io)}
@@ -72,8 +76,8 @@ def owned(req, bead, same):
 
 def hexide_phase(envelope, cwd):
     """The request phase's registered file names a hexide-bd profile."""
-    path = phase_file(cwd, envelope["phase"])
-    return tomllib.loads(path.read_text())["plugin"]["profile"].startswith("hexide-bd")
+    profile = phase_config(cwd, envelope["phase"])["plugin"]["profile"]
+    return profile.startswith("hexide-bd")
 
 
 def run_hook(

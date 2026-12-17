@@ -1,11 +1,9 @@
 """QA task.close (diagrams/qa-close.yaml; approved changes 16 Dec, PR #311/#313)."""
 
-import tomllib
-
 from atm_bd_types import ErrorId as E, Refusal
 
 from .hexide_close_common import close as close_handle, template_values
-from .hexide_hook_io import phase_file
+from .hexide_hook_io import phase_config
 
 
 def findings_shape(envelope):
@@ -46,6 +44,6 @@ def finding_ids(envelope):
 
 def handle(req, envelope, cwd, io, bead, name, shown):
     audit = "stage:findings-audit" in bead.get("labels", [])
-    root = tomllib.loads(phase_file(cwd, name).read_text()).get("root")
+    root = phase_config(cwd, name).get("root")
     check = lambda: verify_qa_findings(req, envelope, shown, root, open_only=audit)  # noqa: E731
     return close_handle(req, envelope, cwd, io, bead, name, check)

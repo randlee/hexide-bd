@@ -1,11 +1,12 @@
 """Stage routing for the shared hook skeleton."""
 
+from functools import partial
 import subprocess
 
 from atm_bd_types import HookReply as Reply
 
 from . import dev_fix_task_close as dev, qa_task_close as qa
-from .hexide_close_common import certified, template_values
+from .hexide_close_common import certified, close_outcome, template_values
 from .hexide_hook_io import run_hook
 
 
@@ -24,12 +25,14 @@ def handle(req, envelope, cwd, io, bead, name, shown):
 
 
 def certify(req, envelope, cwd, io):
-    """Self-certified close: the vars choose the bd-free check (Rand 16 Dec)."""
+    """No typed outcome: not-applicable. Self-certified: the vars choose the check."""
+    if close_outcome(envelope) is None:
+        return Reply.not_applicable()
     if "findings" in template_values(envelope):
-        check = lambda: qa.findings_shape(envelope)  # noqa: E731
-    else:
-        check = lambda: dev.verify(envelope, cwd, io, req.phase)  # noqa: E731
-    return certified(req, envelope, cwd, io, check)
+        return certified(req, envelope, cwd, io, partial(qa.findings_shape, envelope))
+    return certified(
+        req, envelope, cwd, io, partial(dev.verify, envelope, cwd, io, req.phase)
+    )
 
 
 def run(stdin=None, cwd=None, runner=subprocess.run):

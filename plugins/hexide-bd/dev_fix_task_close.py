@@ -1,12 +1,11 @@
 """Dev/fix task.close (diagrams/dev-fix-close.yaml; approved changes 16 Dec, PR #311/#313)."""
 
 import subprocess
-import tomllib
 
 from atm_bd_types import ErrorId as E, Refusal
 
 from .hexide_close_common import close as close_handle, template_values
-from .hexide_hook_io import TIMEOUT, phase_file
+from .hexide_hook_io import TIMEOUT, phase_config
 
 
 def verify_dev_evidence(envelope, cwd, runner=subprocess.run):
@@ -29,7 +28,7 @@ def verify_dev_evidence(envelope, cwd, runner=subprocess.run):
 
 
 def verify(envelope, cwd, io, name):
-    config = tomllib.loads(phase_file(cwd, name).read_text())
+    config = phase_config(cwd, name)
     return verify_dev_evidence(envelope, cwd / config.get("external_repo", "."), io)
 
 
