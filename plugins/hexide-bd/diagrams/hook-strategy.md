@@ -20,7 +20,7 @@ Rules every hexide-bd task hook follows. Shared tests: `plugins/hexide-bd/tests/
 4. **Minimal calls.** A hook call makes at most one `bd show`. It runs no git or other commands unless its diagram has them. *Source: Rand's 4 Dec task-start design (89146cc).*
 5. **One file per hook.** The shared runner (`hexide_hook_io.py`) and common modules carry shared rules only. A change to one hook must not change another hook's behaviour. *Source: Rand, 16 Dec.*
 6. **The diagram is the spec.** Each hook's `plugins/hexide-bd/diagrams/<hook>.yaml` is its spec, and the code matches it exactly. *Source: `.sc/hexide/context.md` item 2.*
-7. **Open item.** ATM kills a task hook at 2.5 s and fails the command closed (`ATM_HOOK_TIMEOUT`). No design yet says what an agent does next. Listed, not solved.
+7. **Open item.** ATM kills a task hook at 2.5 s and fails the command closed (`ATM_HOOK_TIMEOUT`). No design yet says what an agent does next. Direction (Rand, 16 Dec): the agent's response to `ATM_HOOK_TIMEOUT` belongs in the dev/fix/QA assignment templates as pre-determined steps. A self-certify option, used only when bd timeouts block the hook, is to be designed so the agent has a pre-determined way through. Not implemented yet.
 
 ## Related
 
