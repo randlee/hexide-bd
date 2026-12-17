@@ -27,10 +27,12 @@ flowchart TD
   refused_inbox["refused: INBOX_NOT_CLEAR"]
   refused_not_closed["refused: BEAD_NOT_CLOSED"]
   refused_read["refused: CACHE_UNAVAILABLE"]
+  refused_request["refused: REQUEST_INVALID"]
   hexide -->|"other profile"| not_applicable
   hexide -->|"no or unreadable phase file (Rand 16 Dec)"| not_applicable
   hexide -->|"yes"| request
-  request -->|"untyped or not a bead (Rand 16 Dec: untyped is not-applicable)"| not_applicable
+  request -->|"untyped: no request.task_op"| not_applicable
+  request -->|"invalid model in a hexide phase (Rand 17 Dec 00:32)"| refused_request
   request -->|"yes"| certify
   certify -->|"malformed"| refused_certify
   certify -->|"valid: no bd calls; findings checked for shape only (Rand 16 Dec)"| inbox
@@ -77,4 +79,5 @@ flowchart TD
   style refused_inbox fill:#fde2e1,stroke:#b42318
   style refused_not_closed fill:#fde2e1,stroke:#b42318
   style refused_read fill:#fde2e1,stroke:#b42318
+  style refused_request fill:#fde2e1,stroke:#b42318
 ```

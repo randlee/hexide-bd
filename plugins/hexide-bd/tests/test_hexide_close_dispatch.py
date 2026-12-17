@@ -161,9 +161,12 @@ def execute(
                 code, stderr = 1, "mailbox unavailable"
         return subprocess.CompletedProcess(args, code, stdout, stderr)
 
-    stdin = (
-        "{}" if scenario["request"] == "malformed" else json.dumps(envelope(scenario))
-    )
+    payload = envelope(scenario)
+    if scenario["request"] == "malformed":
+        payload["request"]["dry_run"] = "invalid boolean"
+    if scenario["request"] == "untyped":
+        payload["request"].pop("task_op")
+    stdin = json.dumps(payload)
     return json.loads(close.run(stdin, tmp_path, runner)), calls
 
 
@@ -369,7 +372,7 @@ def test_untyped_close_is_not_applicable(tmp_path, stdin):
     (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
     result = json.loads(close.run(stdin, tmp_path))
     assert result == {"result": "not-applicable"}
-    assert EDGE_BY_ID["request.malformed"]["to"] == "not-applicable"
+    assert EDGE_BY_ID["request.untyped"]["to"] == "not-applicable"
 
 
 @pytest.mark.parametrize(
@@ -472,3 +475,58 @@ def test_self_certify_requires_completion_acknowledgement(tmp_path, route, certi
     assert "self_certify" in reply["message"]
     assert "acknowledgement" in reply["message"]
     assert calls == []
+
+
+@pytest.mark.parametrize("field", ["message_source", "request"])
+def test_invalid_close_model_in_hexide_phase_is_refused(tmp_path, monkeypatch, field):
+    original = envelope
+
+    def invalid_model(values):
+        payload = original(values)
+        if field == "message_source":
+            payload["request"]["message_source"] = {"Unexpected": {}}
+        else:
+            payload["request"]["dry_run"] = "invalid boolean"
+        return payload
+
+    monkeypatch.setattr(sys.modules[__name__], "envelope", invalid_model)
+    reply, calls = execute(tmp_path)
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("REQUEST_INVALID:")
+    assert "request" in reply["message"]
+    assert calls == []
+
+
+@pytest.mark.parametrize("hook_name", ["TASK_CLOSE", "TASK_START", "TASK_ASSIGN"])
+def test_model_parse_exception_is_strict_only_for_close(
+    tmp_path, monkeypatch, hook_name
+):
+    from types import SimpleNamespace
+
+    protocol = load("hexide_hook_io")
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
+
+    def invalid_model(raw):
+        raise ValueError("controlled model validation failure")
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("invalid input invoked a handler or external command")
+
+    monkeypatch.setattr(
+        protocol.types, "HookRequest", SimpleNamespace(parse=invalid_model)
+    )
+    result = json.loads(
+        protocol.run_hook(
+            forbidden,
+            json.dumps(envelope(BASELINE)),
+            tmp_path,
+            forbidden,
+            hook=getattr(protocol.types.Hook, hook_name),
+        )
+    )
+    assert result["result"] == (
+        "refused" if hook_name == "TASK_CLOSE" else "not-applicable"
+    )
+    if hook_name == "TASK_CLOSE":
+        assert result["message"].startswith("REQUEST_INVALID:")

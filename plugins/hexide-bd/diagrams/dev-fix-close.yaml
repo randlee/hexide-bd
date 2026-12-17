@@ -10,7 +10,7 @@ records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 # What the hook reads. Tests fake each one; every value is used by some edge.
 inputs:
   phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
-  request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
+  request: {values: [completed, refused, cancelled, malformed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest"}
   certify: {values: [absent, valid, malformed, missing-ack, wrong-ack], read: "close template var self_certify {bead, bd_state, commit, pr, reason, at, acknowledgement}; bead = task, bd_state closed, commit 40-hex, pr int, reason and at non-empty, acknowledgement exactly I certify <bead> is complete at <commit> (Rand 16 Dec, ANC-151)"}
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [dev-fix, qa, report, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
@@ -32,9 +32,10 @@ decisions:
       - {id: hexide.yes, when: "yes", baseline: true, to: request}
   - id: request
     ask: "stdin deserializes to a typed close request?"
-    page: {title: "Typed request, this phase's dev/fix bead", sub: "No: not-applicable"}
+    page: {title: "Typed request, this phase's dev/fix bead", sub: "Untyped: not-applicable; invalid model: REQUEST_INVALID"}
     edges:
-      - {id: request.malformed, when: "untyped or not a bead (Rand 16 Dec: untyped is not-applicable)", given: {request: malformed}, to: not-applicable}
+      - {id: request.untyped, when: "untyped: no request.task_op", given: {request: untyped}, to: not-applicable}
+      - {id: request.malformed, when: "invalid model in a hexide phase (Rand 17 Dec 00:32)", given: {request: malformed}, to: refused-request}
       - {id: request.ok, when: "yes", baseline: true, to: certify}
   - id: certify
     ask: "self_certify in the close vars? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
@@ -114,6 +115,7 @@ decisions:
 # If the agent controls the bead it must close it (completed) or open it (refused/cancelled).
 # A task closes only after bd state changed; a reject means the caller still holds bd state (Rand 5 Dec).
 outcomes:
+  refused-request: {result: refused, error: REQUEST_INVALID, when: "invalid close model in a hexide phase"}
   refused-certify: {result: refused, error: REQUEST_INVALID, when: "self_certify is malformed", remedy: "fix the self_certify fields (acknowledgement: 'I certify <bead> is complete at <commit>'), then close again"}
   not-applicable: {result: not-applicable}
   qa-delegated: {result: handled, actions: [task.close, cron.trigger], note: "the QA hook decides: handled, refused or not-applicable (qa-close.yaml)"}

@@ -197,6 +197,7 @@ def close_call(root, party="dev@sc-compose", assignee="dev", stage="dev", **case
 
     if case.get("request") == "untyped":
         payload["request"]["task_id"] = None
+        payload["request"].pop("task_op")
     stdin = json.dumps(payload)
     return json.loads(close_harness.close.run(stdin, root, runner)), calls
 

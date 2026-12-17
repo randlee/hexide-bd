@@ -91,6 +91,7 @@ def run_hook(
 ):
     deadline = monotonic() + TIMEOUT
     root = (cwd or Path.cwd()).resolve()
+    strict = False
     try:
         raw = sys.stdin.read() if stdin is None else stdin
         if (reply := answer_doctor(raw)) is not None:
@@ -98,11 +99,15 @@ def run_hook(
         envelope = json.loads(raw)
         if not hexide_phase(envelope, root):
             return Reply.not_applicable().to_json(hook)
+        strict = hook == types.Hook.TASK_CLOSE and bool(
+            (envelope.get("request") or {}).get("task_op")
+        )
         req = types.HookRequest.parse(raw)
-    except Exception:
-        return Reply.not_applicable().to_json(hook)
+    except Exception as error:
+        req = Refusal(E.REQUEST_INVALID, field="request", cause=str(error))
     if isinstance(req, Refusal):
-        return Reply.not_applicable().to_json(hook)
+        reply = Reply.refused(req) if strict else Reply.not_applicable()
+        return reply.to_json(hook)
     try:
 
         def io(args, **kwargs):
