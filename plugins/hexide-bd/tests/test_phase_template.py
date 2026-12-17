@@ -192,10 +192,11 @@ def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
         text=True,
         check=True,
     )
-    assert json.loads(result.stdout) == {"result": "not-applicable"}
-    assert "PHASE_CONFIG_INVALID" in result.stderr
-    assert "atm-bd install" in result.stderr
-    assert "Traceback" not in result.stderr
+    # hook-strategy rule 3: refuse with a remedy, never warn (Rand 16 Dec).
+    reply = json.loads(result.stdout)
+    assert reply["result"] == "refused" and result.stderr == ""
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+    assert "atm-bd install" in reply["message"]
 
 
 def test_core_profile_registers_installed_hooks_without_cron(tmp_path):

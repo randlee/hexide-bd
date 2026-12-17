@@ -29,7 +29,7 @@ def _normalise(reply):
     error = reply.get("error") or reply.get("message", "").partition(":")[0]
     return {
         "result": reply["result"],
-        "error": "profile refusal" if error == "FIX_EVIDENCE" else error or None,
+        "error": error or None,
         "actions": reply.get(
             "actions", [a["command"] for a in reply.get("atm-action", [])]
         ),
@@ -48,9 +48,15 @@ def qa(scenario, root, patch):
 
     def envelope(values):
         payload = original(values)
-        payload["request"]["message_source"]["Template"]["explicit_values"] = {
-            "findings": [] if scenario["findings"] == "none" else [{"id": "p-1"}]
-        }
+        findings = {"none": [], "ill-typed": "x"}.get(scenario["findings"])
+        values = payload["request"]["message_source"]["Template"]["explicit_values"]
+        certify = (
+            {"self_certify": values["self_certify"]} if "self_certify" in values else {}
+        )
+        values.clear()
+        values.update(
+            findings=[{"id": "p-1"}] if findings is None else findings, **certify
+        )
         return payload
 
     record = json.loads((ROOT / "tests/fixtures/bd-show-finding.json").read_text())[0]
@@ -306,7 +312,7 @@ def test_checker_requires_normalized_adapter_fields(outcome, reply):
         ),
         (
             {"result": "refused", "message": "FIX_EVIDENCE: invalid sha"},
-            {"result": "refused", "error": "profile refusal", "actions": []},
+            {"result": "refused", "error": "FIX_EVIDENCE", "actions": []},
         ),
         (
             {"result": "refused", "message": "CACHE_UNAVAILABLE: offline"},

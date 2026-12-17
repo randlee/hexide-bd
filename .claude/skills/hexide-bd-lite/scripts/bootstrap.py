@@ -22,10 +22,10 @@ def launch(module, profile, fallback, args=()):
             raise SystemExit(
                 f"PHASE_CONFIG_INVALID: select {profile} python: {error}; remedy: run `atm-bd install` from the environment that has atm-bd."
             )
-        reason = f"PHASE_CONFIG_INVALID: {error}; run atm-bd install again"
+        reason = f"CACHE_UNAVAILABLE: select {profile} python: {error}. Run `atm-bd install` again, then retry."
         if fallback == "cron":
             reason = f"PHASE_CONFIG_INVALID step=bootstrap: select {profile} python: {error}; run atm-bd install again"
-        print(reason, file=sys.stderr)
+            print(reason, file=sys.stderr)
         try:
             request = json.loads(sys.stdin.read() or "{}")
         except (ValueError, TypeError):
@@ -38,5 +38,5 @@ def launch(module, profile, fallback, args=()):
                 print('{"stop": false}')
             else:
                 sys.exit(1)
-        else:
-            print('{"result":"not-applicable"}')
+        else:  # hook-strategy rule 3: refuse, never warn
+            print(json.dumps({"result": "refused", "message": reason}))

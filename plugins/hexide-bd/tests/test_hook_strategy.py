@@ -11,7 +11,7 @@ from hexide_test_support import load
 import test_hexide_close_dispatch as close_harness
 from test_task_start_hook import request
 
-# task.close (dev/fix and QA share one entry point) is checked by close_call below.
+# task.close (dev/fix and QA: two hooks, one ATM entry point) is checked by close_call below.
 HOOKS = {
     "task.start": load("task_start_hook_impl"),
     "task.assign": load("task_assign_hook_impl"),
@@ -166,7 +166,8 @@ def close_call(root, party="dev@sc-compose", assignee="dev", stage="dev", **case
     payload["caller"].update(identity=identity, team=team)
     payload["request"].update(caller_identity=identity, caller_team=team)
     values = payload["request"]["message_source"]["Template"]["explicit_values"]
-    values.update({"findings": []} if stage == "qa" else case.get("values", {}))
+    values.update({"findings": []} if stage == "qa" else {})
+    values.update(case.get("values", {}))
     bead = {
         "id": "bo-3",
         "status": case["status"],
@@ -243,12 +244,13 @@ def test_close_shared_cases(tmp_path, case, result, error, stage):
         ({**close_harness.CERTIFIED, "at": None}, "refused"),
     ],
 )
-def test_close_self_certify(tmp_path, form, result):
-    """Valid: no bd call; malformed: REQUEST_INVALID; absent: normal bd flow."""
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+def test_close_self_certify(tmp_path, form, result, stage):
+    """Every close (Rand 16 Dec). Valid: inbox only; malformed: REQUEST_INVALID."""
     values = {} if form is None else {"self_certify": form}
-    reply, calls = close_call(tmp_path, status="closed", values=values)
+    reply, calls = close_call(tmp_path, stage=stage, status="closed", values=values)
     assert reply["result"] == result
-    assert any(c[0] == "bd" for c in calls) == (form is None)
+    assert any(c[0] in ("bd", "git") for c in calls) == (form is None)
     if result == "refused":
         assert reply["message"].startswith("REQUEST_INVALID:")
         assert "fix the self_certify fields" in reply["message"]

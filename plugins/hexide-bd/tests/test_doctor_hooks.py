@@ -50,4 +50,5 @@ def test_doctor_reports_missing_bootstrap_as_failure(
     reply = json.loads(out)
     assert set(reply) == {"success", "message", "findings"}
     assert reply["success"] is False and reply["findings"] == []
-    assert "atm-bd install" in reply["message"] and "PHASE_CONFIG_INVALID" in err
+    assert "atm-bd install" in reply["message"]
+    assert ("PHASE_CONFIG_INVALID" in err) == (name == "cron")

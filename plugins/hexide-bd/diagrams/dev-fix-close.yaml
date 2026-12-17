@@ -1,6 +1,6 @@
 adr: ADR-HXB-0004
 # task.close, dev/fix beads: Rand's design as data (spec as code). Locked 2 Dec 14:52 (892a11e),
-# with Rand's 5 Dec rulings applied. This file is the spec. The design page
+# with Rand's 5 Dec rulings and approved changes 16 Dec (PR #311/#313). This file is the spec. The design page
 # (site/design/hexide-bd-lite/task-close-hook-dev.html) diagram and tables, the ADR diagram and
 # the per-edge tests are all generated from it. Code follows this file; never the reverse.
 # Changes need Rand's approval.
@@ -15,7 +15,7 @@ inputs:
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [dev-fix, qa, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team), from the bead read (Rand 16 Dec)"}
-  plugin: {values: [ok, refuses], read: "profile verify_dev_evidence(req, envelope, cwd): exactly one of the close template vars fixed | not_reproducible | declined (Rand 13 Dec)"}
+  plugin: {values: [ok, refuses, git-fails], read: "profile verify_dev_evidence: exactly one of the close template vars fixed | not_reproducible | declined (Rand 13 Dec); fixed: git rev-parse --verify --quiet <sha>^{commit} in the phase file's external_repo (Rand 16 Dec)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller.identity>@<caller.team> --json --limit 1: bucket_counts (Rand 5 Dec; caller's own team, Rand 16 Dec)"}
 
 baseline: {phase: hexide, certify: absent, request: completed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
@@ -28,7 +28,7 @@ decisions:
     ask: "phase is running hexide-bd?"
     edges:
       - {id: hexide.other, when: "other profile", given: {phase: other-profile}, to: not-applicable}
-      - {id: hexide.missing, when: "no phase file", given: {phase: missing}, to: not-applicable}
+      - {id: hexide.missing, when: "no or unreadable phase file (Rand 16 Dec)", given: {phase: missing}, to: not-applicable}
       - {id: hexide.yes, when: "yes", baseline: true, to: request}
   - id: request
     ask: "stdin deserializes to a typed close request?"
@@ -40,13 +40,8 @@ decisions:
     ask: "self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"
     edges:
       - {id: certify.malformed, when: "malformed", given: {certify: malformed}, to: refused-certify}
-      - {id: certify.valid, when: "valid: no bd calls", given: {certify: valid}, to: certified-verify}
+      - {id: certify.valid, when: "valid: no bd or git calls", given: {certify: valid}, to: inbox}
       - {id: certify.absent, when: "absent", baseline: true, to: bead}
-  - id: certified-verify
-    ask: "profile verify_dev_evidence passes?"
-    edges:
-      - {id: certified-verify.refuses, when: "refusal", given: {certify: valid, plugin: refuses}, to: refused-plugin}
-      - {id: certified-verify.ok, when: "none", baseline: true, to: inbox}
   - id: bead
     ask: "read the bead"
     edges:
@@ -56,7 +51,7 @@ decisions:
   - id: phase
     ask: "bead belongs to this phase?"
     edges:
-      - {id: route.other, rule: [1, "not this phase's bead (no stage: label, or no phase file)", "ignore"],  when: "no stage: label, or no phase file", given: {route: other-phase}, to: not-applicable}
+      - {id: route.other, rule: [1, "not this phase's bead (no stage: label, or no phase file)", "ignore"],  when: "no stage: label, a stage in no close diagram (plan, review, triage, land; Rand 16 Dec), or no phase file", given: {route: other-phase}, to: not-applicable}
       - {id: phase.owned, when: "this phase", baseline: true, to: route}
   - id: route
     ask: "this phase's dev/fix bead?"
@@ -75,6 +70,7 @@ decisions:
     page: {title: "Plugin verifies", sub: "lite: + stack evidence"}
     edges:
       - {id: verify.refuses, rule: [3, "completed, and the profile's evidence check fails", "reject with the profile's remedy"],  when: "refusal", given: {plugin: refuses}, to: refused-plugin}
+      - {id: verify.git-fails, when: "git cannot be read", given: {plugin: git-fails}, to: refused-read}
       - {id: verify.ok, when: "none", baseline: true, to: closed}
   - id: closed
     ask: "bead closed? (only the assignee is rejected; Rand 5 Dec)"
@@ -105,15 +101,15 @@ decisions:
       - {id: claim.other, when: "no: someone else holds it", given: {request: refused, bead: in_progress, claim: other}, to: accept-give-back}
       - {id: claim.no, rule: [8, "refused or cancelled, otherwise", "close the task + atm cron trigger"],  when: "no", baseline: true, to: accept-give-back}
 
-# Rand 5 Dec: a close is never blocked by bd state the agent does not control. If the agent controls
-# the bead it must close it (completed) or open it (refused/cancelled).
+# Rand 5 Dec: never blocked by bd state the agent does not control; an unreadable bd is refused-read (Rand 16 Dec).
+# If the agent controls the bead it must close it (completed) or open it (refused/cancelled).
 # A task closes only after bd state changed; a reject means the caller still holds bd state (Rand 5 Dec).
 outcomes:
   refused-certify: {result: refused, error: REQUEST_INVALID, when: "self_certify is malformed", remedy: "fix the self_certify fields, then close again"}
   not-applicable: {result: not-applicable}
   qa-delegated: {result: handled, actions: [task.close, cron.trigger], note: "QA hook handles its own decisions"}
-  refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
-  refused-plugin: {result: refused, error: "profile refusal", when: "completed, the profile's evidence check fails", remedy: "the profile's remedy"}
+  refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd, git or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
+  refused-plugin: {result: refused, error: FIX_EVIDENCE, when: "completed: not exactly one evidence var, or the fixed sha is absent", remedy: "close with one of fixed (a commit sha), not_reproducible or declined"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}
   refused-inbox: {result: refused, error: INBOX_NOT_CLEAR, when: "completed, unread messages or pending acks", remedy: "read and ack your inbox, then close again"}
   refused-claimed: {result: refused, error: BEAD_STILL_CLAIMED, when: "refused/cancelled while the caller still holds the claim", remedy: "bd update <id> --status open, then close again"}

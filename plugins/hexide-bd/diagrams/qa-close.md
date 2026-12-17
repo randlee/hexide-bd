@@ -8,6 +8,7 @@ flowchart TD
   start --> hexide
   hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
+  certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
   route["this phase's QA bead?"]
@@ -19,20 +20,25 @@ flowchart TD
   accept["handled<br/>task.close + cron.trigger"]
   accept_give_back["handled<br/>task.close + cron.trigger"]
   not_applicable["not-applicable"]
+  refused_certify["refused: REQUEST_INVALID"]
   refused_claimed["refused: BEAD_STILL_CLAIMED"]
   refused_findings["refused: FINDINGS_NOT_POURED"]
+  refused_findings_invalid["refused: REQUEST_INVALID"]
   refused_inbox["refused: INBOX_NOT_CLEAR"]
   refused_not_closed["refused: BEAD_NOT_CLOSED"]
   refused_read["refused: CACHE_UNAVAILABLE"]
   hexide -->|"other profile"| not_applicable
-  hexide -->|"no phase file"| not_applicable
+  hexide -->|"no or unreadable phase file (Rand 16 Dec)"| not_applicable
   hexide -->|"yes"| request
   request -->|"untyped or not a bead (Rand 16 Dec: untyped is not-applicable)"| not_applicable
-  request -->|"yes"| bead
+  request -->|"yes"| certify
+  certify -->|"malformed"| refused_certify
+  certify -->|"valid: no bd calls"| inbox
+  certify -->|"absent"| bead
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
   bead -->|"bead"| phase
-  phase -->|"not this phase's bead"| not_applicable
+  phase -->|"not this phase's bead, or a stage in no close diagram (Rand 16 Dec)"| not_applicable
   phase -->|"this phase"| route
   route -->|"stage:dev or stage:fix"| not_applicable
   route -->|"stage:qa"| outcome
@@ -45,6 +51,7 @@ flowchart TD
   closed -->|"hooked, caller is assignee"| refused_not_closed
   closed -->|"closed, or caller is not assignee"| inbox
   findings -->|"a listed id is not a stage:finding bead"| refused_findings
+  findings -->|"findings is not a list of {id}"| refused_findings_invalid
   findings -->|"every listed id is a stage:finding bead"| closed
   findings -->|"no findings"| closed
   findings -->|"findings audit: a listed finding is closed"| refused_findings
@@ -59,8 +66,10 @@ flowchart TD
   style accept fill:#dcfae6,stroke:#067647
   style accept_give_back fill:#dcfae6,stroke:#067647
   style not_applicable fill:#eaecf0,stroke:#475467
+  style refused_certify fill:#fde2e1,stroke:#b42318
   style refused_claimed fill:#fde2e1,stroke:#b42318
   style refused_findings fill:#fde2e1,stroke:#b42318
+  style refused_findings_invalid fill:#fde2e1,stroke:#b42318
   style refused_inbox fill:#fde2e1,stroke:#b42318
   style refused_not_closed fill:#fde2e1,stroke:#b42318
   style refused_read fill:#fde2e1,stroke:#b42318

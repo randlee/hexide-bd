@@ -1,5 +1,7 @@
 """Shared close policy; each route supplies its evidence verifier."""
 
+import re
+
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
@@ -14,10 +16,6 @@ def template_values(envelope):
 
 def close_actions(req, name):
     return [types.HookAction.close_original(req), types.HookAction.cron_trigger(name)]
-
-
-def report_close(req, envelope, cwd, io, bead, name):
-    return Reply.handled(close_actions(req, name))
 
 
 def inbox(envelope, cwd, io):
@@ -48,3 +46,22 @@ def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
     if bead.get("status") != "closed" and owns(bead.get("assignee")):
         return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
     return inbox(envelope, cwd, io) or Reply.handled(actions)
+
+
+def certified(req, envelope, cwd, io):
+    """A valid self_certify form closes without bd (after ATM_HOOK_TIMEOUT)."""
+    # Workaround: atm-bd has no typed template vars (https://github.com/randlee/atm-bd/issues/450); remove when it lands.
+    form = template_values(envelope).get("self_certify")
+    if not form:
+        return None
+    if not (
+        isinstance(form, dict)
+        and form.get("bead") == req.task_id
+        and form.get("bd_state") == "closed"
+        and re.fullmatch(r"[0-9a-f]{40}", str(form.get("commit")))
+        and type(form.get("pr")) is int
+        and all(isinstance(form.get(k), str) and form[k] for k in ("reason", "at"))
+    ):
+        remedy = "fix the self_certify fields, then close again"
+        return Refusal(E.REQUEST_INVALID, field="self_certify", cause=remedy)
+    return inbox(envelope, cwd, io) or Reply.handled(close_actions(req, req.phase))

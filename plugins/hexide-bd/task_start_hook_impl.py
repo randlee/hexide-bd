@@ -8,7 +8,7 @@ from .hexide_hook_io import owned, run_hook
 from .hexide_names import same_agent
 
 
-def handle(req, envelope, cwd, io, bead, name, hook):
+def handle(req, envelope, cwd, io, bead, name, shown):
     who = envelope["caller"]
     owner = bead.get("assignee")
     return owned(
@@ -16,7 +16,7 @@ def handle(req, envelope, cwd, io, bead, name, hook):
     )
 
 
-run = partial(run_hook, handle, hook=types.Hook.TASK_START, passive=True)
+run = partial(run_hook, handle, hook=types.Hook.TASK_START)
 
 if __name__ == "__main__":
     print(run())

@@ -128,12 +128,8 @@ def execute(
         calls.append(tuple(args))
         code, stdout, stderr = 0, "", ""
         if args[0] == "bd":
-            if args[2] != bead["id"] and finding_records is not None:
-                shown = [r for r in finding_records if r["id"] in args[2:-1]]
-                return subprocess.CompletedProcess(
-                    args, 0 if shown else 1, json.dumps(shown), "no issue found"
-                )
-            stdout = json.dumps([bead])
+            found = [r for r in finding_records or [] if r["id"] in args[3:-1]]
+            stdout = json.dumps([bead, *found])
             if scenario["bead"] in ("not-a-bead", "read-fails"):
                 code, stderr = (
                     1,
@@ -175,7 +171,7 @@ def test_diagram_edges(tmp_path, edge):
     outcome = DIAGRAM["outcomes"][target]
     reply, _ = execute(tmp_path, scenario)
     assert reply["result"] == outcome["result"]
-    if outcome["result"] == "refused" and outcome["error"] != "profile refusal":
+    if outcome["result"] == "refused":
         assert reply["message"].startswith(outcome["error"] + ":")
     if outcome["result"] == "handled":
         assert [action["command"] for action in reply["atm-action"]] == outcome[
@@ -319,14 +315,10 @@ def test_out_of_scope_is_not_applicable(tmp_path, stage, phase_exists):
 
 
 @pytest.mark.parametrize("stage", ["plan", "review", "triage", "land"])
-def test_report_close_is_handled_and_wakes_cron(tmp_path, stage):
-    """Review and land closes carry reports for the user: close the task and trigger the cron, no other checks."""
+def test_report_stages_are_not_applicable(tmp_path, stage):
+    """Rand 16 Dec: stages in no close diagram are not-applicable."""
     reply, calls = execute(tmp_path, stage=stage, phase_exists=True)
-    assert reply["result"] == "handled"
-    assert [action["command"] for action in reply["atm-action"]] == [
-        "task.close",
-        "cron.trigger",
-    ]
+    assert reply == {"result": "not-applicable"}
     assert calls == [("bd", "show", "bo-3", "--json")]
 
 
@@ -424,20 +416,18 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
 
     def runner(args, **kwargs):
         calls.append(args)
-        if args[:2] == ("bd", "show"):
-            bead = qa_bead if args[2] == "bo-3" else finding if poured else None
-            return subprocess.CompletedProcess(
-                args,
-                0 if bead else 1,
-                json.dumps([bead]) if bead else "",
-                "no issue found",
-            )
+        if args[:2] == ("bd", "show"):  # bd omits an id it cannot find
+            found = [qa_bead, finding] if poured else [qa_bead]
+            return subprocess.CompletedProcess(args, 0, json.dumps(found), "")
         return subprocess.CompletedProcess(
             args, 0, json.dumps({"bucket_counts": {"unread": 0, "pending_ack": 0}}), ""
         )
 
     reply = json.loads(close.run(json.dumps(payload), tmp_path, runner))
-    assert sum(args[:3] == ("bd", "show", "bo-3") for args in calls) == 1
+    # Rand 16 Dec: one bd call, `bd show <task> <f1>... --json` (hook-strategy rule 4).
+    assert [a for a in calls if a[0] == "bd"] == [
+        ("bd", "show", "bo-3", "finding-1", "--json")
+    ]
     if poured:
         assert reply["result"] == "handled"
         assert [a["command"] for a in reply["atm-action"]] == [

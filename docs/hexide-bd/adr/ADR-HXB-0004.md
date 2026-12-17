@@ -14,7 +14,9 @@
 **Status:** Draft  
 
 ### Context
-How can ADR-HXB-0004 show the dev/fix task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/dev-fix-close.yaml` after `hxd-ajm.50`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `scripts/render_diagrams.py` produces from that YAML.
+Hook rules: [hook-strategy.md](../../../plugins/hexide-bd/diagrams/hook-strategy.md).
+
+How can ADR-HXB-0004 show the dev/fix task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/dev-fix-close.yaml`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `scripts/render_diagrams.py` produces from that YAML.
 
 A completed dev/fix task close carries exactly one evidence form: `fixed`, `not_reproducible`, or `declined` (the architect’s ruling on a reproduced and measured fix).
 
@@ -29,7 +31,6 @@ flowchart TD
   hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
   certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"]
-  certified_verify["profile verify_dev_evidence passes?"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
   route["this phase's dev/fix bead?"]
@@ -46,22 +47,20 @@ flowchart TD
   refused_claimed["refused: BEAD_STILL_CLAIMED"]
   refused_inbox["refused: INBOX_NOT_CLEAR"]
   refused_not_closed["refused: BEAD_NOT_CLOSED"]
-  refused_plugin["refused: profile refusal"]
+  refused_plugin["refused: FIX_EVIDENCE"]
   refused_read["refused: CACHE_UNAVAILABLE"]
   hexide -->|"other profile"| not_applicable
-  hexide -->|"no phase file"| not_applicable
+  hexide -->|"no or unreadable phase file (Rand 16 Dec)"| not_applicable
   hexide -->|"yes"| request
   request -->|"untyped or not a bead (Rand 16 Dec: untyped is not-applicable)"| not_applicable
   request -->|"yes"| certify
   certify -->|"malformed"| refused_certify
-  certify -->|"valid: no bd calls"| certified_verify
+  certify -->|"valid: no bd or git calls"| inbox
   certify -->|"absent"| bead
-  certified_verify -->|"refusal"| refused_plugin
-  certified_verify -->|"none"| inbox
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
   bead -->|"bead"| phase
-  phase -->|"no stage: label, or no phase file"| not_applicable
+  phase -->|"no stage: label, a stage in no close diagram (plan, review, triage, land; Rand 16 Dec), or no phase file"| not_applicable
   phase -->|"this phase"| route
   route -->|"stage:qa"| qa_delegated
   route -->|"stage:dev or stage:fix"| outcome
@@ -69,6 +68,7 @@ flowchart TD
   outcome -->|"refused"| claim
   outcome -->|"cancelled"| claim
   verify -->|"refusal"| refused_plugin
+  verify -->|"git cannot be read"| refused_read
   verify -->|"none"| closed
   closed -->|"open, caller is assignee"| refused_not_closed
   closed -->|"in_progress, caller is assignee"| refused_not_closed

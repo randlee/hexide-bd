@@ -44,7 +44,7 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 ## Status
 
-Skills, agents, the close hook and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete. See `plugins/hexide-bd/references/scripts-needed.md`.
+Skills, agents, the task start, assign and close hooks and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete.
 
 ## License
 
