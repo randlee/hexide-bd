@@ -7,6 +7,7 @@ flowchart TD
   start["cron (one tick)"]
   start --> stop_request
   stop_request["cron.stop?"]
+  profile["installed lite or swarm profile?"]
   cache["live bd list / bd ready succeed? (Rand 18:44)"]
   phase["bead belongs to this phase?"]
   parent["closable parent (profile close_types, no assignee) with no open child and no open blocker?"]
@@ -21,7 +22,9 @@ flowchart TD
   failed["none"]
   stopped["none"]
   stop_request -->|"stop"| stopped
-  stop_request -->|"tick"| cache
+  stop_request -->|"tick"| profile
+  profile -->|"swarm"| cache
+  profile -->|"lite"| cache
   cache -->|"fails"| failed
   cache -->|"ok"| phase
   phase -->|"other phase"| done
