@@ -6,13 +6,8 @@ import tomllib
 
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
-from .hexide_close_common import (
-    caller_inbox,
-    close as close_handle,
-    close_actions,
-    inbox,
-)
-from .hexide_close_common import template_values
+from .hexide_close_common import close as close_handle
+from .hexide_close_common import close_actions, inbox, template_values
 
 
 def verify_dev_evidence(envelope, cwd, runner=subprocess.run):
@@ -62,6 +57,6 @@ def self_certified(req, envelope, cwd, io):
         return Refusal(E.REQUEST_INVALID, field="self_certify", cause=remedy)
     return (
         verify(envelope, cwd, io, req.phase)
-        or inbox(caller_inbox(envelope), cwd, io)
+        or inbox(envelope, cwd, io)
         or Reply.handled(close_actions(req, req.phase))
     )

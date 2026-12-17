@@ -20,11 +20,8 @@ def report_close(req, envelope, cwd, io, bead, name):
     return Reply.handled(close_actions(req, name))
 
 
-def caller_inbox(envelope):
-    return f"{envelope['caller']['identity']}@{envelope['caller']['team']}"
-
-
-def inbox(address, cwd, io):
+def inbox(envelope, cwd, io):
+    address = f"{envelope['caller']['identity']}@{envelope['caller']['team']}"
     counts = read("atm", "list", address, "--json", "--limit", "1", cwd=cwd, runner=io)[
         "bucket_counts"
     ]
@@ -46,9 +43,8 @@ def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
         if claimed and owns(bead.get("assignee")):
             return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
         return Reply.handled(actions)
-    refusal = verify()
-    if refusal is not None:
+    if (refusal := verify()) is not None:
         return refusal
     if bead.get("status") != "closed" and owns(bead.get("assignee")):
         return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
-    return inbox(caller_inbox(envelope), cwd, io) or Reply.handled(actions)
+    return inbox(envelope, cwd, io) or Reply.handled(actions)

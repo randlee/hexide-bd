@@ -34,18 +34,6 @@ def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=Fals
 
 
 def handle(req, envelope, cwd, io, bead, name):
-    return close_handle(
-        req,
-        envelope,
-        cwd,
-        io,
-        bead,
-        name,
-        lambda: verify_qa_findings(
-            req,
-            envelope,
-            cwd,
-            io,
-            open_only="stage:findings-audit" in bead.get("labels", []),
-        ),
-    )
+    audit = "stage:findings-audit" in bead.get("labels", [])
+    check = lambda: verify_qa_findings(req, envelope, cwd, io, open_only=audit)  # noqa: E731
+    return close_handle(req, envelope, cwd, io, bead, name, check)
