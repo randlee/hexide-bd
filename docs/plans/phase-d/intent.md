@@ -1,6 +1,6 @@
-# phase-d intent (DRAFT for Rand's sign-off)
+# phase-d intent
 
-Rand, 16 Dec 2026, verbatim:
+Rand, 16 Dec 2026, verbatim. Locked by Rand 18:20 16 Dec ("Lock them.") as ANC-147 to ANC-153, in order; carried: ANC-003, ANC-004, ANC-005 (phase c), ANC-014, ANC-142, ANC-145 (.sc/plan-anchor/h1).
 
 1. "Out goal today is to get a simple set of cron/hooks nailed down and NOT touched so that we can work on value adds like beads-cache and continuity so bd and ci logic can be consolidated and 'things just work' with very little agent detailed sets to calls necessary"
 2. "I don't want changes I am locking down in one hook to impact another hook. If details, such as how names are compared ... name comparison MUST be consistent in assign/close/open" / "same_agent should be used to verify in all situations"
