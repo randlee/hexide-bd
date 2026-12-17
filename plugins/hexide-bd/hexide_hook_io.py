@@ -91,7 +91,7 @@ def run_hook(
 ):
     deadline = monotonic() + TIMEOUT
     root = (cwd or Path.cwd()).resolve()
-    strict = False
+    strict, envelope = False, {}
     try:
         raw = sys.stdin.read() if stdin is None else stdin
         if (reply := answer_doctor(raw)) is not None:
