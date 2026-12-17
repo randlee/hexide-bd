@@ -8,7 +8,7 @@ flowchart TD
   start --> hexide
   hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
-  certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"]
+  certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
   route["this phase's QA bead?"]
@@ -49,6 +49,9 @@ flowchart TD
   closed -->|"open, caller is assignee"| refused_not_closed
   closed -->|"in_progress, caller is assignee"| refused_not_closed
   closed -->|"hooked, caller is assignee"| refused_not_closed
+  closed -->|"blocked, caller is assignee"| refused_not_closed
+  closed -->|"deferred, caller is assignee"| refused_not_closed
+  closed -->|"pinned, caller is assignee"| refused_not_closed
   closed -->|"closed, or caller is not assignee"| inbox
   findings -->|"a listed id is not a stage:finding bead"| refused_findings
   findings -->|"a listed finding's parent is not the phase root"| refused_findings

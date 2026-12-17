@@ -26,7 +26,7 @@ Hook rules: [hook-strategy.md](plugins/hexide-bd/diagrams/hook-strategy.md).
 | `atm-bd start --phase <x>` | Register the phase hooks and dispatch schedule |
 | `atm-bd stop --phase <x>` | Disable the phase hooks and schedules |
 
-Phase layout: `plugins/hexide-bd/references/atm-bd-profile.md`.
+Phase layout: `plugins/hexide-bd/resources/atm-bd-profile.md`.
 
 ## Skills
 

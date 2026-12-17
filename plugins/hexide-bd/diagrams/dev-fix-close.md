@@ -8,7 +8,7 @@ flowchart TD
   start --> hexide
   hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
-  certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"]
+  certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"]
   certified_verify["profile verify_dev_evidence passes? (git only; the vars carry the close JSON, Rand 16 Dec)"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
@@ -37,6 +37,7 @@ flowchart TD
   certify -->|"valid: no bd calls"| certified_verify
   certify -->|"absent"| bead
   certified_verify -->|"refusal"| refused_plugin
+  certified_verify -->|"git cannot be read"| refused_read
   certified_verify -->|"none"| inbox
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
@@ -44,7 +45,7 @@ flowchart TD
   phase -->|"no stage: label, or no phase file"| not_applicable
   phase -->|"this phase"| route
   route -->|"stage:plan, review, triage or land: report close, no checks (Rand 16 Dec)"| not_applicable
-  route -->|"stage:qa"| qa_delegated
+  route -->|"stage:qa or stage:findings-audit"| qa_delegated
   route -->|"stage:dev or stage:fix"| outcome
   outcome -->|"completed"| verify
   outcome -->|"refused"| claim

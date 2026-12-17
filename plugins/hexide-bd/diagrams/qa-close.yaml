@@ -13,7 +13,7 @@ inputs:
   phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
   request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
   certify: {values: [absent, valid, malformed], read: "close template var self_certify, as dev-fix-close.yaml (Rand 16 Dec: every task.close)"}
-  bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "one bd show <task> <finding ids...> --json (Rand 16 Dec)"}
+  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "one bd show <task> <finding ids...> --json (Rand 16 Dec)"}
   route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team) (Rand 16 Dec)"}
   findings: {values: [none, poured, not-poured, misplaced, closed, ill-typed], read: "findings[] of {id} from the close's --template/--vars; each id's record from the one bd show must carry stage:finding and have the phase file's root as parent (47ad53d; Rand 16 Dec)"}
@@ -37,7 +37,7 @@ decisions:
       - {id: request.malformed, when: "untyped or not a bead (Rand 16 Dec: untyped is not-applicable)", given: {request: malformed}, to: not-applicable}
       - {id: request.ok, when: "yes", baseline: true, to: certify}
   - id: certify
-    ask: "self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"
+    ask: "self_certify in the close vars? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
     edges:
       - {id: certify.malformed, when: "malformed", given: {certify: malformed}, to: refused-certify}
       - {id: certify.valid, when: "valid: no bd calls; findings checked for shape only (Rand 16 Dec)", given: {certify: valid}, to: inbox}
@@ -73,6 +73,9 @@ decisions:
       - {id: closed.open, when: "open, caller is assignee", given: {bead: open, claim: caller}, to: refused-not-closed, rule: [3, "completed, quality-mgr is the bead's assignee, and the bead is not closed", "reject: close the bead, then close the task again"]}
       - {id: closed.in-progress, when: "in_progress, caller is assignee", given: {bead: in_progress, claim: caller}, to: refused-not-closed}
       - {id: closed.hooked, when: "hooked, caller is assignee", given: {bead: hooked, claim: caller}, to: refused-not-closed}
+      - {id: closed.blocked, when: "blocked, caller is assignee", given: {bead: blocked, claim: caller}, to: refused-not-closed}
+      - {id: closed.deferred, when: "deferred, caller is assignee", given: {bead: deferred, claim: caller}, to: refused-not-closed}
+      - {id: closed.pinned, when: "pinned, caller is assignee", given: {bead: pinned, claim: caller}, to: refused-not-closed}
       - {id: closed.yes, when: "closed, or caller is not assignee", baseline: true, to: inbox}
   - id: findings
     ask: "profile verify_qa_findings passes?"

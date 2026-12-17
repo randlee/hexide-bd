@@ -44,7 +44,7 @@ One convention per repository, recorded under "Plan Naming" in the repository QA
 - Phase ids are always lower case (`phase-m`) and run in order a, b, c, ... z, aa, ab, ac, ... Branch names, bead metadata values, labels and template variables are lower case. Prose and titles may use the upper-case display form.
 - The slug is the same in the wave bead title and the wave branch name. Slugs use `a-z`, `0-9` and `-` only. No dots, no underscores, no capitals.
 - All phase work happens on the phase integration branch. Wave and fix branches are cut from it, or from the top of their track's stack, and their PRs target it or the layer below. Only the final phase PR targets the repository's base branch. `feature/` is not used for wave work.
-- The worktree directory equals the branch name. Phases before a naming rule keep their existing names. Do not rename merged history.
+- The worktree directory equals the branch name, except the detached reports worktree (`naming.md`). Phases before a naming rule keep their existing names. Do not rename merged history.
 
 ## Mandatory wave review
 

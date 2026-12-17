@@ -8,10 +8,7 @@ from .hexide_hook_io import phase_config
 
 def findings_shape(envelope):
     findings = template_values(envelope).get("findings")
-    if not isinstance(findings, list) or not all(
-        isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"]
-        for f in findings
-    ):
+    if not isinstance(findings, list) or len(finding_ids(envelope)) != len(findings):
         return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
 
 

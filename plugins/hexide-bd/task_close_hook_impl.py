@@ -39,7 +39,3 @@ def certify(req, envelope, cwd, io):
 
 def run(stdin=None, cwd=None, runner=subprocess.run):
     return run_hook(handle, stdin, cwd, runner, certify=certify, extra=qa.finding_ids)
-
-
-if __name__ == "__main__":
-    print(run())

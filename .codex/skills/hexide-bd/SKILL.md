@@ -61,6 +61,6 @@ Architects restart each wave, reading only files and beads.
 - Merge record updates to trunk, then cherry-pick to stack top. Never edit records on wave branches.
 - No undocumented features: public items/behaviours absent from records are findings.
 - Tests satisfy requirements. QA flags code without tests. This process never asks for more tests.
-- No per-task QA or separate sanity agent: bead-ID commit and close-hook checks evidence bead closure.
+- No per-task QA or separate sanity agent: the close hook checks per `diagrams/dev-fix-close.yaml`.
 - State lives in beads; no file tracks state.
 - No owner questions during waves. Decisions are beads.

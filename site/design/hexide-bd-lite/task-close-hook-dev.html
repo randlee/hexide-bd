@@ -95,14 +95,6 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <!-- END GENERATED -->
 <p>If bd or the inbox cannot be read, the close is refused: close the task again, and report to the lead if it repeats.</p>
 
-<h2>Evidence</h2>
-<p>The hook does not decode evidence. It calls the profile's <code>verify_dev_evidence(request, bead, cwd)</code>, which decodes whatever evidence that profile uses and returns a refusal with a remedy, or nothing:</p>
-<ul>
-<li><strong>hexide-bd-lite:</strong> one fenced <code>{"fixed": "&lt;sha&gt;"}</code> block in the close report; the commit must exist.</li>
-<li><strong>stack profiles (atm-bd-lite):</strong> the bead's stack evidence in bd, showing the work landed on or above the base branch.</li>
-<li><strong>a profile that needs none:</strong> returns nothing.</li>
-</ul>
-
 <h2>ATM contract</h2>
 <p>An ATM ADR-068 module, <code>TIMEOUT_MS = 2500</code>, registered by <code>atm-bd start --phase &lt;x&gt;</code>. ATM sends the close request on stdin; the hook prints one reply:</p>
 <pre>// reject: nothing is written; the caller sees the message and remedy
@@ -114,6 +106,5 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
   { "command": "task.close", "request": { "...": "the original request body" } },
   { "command": "cron.trigger", "request": { "phase": "bw" } }
 ] }</pre>
-<p>Reads: the bead (<code>bd show</code>), and the caller's inbox with one <code>atm list &lt;caller&gt;@&lt;team&gt; --json --limit 1</code> (<code>bucket_counts</code>).</p>
 </body>
 </html>

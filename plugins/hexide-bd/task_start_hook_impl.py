@@ -17,6 +17,3 @@ def handle(req, envelope, cwd, io, bead, name, shown):
 
 
 run = partial(run_hook, handle, hook=types.Hook.TASK_START)
-
-if __name__ == "__main__":
-    print(run())
