@@ -1,5 +1,6 @@
 """Select the installed profile interpreter and execute a package entry point."""
 
+import inspect
 import json
 import os
 from pathlib import Path
@@ -7,12 +8,18 @@ import runpy
 import sys
 
 TIMEOUT_MS = 2500
+FIX = "Run `atm-bd install` again, then retry."
+
+
+def doctor_failure(reason):
+    return {"success": False, "message": reason, "findings": []}
+
+
 # Runs in the picked interpreter: atm_bd reads the phase profile before hexide loads (Rand 16 Dec).
 ENTRY = """
 import importlib, json, sys
 from pathlib import Path
 raw, module, doctor = sys.stdin.read(), sys.argv[1], False
-fix = "Run `atm-bd install` again, then retry."
 try:
     request = json.loads(raw)
     doctor = request.get("hook") == "doctor"
@@ -28,10 +35,12 @@ try:
 except ValueError:
     print('{"result":"not-applicable"}')
 except ImportError as error:
-    reason = f"CACHE_UNAVAILABLE: {error}. {fix}"
+    reason = f"CACHE_UNAVAILABLE: {error}. FIX"
     reply = {"result": "refused", "message": reason}
-    print(json.dumps({"success": False, "message": reason, "findings": []} if doctor else reply))
+    print(json.dumps(doctor_failure(reason) if doctor else reply))
 """
+# One FIX and doctor_failure for both paths (Rand 16 Dec).
+ENTRY = inspect.getsource(doctor_failure) + ENTRY.replace("FIX", FIX)
 
 
 def launch(module, profile, fallback, args=()):
@@ -56,7 +65,7 @@ def launch(module, profile, fallback, args=()):
             raise SystemExit(
                 f"PHASE_CONFIG_INVALID: select {profile} python: {error}; remedy: run `atm-bd install` from the environment that has atm-bd."
             )
-        reason = f"CACHE_UNAVAILABLE: select {profile} python: {error}. Run `atm-bd install` again, then retry."
+        reason = f"CACHE_UNAVAILABLE: select {profile} python: {error}. {FIX}"
         if fallback == "cron":
             reason = f"PHASE_CONFIG_INVALID step=bootstrap: select {profile} python: {error}; run atm-bd install again"
             print(reason, file=sys.stderr)
@@ -66,7 +75,7 @@ def launch(module, profile, fallback, args=()):
             request = {}
         hook = request.get("hook") if isinstance(request, dict) else None
         if hook == "doctor":
-            print(json.dumps({"success": False, "message": reason, "findings": []}))
+            print(json.dumps(doctor_failure(reason)))
         elif fallback == "cron":
             if hook == "cron.stop":
                 print('{"stop": false}')

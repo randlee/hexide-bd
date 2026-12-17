@@ -100,9 +100,7 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         profile.PhaseProfile().validate(context)
     assert config.plugin.profile == "hexide-bd-lite"
     assert "hooks" not in data and "cron" not in data
-    assert config.plugin.settings == {
-        "root": values["root"],
-    }
+    assert config.plugin.settings == {}
     assert ("external_repo" in data) == (external_repo is not None)
 
 

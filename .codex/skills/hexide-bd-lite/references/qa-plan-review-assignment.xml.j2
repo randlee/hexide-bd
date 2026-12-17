@@ -29,7 +29,7 @@ metadata:
 bd list -l phase-<x> -l stage:plan --json
 ```
 ]]></step>
-    <step id="b"><![CDATA[Review the plan against the issues, the records and the current code. Screen every finding with `ceremony-finding-screen`. File each finding under the phase root (`[plugin] root` in `.atm-bd/phase-<x>.toml`), no dependency edges:
+    <step id="b"><![CDATA[Review the plan against the issues, the records and the current code. Screen every finding with `ceremony-finding-screen`. File each finding under the phase root (`root` in `.atm-bd/phase-<x>.toml`), no dependency edges:
 ```
 bd create "<title>" --parent <phase root> -l phase-<x> -l stage:finding --metadata '{"reviewer":"quality-mgr","finding_ref":"<finding id>"}'
 ```

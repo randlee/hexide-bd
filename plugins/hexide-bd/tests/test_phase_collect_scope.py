@@ -30,7 +30,7 @@ def test_reads_only_phase_beads(tmp_path):
     repo = tmp_path / "repo"
     (repo / "docs").mkdir(parents=True)
     (repo / ".atm-bd").mkdir()
-    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "run-phase-h"\n')
+    (repo / ".atm-bd/phase-h.toml").write_text('root = "run-phase-h"\n')
     (repo / "docs" / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n')
     for c in (
         ["init", "-q"],
@@ -116,7 +116,7 @@ def collector_fixture(tmp_path, with_lint=False):
     repo = tmp_path / "repo"
     repo.mkdir()
     (repo / ".atm-bd").mkdir()
-    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "run-phase-h"\n')
+    (repo / ".atm-bd/phase-h.toml").write_text('root = "run-phase-h"\n')
     (repo / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n')
     if with_lint:
         (repo / "sc-lint.toml").write_text("")
@@ -448,7 +448,7 @@ def test_headline_counts_match_reviewer_signal(tmp_path):
 
 def test_collector_includes_non_run_phase_root(tmp_path):
     repo, env, cmd = collector_fixture(tmp_path)
-    (repo / ".atm-bd/phase-h.toml").write_text('[plugin]\nroot = "hxd-phase-h"\n')
+    (repo / ".atm-bd/phase-h.toml").write_text('root = "hxd-phase-h"\n')
     db = json.loads((tmp_path / "db.json").read_text())
     db.extend(
         [

@@ -8,4 +8,3 @@ integration_branch = "integrate/phase-c"
 
 [plugin]
 profile = "hexide-bd-lite"
-root = "hxd-phase-c"
