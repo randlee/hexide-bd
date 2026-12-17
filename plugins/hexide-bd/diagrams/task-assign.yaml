@@ -1,0 +1,46 @@
+adr: ADR-HXB-0007
+hook: task.assign, hexide-bd hook
+records: []
+inputs:
+  phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile"}
+  request: {values: [typed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest for a bead"}
+  bead: {values: [present, missing, read-fails], read: "bd show <task> --json"}
+  route: {values: [phase, other-phase, no-stage], read: "stage label + metadata.phase"}
+  assignee: {values: [target, other, none], read: "bd show assignee matched to the assign target by hexide_names.same_agent (bare name = request team)"}
+baseline: {phase: hexide, request: typed, bead: present, route: phase, assignee: target}
+start: phase
+decisions:
+  - id: phase
+    ask: "phase is running hexide-bd?"
+    edges:
+      - {id: phase.other, when: "other profile", given: {phase: other-profile}, to: not-applicable}
+      - {id: phase.missing, when: "no phase file", given: {phase: missing}, to: not-applicable}
+      - {id: phase.hexide, when: "yes", baseline: true, to: request}
+  - id: request
+    ask: "typed task request for a bead?"
+    edges:
+      - {id: request.untyped, when: "no", given: {request: untyped}, to: not-applicable}
+      - {id: request.ok, when: "yes", baseline: true, to: bead}
+  - id: bead
+    ask: "bead exists and can be read?"
+    edges:
+      - {id: bead.missing, when: "not found", given: {bead: missing}, to: not-applicable}
+      - {id: bead.failed, when: "read fails", given: {bead: read-fails}, to: refused-read}
+      - {id: bead.present, when: "yes", baseline: true, to: route}
+  - id: route
+    ask: "belongs to this phase and has a stage?"
+    edges:
+      - {id: route.other, when: "other phase", given: {route: other-phase}, to: not-applicable}
+      - {id: route.no-stage, when: "no stage", given: {route: no-stage}, to: not-applicable}
+      - {id: route.owned, when: "yes", baseline: true, to: assignee}
+  - id: assignee
+    ask: "bead assignee is the assign target?"
+    edges:
+      - {id: assignee.other, when: "different", given: {assignee: other}, to: refused-owner}
+      - {id: assignee.none, when: "unassigned", given: {assignee: none}, to: refused-owner}
+      - {id: assignee.target, when: "yes", baseline: true, to: accept}
+outcomes:
+  not-applicable: {result: not-applicable}
+  refused-read: {result: refused, error: CACHE_UNAVAILABLE}
+  refused-owner: {result: refused, error: TASK_NOT_ASSIGNEE, remedy: "Update the bead assignee to match the recipient"}
+  accept: {result: pass-through}

@@ -22,6 +22,7 @@ ROOT = Path(__file__).parents[1]
 from hexide_test_support import load
 
 ownership = load("task_start_hook_impl")
+assignment = load("task_assign_hook_impl")
 SHA = "0123456789abcdef0123456789abcdef01234567"
 
 
@@ -183,7 +184,9 @@ def test_phase_pours_assigns_and_closes(
                     to={"agent": agent, "team": "t"},
                 )
                 result = json.loads(
-                    ownership.run(json.dumps(payload), root, runner, hook)
+                    (assignment if hook == Hook.TASK_ASSIGN else ownership).run(
+                        json.dumps(payload), root, runner
+                    )
                 )
                 assert result["result"] == "pass-through"
             assigned.append(ident)

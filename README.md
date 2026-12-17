@@ -19,6 +19,8 @@ See the [installation and upgrade instructions](plugins/hexide-bd/README.md#quic
 
 [atm-bd](https://github.com/randlee/atm-bd) installs the assets and registers Hexide’s own hook and cron. The phase file `.atm-bd/phase-<x>.toml` selects `hexide_bd:PhaseProfile`, the team and module entry points.
 
+Hook rules: [hook-strategy.md](plugins/hexide-bd/diagrams/hook-strategy.md).
+
 | Command | Purpose |
 |---|---|
 | `atm-bd start --phase <x>` | Register the phase hooks and dispatch schedule |

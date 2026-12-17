@@ -8,10 +8,10 @@ import runpy
 import subprocess
 
 import pytest
-from atm_bd_types import Hook
 
 from test_hexide_close_dispatch import close
 from test_simple_cron_diagram import cron
+from test_hook_strategy import HOOKS
 from test_task_start_hook import hook as start
 
 ROOT = Path(__file__).parents[1]
@@ -34,8 +34,8 @@ def test_doctor_answers_without_identity_or_profile_work(name, monkeypatch, tmp_
         if name == "task.close":
             reply = json.loads(close.run(stdin, tmp_path, forbidden))
         else:
-            hook = Hook.TASK_ASSIGN if name == "task.assign" else Hook.TASK_START
-            reply = json.loads(start.run(stdin, tmp_path, forbidden, hook))
+            hook = HOOKS["task.assign"] if name == "task.assign" else start
+            reply = json.loads(hook.run(stdin, tmp_path, forbidden))
     assert reply == {"success": True, "message": "ok", "findings": []}
 
 
