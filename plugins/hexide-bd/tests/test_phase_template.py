@@ -160,7 +160,8 @@ def test_installed_hook_launcher_uses_selected_python_and_preserves_request(
     package = tmp_path / "hexide_bd"
     package.mkdir()
     (package / "__init__.py").write_text("")
-    (package / f"task_{hook}_hook_impl.py").write_text(
+    module = "start" if hook == "assign" else hook
+    (package / f"task_{module}_hook_impl.py").write_text(
         "import sys\nprint(sys.stdin.read(), end='')\n"
     )
     from conftest import fake_selector

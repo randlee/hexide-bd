@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: hexide-bd shipped Python under budget
         env:
-          CEILING: 1285 # code lines (comment-only lines and tests exempt, Rand 16 Dec); develop 1255 -> 1285 (+30, task-start restore and task.assign split, Rand 16 Dec); raise ruled by arch-hex under Rand 17 Dec delegation, returned by phase-d adopt_router (-170) and lower_ceiling
+          CEILING: 1271 # develop 1255 -> 1271: +5 same_agent (Rand 16 Dec), +11 phase.other gate (diagram-required; classified (a) by arch-hex, hxd-phase-d.wave1-pr311_rewrite); returned by adopt_router
           TARGET: 1000
         run: |
           N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | grep -v -E '^[[:space:]]*#' | wc -l)

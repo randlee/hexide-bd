@@ -64,13 +64,9 @@ def hexide_phase(raw, cwd):
 
 
 def run_hook(
-    handle,
-    stdin=None,
-    cwd=None,
-    runner=subprocess.run,
-    hook=types.Hook.TASK_CLOSE,
-    passive=False,
+    handle, stdin=None, cwd=None, runner=subprocess.run, hook=types.Hook.TASK_CLOSE
 ):
+    passive = hook in (types.Hook.TASK_START, types.Hook.TASK_ASSIGN)
     deadline = monotonic() + 2.5
     raw = ""
     try:

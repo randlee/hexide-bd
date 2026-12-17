@@ -13,7 +13,7 @@ from test_task_start_hook import request
 # task.close joins when its design is redone.
 HOOKS = {
     "task.start": load("task_start_hook_impl"),
-    "task.assign": load("task_assign_hook_impl"),
+    "task.assign": load("task_start_hook_impl"),
 }
 NAMES = load("hexide_names")
 PROFILES = {"hexide": "hexide-bd-lite", "other-profile": "atm-bd-lite"}
@@ -81,7 +81,14 @@ def call(name, root, case, party="dev@sc-compose", assignee="dev", task="bo-3"):
             return subprocess.CompletedProcess(args, 1, "", "offline")
         return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
 
-    reply = json.loads(HOOKS[name].run(json.dumps(payload), root, runner))
+    reply = json.loads(
+        HOOKS[name].run(
+            json.dumps(payload),
+            root,
+            runner,
+            hook=getattr(HOOKS[name].types.Hook, name.replace(".", "_").upper()),
+        )
+    )
     assert all(args == ("bd", "show", task, "--json") for args in calls)
     assert len(calls) <= 1
     return reply, calls

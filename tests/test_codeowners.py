@@ -31,7 +31,6 @@ def test_hook_specs_implementations_and_tests_are_owned():
             for name in (
                 "task_close_hook_impl.py",
                 "task_start_hook_impl.py",
-                "task_assign_hook_impl.py",
                 "hexide_names.py",
                 "dev_fix_task_close.py",
                 "qa_task_close.py",
