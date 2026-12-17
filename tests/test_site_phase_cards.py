@@ -36,11 +36,12 @@ def test_site_build_lists_each_phase_once_and_links_its_report(tmp_path):
         text=True,
     )
     index = (reports / "index.html").read_text()
+    version_card = index.split('<section class="card">', 1)[1].split("</section>", 1)[0]
+    assert '<h2><a href="v0.1.17/index.html">v0.1.17</a></h2>' in version_card
     for phase in ("rpt", "b"):
-        assert (
-            index.count(f'href="v0.1.17/hexide-bd-lite/phase-{phase}/index.html"') == 1
-        )
-        assert f"<h2>phase-{phase}</h2>" in index
+        link = f'href="v0.1.17/hexide-bd-lite/phase-{phase}/index.html"'
+        assert index.count(link) == 1
+        assert f"<a {link}>phase-{phase}</a>" in version_card
     assert "hexide-wave-1-report.html" not in index
     assert (
         "hexide-wave-1-report.html"
