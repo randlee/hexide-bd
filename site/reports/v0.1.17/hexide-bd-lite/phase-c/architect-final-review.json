@@ -36,7 +36,9 @@
   "hxd-phase-c.wave2-hook_check_atm_bd",
   "hxd-phase-c.wave2-gantt_adopt",
   "hxd-phase-c.wave2-hook_tests_delete (deletion awaits Rand's review; hook tests restored)",
-  "hxd-phase-c.22 remainder: hexide-wave-end.formula.toml.j2:39 still rewrites bare names to crates/"
+  "hxd-phase-c.22 remainder: hexide-wave-end.formula.toml.j2:39 still rewrites bare names to crates/",
+  "hxd-phase-c.31",
+  "hxd-opae"
  ],
  "removal_accounting": {
   "plugins/hexide-bd": {
