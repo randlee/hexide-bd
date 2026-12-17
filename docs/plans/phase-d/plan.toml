@@ -1,5 +1,5 @@
 phase = "d"
-phase-lead = "arch-hex"
+phase-lead = "hex-lead"
 architect = "arch-hex"
 integration_branch = "integrate/phase-d"
 base = "develop"

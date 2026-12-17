@@ -12,4 +12,8 @@ Rand, 16 Dec 2026, verbatim. Locked by Rand 18:20 16 Dec ("Lock them.") as ANC-1
 
 Deliverable: the hook set defined 16 Dec (task.start, task.assign, task.close dev/fix + QA, hook-strategy.md) merged and locked; cron defined and locked; every hook/cron document consistent with no contradictions; carried phase-c work landed; atm-bd workarounds removed as atm-bd phase d lands.
 
-Lead: arch-hex (Rand 18:20 via arch-ai). Nothing else is in scope.
+Phase lead: hex-lead; architect: arch-hex (Rand 17 Dec). Nothing else is in scope.
+
+Hook router (Rand 17 Dec): open edge cases E1 (template phase differs from the bead id's phase) and E2 (the untyped-call refusal rule, to study for false blocks) are studied in a later phase (Rand 17 Dec); they are not beads.
+
+Decisions 17 Dec (Rand: "make any calls on final decisions so both phases on both repos complete without any additional input from me"): hook adapters ship in phase e (hxd-phase-d.3); the hook/cron reference list moves into the repo (hxd-phase-d.1); hook_tests_delete is declined, the hook tests stay as the spec.
