@@ -16,9 +16,12 @@ inputs:
   phase: {values: [ours, other], read: "bd queries scoped to the phase label"}
   parent: {values: [no-child, empty, open-child, blocked, not-closable], read: "children and blockers in the cache, counting closes this tick; closable = bd type in the installed profile close_types and no assignee"}
   ready: {values: [ready, not-ready], read: "open, every blocker closed, no open ATM task"}
+  template: {values: [present, missing], read: "bead metadata.template: the poured assignment template"}
+  roster: {values: [present, missing], read: "named assignee in the ATM roster; task.assign verifies the pour assignee under its own diagram"}
+  worktree: {values: [found, missing], read: "metadata.branch matched against git worktree list --porcelain; phase-lead creates and stacks the one wave worktree"}
   load: {values: [under, at-cap], read: "assignee's ASSIGNED + ACTIVE ATM tasks vs 2x its max open: atm members --json, members[].extra.max_tasks (unset = 1)"}
 
-baseline: {event: tick, cache: ok, phase: ours, parent: no-child, ready: ready, load: under}
+baseline: {event: tick, cache: ok, phase: ours, parent: no-child, ready: ready, template: present, roster: present, worktree: found, load: under}
 
 start: stop-request
 
@@ -53,13 +56,28 @@ decisions:
     page: {title: "Assign pass", sub: "ready beads, by priority"}
     edges:
       - {id: ready.no, when: "no", given: {ready: not-ready}, to: done}
-      - {id: ready.yes, when: "yes", baseline: true, to: load}
+      - {id: ready.yes, when: "yes", baseline: true, to: template}
+  - id: template
+    ask: "poured assignment template present?"
+    edges:
+      - {id: cron.skip.no-template, when: "no template", given: {template: missing}, to: done, rule: [4, "a skipped bead", "Send skipped <bead>: no template to atm-bd queues through PhaseProfile.queue_warnings; never stderr (arch-hex, Rand 17 Dec delegation)."]}
+      - {id: template.present, when: "present", baseline: true, to: roster}
+  - id: roster
+    ask: "named assignee on the ATM roster?"
+    edges:
+      - {id: cron.skip.not-on-roster, when: "assignee not on roster", given: {roster: missing}, to: done, rule: [5, "a skipped bead", "Send skipped <bead>: <assignee> is not on the ATM roster to atm-bd queues through PhaseProfile.queue_warnings; never stderr (arch-hex, Rand 17 Dec delegation)."]}
+      - {id: roster.present, when: "on roster", baseline: true, to: load}
+  - id: worktree
+    ask: "wave branch worktree found (or no branch lookup needed)?"
+    edges:
+      - {id: cron.skip.no-worktree, when: "missing", given: {worktree: missing}, to: done, rule: [6, "a skipped bead", "Send skipped <bead>: no worktree for branch <branch> to atm-bd queues through PhaseProfile.queue_warnings; never stderr. The phase-lead creates and stacks the wave worktree; cron only finds it, never creates it (arch-hex, Rand 17 Dec delegation)."]}
+      - {id: worktree.found, when: "found or no branch", baseline: true, to: assign}
   - id: load
     ask: "assignee under 2x max open (read from atm)?"
     page: {title: "Under 2x max open?", sub: "max open read from atm"}
     edges:
       - {id: load.cap, when: "at cap", given: {load: at-cap}, to: done}
-      - {id: load.under, when: "under", baseline: true, to: assign, rule: [2, "an assignable bead (cron page: open, blockers closed, no open ATM task)", "assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1), with its poured template (metadata template) and vars assigned_by = hexide-bd-lite.cron. \"When cron assigns task? Yes, use template.\""]}
+      - {id: load.under, when: "under", baseline: true, to: worktree, rule: [2, "an assignable bead (cron page: open, blockers closed, no open ATM task)", "assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1), with its poured template (metadata template) and vars assigned_by = hexide-bd-lite.cron. \"When cron assigns task? Yes, use template.\""]}
 
 outcomes:
   failed: {result: none, exit_status: 1, page: "ATM logs exit 1; no cron-defined exit-status code"}
