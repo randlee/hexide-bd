@@ -76,7 +76,7 @@ decisions:
     ask: "assignee under 2x max open (read from atm)?"
     page: {title: "Under 2x max open?", sub: "max open read from atm"}
     edges:
-      - {id: load.cap, when: "at cap", given: {load: at-cap}, to: done}
+      - {id: load.cap, when: "at cap", given: {load: at-cap}, to: done, rule: [7, "an assignee at capacity", "Keep the capacity check and do not assign; remove the capacity log entry (arch-hex, Rand 17 Dec delegation)."]}
       - {id: load.under, when: "under", baseline: true, to: worktree, rule: [2, "an assignable bead (cron page: open, blockers closed, no open ATM task)", "assign it to its named assignee while its open tasks are under 2x max open, max open read from atm (members[].extra.max_tasks, unset = 1), with its poured template (metadata template) and vars assigned_by = hexide-bd-lite.cron. \"When cron assigns task? Yes, use template.\""]}
 
 outcomes:
