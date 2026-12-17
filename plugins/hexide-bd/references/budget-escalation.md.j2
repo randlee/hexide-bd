@@ -6,6 +6,6 @@ format: markdown
 required_variables: [bead, line_budget, measured, diff_url, sender]
 ---
 Bead {{ bead }}: budget {{ line_budget }}, measured {{ measured }}; diff {{ diff_url }}.
-Architect: classify, decide and record the action on the bead for the retrospective.
+Architect: determine a) planning gap: approve; b) design excessive: write the correction into the sprint bead and coordinate the fix and approval with the dev; c) improper design: recommend fixes, or replan and restart. Record it on the bead for the retrospective.
 References: `roles/hexide-bd-architect.md` item 7; `resources/hexide/docs/guidelines/code-growth.md`; bead `{{ bead }}` (`bd show {{ bead }}`); phase-end overage table `<reports>/index.html`.
 -- {{ sender }}
