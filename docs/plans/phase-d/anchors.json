@@ -1,0 +1,554 @@
+{
+  "schema": "plan-anchoring/anchors/1",
+  "plan": "phase-d",
+  "intent_ref": "docs/plans/phase-d/intent.md",
+  "anchors": [
+    {
+      "id": "ANC-003",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "A hexide release's preflight fails unless every completed phase has its Hexide phase report, unchanged except for Rand's 11 Dec Gantt list.",
+      "quote": "Hexide phase report is preflight requirement",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-15",
+      "context": "planning session",
+      "summary": "",
+      "scope": "",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-15T12:48:20+00:00",
+          "event": "created",
+          "status": "locked"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "carried into phase-d",
+          "from": "docs/plans/phase-c/anchors.json"
+        }
+      ]
+    },
+    {
+      "id": "ANC-004",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "atm-bd's compiler runs each hook's documented decision edges against the real hook with fixed inputs and no timing, draws the hook's diagram in the compile report with every mismatched edge in red, and fails compile on a mismatch, for every atm-bd profile.",
+      "quote": "I would like a deterministic hook test integrated into the compiler so all atm-bd profiles can benefit form documented tested hooks",
+      "kind": "requirement",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-15",
+      "context": "planning session",
+      "summary": "",
+      "scope": "",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-16T01:45:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-16T03:00:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "carried into phase-d",
+          "from": "docs/plans/phase-c/anchors.json"
+        }
+      ]
+    },
+    {
+      "id": "ANC-005",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "Architect triage gives every finding exactly one outcome with a one-line reason, and pours fix-now findings in groups of about ten per fix, never one fix per finding.",
+      "quote": "One finding is not one fix; the typical ratio is about 10 findings to 1 fix.",
+      "kind": "requirement",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-15",
+      "context": "Rand 08:10-08:12 PT 15 Dec via arch-ai 01M9X7ND (hxd-kobh)",
+      "summary": "",
+      "scope": "",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-16T02:00:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-16T03:00:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "carried into phase-d",
+          "from": "docs/plans/phase-c/anchors.json"
+        }
+      ]
+    },
+    {
+      "id": "ANC-014",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The pydantic models used for validation must first be ported to atm-bd as they are, with the same version as atm-bd.",
+      "quote": "I think the next this we will want to port to atm-bd is the pydantic models that are used for validation.  We should port these are they are first w/ the same version as atm-bd.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-11-30",
+      "context": "owner-approved 2026-11-30 21:00 PT; rubric pending randlee/plan-anchor#177",
+      "summary": "A9",
+      "scope": "the atm-bd repository, the pydantic bead validation models in `bead_schema.py`",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-01T05:01:45+00:00",
+          "event": "created",
+          "status": "locked"
+        },
+        {
+          "event": "owner_approval",
+          "at": "2026-12-01T05:00:00+00:00",
+          "approval": "Rand 2026-11-30 21:00 PT: yes, via arch-ai"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "carried into phase-d",
+          "from": ".sc/plan-anchor/h1/anchors.json"
+        }
+      ]
+    },
+    {
+      "id": "ANC-142",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The hexide-bd package must provide two separately installable profiles, hexide-bd-lite and hexide-bd-swarm, each in its own plugins/<profile> folder with its registry info, sharing the hexide-bd profile-base.",
+      "quote": "Rand 10:45: 'I would leave shared where they are today and create plugins/hexide-bd-lite and plugins/hexide-bd-swarm which have the registry info ... the pypi package is hexide-bd. hexide-bd allows hexide-bd-lite AND/OR hexide-bd-swarm to be installed on a target repo ... these are two separately installable profiles. hexide-bd-lite and hexide-bd-swarm' / Rand 15:32: 'see, you just removed hexide-bd-swarm again.  that is why nothing exists.'",
+      "kind": "directive",
+      "stated_by": "Rand Lee",
+      "stated_at": "2026-12-12",
+      "context": "arch-ai session 2026-12-12 10:45 and 15:32 PT; locked per Rand 14:21",
+      "summary": "hexide: lite and swarm profiles both exist",
+      "scope": "changes the profiles the hexide-bd package provides or how they are laid out (plugins/, profile-base)",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [
+          "The hexide-bd distribution supplies independently installable lite and swarm profiles in their own plugins folders with registry info, sharing one hexide-bd base. Evidence: tests/test_h1.py::test_anc_142 passed."
+        ],
+        "fail": [
+          "The distribution ships only hexide-bd-lite and has no separately installable swarm profile."
+        ]
+      },
+      "question_overrides": {},
+      "version": 3,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-12T23:32:13+00:00",
+          "event": "created",
+          "status": "locked"
+        },
+        {
+          "at": "2026-12-13T06:31:33+00:00",
+          "event": "updated",
+          "fields": [
+            "fixtures"
+          ]
+        },
+        {
+          "at": "2026-12-13T06:31:56+00:00",
+          "event": "updated",
+          "fields": [
+            "fixtures"
+          ]
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "carried into phase-d",
+          "from": ".sc/plan-anchor/h1/anchors.json"
+        }
+      ]
+    },
+    {
+      "id": "ANC-145",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "Every 'bd list' call in atm-bd and its profiles must go through one shared function; no other code may invoke 'bd list' directly.",
+      "quote": "everything that is doing 'bd list' needs to go through a single call.",
+      "kind": "directive",
+      "stated_by": "Rand Lee",
+      "stated_at": "2026-12-12",
+      "context": "arch-ai session 2026-12-12 16:09 PT (abd-ho4y)",
+      "summary": "bd: single bd list call",
+      "scope": "changes how atm-bd or a profile reads beads from bd (bd list callers in atm-bd and profile packages)",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-13T00:09:55+00:00",
+          "event": "created",
+          "status": "locked"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "carried into phase-d",
+          "from": ".sc/plan-anchor/h1/anchors.json"
+        }
+      ]
+    },
+    {
+      "id": "ANC-147",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The hexide cron and the hooks task.start, task.assign and task.close (dev/fix and QA) are defined, merged and then changed in phase d only by a bead that names Rand's OK for that change.",
+      "quote": "Out goal today is to get a simple set of cron/hooks nailed down and NOT touched so that we can work on value adds like beads-cache and continuity so bd and ci logic can be consolidated and 'things just work' with very little agent detailed sets to calls necessary",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-16",
+      "context": "Rand 16 Dec 2026 hooks/cron session; phase-d intent; locked by Rand 18:20 16 Dec ('Lock them.')",
+      "summary": "",
+      "scope": "hexide cron and hook code, specs and diagrams",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-17T00:30:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked",
+          "approval": "Rand 18:20 PT 16 Dec: 'Lock them.'"
+        }
+      ]
+    },
+    {
+      "id": "ANC-148",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "task.start, task.assign and task.close compare names through one shared same_agent function, so a change to one hook's own logic never changes another hook's name comparison.",
+      "quote": "I don't want changes I am locking down in one hook to impact another hook. If details, such as how names are compared ... name comparison MUST be consistent in assign/close/open\" / \"same_agent should be used to verify in all situations",
+      "kind": "requirement",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-16",
+      "context": "Rand 16 Dec 2026 hooks/cron session; phase-d intent; locked by Rand 18:20 16 Dec ('Lock them.')",
+      "summary": "",
+      "scope": "hexide hook name comparison",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-17T00:30:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked",
+          "approval": "Rand 18:20 PT 16 Dec: 'Lock them.'"
+        }
+      ]
+    },
+    {
+      "id": "ANC-149",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "task.assign refuses the assignment unless the bead's bd assignee and the task's assign target are the same agent.",
+      "quote": "task assign would verify that bd and task agree.",
+      "kind": "requirement",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-16",
+      "context": "Rand 16 Dec 2026 hooks/cron session; phase-d intent; locked by Rand 18:20 16 Dec ('Lock them.')",
+      "summary": "",
+      "scope": "task.assign hook",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-17T00:30:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked",
+          "approval": "Rand 18:20 PT 16 Dec: 'Lock them.'"
+        }
+      ]
+    },
+    {
+      "id": "ANC-150",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "A hook given a task that is not a typed phase task (no stage: label or no phase metadata) does not apply and lets the request through; it never blocks a non-phase task.",
+      "quote": "if we block non-typed request, that would disallow any NON phase task\" / \"untyped is non-applicabl[e]",
+      "kind": "requirement",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-16",
+      "context": "Rand 16 Dec 2026 hooks/cron session; phase-d intent; locked by Rand 18:20 16 Dec ('Lock them.')",
+      "summary": "",
+      "scope": "all hexide hooks",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-17T00:30:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked",
+          "approval": "Rand 18:20 PT 16 Dec: 'Lock them.'"
+        }
+      ]
+    },
+    {
+      "id": "ANC-151",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "A self-certified close is accepted only when the closing agent's request carries its acknowledgement that the certified work was actually completed.",
+      "quote": "self-certify should require some acknowledment from the agent that what it is certifying was actually completed.",
+      "kind": "requirement",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-16",
+      "context": "Rand 16 Dec 2026 hooks/cron session; phase-d intent; locked by Rand 18:20 16 Dec ('Lock them.')",
+      "summary": "",
+      "scope": "task.close self-certify path",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-17T00:30:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked",
+          "approval": "Rand 18:20 PT 16 Dec: 'Lock them.'"
+        }
+      ]
+    },
+    {
+      "id": "ANC-152",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "Each wave has exactly one worktree, created and stacked onto the phase stack by the phase lead.",
+      "quote": "there is only one worktree per wave and phase-lead should be responsible for creating wave worktree and stacking properly.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-16",
+      "context": "Rand 16 Dec 2026 hooks/cron session; phase-d intent; locked by Rand 18:20 16 Dec ('Lock them.')",
+      "summary": "",
+      "scope": "wave worktrees and stacking",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-17T00:30:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked",
+          "approval": "Rand 18:20 PT 16 Dec: 'Lock them.'"
+        }
+      ]
+    },
+    {
+      "id": "ANC-153",
+      "source_type": "ANC",
+      "source_ref": null,
+      "statement": "The line count excludes comments and tests, and every planned addition's line budget includes a 10% margin.",
+      "quote": "comments or tests are exempt from line count.\" / \"Make sure you added 10% margin for all additions.",
+      "kind": "directive",
+      "stated_by": "Rand",
+      "stated_at": "2026-12-16",
+      "context": "Rand 16 Dec 2026 hooks/cron session; phase-d intent; locked by Rand 18:20 16 Dec ('Lock them.')",
+      "summary": "",
+      "scope": "line budgets and the line-budget ceiling",
+      "deterministic_check": "",
+      "fixtures": {
+        "pass": [],
+        "fail": []
+      },
+      "question_overrides": {},
+      "version": 1,
+      "status": "locked",
+      "promoted_to": null,
+      "beads": {
+        "anchor": null,
+        "plan_questions": null,
+        "dev_questions": null
+      },
+      "history": [
+        {
+          "at": "2026-12-17T00:30:00+00:00",
+          "event": "created",
+          "status": "proposed"
+        },
+        {
+          "at": "2026-12-17T02:20:00+00:00",
+          "event": "locked by Rand",
+          "status": "locked",
+          "approval": "Rand 18:20 PT 16 Dec: 'Lock them.'"
+        }
+      ]
+    }
+  ]
+}
