@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: hexide-bd shipped Python under budget
         env:
-          CEILING: 1376 # Rand 16 Dec: +53 approved; ceiling = measured + 10% margin on additions since develop (1255)
+          CEILING: 1370 # develop 1281 (after #311) -> measured 1362 (+81) + 10% margin on additions (Rand 16 Dec: +53 approved, 10% margin); within the 1376 Rand approved
           TARGET: 1000
         run: |
           N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | grep -v -E '^[[:space:]]*#' | wc -l)
