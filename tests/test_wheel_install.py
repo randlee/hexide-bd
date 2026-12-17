@@ -372,3 +372,46 @@ for mode in ('normal', 'aggressive'):
         env={**os.environ, "PYTHONNOUSERSITE": "1"},
         check=True,
     )
+
+
+def test_fresh_swarm_install_shares_agents_and_references(
+    wheel, tmp_path, prepare_install
+):
+    unpacked = tmp_path / "unpacked"
+    with zipfile.ZipFile(wheel) as archive:
+        archive.extractall(unpacked)
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    env = prepare_install(repo, tmp_path)
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+            "from atm_bd import plugins; plugins.install('hexide-bd-swarm', Path(sys.argv[2]))",
+            str(unpacked),
+            str(repo),
+        ],
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
+    recorded = manifest["atm-bd"]["plugins"]["hexide-bd-swarm"]["sha256"]
+    for harness in (".claude", ".codex", ".cursor"):
+        for agent in (ASSETS / "agents").glob("*.md"):
+            target = f"{harness}/agents/{agent.name}"
+            assert target in recorded
+            assert (repo / target).read_bytes() == agent.read_bytes()
+        for skill in ("hexide-bd", "hexide-bd-planning"):
+            target = f"{harness}/skills/{skill}/SKILL.md"
+            assert target in recorded
+            assert (repo / target).read_bytes() == (
+                ASSETS / "skills" / skill / "SKILL.md"
+            ).read_bytes()
+        for reference in (ASSETS / "references").iterdir():
+            if reference.is_file():
+                target = f"{harness}/skills/hexide-bd-swarm/references/{reference.name}"
+                assert target in recorded
+                assert (repo / target).read_bytes() == reference.read_bytes()
