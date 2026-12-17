@@ -86,7 +86,7 @@ def main():
                 count=1,
             )
         )
-        profile = root / "plugins/hexide-bd/profile.toml"
+        profile = root / "plugins/hexide-bd-lite/assets/profile.toml"
         profile.write_text(
             re.sub(
                 r'(?m)^version = ".*"$',

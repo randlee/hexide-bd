@@ -3,6 +3,7 @@
 The wheel fixture builds with --no-build-isolation, so the interpreter running
 pytest needs the dependencies in plugins/hexide-bd/tests/requirements.txt."""
 
+import configparser
 import json
 import os
 from pathlib import Path
@@ -52,7 +53,7 @@ def asset_inventory(package_source, wheel):
     assets = expected_assets(package_source / "plugins/hexide-bd")
     with zipfile.ZipFile(wheel) as archive:
         assets[Path("skills/hexide-bd-lite/SKILL.md")] = archive.read(
-            "hexide_bd/assets/skills/hexide-bd-lite/SKILL.md"
+            "hexide_bd_lite/assets/skills/hexide-bd-lite/SKILL.md"
         )
     return assets
 
@@ -66,14 +67,27 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
     assert asset_inventory
     with zipfile.ZipFile(wheel) as archive:
         for relative, content in asset_inventory.items():
-            prefix = "hexide_bd" if relative.parts[0] == "bases" else "hexide_bd/assets"
+            prefix = (
+                "hexide_bd_lite/assets"
+                if relative == Path("skills/hexide-bd-lite/SKILL.md")
+                else "hexide_bd"
+                if relative.parts[0] == "bases"
+                else "hexide_bd/assets"
+            )
             assert archive.read(f"{prefix}/{relative.as_posix()}") == content
             if relative.parts[0] == "bases":
-                assert archive.read(f"hexide_bd_swarm/{relative.as_posix()}") == content
+                for package in ("hexide_bd_lite", "hexide_bd_swarm"):
+                    assert archive.read(f"{package}/{relative.as_posix()}") == content
             if relative.parts[:3] == ("skills", "hexide-bd-lite", "scripts"):
                 assert (
                     archive.read(
                         f"hexide_bd_swarm/assets/skills/hexide-bd-swarm/scripts/{relative.name}"
+                    )
+                    == content
+                )
+                assert (
+                    archive.read(
+                        f"hexide_bd_lite/assets/skills/hexide-bd-lite/scripts/{relative.name}"
                     )
                     == content
                 )
@@ -289,7 +303,9 @@ except PackageNotFoundError:
 else:
     raise AssertionError("separate atm-bd-types distribution must not be installed")
 from atm_bd.profile import CoreProfile
-from hexide_bd import PhaseProfile
+import hexide_bd
+from hexide_bd_lite import PhaseProfile
+assert PhaseProfile is hexide_bd.PhaseProfile
 import hexide_bd.simple_cron
 root = Path(sys.argv[1])
 profile = PhaseProfile()
@@ -372,3 +388,41 @@ for mode in ('normal', 'aggressive'):
         env={**os.environ, "PYTHONNOUSERSITE": "1"},
         check=True,
     )
+
+
+def test_lite_profile_has_its_own_package(wheel):
+    with zipfile.ZipFile(wheel) as archive:
+        names = set(archive.namelist())
+        assert {
+            "hexide_bd_lite/__init__.py",
+            "hexide_bd_lite/assets/profile.toml",
+            "hexide_bd_lite/assets/skills/hexide-bd-lite/SKILL.md",
+        } <= names
+        assert "hexide_bd/assets/profile.toml" not in names
+        assert "hexide_bd/assets/skills/hexide-bd-lite/SKILL.md" not in names
+        assert "hexide_bd_swarm/assets/profile.toml" in names
+        lite = ROOT / "plugins/hexide-bd-lite"
+        assert (
+            archive.read("hexide_bd_lite/__init__.py")
+            == (lite / "__init__.py").read_bytes()
+        )
+        assert (
+            archive.read("hexide_bd_lite/assets/profile.toml")
+            == (lite / "assets/profile.toml").read_bytes()
+        )
+        for script in (ASSETS / "skills/hexide-bd-lite/scripts").glob("*.py"):
+            assert (
+                archive.read(
+                    f"hexide_bd_lite/assets/skills/hexide-bd-lite/scripts/{script.name}"
+                )
+                == script.read_bytes()
+            )
+        config = configparser.ConfigParser()
+        entry = next(
+            name for name in names if name.endswith(".dist-info/entry_points.txt")
+        )
+        config.read_string(archive.read(entry).decode())
+        assert dict(config["atm_bd.plugins"]) == {
+            "hexide-bd-lite": "hexide_bd_lite:PhaseProfile",
+            "hexide-bd-swarm": "hexide_bd_swarm:PhaseProfile",
+        }

@@ -1,6 +1,7 @@
 """Shared isolated source staging and wheel build for package tests."""
 
 import shutil
+import sys
 import subprocess
 import json
 import os
@@ -9,6 +10,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent
+
+
+@pytest.fixture(autouse=True)
+def source_profile_resources(monkeypatch):
+    """Resolve profile resources for the source-only cron harness."""
+    if cron := sys.modules.get("hexide_bd_tests.simple_cron"):
+        monkeypatch.setattr(
+            cron, "files", lambda name: ROOT / "plugins" / name.replace("_", "-")
+        )
 
 
 @pytest.fixture
@@ -69,7 +79,7 @@ def staged_source(tmp_path):
     source.mkdir()
     for name in ("pyproject.toml", "setup.py", "LICENSE"):
         shutil.copy2(ROOT / name, source / name)
-    for package in ("hexide-bd", "hexide-bd-swarm"):
+    for package in ("hexide-bd", "hexide-bd-lite", "hexide-bd-swarm"):
         shutil.copytree(
             ROOT / "plugins" / package,
             source / "plugins" / package,
