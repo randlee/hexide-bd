@@ -27,6 +27,8 @@ flowchart TD
   start["task.close (dev/fix)"]
   start --> request
   request["stdin deserializes to a typed close request?"]
+  certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"]
+  certified_verify["profile verify_dev_evidence passes?"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
   route["this phase's dev/fix bead?"]
@@ -39,6 +41,7 @@ flowchart TD
   accept_give_back["handled<br/>task.close + cron.trigger"]
   not_applicable["not-applicable"]
   qa_delegated["handled<br/>task.close + cron.trigger"]
+  refused_certify["refused: REQUEST_INVALID"]
   refused_claimed["refused: BEAD_STILL_CLAIMED"]
   refused_inbox["refused: INBOX_NOT_CLEAR"]
   refused_not_closed["refused: BEAD_NOT_CLOSED"]
@@ -46,7 +49,12 @@ flowchart TD
   refused_read["refused: CACHE_UNAVAILABLE"]
   refused_request["refused: REQUEST_INVALID"]
   request -->|"no"| refused_request
-  request -->|"yes"| bead
+  request -->|"yes"| certify
+  certify -->|"malformed"| refused_certify
+  certify -->|"valid: no bd calls"| certified_verify
+  certify -->|"absent"| bead
+  certified_verify -->|"refusal"| refused_plugin
+  certified_verify -->|"none"| inbox
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
   bead -->|"bead"| phase
@@ -79,6 +87,7 @@ flowchart TD
   style accept_give_back fill:#dcfae6,stroke:#067647
   style not_applicable fill:#eaecf0,stroke:#475467
   style qa_delegated fill:#dcfae6,stroke:#067647
+  style refused_certify fill:#fde2e1,stroke:#b42318
   style refused_claimed fill:#fde2e1,stroke:#b42318
   style refused_inbox fill:#fde2e1,stroke:#b42318
   style refused_not_closed fill:#fde2e1,stroke:#b42318

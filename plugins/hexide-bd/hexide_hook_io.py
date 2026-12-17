@@ -70,6 +70,7 @@ def run_hook(
     runner=subprocess.run,
     hook=types.Hook.TASK_CLOSE,
     passive=False,
+    certify=None,
 ):
     deadline = monotonic() + 2.5
     raw = ""
@@ -101,12 +102,14 @@ def run_hook(
                     },
                 )
 
-            scoped = phase_bead(req, root, io)
-            reply = (
-                handle(req, json.loads(raw), root, io, *scoped, hook)
-                if scoped
-                else Reply.not_applicable()
-            )
+            reply = certify and certify(req, json.loads(raw), root, io)
+            if reply is None:
+                scoped = phase_bead(req, root, io)
+                reply = (
+                    handle(req, json.loads(raw), root, io, *scoped, hook)
+                    if scoped
+                    else Reply.not_applicable()
+                )
         except BeadNotFound:
             reply = Reply.not_applicable()
         except Exception as error:

@@ -19,24 +19,31 @@ def report_close(req, envelope, cwd, io, bead, name):
     return Reply.handled(close_actions(req, name))
 
 
-def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
-    actions = close_actions(req, name)
-    outcome = envelope["request"]["task_op"]["outcome"]
-    if outcome in ("refused", "cancelled"):
-        claimed = bead.get("status") in ("in_progress", "hooked")
-        if claimed and bead.get("assignee") == req.caller:
-            return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
-        return Reply.handled(actions)
-    refusal = verify()
-    if refusal is not None:
-        return refusal
-    if bead.get("status") != "closed" and bead.get("assignee") == req.caller:
-        return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
-    caller = f"{req.caller}@{envelope['team']}"
-    counts = read("atm", "list", caller, "--json", "--limit", "1", cwd=cwd, runner=io)[
+def inbox(address, cwd, io):
+    counts = read("atm", "list", address, "--json", "--limit", "1", cwd=cwd, runner=io)[
         "bucket_counts"
     ]
     unread, pending = counts["unread"], counts["pending_ack"]
     if unread != 0 or pending != 0:
         return Refusal(E.INBOX_NOT_CLEAR, unread=str(unread), pending_ack=str(pending))
-    return Reply.handled(actions)
+
+
+def close(
+    req, envelope, cwd, io, bead, name, verify, owns=None, address=None
+) -> Reply | Refusal:
+    """Shared close; dev/fix passes `owns` and `address`, QA keeps the defaults."""
+    owns = owns or (lambda assignee: assignee == req.caller)
+    address = address or f"{req.caller}@{envelope['team']}"
+    actions = close_actions(req, name)
+    outcome = envelope["request"]["task_op"]["outcome"]
+    if outcome in ("refused", "cancelled"):
+        claimed = bead.get("status") in ("in_progress", "hooked")
+        if claimed and owns(bead.get("assignee")):
+            return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
+        return Reply.handled(actions)
+    refusal = verify()
+    if refusal is not None:
+        return refusal
+    if bead.get("status") != "closed" and owns(bead.get("assignee")):
+        return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
+    return inbox(address, cwd, io) or Reply.handled(actions)

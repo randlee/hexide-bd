@@ -19,6 +19,14 @@ EDGE_BY_ID = {
     edge["id"]: edge for node in DIAGRAM["decisions"] for edge in node["edges"]
 }
 BASELINE = DIAGRAM["baseline"]
+CERTIFIED = {
+    "bead": "bo-3",
+    "bd_state": "closed",
+    "commit": SHA,
+    "pr": 12,
+    "reason": "bd timed out twice",
+    "at": "2026-12-16T10:00:00Z",
+}
 
 
 def envelope(scenario):
@@ -34,6 +42,10 @@ def envelope(scenario):
         values = {"fixed": 7}
     if scenario.get("route") == "qa":
         values = {"findings": []}
+    if scenario.get("certify") == "valid":
+        values = {**values, "self_certify": CERTIFIED}
+    if scenario.get("certify") == "malformed":
+        values = {**values, "self_certify": {**CERTIFIED, "pr": "12"}}
     return {
         "schema_version": "1.0.0",
         "hook": "task.close",

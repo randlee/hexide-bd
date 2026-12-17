@@ -10,13 +10,14 @@ records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 # What the hook reads. Tests fake each one; every value is used by some edge.
 inputs:
   request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
+  certify: {values: [absent, valid, malformed], read: "close template var self_certify {bead, bd_state, commit, pr, reason, at}; bead = task, bd_state closed, commit 40-hex, pr int, reason and at non-empty (Rand 16 Dec)"}
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [dev-fix, qa, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
-  claim: {values: [caller, other, none], read: "bead assignee = caller?, from the bead read"}
+  claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team), from the bead read (Rand 16 Dec)"}
   plugin: {values: [ok, refuses], read: "profile verify_dev_evidence(req, envelope, cwd): exactly one of the close template vars fixed | not_reproducible | declined (Rand 13 Dec)"}
-  inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts (Rand 5 Dec)"}
+  inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller.identity>@<caller.team> --json --limit 1: bucket_counts (Rand 5 Dec; caller's own team, Rand 16 Dec)"}
 
-baseline: {request: completed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
+baseline: {certify: absent, request: completed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
 
 start: request
 
@@ -27,7 +28,18 @@ decisions:
     page: {title: "Typed request, this phase's dev/fix bead", sub: "No: reject, report to lead"}
     edges:
       - {id: request.malformed, rule: [2, "the request cannot be read", "reject: report to the lead"],  when: "no", given: {request: malformed}, to: refused-request}
-      - {id: request.ok, when: "yes", baseline: true, to: bead}
+      - {id: request.ok, when: "yes", baseline: true, to: certify}
+  - id: certify
+    ask: "self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"
+    edges:
+      - {id: certify.malformed, when: "malformed", given: {certify: malformed}, to: refused-certify}
+      - {id: certify.valid, when: "valid: no bd calls", given: {certify: valid}, to: certified-verify}
+      - {id: certify.absent, when: "absent", baseline: true, to: bead}
+  - id: certified-verify
+    ask: "profile verify_dev_evidence passes?"
+    edges:
+      - {id: certified-verify.refuses, when: "refusal", given: {certify: valid, plugin: refuses}, to: refused-plugin}
+      - {id: certified-verify.ok, when: "none", baseline: true, to: inbox}
   - id: bead
     ask: "read the bead"
     edges:
@@ -91,6 +103,7 @@ decisions:
 # A task closes only after bd state changed; a reject means the caller still holds bd state (Rand 5 Dec).
 outcomes:
   refused-request: {result: refused, error: REQUEST_INVALID, when: "stdin does not deserialize", remedy: "report to the lead (hook or atm bug)"}
+  refused-certify: {result: refused, error: REQUEST_INVALID, when: "self_certify is malformed", remedy: "fix the self_certify fields, then close again"}
   not-applicable: {result: not-applicable}
   qa-delegated: {result: handled, actions: [task.close, cron.trigger], note: "QA hook handles its own decisions"}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}

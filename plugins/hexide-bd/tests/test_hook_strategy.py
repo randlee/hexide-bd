@@ -8,9 +8,11 @@ import pytest
 import yaml
 from hexide_test_support import load
 
+import test_hexide_close_dispatch as close_harness
 from test_task_start_hook import request
 
-# task.close joins when its design is redone.
+# task.close (dev/fix) is checked by close_call below; its gates (a)/(b) are
+# not passive yet because the QA close shares its entry point.
 HOOKS = {
     "task.start": load("task_start_hook_impl"),
     "task.assign": load("task_assign_hook_impl"),
@@ -150,3 +152,95 @@ def test_terminal_edge(tmp_path, name, edge, capsys):
     gated = case["phase"] != "hexide" or case["request"] == "untyped"
     assert len(calls) == (0 if gated else 1)
     assert capsys.readouterr().err == ""
+
+
+def close_call(root, party="dev@sc-compose", assignee="dev", **case):
+    """Run the dev/fix task.close hook; the checked party is the caller."""
+    case = {"status": "open", "bead": "present", "route": "phase", **case}
+    phase = root / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    phase.write_text('external_repo = "."\n')
+    identity, _, team = party.partition("@")
+    payload = close_harness.envelope({"request": "completed"})
+    payload.update(team="sc-compose")
+    payload["caller"].update(identity=identity, team=team)
+    payload["request"].update(caller_identity=identity, caller_team=team)
+    values = payload["request"]["message_source"]["Template"]["explicit_values"]
+    values.update(case.get("values", {}))
+    bead = {
+        "id": "bo-3",
+        "status": case["status"],
+        "labels": ["stage:dev"],
+        "metadata": {"phase": "other" if case["route"] == "other-phase" else "bo"},
+        "assignee": assignee,
+    }
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(args)
+        if args[0] == "bd" and case["bead"] != "present":
+            err = "no issue found" if case["bead"] == "missing" else "offline"
+            return subprocess.CompletedProcess(args, 1, "", err)
+        if args[0] == "atm":
+            counts = {"unread": 0, "pending_ack": 0}
+            return subprocess.CompletedProcess(
+                args, 0, json.dumps({"bucket_counts": counts}), ""
+            )
+        out = json.dumps([bead]) if args[0] == "bd" else ""
+        return subprocess.CompletedProcess(args, 0, out, "")
+
+    stdin = json.dumps(payload)
+    return json.loads(close_harness.close.run(stdin, root, runner)), calls
+
+
+@pytest.mark.parametrize("assignee, party, same", TABLE)
+def test_close_name_table(tmp_path, assignee, party, same):
+    """An open bead refuses only its own assignee (caller checked by same_agent)."""
+    reply, _ = close_call(tmp_path, party, assignee)
+    if same == "pass-through":
+        assert reply["message"].startswith("BEAD_NOT_CLOSED:")
+    else:
+        assert reply["result"] == "handled"
+
+
+def test_close_reads_callers_own_team_inbox(tmp_path):
+    _, calls = close_call(tmp_path, "comp@hermes", None, status="closed")
+    assert ("atm", "list", "comp@hermes", "--json", "--limit", "1") in calls
+
+
+@pytest.mark.parametrize(
+    "case, result, error",
+    [
+        ({"route": "other-phase"}, "not-applicable", ""),
+        ({"bead": "missing"}, "not-applicable", ""),
+        ({"bead": "read-fails"}, "refused", "CACHE_UNAVAILABLE"),
+    ],
+)
+def test_close_shared_cases(tmp_path, case, result, error):
+    reply, _ = close_call(tmp_path, **case)
+    assert reply["result"] == result
+    assert reply.get("message", "").partition(":")[0] == error
+
+
+@pytest.mark.parametrize(
+    "form, result",
+    [
+        (None, "handled"),
+        (close_harness.CERTIFIED, "handled"),
+        ({**close_harness.CERTIFIED, "bead": "bo-9"}, "refused"),
+        ({**close_harness.CERTIFIED, "bd_state": "open"}, "refused"),
+        ({**close_harness.CERTIFIED, "commit": "abc"}, "refused"),
+        ({**close_harness.CERTIFIED, "pr": "12"}, "refused"),
+        ({**close_harness.CERTIFIED, "reason": ""}, "refused"),
+        ({**close_harness.CERTIFIED, "at": None}, "refused"),
+    ],
+)
+def test_close_self_certify(tmp_path, form, result):
+    """Valid: no bd call; malformed: REQUEST_INVALID; absent: normal bd flow."""
+    values = {} if form is None else {"self_certify": form}
+    reply, calls = close_call(tmp_path, status="closed", values=values)
+    assert reply["result"] == result
+    assert any(c[0] == "bd" for c in calls) == (form is None)
+    if result == "refused":
+        assert reply["message"].startswith("REQUEST_INVALID:")
+        assert "fix the self_certify fields" in reply["message"]
