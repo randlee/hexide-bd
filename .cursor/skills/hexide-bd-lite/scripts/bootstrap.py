@@ -5,12 +5,37 @@ import os
 from pathlib import Path
 import runpy
 import sys
+import tempfile
+import tomllib
 
 TIMEOUT_MS = 2500
 
 
+def hexide_request(raw):
+    """Doctor, or a request whose phase file names a hexide-bd profile (no hexide import)."""
+    try:
+        request = json.loads(raw)
+        if request.get("hook") == "doctor":
+            return True
+        name = Path(str(request["phase"])).name
+        profile = tomllib.loads(Path(f".atm-bd/phase-{name}.toml").read_text())
+        return profile["plugin"]["profile"].startswith("hexide-bd")
+    except Exception:
+        return False
+
+
 def launch(module, profile, fallback, args=()):
     # Replace this helper when atm-bd ships https://github.com/randlee/atm-bd/issues/416.
+    # Profile first: other profiles never load hexide (Rand 16 Dec).
+    raw = sys.stdin.read() if fallback == "hook" else None
+    if raw is not None:
+        if not hexide_request(raw):
+            print('{"result":"not-applicable"}')
+            return
+        replay = tempfile.TemporaryFile()
+        replay.write(raw.encode())
+        replay.seek(0)
+        os.dup2(replay.fileno(), 0)
     try:
         selector = runpy.run_path(".claude/skills/atm-beads/scripts/profile-python.py")[
             "selected"
@@ -27,7 +52,7 @@ def launch(module, profile, fallback, args=()):
             reason = f"PHASE_CONFIG_INVALID step=bootstrap: select {profile} python: {error}; run atm-bd install again"
             print(reason, file=sys.stderr)
         try:
-            request = json.loads(sys.stdin.read() or "{}")
+            request = json.loads((sys.stdin.read() if raw is None else raw) or "{}")
         except (ValueError, TypeError):
             request = {}
         hook = request.get("hook") if isinstance(request, dict) else None

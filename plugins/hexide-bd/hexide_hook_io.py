@@ -14,6 +14,11 @@ import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 
+# The one task-hook deadline (ATM kills a task hook at 2.5 s). Launchers keep their own
+# TIMEOUT_MS = 2500 literal: atm-bd install reads it from each launcher script's text.
+TIMEOUT = 2.5
+
+
 class BeadNotFound(Exception):
     """The bd show command reported that the requested issue does not exist."""
 
@@ -22,7 +27,7 @@ def show(ids, cwd, runner):
     # Bd.ids omits hooked/pinned until fixed: https://github.com/randlee/atm-bd/issues/448
     try:
         return Bd(
-            cwd, timeout=2.5, runner=lambda args, **kw: runner(tuple(args), **kw)
+            cwd, timeout=TIMEOUT, runner=lambda args, **kw: runner(tuple(args), **kw)
         ).show(ids)
     except BdError as error:
         # Typed missing IDs are absent: https://github.com/randlee/atm-bd/issues/414
@@ -32,7 +37,7 @@ def show(ids, cwd, runner):
 
 
 def read(*args, cwd=None, runner=subprocess.run):
-    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=2.5)
+    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
     if result.returncode:
         raise RuntimeError(result.stderr or result.stdout)
     return json.loads(result.stdout)
@@ -54,7 +59,9 @@ def phase_bead(req, cwd, io, extra=()):
 
 
 def owned(req, bead, same):
-    """Stage-labelled bead: pass-through for its assignee, else TASK_NOT_ASSIGNEE."""
+    """Shared by task.start and task.assign; a change here changes both.
+
+    Stage-labelled bead: pass-through for its assignee, else TASK_NOT_ASSIGNEE."""
     if not any(label.startswith("stage:") for label in bead.get("labels") or []):
         return Reply.not_applicable()
     if same:
@@ -78,7 +85,7 @@ def run_hook(
     certify=None,
     extra=lambda envelope: (),
 ):
-    deadline = monotonic() + 2.5
+    deadline = monotonic() + TIMEOUT
     root = (cwd or Path.cwd()).resolve()
     try:
         raw = sys.stdin.read() if stdin is None else stdin
@@ -97,7 +104,7 @@ def run_hook(
         def io(args, **kwargs):
             remaining = deadline - monotonic()
             if remaining <= 0:
-                raise subprocess.TimeoutExpired(args, 2.5)
+                raise subprocess.TimeoutExpired(args, TIMEOUT)
             return runner(
                 args,
                 **{

@@ -105,9 +105,10 @@ HOOK_READS = {
         SimpleNamespace(task_id="T"),
         envelope(v),
         {
-            i: {"id": i, "labels": ["stage:finding"]}
+            i: {"id": i, "labels": ["stage:finding"], "parent": "T"}
             for i in close.qa.finding_ids(envelope(v))
         },
+        "T",
     ),
 }
 

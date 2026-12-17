@@ -35,7 +35,8 @@ def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
         return same_agent(assignee, who["identity"], who["team"], envelope["team"])
 
     actions = close_actions(req, name)
-    outcome = envelope["request"]["task_op"]["outcome"]
+    if (outcome := close_outcome(envelope)) is None:
+        return Reply.not_applicable()
     if outcome in ("refused", "cancelled"):
         claimed = bead.get("status") in ("in_progress", "hooked")
         if claimed and owns(bead.get("assignee")):
@@ -48,8 +49,15 @@ def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
     return inbox(envelope, cwd, io) or Reply.handled(actions)
 
 
-def certified(req, envelope, cwd, io):
-    """A valid self_certify form closes without bd (after ATM_HOOK_TIMEOUT)."""
+def close_outcome(envelope):
+    """completed | refused | cancelled, else None (untyped: not-applicable)."""
+    # Workaround: atm-bd's Python HookRequest has no outcome() (https://github.com/randlee/atm-bd/issues/454); remove when it lands.
+    outcome = (envelope["request"].get("task_op") or {}).get("outcome")
+    return outcome if outcome in ("completed", "refused", "cancelled") else None
+
+
+def certified(req, envelope, cwd, io, verify):
+    """A valid self_certify form skips bd; `verify` is the vars' own bd-free check."""
     # Workaround: atm-bd has no typed template vars (https://github.com/randlee/atm-bd/issues/450); remove when it lands.
     form = template_values(envelope).get("self_certify")
     if not form:
@@ -64,4 +72,7 @@ def certified(req, envelope, cwd, io):
     ):
         remedy = "fix the self_certify fields, then close again"
         return Refusal(E.REQUEST_INVALID, field="self_certify", cause=remedy)
-    return inbox(envelope, cwd, io) or Reply.handled(close_actions(req, req.phase))
+    if close_outcome(envelope) is None:
+        return Reply.not_applicable()
+    refusal = verify() or inbox(envelope, cwd, io)
+    return refusal or Reply.handled(close_actions(req, req.phase))

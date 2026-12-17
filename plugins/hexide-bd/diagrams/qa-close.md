@@ -12,7 +12,7 @@ flowchart TD
   bead["read the bead"]
   phase["bead belongs to this phase?"]
   route["this phase's QA bead?"]
-  outcome["task_op.outcome?"]
+  outcome["task_op.outcome? (none: untyped, not-applicable)"]
   closed["bead closed? (only the assignee is rejected)"]
   findings["profile verify_qa_findings passes?"]
   inbox["caller's inbox clear?"]
@@ -33,7 +33,7 @@ flowchart TD
   request -->|"untyped or not a bead (Rand 16 Dec: untyped is not-applicable)"| not_applicable
   request -->|"yes"| certify
   certify -->|"malformed"| refused_certify
-  certify -->|"valid: no bd calls"| inbox
+  certify -->|"valid: no bd calls; findings checked for shape only (Rand 16 Dec)"| inbox
   certify -->|"absent"| bead
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
@@ -51,6 +51,7 @@ flowchart TD
   closed -->|"hooked, caller is assignee"| refused_not_closed
   closed -->|"closed, or caller is not assignee"| inbox
   findings -->|"a listed id is not a stage:finding bead"| refused_findings
+  findings -->|"a listed finding's parent is not the phase root"| refused_findings
   findings -->|"findings is not a list of {id}"| refused_findings_invalid
   findings -->|"every listed id is a stage:finding bead"| closed
   findings -->|"no findings"| closed

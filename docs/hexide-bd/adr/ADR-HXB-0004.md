@@ -31,10 +31,11 @@ flowchart TD
   hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
   certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"]
+  certified_verify["profile verify_dev_evidence passes? (git only; the vars carry the close JSON, Rand 16 Dec)"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
   route["this phase's dev/fix bead?"]
-  outcome["task_op.outcome?"]
+  outcome["task_op.outcome? (none: untyped, not-applicable)"]
   verify["profile verify_dev_evidence passes?"]
   closed["bead closed? (only the assignee is rejected; Rand 5 Dec)"]
   inbox["caller's inbox clear?"]
@@ -55,8 +56,10 @@ flowchart TD
   request -->|"untyped or not a bead (Rand 16 Dec: untyped is not-applicable)"| not_applicable
   request -->|"yes"| certify
   certify -->|"malformed"| refused_certify
-  certify -->|"valid: no bd or git calls"| inbox
+  certify -->|"valid: no bd calls"| certified_verify
   certify -->|"absent"| bead
+  certified_verify -->|"refusal"| refused_plugin
+  certified_verify -->|"none"| inbox
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
   bead -->|"bead"| phase

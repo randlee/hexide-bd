@@ -166,35 +166,50 @@ def test_installed_hook_launcher_uses_selected_python_and_preserves_request(
     from conftest import fake_selector
 
     fake_selector(tmp_path, sys.executable)
+    launcher_phase(tmp_path, "hexide-bd-lite")
     script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
+    request = '{"phase":"bo","request":"controlled"}'
     result = subprocess.run(
         [sys.executable, str(script), f"task.{hook}"],
         cwd=tmp_path,
         env={**os.environ, "PYTHONPATH": str(tmp_path)},
-        input='{"request":"controlled"}',
+        input=request,
         capture_output=True,
         text=True,
         check=True,
     )
-    assert result.stdout == '{"request":"controlled"}'
+    assert result.stdout == request
+
+
+def launcher_phase(root, profile):
+    (root / ".atm-bd").mkdir(exist_ok=True)
+    (root / ".atm-bd/phase-bo.toml").write_text(f'[plugin]\nprofile = "{profile}"\n')
 
 
 @pytest.mark.parametrize("hook", ["close", "start", "assign"])
-def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
+@pytest.mark.parametrize("profile", ["hexide-bd-lite", "atm-bd-lite", None])
+def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook, profile):
+    """Profile first (Rand 16 Dec): only a hexide phase loads hexide; its failure refuses."""
     import sys
 
+    if profile:
+        launcher_phase(tmp_path, profile)
     script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
     result = subprocess.run(
         [sys.executable, str(script)],
         cwd=tmp_path,
-        input="{}",
+        input='{"phase":"bo"}',
         capture_output=True,
         text=True,
         check=True,
     )
-    # hook-strategy rule 3: refuse with a remedy, never warn (Rand 16 Dec).
     reply = json.loads(result.stdout)
-    assert reply["result"] == "refused" and result.stderr == ""
+    assert result.stderr == ""
+    if profile != "hexide-bd-lite":
+        assert reply == {"result": "not-applicable"}
+        return
+    # hook-strategy rule 3: refuse with a remedy, never warn.
+    assert reply["result"] == "refused"
     assert reply["message"].startswith("CACHE_UNAVAILABLE:")
     assert "atm-bd install" in reply["message"]
 

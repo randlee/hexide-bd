@@ -65,7 +65,7 @@ def call(name, root, case, party="dev@sc-compose", assignee="dev", task="bo-3"):
     payload["request"].update(caller_identity=who[0], caller_team=who[1])
     payload["request"]["task_id"] = None if case["request"] == "untyped" else task
     if name == "task.assign":
-        payload["request"]["to"] = {"agent": party, "team": "sc-compose"}
+        payload["request"]["to"] = {"agent": identity, "team": team}
     bead = {
         "id": task,
         "labels": [] if case["route"] == "no-stage" else ["stage:dev"],
@@ -125,6 +125,11 @@ def test_non_bead_task_is_not_applicable(tmp_path, name):
 @pytest.mark.parametrize("name", HOOKS)
 @pytest.mark.parametrize("assignee, party, result", TABLE)
 def test_name_table(tmp_path, name, assignee, party, result):
+    if name == "task.assign" and not party.endswith("@sc-compose"):
+        # atm-bd#449: the target's team never arrives, so it is the hook team.
+        party = party.partition("@")[0] + "@sc-compose"
+        result = NAMES.same_agent(assignee, *party.split("@"), "sc-compose")
+        result = "pass-through" if result else "refused"
     reply, _ = call(name, tmp_path, BASELINE, party, assignee)
     assert reply["result"] == result
     if result == "refused":
@@ -248,9 +253,13 @@ def test_close_shared_cases(tmp_path, case, result, error, stage):
 def test_close_self_certify(tmp_path, form, result, stage):
     """Every close (Rand 16 Dec). Valid: inbox only; malformed: REQUEST_INVALID."""
     values = {} if form is None else {"self_certify": form}
+    if stage == "dev":  # a certified close still carries its close JSON (Rand 16 Dec)
+        values["fixed"] = close_harness.SHA
     reply, calls = close_call(tmp_path, stage=stage, status="closed", values=values)
     assert reply["result"] == result
-    assert any(c[0] in ("bd", "git") for c in calls) == (form is None)
+    assert any(c[0] == "bd" for c in calls) == (form is None)
+    if form is close_harness.CERTIFIED and stage == "dev":
+        assert any(c[0] == "git" for c in calls)
     if result == "refused":
         assert reply["message"].startswith("REQUEST_INVALID:")
         assert "fix the self_certify fields" in reply["message"]

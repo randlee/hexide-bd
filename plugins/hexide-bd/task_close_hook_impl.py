@@ -5,7 +5,7 @@ import subprocess
 from atm_bd_types import HookReply as Reply
 
 from . import dev_fix_task_close as dev, qa_task_close as qa
-from .hexide_close_common import certified
+from .hexide_close_common import certified, template_values
 from .hexide_hook_io import run_hook
 
 
@@ -23,8 +23,17 @@ def handle(req, envelope, cwd, io, bead, name, shown):
             return Reply.not_applicable()
 
 
+def certify(req, envelope, cwd, io):
+    """Self-certified close: the vars choose the bd-free check (Rand 16 Dec)."""
+    if "findings" in template_values(envelope):
+        check = lambda: qa.findings_shape(envelope)  # noqa: E731
+    else:
+        check = lambda: dev.verify(envelope, cwd, io, req.phase)  # noqa: E731
+    return certified(req, envelope, cwd, io, check)
+
+
 def run(stdin=None, cwd=None, runner=subprocess.run):
-    return run_hook(handle, stdin, cwd, runner, certify=certified, extra=qa.finding_ids)
+    return run_hook(handle, stdin, cwd, runner, certify=certify, extra=qa.finding_ids)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ import tomllib
 from atm_bd_types import ErrorId as E, Refusal
 
 from .hexide_close_common import close as close_handle, template_values
-from .hexide_hook_io import phase_file
+from .hexide_hook_io import TIMEOUT, phase_file
 
 
 def verify_dev_evidence(envelope, cwd, runner=subprocess.run):
@@ -21,7 +21,7 @@ def verify_dev_evidence(envelope, cwd, runner=subprocess.run):
     ((key, value),) = evidence.items()
     if key == "fixed":
         cmd = ["git", "rev-parse", "--verify", "--quiet", f"{value}^{{commit}}"]
-        result = runner(cmd, cwd=cwd, capture_output=True, text=True, timeout=2)
+        result = runner(cmd, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
         if result.returncode == 1:
             return Refusal(E.FIX_EVIDENCE, cause="fixed sha is absent")
         if result.returncode:

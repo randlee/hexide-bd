@@ -78,7 +78,7 @@ svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 <li>Not this phase&#x27;s QA bead &rarr; <strong>ignore</strong></li>
 <li>A dev/fix bead &rarr; <strong>ignore (the dev/fix close hook handles it)</strong></li>
 <li>Completed, quality-mgr is the bead&#x27;s assignee, and the bead is not closed &rarr; <strong>reject: close the bead, then close the task again</strong></li>
-<li>Completed, and a listed finding is not a stage:finding bead &rarr; <strong>reject: pour the findings under the phase root, then close again</strong></li>
+<li>Completed, and a listed finding is not a stage:finding bead under the phase root &rarr; <strong>reject: pour the findings under the phase root, then close again</strong></li>
 <li>Completed, and quality-mgr has unread messages or pending acks &rarr; <strong>reject: read and ack your inbox, then close again</strong></li>
 <li>Completed, otherwise (no findings, or all filed) &rarr; <strong>close the task + atm cron trigger</strong></li>
 <li>Refused or cancelled, quality-mgr is the assignee, and the bead is still in_progress or hooked &rarr; <strong>reject: set the bead open, then close again</strong></li>

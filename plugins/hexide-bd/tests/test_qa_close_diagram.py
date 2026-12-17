@@ -52,7 +52,11 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
         return request
 
     record = json.loads(FINDING.read_text())[0]  # real bd show --json
-    record["id"] = "p-1"
+    record.update(id="p-1", parent="bo-root")
+    if (
+        scenario["findings"] == "misplaced"
+    ):  # filed under the QA bead, not the phase root
+        record["parent"] = "bo-3"
     if scenario["findings"] != "closed":
         record["status"] = "open"
     if scenario["findings"] == "not-poured":
@@ -120,7 +124,9 @@ def test_qa_close_rejects_invalid_findings_schema(source):
     class Req:
         task_id = "bo-3"
 
-    refusal = qa.verify_qa_findings(Req(), {"request": {"message_source": source}}, {})
+    refusal = qa.verify_qa_findings(
+        Req(), {"request": {"message_source": source}}, {}, "bo-root"
+    )
     assert isinstance(refusal, Refusal) and "REQUEST_INVALID" in repr(refusal)
 
 
@@ -134,7 +140,11 @@ def test_findings_checked_from_the_one_bd_show():
     ids = [f"f-{n}" for n in range(40)]
     poured = set(ids[:38])  # f-38 never poured, f-39 not a finding
     records = {
-        i: {"id": i, "labels": ["stage:finding"] if i in poured else []}
+        i: {
+            "id": i,
+            "parent": "bo-root",
+            "labels": ["stage:finding"] if i in poured else [],
+        }
         for i in ids
         if i != "f-38"
     }
@@ -143,7 +153,7 @@ def test_findings_checked_from_the_one_bd_show():
         "request": {"message_source": {"Template": {"explicit_values": values}}}
     }
     assert qa.finding_ids(envelope) == ids
-    refusal = qa.verify_qa_findings(Req(), envelope, records)
+    refusal = qa.verify_qa_findings(Req(), envelope, records, "bo-root")
     assert isinstance(refusal, Refusal)
     assert (
         "f-38" in repr(refusal)

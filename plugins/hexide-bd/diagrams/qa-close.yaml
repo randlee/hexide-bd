@@ -16,7 +16,7 @@ inputs:
   bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "one bd show <task> <finding ids...> --json (Rand 16 Dec)"}
   route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team) (Rand 16 Dec)"}
-  findings: {values: [none, poured, not-poured, closed, ill-typed], read: "findings[] of {id} from the close's --template/--vars; each id's record from the one bd show must carry stage:finding (findings are poured under the phase root, Rand 20:14; the hook checks the label)"}
+  findings: {values: [none, poured, not-poured, misplaced, closed, ill-typed], read: "findings[] of {id} from the close's --template/--vars; each id's record from the one bd show must carry stage:finding and have the phase file's root as parent (47ad53d; Rand 16 Dec)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller.identity>@<caller.team> --json --limit 1: bucket_counts (caller's own team, Rand 16 Dec)"}
 
 baseline: {phase: hexide, request: completed, certify: absent, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
@@ -40,7 +40,7 @@ decisions:
     ask: "self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"
     edges:
       - {id: certify.malformed, when: "malformed", given: {certify: malformed}, to: refused-certify}
-      - {id: certify.valid, when: "valid: no bd calls", given: {certify: valid}, to: inbox}
+      - {id: certify.valid, when: "valid: no bd calls; findings checked for shape only (Rand 16 Dec)", given: {certify: valid}, to: inbox}
       - {id: certify.absent, when: "absent", baseline: true, to: bead}
   - id: bead
     ask: "read the bead"
@@ -60,7 +60,7 @@ decisions:
       - {id: route.qa, when: "stage:qa", baseline: true, to: outcome}
       - {id: route.audit, when: "stage:findings-audit", given: {route: findings-audit}, to: outcome}
   - id: outcome
-    ask: "task_op.outcome?"
+    ask: "task_op.outcome? (none: untyped, not-applicable)"
     page: {title: "Match task_op.outcome"}
     edges:
       - {id: outcome.completed, when: "completed", baseline: true, to: findings}
@@ -78,7 +78,8 @@ decisions:
     ask: "profile verify_qa_findings passes?"
     page: {title: "Findings filed?", sub: "Each listed id a stage:finding bead"}
     edges:
-      - {id: findings.not-poured, when: "a listed id is not a stage:finding bead", given: {findings: not-poured}, to: refused-findings, rule: [4, "completed, and a listed finding is not a stage:finding bead", "reject: pour the findings under the phase root, then close again"]}
+      - {id: findings.not-poured, when: "a listed id is not a stage:finding bead", given: {findings: not-poured}, to: refused-findings, rule: [4, "completed, and a listed finding is not a stage:finding bead under the phase root", "reject: pour the findings under the phase root, then close again"]}
+      - {id: findings.misplaced, when: "a listed finding's parent is not the phase root", given: {findings: misplaced}, to: refused-findings}
       - {id: findings.ill-typed, when: "findings is not a list of {id}", given: {findings: ill-typed}, to: refused-findings-invalid}
       - {id: findings.poured, when: "every listed id is a stage:finding bead", given: {findings: poured}, to: closed}
       - {id: findings.none, when: "no findings", baseline: true, to: closed}
@@ -106,7 +107,7 @@ outcomes:
   refused-findings-invalid: {result: refused, error: REQUEST_INVALID, when: "findings is not a list of {id}", remedy: "close with findings[] of {id}"}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}
-  refused-findings: {result: refused, error: FINDINGS_NOT_POURED, when: "a QA finding is not a stage:finding bead", remedy: "pour the findings under the phase root, then close again"}
+  refused-findings: {result: refused, error: FINDINGS_NOT_POURED, when: "a QA finding is not a stage:finding bead under the phase root", remedy: "pour the findings under the phase root, then close again"}
   refused-inbox: {result: refused, error: INBOX_NOT_CLEAR, when: "completed, unread messages or pending acks", remedy: "read and ack your inbox, then close again"}
   refused-claimed: {result: refused, error: BEAD_STILL_CLAIMED, when: "refused/cancelled while the caller still holds the claim", remedy: "bd update <id> --status open, then close again"}
   accept: {result: handled, page: "Accept", actions: [task.close, cron.trigger]}

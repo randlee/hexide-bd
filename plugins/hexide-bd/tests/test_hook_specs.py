@@ -61,7 +61,9 @@ def qa(scenario, root, patch):
 
     record = json.loads((ROOT / "tests/fixtures/bd-show-finding.json").read_text())[0]
     record.update(
-        id="p-1", status="closed" if scenario["findings"] == "closed" else "open"
+        id="p-1",
+        status="closed" if scenario["findings"] == "closed" else "open",
+        parent="bo-3" if scenario["findings"] == "misplaced" else "bo-root",
     )
     if scenario["findings"] == "not-poured":
         record["labels"].remove("stage:finding")

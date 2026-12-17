@@ -4,6 +4,7 @@ import ast
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -19,7 +20,9 @@ EDGE_BY_ID = {
     edge["id"]: edge for node in DIAGRAM["decisions"] for edge in node["edges"]
 }
 BASELINE = DIAGRAM["baseline"]
-PHASE_TOML = 'external_repo = "."\n[plugin]\nprofile = "hexide-bd-lite"\n'
+PHASE_TOML = (
+    'root = "bo-root"\nexternal_repo = "."\n[plugin]\nprofile = "hexide-bd-lite"\n'
+)
 PROFILES = {
     "hexide": PHASE_TOML,
     "other-profile": '[plugin]\nprofile = "atm-bd-lite"\n',
@@ -410,7 +413,7 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     finding = {
         "id": "finding-1",
         "labels": ["stage:finding"],
-        "dependencies": [{"type": "parent-child", "depends_on_id": "bo-3"}],
+        "parent": "bo-root",
     }
     calls = []
 
@@ -437,3 +440,18 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     else:
         assert reply["result"] == "refused"
         assert reply["message"].startswith("FINDINGS_NOT_POURED:")
+
+
+@pytest.mark.parametrize("certify", [None, "valid"])
+def test_close_without_outcome_is_not_applicable(tmp_path, monkeypatch, certify):
+    """Rand 16 Dec: no typed outcome is untyped, so not-applicable (atm-bd#454)."""
+    original = envelope
+
+    def no_outcome(scenario):
+        payload = original(scenario)
+        payload["request"]["task_op"] = {"op": "start"}
+        return payload
+
+    monkeypatch.setattr(sys.modules[__name__], "envelope", no_outcome)
+    reply, _ = execute(tmp_path, {"certify": certify} if certify else {})
+    assert reply == {"result": "not-applicable"}
