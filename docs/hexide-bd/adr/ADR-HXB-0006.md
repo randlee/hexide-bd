@@ -23,7 +23,8 @@ Use `plugins/hexide-bd/diagrams/qa-close.yaml` as the single source for the QA t
 ```mermaid
 flowchart TD
   start["task.close (qa)"]
-  start --> request
+  start --> hexide
+  hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
@@ -41,8 +42,10 @@ flowchart TD
   refused_inbox["refused: INBOX_NOT_CLEAR"]
   refused_not_closed["refused: BEAD_NOT_CLOSED"]
   refused_read["refused: CACHE_UNAVAILABLE"]
-  refused_request["refused: REQUEST_INVALID"]
-  request -->|"no"| refused_request
+  hexide -->|"other profile"| not_applicable
+  hexide -->|"no phase file"| not_applicable
+  hexide -->|"yes"| request
+  request -->|"untyped or not a bead (Rand 16 Dec: untyped is not-applicable)"| not_applicable
   request -->|"yes"| bead
   bead -->|"not a bead in this repo's DB"| not_applicable
   bead -->|"read fails"| refused_read
@@ -79,7 +82,6 @@ flowchart TD
   style refused_inbox fill:#fde2e1,stroke:#b42318
   style refused_not_closed fill:#fde2e1,stroke:#b42318
   style refused_read fill:#fde2e1,stroke:#b42318
-  style refused_request fill:#fde2e1,stroke:#b42318
 ```
 
 ### Rationale

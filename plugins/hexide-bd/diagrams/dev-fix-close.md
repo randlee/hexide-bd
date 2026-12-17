@@ -5,7 +5,8 @@ Rendered by sc-compose from `dev-fix-close.yaml` with `flow.md.j2`. Do not edit;
 ```mermaid
 flowchart TD
   start["task.close (dev/fix)"]
-  start --> request
+  start --> hexide
+  hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
   certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"]
   certified_verify["profile verify_dev_evidence passes?"]
@@ -27,8 +28,10 @@ flowchart TD
   refused_not_closed["refused: BEAD_NOT_CLOSED"]
   refused_plugin["refused: profile refusal"]
   refused_read["refused: CACHE_UNAVAILABLE"]
-  refused_request["refused: REQUEST_INVALID"]
-  request -->|"no"| refused_request
+  hexide -->|"other profile"| not_applicable
+  hexide -->|"no phase file"| not_applicable
+  hexide -->|"yes"| request
+  request -->|"untyped or not a bead (Rand 16 Dec: untyped is not-applicable)"| not_applicable
   request -->|"yes"| certify
   certify -->|"malformed"| refused_certify
   certify -->|"valid: no bd calls"| certified_verify
@@ -73,5 +76,4 @@ flowchart TD
   style refused_not_closed fill:#fde2e1,stroke:#b42318
   style refused_plugin fill:#fde2e1,stroke:#b42318
   style refused_read fill:#fde2e1,stroke:#b42318
-  style refused_request fill:#fde2e1,stroke:#b42318
 ```

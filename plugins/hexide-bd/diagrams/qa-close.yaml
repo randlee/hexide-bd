@@ -9,6 +9,7 @@ hook: task.close (qa)
 records: [ADR-HXB-0001]
 
 inputs:
+  phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
   request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
   bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
@@ -16,16 +17,22 @@ inputs:
   findings: {values: [none, poured, not-poured, closed], read: "findings[] of {id} from the close's --template/--vars (no parsing; missing or ill-typed: REQUEST_INVALID); each id is a stage:finding bead under the phase root (Rand 20:14)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller.identity>@<caller.team> --json --limit 1: bucket_counts (caller's own team, Rand 16 Dec)"}
 
-baseline: {request: completed, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
+baseline: {phase: hexide, request: completed, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
 
-start: request
+start: hexide
 
 decisions:
+  - id: hexide
+    ask: "phase is running hexide-bd?"
+    edges:
+      - {id: hexide.other, when: "other profile", given: {phase: other-profile}, to: not-applicable}
+      - {id: hexide.missing, when: "no phase file", given: {phase: missing}, to: not-applicable}
+      - {id: hexide.yes, when: "yes", baseline: true, to: request}
   - id: request
     ask: "stdin deserializes to a typed close request?"
-    page: {title: "Typed request, this phase's QA bead", sub: "No: reject, report to lead"}
+    page: {title: "Typed request, this phase's QA bead", sub: "No: not-applicable"}
     edges:
-      - {id: request.malformed, when: "no", given: {request: malformed}, to: refused-request, rule: [2, "the request cannot be read", "reject: report to the lead"]}
+      - {id: request.malformed, when: "untyped or not a bead (Rand 16 Dec: untyped is not-applicable)", given: {request: malformed}, to: not-applicable}
       - {id: request.ok, when: "yes", baseline: true, to: bead}
   - id: bead
     ask: "read the bead"
@@ -85,7 +92,6 @@ decisions:
       - {id: claim.no, when: "no", baseline: true, to: accept-give-back, rule: [9, "refused or cancelled, otherwise", "close the task + atm cron trigger"]}
 
 outcomes:
-  refused-request: {result: refused, error: REQUEST_INVALID, when: "stdin does not deserialize", remedy: "report to the lead (hook or atm bug)"}
   not-applicable: {result: not-applicable}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}

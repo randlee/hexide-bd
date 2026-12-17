@@ -19,6 +19,11 @@ EDGE_BY_ID = {
     edge["id"]: edge for node in DIAGRAM["decisions"] for edge in node["edges"]
 }
 BASELINE = DIAGRAM["baseline"]
+PHASE_TOML = 'external_repo = "."\n[plugin]\nprofile = "hexide-bd-lite"\n'
+PROFILES = {
+    "hexide": PHASE_TOML,
+    "other-profile": '[plugin]\nprofile = "atm-bd-lite"\n',
+}
 CERTIFIED = {
     "bead": "bo-3",
     "bd_state": "closed",
@@ -111,10 +116,11 @@ def execute(
         phase_exists = False
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir(exist_ok=True)
+    if scenario.get("phase") == "missing":
+        phase_exists = False
     if phase_exists:
-        phase.write_text(
-            "[" if scenario["route"] == "bad-config" else 'external_repo = "."\n'
-        )
+        text = PROFILES[scenario.get("phase", "hexide")]
+        phase.write_text("[" if scenario["route"] == "bad-config" else text)
     calls = []
 
     def runner(args, **kwargs):
@@ -308,7 +314,8 @@ def test_cancelled_claim_warning(tmp_path, status, assignee):
 def test_out_of_scope_is_not_applicable(tmp_path, stage, phase_exists):
     reply, calls = execute(tmp_path, stage=stage, phase_exists=phase_exists)
     assert reply["result"] == "not-applicable"
-    assert calls == [("bd", "show", "bo-3", "--json")]
+    # Without a phase file the hexide gate answers before any bd call.
+    assert calls == ([("bd", "show", "bo-3", "--json")] if phase_exists else [])
 
 
 @pytest.mark.parametrize("stage", ["plan", "review", "triage", "land"])
@@ -327,14 +334,17 @@ def test_missing_bd_executable_is_cache_unavailable(tmp_path):
     def runner(*args, **kwargs):
         raise FileNotFoundError("bd executable missing")
 
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
     reply = json.loads(close.run(json.dumps(envelope(BASELINE)), tmp_path, runner))
     assert reply["result"] == "refused"
 
 
-def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
+def test_phase_read_failure_is_not_applicable(tmp_path, monkeypatch):
+    """The hexide gate cannot read the phase file: not a running hexide phase."""
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
-    phase.write_text('external_repo = "."\n')
+    phase.write_text(PHASE_TOML)
     bead = {"metadata": {"phase": "bo"}, "labels": ["stage:dev"]}
 
     def runner(args, **kwargs):
@@ -345,22 +355,20 @@ def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path, "read_text", missing_phase)
     reply = json.loads(close.run(json.dumps(envelope(BASELINE)), tmp_path, runner))
-    assert reply["result"] == "refused"
+    assert reply["result"] == "not-applicable"
 
 
-def test_malformed_close_refuses_with_remedy(tmp_path):
-    payload = {"caller": {"identity": "dev"}, "team": "t"}
-    result = json.loads(close.run(json.dumps(payload), tmp_path))
-    assert result["result"] == "refused"
-    assert result["message"].startswith("REQUEST_INVALID:")
-    assert "lead" in result["message"].lower()
-    assert EDGE_BY_ID["request.malformed"]["to"] == "refused-request"
-
-
-def test_malformed_json_is_refused(tmp_path):
-    result = json.loads(close.run("{", tmp_path))
-    assert result["result"] == "refused"
-    assert result["message"].startswith("REQUEST_INVALID:")
+@pytest.mark.parametrize(
+    "stdin",
+    [json.dumps({"caller": {"identity": "dev"}, "team": "t", "phase": "bo"}), "{"],
+)
+def test_untyped_close_is_not_applicable(tmp_path, stdin):
+    """Rand 16 Dec: untyped is not-applicable, also inside a hexide phase."""
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
+    result = json.loads(close.run(stdin, tmp_path))
+    assert result == {"result": "not-applicable"}
+    assert EDGE_BY_ID["request.malformed"]["to"] == "not-applicable"
 
 
 @pytest.mark.parametrize(
@@ -388,7 +396,7 @@ def test_rejection_conditions_refuse_with_remedy(tmp_path, overrides, warning):
 def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
-    phase.write_text('external_repo = "."\n')
+    phase.write_text(PHASE_TOML)
     payload = envelope(BASELINE)
     payload["request"]["message_source"] = {
         "Template": {

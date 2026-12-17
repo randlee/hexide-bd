@@ -1,6 +1,6 @@
 # Hexide hook strategy
 
-Rules every hexide-bd task hook follows. Shared tests: `plugins/hexide-bd/tests/test_hook_strategy.py`. task.start and task.assign run every case. task.close (dev/fix) runs the name table (the caller is the checked party), the inbox, read and self-certify cases. It does not yet run gates (a) and (b), because the QA close shares its entry point.
+Rules every hexide-bd task hook follows. Shared tests: `plugins/hexide-bd/tests/test_hook_strategy.py`. task.start and task.assign run every case. task.close (dev/fix and QA) runs the gates, the name table (the caller is the checked party) and the inbox and read cases; dev/fix also runs the self-certify cases.
 
 1. **Gate order.** Phase running hexide-bd → typed bead request → one `bd show` → this phase and a stage label → the hook's own decision. Failing either of the first two gates is not-applicable, never a refusal. *Source: Rand, 16 Dec: non-phase tasks must not be blocked; atm-bd-lite phases are passive.*
 2. **Name rule.** One function, `hexide_names.same_agent`. A bd assignee is `name` or `name@team`, and a bare name means the hook's team. Name and team must both match. Cross-team assignment is legitimate. *Source: Rand, 16 Dec.*

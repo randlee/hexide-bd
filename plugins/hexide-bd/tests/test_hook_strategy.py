@@ -11,8 +11,7 @@ from hexide_test_support import load
 import test_hexide_close_dispatch as close_harness
 from test_task_start_hook import request
 
-# task.close (dev/fix) is checked by close_call below; its gates (a)/(b) are
-# not passive yet because the QA close shares its entry point.
+# task.close (dev/fix and QA share one entry point) is checked by close_call below.
 HOOKS = {
     "task.start": load("task_start_hook_impl"),
     "task.assign": load("task_assign_hook_impl"),
@@ -159,7 +158,8 @@ def close_call(root, party="dev@sc-compose", assignee="dev", stage="dev", **case
     case = {"status": "open", "bead": "present", "route": "phase", **case}
     phase = root / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
-    phase.write_text('external_repo = "."\n')
+    if case.get("phase", "hexide") != "missing":
+        phase.write_text(close_harness.PROFILES[case.get("phase", "hexide")])
     identity, _, team = party.partition("@")
     payload = close_harness.envelope({"request": "completed"})
     payload.update(team="sc-compose")
@@ -189,6 +189,8 @@ def close_call(root, party="dev@sc-compose", assignee="dev", stage="dev", **case
         out = json.dumps([bead]) if args[0] == "bd" else ""
         return subprocess.CompletedProcess(args, 0, out, "")
 
+    if case.get("request") == "untyped":
+        payload["request"]["task_id"] = None
     stdin = json.dumps(payload)
     return json.loads(close_harness.close.run(stdin, root, runner)), calls
 
@@ -210,16 +212,20 @@ def test_close_reads_callers_own_team_inbox(tmp_path, stage):
     assert ("atm", "list", "comp@hermes", "--json", "--limit", "1") in calls
 
 
+@pytest.mark.parametrize("stage", ["dev", "qa"])
 @pytest.mark.parametrize(
     "case, result, error",
     [
+        ({"phase": "other-profile"}, "not-applicable", ""),
+        ({"phase": "missing"}, "not-applicable", ""),
+        ({"request": "untyped"}, "not-applicable", ""),
         ({"route": "other-phase"}, "not-applicable", ""),
         ({"bead": "missing"}, "not-applicable", ""),
         ({"bead": "read-fails"}, "refused", "CACHE_UNAVAILABLE"),
     ],
 )
-def test_close_shared_cases(tmp_path, case, result, error):
-    reply, _ = close_call(tmp_path, **case)
+def test_close_shared_cases(tmp_path, case, result, error, stage):
+    reply, _ = close_call(tmp_path, stage=stage, **case)
     assert reply["result"] == result
     assert reply.get("message", "").partition(":")[0] == error
 

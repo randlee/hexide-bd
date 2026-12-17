@@ -9,6 +9,7 @@ records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 
 # What the hook reads. Tests fake each one; every value is used by some edge.
 inputs:
+  phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
   request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
   certify: {values: [absent, valid, malformed], read: "close template var self_certify {bead, bd_state, commit, pr, reason, at}; bead = task, bd_state closed, commit 40-hex, pr int, reason and at non-empty (Rand 16 Dec)"}
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
@@ -17,17 +18,23 @@ inputs:
   plugin: {values: [ok, refuses], read: "profile verify_dev_evidence(req, envelope, cwd): exactly one of the close template vars fixed | not_reproducible | declined (Rand 13 Dec)"}
   inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller.identity>@<caller.team> --json --limit 1: bucket_counts (Rand 5 Dec; caller's own team, Rand 16 Dec)"}
 
-baseline: {certify: absent, request: completed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
+baseline: {phase: hexide, certify: absent, request: completed, bead: closed, route: dev-fix, claim: none, plugin: ok, inbox: clear}
 
-start: request
+start: hexide
 
 # page: the box on the design page's diagram (title, sub). Decisions without page fold into the header.
 decisions:
+  - id: hexide
+    ask: "phase is running hexide-bd?"
+    edges:
+      - {id: hexide.other, when: "other profile", given: {phase: other-profile}, to: not-applicable}
+      - {id: hexide.missing, when: "no phase file", given: {phase: missing}, to: not-applicable}
+      - {id: hexide.yes, when: "yes", baseline: true, to: request}
   - id: request
     ask: "stdin deserializes to a typed close request?"
-    page: {title: "Typed request, this phase's dev/fix bead", sub: "No: reject, report to lead"}
+    page: {title: "Typed request, this phase's dev/fix bead", sub: "No: not-applicable"}
     edges:
-      - {id: request.malformed, rule: [2, "the request cannot be read", "reject: report to the lead"],  when: "no", given: {request: malformed}, to: refused-request}
+      - {id: request.malformed, when: "untyped or not a bead (Rand 16 Dec: untyped is not-applicable)", given: {request: malformed}, to: not-applicable}
       - {id: request.ok, when: "yes", baseline: true, to: certify}
   - id: certify
     ask: "self_certify in the close vars? (after ATM_HOOK_TIMEOUT; Rand 16 Dec)"
@@ -102,7 +109,6 @@ decisions:
 # the bead it must close it (completed) or open it (refused/cancelled).
 # A task closes only after bd state changed; a reject means the caller still holds bd state (Rand 5 Dec).
 outcomes:
-  refused-request: {result: refused, error: REQUEST_INVALID, when: "stdin does not deserialize", remedy: "report to the lead (hook or atm bug)"}
   refused-certify: {result: refused, error: REQUEST_INVALID, when: "self_certify is malformed", remedy: "fix the self_certify fields, then close again"}
   not-applicable: {result: not-applicable}
   qa-delegated: {result: handled, actions: [task.close, cron.trigger], note: "QA hook handles its own decisions"}

@@ -35,7 +35,9 @@ def handle(req, envelope, cwd, io, bead, name, hook):
 
 
 def run(stdin=None, cwd=None, runner=subprocess.run):
-    return run_hook(handle, stdin, cwd, runner, certify=dev.self_certified)
+    return run_hook(
+        handle, stdin, cwd, runner, passive=True, certify=dev.self_certified
+    )
 
 
 if __name__ == "__main__":
