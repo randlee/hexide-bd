@@ -9,8 +9,8 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | Thing | Name | Status |
 |---|---|---|
 | Phase epic | id `<p>-phase-<x>`, title `phase-<x>: <one line>` | existing |
-| Plan branch / worktree | `plan/phase-<x>` / `<repo>-worktrees/plan/phase-<x>`, off trunk | owner |
-| Integration branch / worktree | `integrate/phase-<x>` / `<repo>-worktrees/integrate/phase-<x>`, off trunk or planning's named branch | owner |
+| Plan branch / worktree | `plan/phase-<x>` / `<repo>-worktrees/plan/phase-<x>`, off trunk; the planner creates it | owner |
+| Integration branch / worktree | `integrate/phase-<x>` / `<repo>-worktrees/integrate/phase-<x>`, off trunk or planning's named branch; the planner creates it | owner |
 | Hexide plugin | `[plugin] profile = "hexide-bd-lite"` | owner (Rand Q35, 15:45) |
 | Phase file | `.atm-bd/phase-<x>.toml`; fields: `.atm-bd/hexide-bd-lite/resources/atm-bd-profile.md`; template: `<harness>/skills/hexide-bd-lite/references/phase.toml.j2` | owner |
 | Phase plan, intent, anchors | `docs/plans/phase-<x>/plan.toml`, `intent.md`, `anchors.json`, `anchors.md`; ids `ANC-nnn` | existing; plan.toml: owner |
@@ -27,7 +27,7 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | hexide-review report | `<reports>/hexide-wave-<n>-report.html`: a panel per hexide reviewer, the quality review and the architect, from `<reports>/wave-<n>/<step-id>.json` (`architect.json` for triage); wave-end step `hexide_wave_report` PRs both to `develop` | owner (Rand 6 Dec) |
 | Phase hexide report | `<reports>/index.html`: the architect's critical evaluation of how hexide performed, from `<reports>/retrospective.json`; phase-end step `hexide_retrospective` | owner (Rand 6 Dec) |
 | Wave-0 (scratch) branch | `scratch/phase-<x>`, first stack layer on integration branch | as run |
-| Wave branch / worktree / formula | `.atm-bd/hexide-bd-base/formulas/hexide-wave.formula.toml.j2`; `sc-compose bead pour --request <formula_name>.request.json --json`; `scratch/phase-<x>-<wave>`; `base_commit` = full 40-hex SHA (`git rev-parse HEAD`); one main worktree per wave and touched repo; parallel worktrees per `.atm-bd/hexide-bd-lite/resources/parallel-work.md` rule 9 | owner (main worktrees); as run (name) |
+| Wave branch / worktree / formula | `.atm-bd/hexide-bd-base/formulas/hexide-wave.formula.toml.j2`; `sc-compose bead pour --request <formula_name>.request.json --json`; `scratch/phase-<x>-<wave>`; `base_commit` = full 40-hex SHA (`git rev-parse HEAD`); one worktree per wave and touched repo, created by the phase-lead | owner |
 | Wave architect | teammate `hex-arch-<wave>` | owner |
 | Dev agent / dev bead assignee (set at pour) | `<level>-<short>-<prefix>`; e.g. `f-types-agt` = fast, module `sc-agent-types`, project bead prefix `agt`; level `f`, `n` or `h`; no wave | owner |
 | Module short name | One `module:<short>` label per module (`sc-agent-types` = `types`) | owner (Rand Q35, 15:45) |

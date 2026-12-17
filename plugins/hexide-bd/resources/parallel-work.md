@@ -2,7 +2,7 @@
 |---|---|
 | Split early | Split into same-wave siblings across boundaries for unjustified boundary crossings, mixed closure types, incomplete-deliverable risks, hidden slipped acceptance criteria or duplicate work. |
 | Vertical vs horizontal | Justify cross-boundary vertical slices; horizontal slices without useful parallelism are `OVER-SPLIT`. |
-| Independent work | Default `parallel_safe` requires non-intersecting `owned_paths`, contracts and artifacts. Different crates may use separate worktrees; see rule 9. |
+| Independent work | Default `parallel_safe` requires non-intersecting `owned_paths`, contracts and artifacts. Parallel work shares the one wave worktree; see rule 9. |
 | Required contract | `must_follow` requires a named type, method, schema object or wire field. Shared-file editing is a split defect: assign one owner, move to contract/integration work, or merge beads. `bd dep add worker-bead api-bead` adds a blocks edge: the `Store.read` worker releases when `api-bead` completes, within the same wave. |
 | One dev needs help | Use rule 9's coordinating parent and `stage:subtask` children. |
 | Evaluate the cut | Compare critical path (longest dependency chain), width (maximum runnable work) and bead count. Add beads only to shorten the path or increase useful width. |
@@ -19,9 +19,9 @@
 7. **Phase end:** lead assigns quality-mgr the findings audit; it accounts for every finding and confirms completion (17:43 d).
 8. Final-wave findings must be small, focused and verifiable per bead, or the phase never converges (16:58).
 9. **Work inside a wave** (Rand 15:03, 15:06 and 15:07, 3 Dec 2026; review-cadence sizing relayed by arch-ai, message 01M8Z2HZ5TARY8ADBWED0CP05V):
-   - A wave is a review cycle, not a dependency step. Size by review cadence; put parallelism in worktrees/subagents, not extra waves. Waves may hold many beads, including same-crate dependent chains ordered with `bd dep add <later> <earlier>`, worked sequentially by one dev.
-   - Dispatch follows REQ-HXB-0001. Parallel agents use separate worktrees on different crates, coordinate, and merge into the wave's main worktree without PRs.
+   - A wave is a review cycle, not a dependency step. Size by review cadence; put parallelism in agents/subagents, not extra waves. Waves may hold many beads, including same-crate dependent chains ordered with `bd dep add <later> <earlier>`, worked sequentially by one dev.
+   - Dispatch follows REQ-HXB-0001. Parallel agents work on different crates in the one wave worktree; only the phase-lead creates worktrees (Rand 16 Dec).
    - For intra-crate parallelism, use one frontier-class coordinating dev parent and `stage:subtask` children `<parent>.sub-<n>`, one per background subagent. Children belong to the coordinator's crate, have no assignee, and are never dispatched by lead, hook or cron. The coordinator runs children, coordinates, merges and applies their results, and closes every child before its own bead. The parent brief's `## Coordination` names these responsibilities.
-   - Add a final “merge + validate into the wave worktree” child, owned by the coordinator in the parent brief, with `stage:subtask`, no assignee, and blocked by every other child. The coordinator merges, validates and pushes the wave branch before closing it, so the lead does not close the parent before push.
-   - The coordinator prompts each subagent with its child bead from `bd show <child> --json`. Subagents never write beads or ATM; the coordinator applies their results. Merge locally into the wave worktree without PRs, then the coordinator pushes the wave branch so the parent commit is on `origin/<wave-branch>` before closing the bead.
+   - Add a final “merge + validate into the wave worktree” child, owned by the coordinator in the parent brief, with `stage:subtask`, no assignee, and blocked by every other child. The coordinator validates and pushes the wave branch before closing it, so the lead does not close the parent before push.
+   - The coordinator prompts each subagent with its child bead from `bd show <child> --json`. Subagents never write beads or ATM; the coordinator applies their results in the wave worktree, then pushes the wave branch so the parent commit is on `origin/<wave-branch>` before closing the bead.
 
