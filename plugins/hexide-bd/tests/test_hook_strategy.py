@@ -8,9 +8,10 @@ import pytest
 import yaml
 from hexide_test_support import load
 
+import test_hexide_close_dispatch as close_harness
 from test_task_start_hook import request
 
-# task.close joins when its design is redone.
+# task.close (dev/fix and QA: two hooks, one ATM entry point) is checked by close_call below.
 HOOKS = {
     "task.start": load("task_start_hook_impl"),
     "task.assign": load("task_assign_hook_impl"),
@@ -64,7 +65,7 @@ def call(name, root, case, party="dev@sc-compose", assignee="dev", task="bo-3"):
     payload["request"].update(caller_identity=who[0], caller_team=who[1])
     payload["request"]["task_id"] = None if case["request"] == "untyped" else task
     if name == "task.assign":
-        payload["request"]["to"] = {"agent": party, "team": "sc-compose"}
+        payload["request"]["to"] = {"agent": identity, "team": team}
     bead = {
         "id": task,
         "labels": [] if case["route"] == "no-stage" else ["stage:dev"],
@@ -124,6 +125,11 @@ def test_non_bead_task_is_not_applicable(tmp_path, name):
 @pytest.mark.parametrize("name", HOOKS)
 @pytest.mark.parametrize("assignee, party, result", TABLE)
 def test_name_table(tmp_path, name, assignee, party, result):
+    if name == "task.assign" and not party.endswith("@sc-compose"):
+        # atm-bd#449: the target's team never arrives, so it is the hook team.
+        party = party.partition("@")[0] + "@sc-compose"
+        result = NAMES.same_agent(assignee, *party.split("@"), "sc-compose")
+        result = "pass-through" if result else "refused"
     reply, _ = call(name, tmp_path, BASELINE, party, assignee)
     assert reply["result"] == result
     if result == "refused":
@@ -150,3 +156,124 @@ def test_terminal_edge(tmp_path, name, edge, capsys):
     gated = case["phase"] != "hexide" or case["request"] == "untyped"
     assert len(calls) == (0 if gated else 1)
     assert capsys.readouterr().err == ""
+
+
+def close_call(root, party="dev@sc-compose", assignee="dev", stage="dev", **case):
+    """Run the task.close hook (dev/fix or QA); the checked party is the caller."""
+    case = {"status": "open", "bead": "present", "route": "phase", **case}
+    phase = root / ".atm-bd/phase-bo.toml"
+    phase.parent.mkdir()
+    if case.get("phase", "hexide") != "missing":
+        phase.write_text(close_harness.PROFILES[case.get("phase", "hexide")])
+    identity, _, team = party.partition("@")
+    payload = close_harness.envelope({"request": "completed"})
+    payload.update(team="sc-compose")
+    payload["caller"].update(identity=identity, team=team)
+    payload["request"].update(caller_identity=identity, caller_team=team)
+    values = payload["request"]["message_source"]["Template"]["explicit_values"]
+    values.update({"findings": []} if stage == "qa" else {})
+    values.update(case.get("values", {}))
+    bead = {
+        "id": "bo-3",
+        "status": case["status"],
+        "labels": [f"stage:{stage}"],
+        "metadata": {"phase": "other" if case["route"] == "other-phase" else "bo"},
+        "assignee": assignee,
+    }
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(args)
+        if args[0] == "bd" and case["bead"] != "present":
+            err = "no issue found" if case["bead"] == "missing" else "offline"
+            return subprocess.CompletedProcess(args, 1, "", err)
+        if args[0] == "atm":
+            counts = {"unread": 0, "pending_ack": 0}
+            return subprocess.CompletedProcess(
+                args, 0, json.dumps({"bucket_counts": counts}), ""
+            )
+        out = json.dumps([bead]) if args[0] == "bd" else ""
+        return subprocess.CompletedProcess(args, 0, out, "")
+
+    if case.get("request") == "untyped":
+        payload["request"]["task_id"] = None
+        payload["request"].pop("task_op")
+    stdin = json.dumps(payload)
+    return json.loads(close_harness.close.run(stdin, root, runner)), calls
+
+
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+@pytest.mark.parametrize("assignee, party, same", TABLE)
+def test_close_name_table(tmp_path, assignee, party, same, stage):
+    """An open bead refuses only its own assignee (caller checked by same_agent)."""
+    reply, _ = close_call(tmp_path, party, assignee, stage)
+    if same == "pass-through":
+        assert reply["message"].startswith("BEAD_NOT_CLOSED:")
+    else:
+        assert reply["result"] == "handled"
+
+
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+def test_close_reads_callers_own_team_inbox(tmp_path, stage):
+    _, calls = close_call(tmp_path, "comp@hermes", None, stage, status="closed")
+    assert ("atm", "list", "comp@hermes", "--json", "--limit", "1") in calls
+
+
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+@pytest.mark.parametrize(
+    "case, result, error",
+    [
+        ({"phase": "other-profile"}, "not-applicable", ""),
+        ({"phase": "missing"}, "not-applicable", ""),
+        ({"request": "untyped"}, "not-applicable", ""),
+        ({"route": "other-phase"}, "not-applicable", ""),
+        ({"bead": "missing"}, "not-applicable", ""),
+        ({"bead": "read-fails"}, "refused", "CACHE_UNAVAILABLE"),
+    ],
+)
+def test_close_shared_cases(tmp_path, case, result, error, stage):
+    reply, _ = close_call(tmp_path, stage=stage, **case)
+    assert reply["result"] == result
+    assert reply.get("message", "").partition(":")[0] == error
+
+
+@pytest.mark.parametrize(
+    "values, result, reads_bd",
+    [
+        ({}, "handled", True),
+        ({"certify": ""}, "handled", True),
+        ({"certify": close_harness.CERTIFIED}, "handled", False),
+        *[
+            ({"certify": invalid}, "refused", False)
+            for invalid in (
+                None,
+                False,
+                0,
+                True,
+                12,
+                "bead bo-3 is closed",
+                "I certify bo-3 is complete",
+                "I certify bead bo-9 is closed",
+                close_harness.CERTIFIED + " ",
+                " " + close_harness.CERTIFIED,
+                close_harness.CERTIFIED + " at " + close_harness.SHA,
+                {"claim": close_harness.CERTIFIED},
+                [close_harness.CERTIFIED],
+            )
+        ],
+    ],
+)
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+def test_close_self_certify(tmp_path, values, result, reads_bd, stage):
+    """Exact bead-closed acknowledgement, evidence and inbox, with no bd call."""
+    values = dict(values)
+    if stage == "dev":
+        values["fixed"] = close_harness.SHA
+    reply, calls = close_call(tmp_path, stage=stage, status="closed", values=values)
+    assert reply["result"] == result
+    assert any(c[0] == "bd" for c in calls) == reads_bd
+    if values.get("certify") == close_harness.CERTIFIED and stage == "dev":
+        assert any(c[0] == "git" for c in calls)
+    if result == "refused":
+        assert reply["message"].startswith("REQUEST_INVALID:")
+        assert f"cause={close_harness.CERTIFIED}." in reply["message"]

@@ -222,10 +222,8 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
             capture_output=True,
             check=True,
         )
-        assert json.loads(result.stdout)["result"] == (
-            # Rand 16 Dec: no running hexide phase or an untyped request: not-applicable.
-            "refused" if hook == "close" else "not-applicable"
-        )
+        # Rand 16 Dec: no running hexide phase or an untyped request: not-applicable.
+        assert json.loads(result.stdout)["result"] == "not-applicable"
     reviewer = repo / ".claude/agents/hexide-bd-reviewer.md"
     assert (
         reviewer.read_bytes() == (ASSETS / "agents/hexide-bd-reviewer.md").read_bytes()

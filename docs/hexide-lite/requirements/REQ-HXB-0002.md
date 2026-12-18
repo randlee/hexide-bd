@@ -16,7 +16,7 @@
 
 **MUST statements:**
 
-- For a completed task close whose bead is not closed and whose caller is the bead's assignee, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`.
+- For a completed task close whose bead is not closed and whose caller is the bead's assignee by the name rule in `plugins/hexide-bd/diagrams/hook-strategy.md` rule 2, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`.
 
 ### Rationale
 

@@ -14,7 +14,7 @@ decisions:
     ask: "phase is running hexide-bd?"
     edges:
       - {id: phase.other, when: "other profile", given: {phase: other-profile}, to: not-applicable}
-      - {id: phase.missing, when: "no phase file", given: {phase: missing}, to: not-applicable}
+      - {id: phase.missing, when: "no or unreadable phase file (Rand 16 Dec)", given: {phase: missing}, to: not-applicable}
       - {id: phase.hexide, when: "yes", baseline: true, to: request}
   - id: request
     ask: "typed task request for a bead?"

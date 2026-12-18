@@ -30,5 +30,5 @@ Owner anchor ANC-006 ("asignee should be assigned at pour."), approved by Rand o
 
 **Acceptance Criteria:**
 
-- [ ] For a ready bead whose `assignee` is agent N, every `atm task assign` the hook or the cron issues for it names N.
+- [ ] For a ready bead whose `assignee` is agent N, every `atm task assign` the cron issues for it names N.
 - [ ] With an open ATM task changing file F, the hexide-lite lead issues no `atm task assign` for a bead that changes F.

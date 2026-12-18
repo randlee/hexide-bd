@@ -26,7 +26,7 @@ Hook rules: [hook-strategy.md](plugins/hexide-bd/diagrams/hook-strategy.md).
 | `atm-bd start --phase <x>` | Register the phase hooks and dispatch schedule |
 | `atm-bd stop --phase <x>` | Disable the phase hooks and schedules |
 
-Phase layout: `plugins/hexide-bd/references/atm-bd-profile.md`.
+Phase layout: `plugins/hexide-bd/resources/atm-bd-profile.md`.
 
 ## Skills
 
@@ -44,7 +44,7 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 ## Status
 
-Skills, agents, the close hook and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete. See `plugins/hexide-bd/references/scripts-needed.md`.
+Skills, agents, the task start, assign and close hooks and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete.
 
 ## License
 

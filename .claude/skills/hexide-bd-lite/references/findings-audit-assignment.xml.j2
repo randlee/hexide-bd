@@ -4,21 +4,21 @@ version: 0.1.0
 description: Quality-mgr phase findings audit
 format: xml
 required_variables:
-  - templates
-  - task_id
-  - phase
-  - phase_lead
-  - integration_branch
+- templates
+- task_id
+- phase
+- phase_lead
+- integration_branch
 defaults:
-  assigned_by: ""
+  assigned_by: ''
 metadata:
   examples:
     default:
-      templates: "/wheel/references"
-      task_id: "hxd-123"
-      phase: "a"
-      phase_lead: "hex-lead"
-      integration_branch: "integrate/phase-a"
+      templates: .claude/skills/hexide-bd-lite/references
+      task_id: hxd-phase-d.phase_end-findings_audit
+      phase: d
+      phase_lead: hex-lead
+      integration_branch: integrate/phase-d
 ---
 <atm-task id="{{ task_id }}" mode="findings-audit">
   <phase><![CDATA[{{ phase | string | cdata_escape }}]]></phase>
@@ -31,5 +31,6 @@ metadata:
 printf '%s\n' '{"findings":[{"id":"<open finding id>"}],"report":"<report path or PR URL>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/findings-audit-close.md.j2 --vars -
 ```
 ]]></step>
+    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with certify set to exactly: I certify bead {{ task_id | string | cdata_escape }} is closed.]]></step>
   </steps>
 </atm-task>

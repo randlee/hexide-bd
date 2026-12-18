@@ -6,7 +6,7 @@ Rows state the owner's 29 Nov 2026 rules unless marked proposal.
 
 | Topic | Rule |
 |---|---|
-| Proof of completion | Task-close hook checks dev closing steps: passing commands, bead-id commit, closed bead. No separate bead or agent |
+| Proof of completion | The task-close hook checks per `diagrams/dev-fix-close.yaml`. No separate bead or agent |
 | QA timing | No per-task QA. Pour QA beads with the wave, edged from dev beads so `bd ready` starts QA after all wave development completes |
 | QA scope | Early waves: lint/test results and each agent's assigned-task completion. Milestone: project's existing full QA, such as dev-QA or phase-ending review |
 | Hexide review | Every wave; cover developing boundaries unless assigned larger scope |

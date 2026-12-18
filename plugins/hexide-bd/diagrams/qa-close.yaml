@@ -1,32 +1,48 @@
 adr: ADR-HXB-0006
-# task.close, QA beads: Rand's design as data (spec as code). Locked 7 Dec 2026 (Rand: "Looks complete, lock qa-close hook").
+# task.close, QA beads: Rand's design as data (spec as code). Locked 7 Dec 2026 (Rand: "Looks complete, lock qa-close hook"); approved changes 16 Dec (PR #311/#313).
 # Code follows this file; never the reverse. Changes need Rand's approval.
-# Sources: ADR-HXB-0001 wave rules (Rand 2 Dec 17:43, 3 Dec 22:14); Rand 5 Dec: findings are poured under the QA bead before quality-mgr closes; no findings closes like
+# Sources: ADR-HXB-0001 wave rules (Rand 2 Dec 17:43, 3 Dec 22:14); Rand 5 Dec: findings are poured (under the phase root, 47ad53d) before quality-mgr closes; no findings closes like
 # dev/fix. A finding is not a fix: fixes are poured later (triage, wave n+1). For a blocking finding,
 # the reviewed dev item's blocks edges go on the FIX when it is poured (edge may be removed if minor);
-# that is a fix-pour rule, not checked at QA close. Never block on bd state the agent does not control.
+# that is a fix-pour rule, not checked at QA close.
+# Rand 5 Dec: never blocked by bd state the agent does not control; an unreadable bd is refused-read (Rand 16 Dec).
 hook: task.close (qa)
 records: [ADR-HXB-0001]
 
 inputs:
-  request: {values: [completed, refused, cancelled, malformed], read: "stdin envelope -> atm_bd_types.HookRequest"}
-  bead: {values: [closed, open, in_progress, hooked, not-a-bead, read-fails], read: "bd show <task> --json"}
+  phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
+  request: {values: [completed, refused, cancelled, malformed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest"}
+  certify: {values: [absent, valid, malformed], read: "optional close template var certify; exact text I certify bead {task_id} is closed (Rand 17 Dec 21:24-21:26)"}
+  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "one bd show <task> <finding ids...> --json (Rand 16 Dec)"}
   route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
-  claim: {values: [caller, other, none], read: "bead assignee = caller?"}
-  findings: {values: [none, poured, not-poured, closed], read: "findings[] of {id} from the close's --template/--vars (no parsing; missing or ill-typed: REQUEST_INVALID); each id is a stage:finding bead under the phase root (Rand 20:14)"}
-  inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller>@<team> --json --limit 1: bucket_counts"}
+  claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team) (Rand 16 Dec)"}
+  findings: {values: [none, poured, not-poured, misplaced, closed, ill-typed], read: "findings[] of {id} from the close's --template/--vars; each id's record from the one bd show must carry stage:finding and have the phase file's root as parent (47ad53d; Rand 16 Dec)"}
+  inbox: {values: [clear, unread, pending-ack, read-fails], read: "one atm list <caller.identity>@<caller.team> --json --limit 1: bucket_counts (caller's own team, Rand 16 Dec)"}
 
-baseline: {request: completed, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
+baseline: {phase: hexide, request: completed, certify: absent, bead: closed, route: qa, claim: none, findings: none, inbox: clear}
 
-start: request
+start: hexide
 
 decisions:
+  - id: hexide
+    ask: "phase is running hexide-bd?"
+    edges:
+      - {id: hexide.other, when: "other profile", given: {phase: other-profile}, to: not-applicable}
+      - {id: hexide.missing, when: "no or unreadable phase file (Rand 16 Dec)", given: {phase: missing}, to: not-applicable}
+      - {id: hexide.yes, when: "yes", baseline: true, to: request}
   - id: request
     ask: "stdin deserializes to a typed close request?"
-    page: {title: "Typed request, this phase's QA bead", sub: "No: reject, report to lead"}
+    page: {title: "Typed request, this phase's QA bead", sub: "Untyped: not-applicable; invalid model: REQUEST_INVALID"}
     edges:
-      - {id: request.malformed, when: "no", given: {request: malformed}, to: refused-request, rule: [2, "the request cannot be read", "reject: report to the lead"]}
-      - {id: request.ok, when: "yes", baseline: true, to: bead}
+      - {id: request.untyped, when: "untyped: no request.task_op", given: {request: untyped}, to: not-applicable}
+      - {id: request.malformed, when: "invalid model in a hexide phase (Rand 17 Dec 00:32)", given: {request: malformed}, to: refused-request}
+      - {id: request.ok, when: "yes", baseline: true, to: certify}
+  - id: certify
+    ask: "Non-empty certify (I certify bead {task_id} is closed)? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
+    edges:
+      - {id: certify.malformed, when: "malformed", given: {certify: malformed}, to: refused-certify}
+      - {id: certify.valid, when: "valid: no bd calls; findings checked for shape only (Rand 16 Dec)", given: {certify: valid}, to: inbox}
+      - {id: certify.absent, when: "absent", baseline: true, to: bead}
   - id: bead
     ask: "read the bead"
     edges:
@@ -36,7 +52,7 @@ decisions:
   - id: phase
     ask: "bead belongs to this phase?"
     edges:
-      - {id: route.other, when: "not this phase's bead", given: {route: other-phase}, to: not-applicable, rule: [1, "not this phase's QA bead", "ignore"]}
+      - {id: route.other, when: "not this phase's bead, or a stage in no close diagram (Rand 16 Dec)", given: {route: other-phase}, to: not-applicable, rule: [1, "not this phase's QA bead", "ignore"]}
       - {id: phase.owned, when: "this phase", baseline: true, to: route}
   - id: route
     ask: "this phase's QA bead?"
@@ -45,7 +61,7 @@ decisions:
       - {id: route.qa, when: "stage:qa", baseline: true, to: outcome}
       - {id: route.audit, when: "stage:findings-audit", given: {route: findings-audit}, to: outcome}
   - id: outcome
-    ask: "task_op.outcome?"
+    ask: "task_op.outcome? (none: untyped, not-applicable)"
     page: {title: "Match task_op.outcome"}
     edges:
       - {id: outcome.completed, when: "completed", baseline: true, to: findings}
@@ -58,12 +74,17 @@ decisions:
       - {id: closed.open, when: "open, caller is assignee", given: {bead: open, claim: caller}, to: refused-not-closed, rule: [3, "completed, quality-mgr is the bead's assignee, and the bead is not closed", "reject: close the bead, then close the task again"]}
       - {id: closed.in-progress, when: "in_progress, caller is assignee", given: {bead: in_progress, claim: caller}, to: refused-not-closed}
       - {id: closed.hooked, when: "hooked, caller is assignee", given: {bead: hooked, claim: caller}, to: refused-not-closed}
+      - {id: closed.blocked, when: "blocked, caller is assignee", given: {bead: blocked, claim: caller}, to: refused-not-closed}
+      - {id: closed.deferred, when: "deferred, caller is assignee", given: {bead: deferred, claim: caller}, to: refused-not-closed}
+      - {id: closed.pinned, when: "pinned, caller is assignee", given: {bead: pinned, claim: caller}, to: refused-not-closed}
       - {id: closed.yes, when: "closed, or caller is not assignee", baseline: true, to: inbox}
   - id: findings
     ask: "profile verify_qa_findings passes?"
-    page: {title: "Findings filed?", sub: "Findings poured in the same wave"}
+    page: {title: "Findings filed?", sub: "Each listed id a stage:finding bead"}
     edges:
-      - {id: findings.not-poured, when: "a listed id is not a stage:finding bead", given: {findings: not-poured}, to: refused-findings, rule: [4, "completed, and the QA bead's findings are not poured as beads in the same wave (each a stage:finding bead)", "reject: pour the findings in this wave, then close again"]}
+      - {id: findings.not-poured, when: "a listed id is not a stage:finding bead", given: {findings: not-poured}, to: refused-findings, rule: [4, "completed, and a listed finding is not a stage:finding bead under the phase root", "reject: pour the findings under the phase root, then close again"]}
+      - {id: findings.misplaced, when: "a listed finding's parent is not the phase root", given: {findings: misplaced}, to: refused-findings}
+      - {id: findings.ill-typed, when: "findings is not a list of {id}", given: {findings: ill-typed}, to: refused-findings-invalid}
       - {id: findings.poured, when: "every listed id is a stage:finding bead", given: {findings: poured}, to: closed}
       - {id: findings.none, when: "no findings", baseline: true, to: closed}
       - {id: findings.audit-closed, when: "findings audit: a listed finding is closed", given: {route: findings-audit, findings: closed}, to: refused-findings}
@@ -85,11 +106,13 @@ decisions:
       - {id: claim.no, when: "no", baseline: true, to: accept-give-back, rule: [9, "refused or cancelled, otherwise", "close the task + atm cron trigger"]}
 
 outcomes:
-  refused-request: {result: refused, error: REQUEST_INVALID, when: "stdin does not deserialize", remedy: "report to the lead (hook or atm bug)"}
+  refused-request: {result: refused, error: REQUEST_INVALID, when: "invalid close model in a hexide phase"}
   not-applicable: {result: not-applicable}
+  refused-certify: {result: refused, error: REQUEST_INVALID, when: "certify is not the exact acknowledgement", remedy: "I certify bead {task_id} is closed"}
+  refused-findings-invalid: {result: refused, error: REQUEST_INVALID, when: "findings is not a list of {id}", remedy: "close with findings[] of {id}"}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}
-  refused-findings: {result: refused, error: FINDINGS_NOT_POURED, when: "a QA finding is not a stage:finding bead", remedy: "pour the findings in this wave, then close again"}
+  refused-findings: {result: refused, error: FINDINGS_NOT_POURED, when: "a QA finding is not a stage:finding bead under the phase root", remedy: "pour the findings under the phase root, then close again"}
   refused-inbox: {result: refused, error: INBOX_NOT_CLEAR, when: "completed, unread messages or pending acks", remedy: "read and ack your inbox, then close again"}
   refused-claimed: {result: refused, error: BEAD_STILL_CLAIMED, when: "refused/cancelled while the caller still holds the claim", remedy: "bd update <id> --status open, then close again"}
   accept: {result: handled, page: "Accept", actions: [task.close, cron.trigger]}

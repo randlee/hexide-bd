@@ -100,9 +100,7 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         profile.PhaseProfile().validate(context)
     assert config.plugin.profile == "hexide-bd-lite"
     assert "hooks" not in data and "cron" not in data
-    assert config.plugin.settings == {
-        "root": values["root"],
-    }
+    assert config.plugin.settings == {}
     assert ("external_repo" in data) == (external_repo is not None)
 
 
@@ -161,41 +159,85 @@ def test_installed_hook_launcher_uses_selected_python_and_preserves_request(
     package.mkdir()
     (package / "__init__.py").write_text("")
     (package / f"task_{hook}_hook_impl.py").write_text(
-        "import sys\nprint(sys.stdin.read(), end='')\n"
+        "def run(stdin):\n    return stdin\n"
     )
     from conftest import fake_selector
 
     fake_selector(tmp_path, sys.executable)
+    launcher_phase(tmp_path, "hexide-bd-lite")
     script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
+    request = '{"phase":"bo","request":"controlled"}'
     result = subprocess.run(
         [sys.executable, str(script), f"task.{hook}"],
         cwd=tmp_path,
         env={**os.environ, "PYTHONPATH": str(tmp_path)},
-        input='{"request":"controlled"}',
+        input=request,
         capture_output=True,
         text=True,
         check=True,
     )
-    assert result.stdout == '{"request":"controlled"}'
+    assert result.stdout == request + "\n"
+
+
+def launcher_phase(root, profile):
+    (root / ".atm-bd").mkdir(exist_ok=True)
+    (root / ".atm-bd/phase-bo.toml").write_text(
+        f'phase = "bo"\nteam = "t"\nroot = "r"\nplan = "p"\n[plugin]\nprofile = "{profile}"\n'
+    )
 
 
 @pytest.mark.parametrize("hook", ["close", "start", "assign"])
 def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
+    """No interpreter for the profile: refuse with a remedy, never warn (rule 3)."""
     import sys
 
     script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
     result = subprocess.run(
         [sys.executable, str(script)],
         cwd=tmp_path,
-        input="{}",
+        input='{"phase":"bo"}',
         capture_output=True,
         text=True,
         check=True,
     )
-    assert json.loads(result.stdout) == {"result": "not-applicable"}
-    assert "PHASE_CONFIG_INVALID" in result.stderr
-    assert "atm-bd install" in result.stderr
-    assert "Traceback" not in result.stderr
+    reply = json.loads(result.stdout)
+    assert result.stderr == "" and reply["result"] == "refused"
+    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+    assert "atm-bd install" in reply["message"]
+
+
+@pytest.mark.parametrize("hook", ["close", "start", "assign"])
+@pytest.mark.parametrize("profile", ["hexide-bd-lite", "atm-bd-lite", None])
+def test_launcher_reads_profile_before_hexide_loads(tmp_path, hook, profile):
+    """Rand 16 Dec: atm_bd reads the profile first; only a hexide phase loads hexide."""
+    import os
+    import sys
+
+    from conftest import fake_selector
+
+    package = tmp_path / "hexide_bd"
+    package.mkdir()
+    (package / "__init__.py").write_text("raise ImportError('hexide broken')\n")
+    fake_selector(tmp_path, sys.executable)
+    if profile:
+        launcher_phase(tmp_path, profile)
+    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        input='{"phase":"bo"}',
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    reply = json.loads(result.stdout)
+    assert result.stderr == ""
+    if profile != "hexide-bd-lite":
+        assert reply == {"result": "not-applicable"}
+    else:
+        assert reply["result"] == "refused"
+        assert reply["message"].startswith("CACHE_UNAVAILABLE: hexide broken.")
 
 
 def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
@@ -303,3 +345,56 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         cwd=unpacked,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_launcher_doctor_reports_broken_hexide_import(tmp_path):
+    """atm doctor still gets its own failure shape when hexide cannot load."""
+    import os
+    import sys
+
+    from conftest import fake_selector
+
+    package = tmp_path / "hexide_bd"
+    package.mkdir()
+    (package / "__init__.py").write_text("raise ImportError('hexide broken')\n")
+    fake_selector(tmp_path, sys.executable)
+    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / "task.close.py"
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        input='{"hook":"doctor"}',
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    reply = json.loads(result.stdout)
+    assert reply["success"] is False and reply["findings"] == []
+    assert "hexide broken" in reply["message"] and "atm-bd install" in reply["message"]
+
+
+@pytest.mark.parametrize("profile", ["hexide-bd-lite", "atm-bd-lite"])
+def test_launcher_without_hexide_interpreter_asks_atm_bd(tmp_path, profile):
+    """Rand 16 Dec: no hexide interpreter, so atm-bd's recorded one reads the profile."""
+    import sys
+
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/python").write_text(sys.executable + "\n")
+    launcher_phase(tmp_path, profile)
+    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / "task.start.py"
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        input='{"phase":"bo"}',
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    reply = json.loads(result.stdout)
+    assert result.stderr == ""
+    if profile == "atm-bd-lite":
+        assert reply == {"result": "not-applicable"}
+    else:
+        assert reply["result"] == "refused"
+        assert reply["message"].startswith("CACHE_UNAVAILABLE: select hexide-bd-lite")
+        assert "atm-bd install" in reply["message"]
