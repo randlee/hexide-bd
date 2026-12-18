@@ -11,7 +11,7 @@ records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 inputs:
   phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
   request: {values: [completed, refused, cancelled, malformed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest"}
-  certify: {values: [absent, valid, malformed, missing-ack, wrong-ack], read: "optional close template var certify; exact text I certify {task_id} is complete (Rand 17 Dec 20:14-20:16, SelfCertify revision 4)"}
+  certify: {values: [absent, valid, malformed, missing-ack, wrong-ack], read: "optional close template var certify; exact text I certify bead {task_id} is closed (Rand 17 Dec 21:24-21:26)"}
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [dev-fix, qa, report, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team), from the bead read (Rand 16 Dec)"}
@@ -38,11 +38,11 @@ decisions:
       - {id: request.malformed, when: "invalid model in a hexide phase (Rand 17 Dec 00:32)", given: {request: malformed}, to: refused-request}
       - {id: request.ok, when: "yes", baseline: true, to: certify}
   - id: certify
-    ask: "Non-empty certify close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
+    ask: "Non-empty certify (I certify bead {task_id} is closed)? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
     edges:
       - {id: certify.malformed, when: "malformed", given: {certify: malformed}, to: refused-certify}
-      - {id: certify.ack-missing, when: "non-empty certify lacks required acknowledgement words (SelfCertify revision 4)", given: {certify: missing-ack}, to: refused-certify}
-      - {id: certify.ack-wrong, when: "certify names the wrong task (SelfCertify revision 4)", given: {certify: wrong-ack}, to: refused-certify}
+      - {id: certify.ack-missing, when: "non-empty certify lacks required acknowledgement words (Rand 17 Dec 21:24)", given: {certify: missing-ack}, to: refused-certify}
+      - {id: certify.ack-wrong, when: "certify names the wrong task (Rand 17 Dec 21:24)", given: {certify: wrong-ack}, to: refused-certify}
       - {id: certify.valid, when: "valid: no bd calls", given: {certify: valid}, to: certified-verify}
       - {id: certify.absent, when: "absent", baseline: true, to: bead}
   - id: certified-verify
@@ -116,7 +116,7 @@ decisions:
 # A task closes only after bd state changed; a reject means the caller still holds bd state (Rand 5 Dec).
 outcomes:
   refused-request: {result: refused, error: REQUEST_INVALID, when: "invalid close model in a hexide phase"}
-  refused-certify: {result: refused, error: REQUEST_INVALID, when: "certify is not the exact acknowledgement", remedy: "I certify {task_id} is complete"}
+  refused-certify: {result: refused, error: REQUEST_INVALID, when: "certify is not the exact acknowledgement", remedy: "I certify bead {task_id} is closed"}
   not-applicable: {result: not-applicable}
   qa-delegated: {result: handled, actions: [task.close, cron.trigger], note: "the QA hook decides: handled, refused or not-applicable (qa-close.yaml)"}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd, git or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}

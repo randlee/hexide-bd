@@ -27,7 +27,7 @@ PROFILES = {
     "hexide": PHASE_TOML,
     "other-profile": '[plugin]\nprofile = "atm-bd-lite"\n',
 }
-CERTIFIED = "I certify bo-3 is complete"
+CERTIFIED = "I certify bead bo-3 is closed"
 
 
 def envelope(scenario):
@@ -45,8 +45,8 @@ def envelope(scenario):
         values = {"findings": []}
     certificates = {
         "valid": CERTIFIED,
-        "missing-ack": "bo-3 is complete",
-        "wrong-ack": "I certify bo-9 is complete",
+        "missing-ack": "bead bo-3 is closed",
+        "wrong-ack": "I certify bead bo-9 is closed",
         "malformed": {"claim": CERTIFIED},
     }
     if scenario.get("certify") in certificates:
@@ -464,7 +464,7 @@ def test_self_certify_requires_completion_acknowledgement(tmp_path, route, certi
     assert reply["result"] == "refused"
     assert reply["message"].startswith("REQUEST_INVALID:")
     assert "certify" in reply["message"]
-    assert "cause=I certify bo-3 is complete." in reply["message"]
+    assert "cause=I certify bead bo-3 is closed." in reply["message"]
     assert calls == []
 
 

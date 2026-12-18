@@ -173,7 +173,7 @@ def run_closes(stage, sha):
             assert timeout_codes() > before_codes
             print("RETAINED ERROR CODE: ATM_HOOK_TIMEOUT", flush=True)
         assert marker.read_text().splitlines() == ["called"] * (attempt + 1)
-    variables["certify"] = f"I certify {task} is complete"
+    variables["certify"] = f"I certify bead {task} is closed"
     path.write_text(json.dumps(variables))
     before = marker.read_bytes()
     command(*close)

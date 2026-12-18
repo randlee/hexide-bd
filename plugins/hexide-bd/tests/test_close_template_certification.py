@@ -25,7 +25,7 @@ ASSIGNMENTS = (
 )
 SHA = "95bca8eff33f8894e745d49c2cb9feba227703d3"
 BEAD = "hxd-phase-d.wave1-doc_fixes"
-CERTIFY = f"I certify {BEAD} is complete"
+CERTIFY = f"I certify bead {BEAD} is closed"
 
 
 def frontmatter(name):
@@ -84,6 +84,7 @@ def test_close_template_renders_optional_certification(name, certified, tmp_path
 def test_close_template_examples_use_sample_values(name):
     examples = frontmatter(name)["metadata"]["examples"]
     assert re.search(r"<[^>]+>", json.dumps(examples)) is None
+    assert examples["self_certified"]["certify"] == CERTIFY
     assert (REFERENCES / name).read_text().count(
         "{% if certify %}{{ certify }}{% endif %}"
     ) == 1

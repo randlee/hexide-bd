@@ -30,7 +30,7 @@ flowchart TD
   start --> hexide
   hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
-  certify["Non-empty certify close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"]
+  certify["Non-empty certify (I certify bead {task_id} is closed)? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"]
   certified_verify["profile verify_dev_evidence passes? (git only; the vars carry the close JSON, Rand 16 Dec)"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
@@ -58,8 +58,8 @@ flowchart TD
   request -->|"invalid model in a hexide phase (Rand 17 Dec 00:32)"| refused_request
   request -->|"yes"| certify
   certify -->|"malformed"| refused_certify
-  certify -->|"non-empty certify lacks required acknowledgement words (SelfCertify revision 4)"| refused_certify
-  certify -->|"certify names the wrong task (SelfCertify revision 4)"| refused_certify
+  certify -->|"non-empty certify lacks required acknowledgement words (Rand 17 Dec 21:24)"| refused_certify
+  certify -->|"certify names the wrong task (Rand 17 Dec 21:24)"| refused_certify
   certify -->|"valid: no bd calls"| certified_verify
   certify -->|"absent"| bead
   certified_verify -->|"refusal"| refused_plugin

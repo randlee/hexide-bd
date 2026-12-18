@@ -58,7 +58,7 @@ def certified(req, envelope, cwd, io, verify):
     value = template_values(envelope).get("certify", "")
     if value == "":
         return None
-    expected = f"I certify {req.task_id} is complete"
+    expected = f"I certify bead {req.task_id} is closed"
     if value != expected:
         return Refusal(E.REQUEST_INVALID, field="certify", cause=expected)
     refusal = verify() or inbox(envelope, cwd, io)

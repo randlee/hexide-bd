@@ -251,8 +251,9 @@ def test_close_shared_cases(tmp_path, case, result, error, stage):
                 0,
                 True,
                 12,
-                "bo-3 is complete",
-                "I certify bo-9 is complete",
+                "bead bo-3 is closed",
+                "I certify bo-3 is complete",
+                "I certify bead bo-9 is closed",
                 close_harness.CERTIFIED + " ",
                 " " + close_harness.CERTIFIED,
                 close_harness.CERTIFIED + " at " + close_harness.SHA,
@@ -264,7 +265,7 @@ def test_close_shared_cases(tmp_path, case, result, error, stage):
 )
 @pytest.mark.parametrize("stage", ["dev", "qa"])
 def test_close_self_certify(tmp_path, values, result, reads_bd, stage):
-    """Revision 4: exact acknowledgement, evidence and inbox, with no bd call."""
+    """Exact bead-closed acknowledgement, evidence and inbox, with no bd call."""
     values = dict(values)
     if stage == "dev":
         values["fixed"] = close_harness.SHA
