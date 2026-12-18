@@ -3,28 +3,56 @@ name: hexide-bd-dev-fixed
 version: 0.1.0
 description: Dev/fix close when fixed or declined. The hook checks a fixed commit exists.
 defaults:
-  fixed: ""
-  declined: ""
-  self_certify: ""
+  fixed: ''
+  declined: ''
+  self_certify: ''
 metadata:
   examples:
     default:
-      fixed: "<full sha>"
+      fixed: 95bca8eff33f8894e745d49c2cb9feba227703d3
     declined:
-      declined: "<architect ruling>"
+      declined: Architect ruled that the measured change is not worth landing.
     self_certified:
-      fixed: "<full sha>"
+      fixed: 95bca8eff33f8894e745d49c2cb9feba227703d3
       self_certify:
-        bead: "<bead>"
+        bead: hxd-phase-d.wave1-doc_fixes
         bd_state: closed
-        commit: "<commit>"
-        pr: 12
-        reason: "ATM_HOOK_TIMEOUT after one retry"
-        at: "<timestamp>"
-        acknowledgement: "I certify <bead> is complete at <commit>"
+        commit: 95bca8eff33f8894e745d49c2cb9feba227703d3
+        pr: 313
+        reason: ATM_HOOK_TIMEOUT on close and one retry
+        at: '2026-12-17T16:24:00-08:00'
+        acknowledgement: I certify hxd-phase-d.wave1-doc_fixes is complete at 95bca8eff33f8894e745d49c2cb9feba227703d3
+variables:
+  self_certify.bead:
+    required: false
+  self_certify.bd_state:
+    required: false
+  self_certify.commit:
+    required: false
+  self_certify.pr:
+    required: false
+  self_certify.reason:
+    required: false
+  self_certify.at:
+    required: false
+  self_certify.acknowledgement:
+    required: false
 ---
 {% if declined %}
 # Declined: {{ declined }}
 {% else %}
 # Fixed at {{ fixed }}
+{% endif %}
+
+{# Inline until sibling Jinja includes render: https://github.com/randlee/sc-compose/issues/1228 #}
+{% if self_certify %}
+## Self-certification
+
+- Bead: {{ self_certify.bead }}
+- Bead state: {{ self_certify.bd_state }}
+- Commit: {{ self_certify.commit }}
+- PR: {{ self_certify.pr }}
+- Reason: {{ self_certify.reason }}
+- Time: {{ self_certify.at }}
+- Acknowledgement: {{ self_certify.acknowledgement }}
 {% endif %}

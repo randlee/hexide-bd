@@ -2,22 +2,51 @@
 name: hexide-bd-dev-not-reproducible
 version: 0.1.0
 description: Dev/fix close when the finding does not reproduce; not_reproducible names the test or file:line.
-required_variables: [not_reproducible]
+required_variables:
+- not_reproducible
 defaults:
-  self_certify: ""
+  self_certify: ''
 metadata:
   examples:
     default:
-      not_reproducible: "<test or file:line>"
+      not_reproducible: plugins/hexide-bd/tests/test_hexide_close_dispatch.py:483
     self_certified:
-      not_reproducible: "<test or file:line>"
+      not_reproducible: plugins/hexide-bd/tests/test_hexide_close_dispatch.py:483
       self_certify:
-        bead: "<bead>"
+        bead: hxd-phase-d.wave1-doc_fixes
         bd_state: closed
-        commit: "<commit>"
-        pr: 12
-        reason: "ATM_HOOK_TIMEOUT after one retry"
-        at: "<timestamp>"
-        acknowledgement: "I certify <bead> is complete at <commit>"
+        commit: 95bca8eff33f8894e745d49c2cb9feba227703d3
+        pr: 313
+        reason: ATM_HOOK_TIMEOUT on close and one retry
+        at: '2026-12-17T16:24:00-08:00'
+        acknowledgement: I certify hxd-phase-d.wave1-doc_fixes is complete at 95bca8eff33f8894e745d49c2cb9feba227703d3
+variables:
+  self_certify.bead:
+    required: false
+  self_certify.bd_state:
+    required: false
+  self_certify.commit:
+    required: false
+  self_certify.pr:
+    required: false
+  self_certify.reason:
+    required: false
+  self_certify.at:
+    required: false
+  self_certify.acknowledgement:
+    required: false
 ---
 # Not reproducible: {{ not_reproducible }}
+
+{# Inline until sibling Jinja includes render: https://github.com/randlee/sc-compose/issues/1228 #}
+{% if self_certify %}
+## Self-certification
+
+- Bead: {{ self_certify.bead }}
+- Bead state: {{ self_certify.bd_state }}
+- Commit: {{ self_certify.commit }}
+- PR: {{ self_certify.pr }}
+- Reason: {{ self_certify.reason }}
+- Time: {{ self_certify.at }}
+- Acknowledgement: {{ self_certify.acknowledgement }}
+{% endif %}

@@ -60,6 +60,7 @@ def certified(req, envelope, cwd, io, verify):
     form = template_values(envelope).get("self_certify")
     if not form:
         return None
+    commit = form.get("commit") if isinstance(form, dict) else None
     if not (
         isinstance(form, dict)
         and form.get("bead") == req.task_id
@@ -70,7 +71,7 @@ def certified(req, envelope, cwd, io, verify):
         and type(form.get("pr")) is int
         and all(isinstance(form.get(k), str) and form[k] for k in ("reason", "at"))
     ):
-        remedy = "fix the self_certify fields (acknowledgement: 'I certify <bead> is complete at <commit>'), then close again"
+        remedy = f"fix the self_certify fields (acknowledgement: 'I certify {req.task_id} is complete at {commit}'), then close again"
         return Refusal(E.REQUEST_INVALID, field="self_certify", cause=remedy)
     refusal = verify() or inbox(envelope, cwd, io)
     return refusal or Reply.handled(close_actions(req, req.phase))

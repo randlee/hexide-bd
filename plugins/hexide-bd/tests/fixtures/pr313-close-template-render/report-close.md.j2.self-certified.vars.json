@@ -1,0 +1,12 @@
+{
+  "report": "https://github.com/randlee/hexide-bd/pull/313",
+  "self_certify": {
+    "bead": "hxd-phase-d.wave1-doc_fixes",
+    "bd_state": "closed",
+    "commit": "95bca8eff33f8894e745d49c2cb9feba227703d3",
+    "pr": 313,
+    "reason": "ATM_HOOK_TIMEOUT on close and one retry",
+    "at": "2026-12-17T16:24:00-08:00",
+    "acknowledgement": "I certify hxd-phase-d.wave1-doc_fixes is complete at 95bca8eff33f8894e745d49c2cb9feba227703d3"
+  }
+}

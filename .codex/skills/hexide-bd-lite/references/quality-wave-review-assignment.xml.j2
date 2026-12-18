@@ -4,27 +4,28 @@ version: 0.2.0
 description: Wave QA assignment
 format: xml
 required_variables:
-  - templates
-  - task_id
-  - worktree_path
-  - base_commit
-  - branch
-  - report_bead
-  - reviewers
-  - phase_lead
+- templates
+- task_id
+- worktree_path
+- base_commit
+- branch
+- report_bead
+- reviewers
+- phase_lead
 defaults:
-  assigned_by: ""
+  assigned_by: ''
 metadata:
   examples:
     default:
-      templates: "/wheel/references"
-      task_id: "hxd-123"
-      worktree_path: "/repo-worktrees/phase-a"
-      base_commit: "0123abc"
-      branch: "phase-a"
-      report_bead: "hxd-100"
-      reviewers: ["rust-qa-agent"]
-      phase_lead: "hex-lead"
+      templates: .claude/skills/hexide-bd-lite/references
+      task_id: hxd-phase-d.wave1_end-quality_wave_review
+      worktree_path: /Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close
+      base_commit: 95bca8eff33f8894e745d49c2cb9feba227703d3
+      branch: fix/dev-fix-close
+      report_bead: hxd-phase-d.wave1_end-hexide_wave_report
+      reviewers:
+      - rust-qa-agent
+      phase_lead: hex-lead
 ---
 <atm-task id="{{ task_id }}" mode="quality-wave-review">
   <worktree><![CDATA[{{ worktree_path | string | cdata_escape }}]]></worktree>
@@ -42,6 +43,6 @@ metadata:
 printf '%s\n' '{"findings":[{"id":"<finding bead id>"}],"identity":"<ATM_IDENTITY>","team":"<ATM_TEAM>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/qa-close.md.j2 --vars -
 ```
 listing every finding; use `{"findings":[]}` when none.]]></step>
-    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with self_certify filled (bead, bd_state=closed, commit, pr, reason, at, acknowledgement exactly `I certify <bead> is complete at <commit>` using that form's bead and commit; ANC-151).]]></step>
+    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with self_certify filled (bead, bd_state=closed, commit, pr, reason, at, acknowledgement). The acknowledgement is `I certify {{ task_id | string | cdata_escape }} is complete at ` followed immediately by the same full 40-hex SHA supplied in `self_certify.commit`; ANC-151.]]></step>
   </steps>
 </atm-task>

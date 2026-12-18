@@ -1,0 +1,192 @@
+[
+  {
+    "template": "dev-fixed.md.j2",
+    "case": "plain",
+    "vars": "dev-fixed.md.j2.plain.vars.json",
+    "output": "dev-fixed.md.j2.plain.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/dev-fixed.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/dev-fixed.md.j2.plain.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "dev-fixed.md.j2",
+    "case": "self-certified",
+    "vars": "dev-fixed.md.j2.self-certified.vars.json",
+    "output": "dev-fixed.md.j2.self-certified.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/dev-fixed.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/dev-fixed.md.j2.self-certified.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "dev-not-reproducible.md.j2",
+    "case": "plain",
+    "vars": "dev-not-reproducible.md.j2.plain.vars.json",
+    "output": "dev-not-reproducible.md.j2.plain.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/dev-not-reproducible.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/dev-not-reproducible.md.j2.plain.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "dev-not-reproducible.md.j2",
+    "case": "self-certified",
+    "vars": "dev-not-reproducible.md.j2.self-certified.vars.json",
+    "output": "dev-not-reproducible.md.j2.self-certified.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/dev-not-reproducible.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/dev-not-reproducible.md.j2.self-certified.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "qa-close.md.j2",
+    "case": "plain",
+    "vars": "qa-close.md.j2.plain.vars.json",
+    "output": "qa-close.md.j2.plain.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/qa-close.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/qa-close.md.j2.plain.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "qa-close.md.j2",
+    "case": "self-certified",
+    "vars": "qa-close.md.j2.self-certified.vars.json",
+    "output": "qa-close.md.j2.self-certified.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/qa-close.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/qa-close.md.j2.self-certified.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "findings-audit-close.md.j2",
+    "case": "plain",
+    "vars": "findings-audit-close.md.j2.plain.vars.json",
+    "output": "findings-audit-close.md.j2.plain.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/findings-audit-close.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/findings-audit-close.md.j2.plain.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "findings-audit-close.md.j2",
+    "case": "self-certified",
+    "vars": "findings-audit-close.md.j2.self-certified.vars.json",
+    "output": "findings-audit-close.md.j2.self-certified.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/findings-audit-close.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/findings-audit-close.md.j2.self-certified.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "report-close.md.j2",
+    "case": "plain",
+    "vars": "report-close.md.j2.plain.vars.json",
+    "output": "report-close.md.j2.plain.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/report-close.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/report-close.md.j2.plain.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  },
+  {
+    "template": "report-close.md.j2",
+    "case": "self-certified",
+    "vars": "report-close.md.j2.self-certified.vars.json",
+    "output": "report-close.md.j2.self-certified.md",
+    "command": [
+      "sc-compose",
+      "render",
+      "--strict",
+      "--root",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo",
+      "--file",
+      "/var/folders/3q/0f7c3v_j6ps28gtz8xfz99km0000gn/T/senary-pr313-template-sync-7z7pnovz/repo/.claude/skills/hexide-bd-lite/references/report-close.md.j2",
+      "--var-file",
+      "/Users/randlee/github/hexide-bd-worktrees/fix/dev-fix-close/plugins/hexide-bd/tests/fixtures/pr313-close-template-render/report-close.md.j2.self-certified.vars.json"
+    ],
+    "exit_code": 0,
+    "sc_compose_version": "1.9.0"
+  }
+]

@@ -473,7 +473,7 @@ def test_self_certify_requires_completion_acknowledgement(tmp_path, route, certi
     assert reply["result"] == "refused"
     assert reply["message"].startswith("REQUEST_INVALID:")
     assert "self_certify" in reply["message"]
-    assert "acknowledgement" in reply["message"]
+    assert f"I certify bo-3 is complete at {SHA}" in reply["message"]
     assert calls == []
 
 

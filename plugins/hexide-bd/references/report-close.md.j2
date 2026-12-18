@@ -3,15 +3,54 @@ name: hexide-bd-report-close
 version: 0.1.0
 description: Close for review, triage, land, findings-audit and retrospective tasks. report is the report file path, the PR URL, or the refusal cause.
 format: markdown
-required_variables: [report]
+required_variables:
+- report
 defaults:
-  self_certify: ""
+  self_certify: ''
 metadata:
   examples:
     default:
-      report: "<final plan summary>"
+      report: https://github.com/randlee/hexide-bd/pull/313
+    self_certified:
+      report: https://github.com/randlee/hexide-bd/pull/313
+      self_certify:
+        bead: hxd-phase-d.wave1-doc_fixes
+        bd_state: closed
+        commit: 95bca8eff33f8894e745d49c2cb9feba227703d3
+        pr: 313
+        reason: ATM_HOOK_TIMEOUT on close and one retry
+        at: '2026-12-17T16:24:00-08:00'
+        acknowledgement: I certify hxd-phase-d.wave1-doc_fixes is complete at 95bca8eff33f8894e745d49c2cb9feba227703d3
   type: report-close
+variables:
+  self_certify.bead:
+    required: false
+  self_certify.bd_state:
+    required: false
+  self_certify.commit:
+    required: false
+  self_certify.pr:
+    required: false
+  self_certify.reason:
+    required: false
+  self_certify.at:
+    required: false
+  self_certify.acknowledgement:
+    required: false
 ---
 # Task closed
 
 {{ report }}
+
+{# Inline until sibling Jinja includes render: https://github.com/randlee/sc-compose/issues/1228 #}
+{% if self_certify %}
+## Self-certification
+
+- Bead: {{ self_certify.bead }}
+- Bead state: {{ self_certify.bd_state }}
+- Commit: {{ self_certify.commit }}
+- PR: {{ self_certify.pr }}
+- Reason: {{ self_certify.reason }}
+- Time: {{ self_certify.at }}
+- Acknowledgement: {{ self_certify.acknowledgement }}
+{% endif %}
