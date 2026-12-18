@@ -1,0 +1,646 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": false,
+    "pairs": 45,
+    "requests": 6,
+    "skipped": [],
+    "entries": [
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0001",
+        "statement_index": 1,
+        "statement": "A profile MUST assign a bead only to the assignee recorded on that bead.",
+        "overlap_p": 0.11,
+        "relation": {
+          "A restricts B": 0.09,
+          "B restricts A": 0.11,
+          "both": 0.01,
+          "compatible": 0.5,
+          "unrelated": 0.29
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0001",
+        "statement_index": 2,
+        "statement": "In hexide-lite, the lead MUST NOT assign a bead that changes a file which an open ATM task also changes.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.02,
+          "both": 0.0,
+          "compatible": 0.1,
+          "unrelated": 0.87
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0007",
+        "statement_index": 1,
+        "statement": "A plan bead whose deliverable a working implementation already provides MUST name the source location of that implementation.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.04,
+          "B restricts A": 0.05,
+          "both": 0.01,
+          "compatible": 0.29,
+          "unrelated": 0.61
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0007",
+        "statement_index": 2,
+        "statement": "The first commit of a plan bead that names a working implementation MUST copy that implementation.",
+        "overlap_p": 0.02,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.02,
+          "both": 0.0,
+          "compatible": 0.13,
+          "unrelated": 0.82
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0007",
+        "statement_index": 3,
+        "statement": "A plan bead MUST NOT copy queues, cron or console code from atm-bd-orchestration before an architecture review of that code.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.02,
+          "both": 0.0,
+          "compatible": 0.08,
+          "unrelated": 0.9
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0007",
+        "statement_index": 4,
+        "statement": "A reviewer MUST NOT approve a change to copied code that cites no proof of improvement.",
+        "overlap_p": 0.07,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.06,
+          "both": 0.0,
+          "compatible": 0.31,
+          "unrelated": 0.61
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0008",
+        "statement_index": 1,
+        "statement": "hexide-bd MUST allow a repository to install hexide-bd-lite alone.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.02,
+          "both": 0.0,
+          "compatible": 0.1,
+          "unrelated": 0.85
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0008",
+        "statement_index": 2,
+        "statement": "hexide-bd MUST allow a repository to install hexide-bd-swarm alone.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.03,
+          "both": 0.0,
+          "compatible": 0.08,
+          "unrelated": 0.86
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0008",
+        "statement_index": 3,
+        "statement": "hexide-bd MUST allow a repository to install hexide-bd-lite and hexide-bd-swarm together.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.95
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0009",
+        "statement_index": 1,
+        "statement": "When `atm-bd install` installs a profile that declares a profile-base, it MUST install that profile-base's formula and template files under `.atm-bd/<profile-base>/`, not `.atm-bd/<profile>/`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0009",
+        "statement_index": 2,
+        "statement": "After `atm-bd install` has installed two profiles that declare the same profile-base, the repository MUST contain exactly one copy of each formula and template file that the profile-base provides.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0010",
+        "statement_index": 1,
+        "statement": "On every profile upgrade, the profile-base MUST be written to `.atm-bd/<base>/`. (ANC-117)",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.04,
+          "unrelated": 0.93
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0010",
+        "statement_index": 2,
+        "statement": "When a profile sharing a profile-base is requested to upgrade, the upgrade MUST be refused if every profile sharing that profile-base is not upgraded together. (ANC-118)",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0011",
+        "statement_index": 1,
+        "statement": "`atm-bd lint` MUST report a conflict when two profiles, or a profile and its base, provide a file at the same installed path. (ANC-055)",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.96
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0012",
+        "statement_index": 1,
+        "statement": "A repository MUST contain exactly one copy of each role file: at `.atm-bd/<profile>/roles/<file>` for a role file one profile provides, or at `.atm-bd/<profile-base>/roles/<file>` for a role file shared through a profile-base.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.05,
+          "unrelated": 0.93
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0012",
+        "statement_index": 2,
+        "statement": "Every formula or role file installed or read by `atm-bd` MUST be under a directory path containing the name of the profile, or of the profile-base, that owns it. (ANC-025 v2)",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.07,
+          "both": 0.0,
+          "compatible": 0.2,
+          "unrelated": 0.72
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0013",
+        "statement_index": 1,
+        "statement": "The system MUST read the repository’s `[provider]` settings from `.atm-bd/shared.toml`.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.13,
+          "unrelated": 0.85
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0013",
+        "statement_index": 2,
+        "statement": "The system MUST work with a phase file that does not contain `[provider]` settings.",
+        "overlap_p": 0.04,
+        "relation": {
+          "A restricts B": 0.06,
+          "B restricts A": 0.09,
+          "both": 0.01,
+          "compatible": 0.48,
+          "unrelated": 0.36
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0013",
+        "statement_index": 3,
+        "statement": "Phase files MUST NOT contain `[provider]` settings.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.03,
+          "both": 0.0,
+          "compatible": 0.15,
+          "unrelated": 0.82
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0014",
+        "statement_index": 1,
+        "statement": "A profile that has a profile-base MUST declare it with `base = \"<profile-base>\"` in its `profile.toml`. (ANC-116)",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.02,
+          "both": 0.0,
+          "compatible": 0.05,
+          "unrelated": 0.93
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0015",
+        "statement_index": 1,
+        "statement": "Every role line returned by `atm-bd instructions` MUST name its profile.",
+        "overlap_p": 0.02,
+        "relation": {
+          "A restricts B": 0.04,
+          "B restricts A": 0.09,
+          "both": 0.01,
+          "compatible": 0.37,
+          "unrelated": 0.49
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0015",
+        "statement_index": 2,
+        "statement": "When `.atm/roles/<role>.md` exists for the agent role, `atm-bd instructions` MUST include its text.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.03,
+          "both": 0.0,
+          "compatible": 0.24,
+          "unrelated": 0.71
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0015",
+        "statement_index": 3,
+        "statement": "The role text returned by `atm-bd instructions` MUST be the same for every harness.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.06,
+          "B restricts A": 0.07,
+          "both": 0.01,
+          "compatible": 0.15,
+          "unrelated": 0.71
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0016",
+        "statement_index": 1,
+        "statement": "Profile definition settings MUST default to the settings supplied by the package.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.05,
+          "B restricts A": 0.04,
+          "both": 0.0,
+          "compatible": 0.11,
+          "unrelated": 0.8
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0016",
+        "statement_index": 2,
+        "statement": "Repository overrides of profile definition settings MUST be read only from `.atm-bd/<profile>/<profile>.toml`.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.09,
+          "both": 0.0,
+          "compatible": 0.25,
+          "unrelated": 0.65
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0017",
+        "statement_index": 1,
+        "statement": "The hexide-bd distribution MUST provide hexide-bd-lite in `plugins/hexide-bd-lite/`. (ANC-142)",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.05,
+          "unrelated": 0.93
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0017",
+        "statement_index": 2,
+        "statement": "The hexide-bd distribution MUST provide hexide-bd-swarm in `plugins/hexide-bd-swarm/`. (ANC-142)",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.02,
+          "both": 0.0,
+          "compatible": 0.09,
+          "unrelated": 0.88
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0017",
+        "statement_index": 3,
+        "statement": "Each profile folder MUST hold its profile’s registry information. (ANC-142)",
+        "overlap_p": 0.03,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.04,
+          "both": 0.0,
+          "compatible": 0.28,
+          "unrelated": 0.66
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0017",
+        "statement_index": 4,
+        "statement": "The hexide-bd-lite and hexide-bd-swarm profiles MUST share the `hexide-bd` profile-base. (ANC-142)",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.04,
+          "both": 0.0,
+          "compatible": 0.26,
+          "unrelated": 0.68
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "NFR-HXB-0001",
+        "statement_index": 1,
+        "statement": "The line count of each hexide-lite task-close hook script MUST NOT exceed 100.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.04,
+          "both": 0.0,
+          "compatible": 0.23,
+          "unrelated": 0.72
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0002",
+        "statement_index": 1,
+        "statement": "For a completed task close whose bead is not closed and whose caller is the bead's assignee by the name rule in `plugins/hexide-bd/diagrams/hook-strategy.md` rule 2, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`.",
+        "overlap_p": 0.97,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.98,
+          "unrelated": 0.0
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0003",
+        "statement_index": 1,
+        "statement": "The hexide-lite task-close hook MUST refuse a task close with the error identifier `INBOX_NOT_CLEAR` while the closing agent has at least one unread message or at least one pending ack.",
+        "overlap_p": 0.97,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.02,
+          "both": 0.0,
+          "compatible": 0.98,
+          "unrelated": 0.0
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0005",
+        "statement_index": 1,
+        "statement": "The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent.",
+        "overlap_p": 0.04,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.22,
+          "both": 0.01,
+          "compatible": 0.48,
+          "unrelated": 0.26
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0005",
+        "statement_index": 2,
+        "statement": "The commands the hexide-lite cron returns MUST NOT include a command that launches or stops an agent.",
+        "overlap_p": 0.03,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.11,
+          "both": 0.0,
+          "compatible": 0.29,
+          "unrelated": 0.59
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0006",
+        "statement_index": 1,
+        "statement": "The collector MUST write the wave file of wave n to `case-studies/sc-runtime/waves/wave-<n>.json`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0006",
+        "statement_index": 2,
+        "statement": "The collector MUST write `case-studies/sc-runtime/waves/baseline.json` when that file does not exist.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0006",
+        "statement_index": 3,
+        "statement": "The collector MUST set each wave file field from the source that the Field sources table in `case-studies/sc-runtime/README.md` names for that field.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0006",
+        "statement_index": 4,
+        "statement": "The collector MUST regenerate the wave table from every file in `case-studies/sc-runtime/waves/`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "REQ-HXB-0006",
+        "statement_index": 5,
+        "statement": "The collector MUST NOT rewrite `case-studies/sc-runtime/waves/baseline.json` once that file exists.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "ADR-HXB-0003",
+        "statement_index": null,
+        "statement": null,
+        "overlap_p": 0.37,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.02,
+          "both": 0.01,
+          "compatible": 0.31,
+          "unrelated": 0.64
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "ADR-HXB-0005",
+        "statement_index": null,
+        "statement": null,
+        "overlap_p": 0.07,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.03,
+          "both": 0.02,
+          "compatible": 0.24,
+          "unrelated": 0.68
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "ADR-HXB-0006",
+        "statement_index": null,
+        "statement": null,
+        "overlap_p": 0.7,
+        "relation": {
+          "A restricts B": 0.09,
+          "B restricts A": 0.06,
+          "both": 0.16,
+          "compatible": 0.36,
+          "unrelated": 0.33
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "ADR-HXB-0007",
+        "statement_index": null,
+        "statement": null,
+        "overlap_p": 0.27,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.01,
+          "compatible": 0.06,
+          "unrelated": 0.91
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "ADR-HXB-0001",
+        "statement_index": null,
+        "statement": null,
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.02,
+          "both": 0.01,
+          "compatible": 0.09,
+          "unrelated": 0.86
+        }
+      },
+      {
+        "item": "ADR-HXB-0004",
+        "partner": "ADR-HXB-0002",
+        "statement_index": null,
+        "statement": null,
+        "overlap_p": 0.04,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.15,
+          "unrelated": 0.81
+        }
+      }
+    ],
+    "model": "jev-1.14.0",
+    "models": [
+      "jev-1.14.0"
+    ]
+  }
+}

@@ -14,7 +14,7 @@ from atm_bd_types import HookReply, Status
 import hook_check
 import test_hexide_close_dispatch as close_harness
 import test_simple_cron_diagram as cron_harness
-import test_task_start_hook as start_harness
+import test_hook_strategy as strategy
 
 ROOT = Path(__file__).parents[1]
 
@@ -29,7 +29,7 @@ def _normalise(reply):
     error = reply.get("error") or reply.get("message", "").partition(":")[0]
     return {
         "result": reply["result"],
-        "error": "profile refusal" if error == "FIX_EVIDENCE" else error or None,
+        "error": error or None,
         "actions": reply.get(
             "actions", [a["command"] for a in reply.get("atm-action", [])]
         ),
@@ -48,14 +48,20 @@ def qa(scenario, root, patch):
 
     def envelope(values):
         payload = original(values)
-        payload["request"]["message_source"]["Template"]["explicit_values"] = {
-            "findings": [] if scenario["findings"] == "none" else [{"id": "p-1"}]
-        }
+        findings = {"none": [], "ill-typed": "x"}.get(scenario["findings"])
+        values = payload["request"]["message_source"]["Template"]["explicit_values"]
+        certify = {"certify": values["certify"]} if "certify" in values else {}
+        values.clear()
+        values.update(
+            findings=[{"id": "p-1"}] if findings is None else findings, **certify
+        )
         return payload
 
     record = json.loads((ROOT / "tests/fixtures/bd-show-finding.json").read_text())[0]
     record.update(
-        id="p-1", status="closed" if scenario["findings"] == "closed" else "open"
+        id="p-1",
+        status="closed" if scenario["findings"] == "closed" else "open",
+        parent="bo-3" if scenario["findings"] == "misplaced" else "bo-root",
     )
     if scenario["findings"] == "not-poured":
         record["labels"].remove("stage:finding")
@@ -74,40 +80,13 @@ def qa(scenario, root, patch):
 
 
 def start(scenario, root, patch):
-    phase = root / ".atm-bd/phase-bo.toml"
-    phase.parent.mkdir()
-    if scenario["route"] != "no-phase-file":
-        phase.write_text('phase = "bo"\n')
-    bead = {
-        "id": "bo-3",
-        "labels": [] if scenario["route"] == "no-stage" else ["stage:dev"],
-        "metadata": {"phase": "other" if scenario["route"] == "other-phase" else "bo"},
-        "assignee": {"caller": "dev", "other": "someone", "none": None}[
-            scenario["assignee"]
-        ],
-    }
+    owner = {"other": "someone", "none": None}.get(scenario["assignee"], "dev")
+    return strategy.call("task.start", root, scenario, assignee=owner)[0]
 
-    def runner(args, **kwargs):
-        assert args[:2] == ("bd", "show")
-        assert kwargs["env"]["ATM_IDENTITY"] == "dev"
-        if scenario["bead"] in ("missing", "read-fails"):
-            return subprocess.CompletedProcess(
-                args,
-                1,
-                "",
-                "no issue found" if scenario["bead"] == "missing" else "offline",
-            )
-        return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
 
-    raw = (
-        "{}"
-        if scenario["request"] == "malformed"
-        else json.dumps(start_harness.request())
-    )
-    warnings = io.StringIO()
-    with redirect_stderr(warnings):
-        reply = json.loads(start_harness.hook.run(raw, root, runner))
-    return _observation(reply, warnings.getvalue())
+def assign(scenario, root, patch):
+    owner = {"other": "someone", "none": None}.get(scenario["assignee"], "dev")
+    return strategy.call("task.assign", root, scenario, assignee=owner)[0]
 
 
 def cron(scenario, root, patch):
@@ -178,7 +157,13 @@ def cron(scenario, root, patch):
     return {"result": "none"}
 
 
-ADAPTERS = {"dev-fix-close": dev, "qa-close": qa, "task-start": start, "cron": cron}
+ADAPTERS = {
+    "dev-fix-close": dev,
+    "qa-close": qa,
+    "task-start": start,
+    "task-assign": assign,
+    "cron": cron,
+}
 
 
 @pytest.mark.parametrize(
@@ -327,7 +312,7 @@ def test_checker_requires_normalized_adapter_fields(outcome, reply):
         ),
         (
             {"result": "refused", "message": "FIX_EVIDENCE: invalid sha"},
-            {"result": "refused", "error": "profile refusal", "actions": []},
+            {"result": "refused", "error": "FIX_EVIDENCE", "actions": []},
         ),
         (
             {"result": "refused", "message": "CACHE_UNAVAILABLE: offline"},

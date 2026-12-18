@@ -10,13 +10,13 @@ The controlled simulation is `plugins/hexide-bd/tests/test_phase_simulation.py`.
 | stage label | Wave and wave-end formulas; reviewer/QA finding instructions | ownership and close routing; cache stage |
 | bead status | simulated agents; cache close | cron readiness, parent close and close-hook ownership check |
 | assignee | formula work item, reviewer, quality and architect variables | cron cap and target; ownership and close hooks |
-| parent-child dependency | compose attach / simulated phase and finding pour | cron parent closure; QA close finding ownership |
+| parent-child dependency | compose attach / simulated phase and finding pour | cron parent closure |
 | blocks dependency | formula `needs`; simulated blocking fix | cron readiness and parent close |
 | priority | cache bead data (controlled input in simulation) | cron assignment ordering |
 | open ATM task state and assignee | ATM task list (controlled input) | cron duplicate prevention and load cap |
 | members[].extra.max_tasks | ATM roster (controlled input; unset is 1) | cron cap, multiplied by two |
 | QA findings list / finding id | simulated QA close report | QA close reads each finding bead |
-| QA finding stage and parent | QA/reviewer filing instructions | QA close requires a stage:finding child of the QA bead |
+| QA finding stage and parent | QA/reviewer filing instructions | QA close requires each listed id to be a stage:finding bead (filed under the phase root) |
 | metadata.prompt | Wave, wave-end and phase-end formulas name the plan-rendered per-bead assignment | Cache and cron return it as the ATM task.assign File source |
 | fix evidence SHA | simulated dev close report | dev/fix close verifies the commit exists |
 | inbox unread / pending_ack | ATM list (controlled input) | completed dev/fix and QA close |

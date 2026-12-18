@@ -19,7 +19,7 @@ def hook(tmp_path, monkeypatch):
     monkeypatch.setattr(io, "monotonic", lambda: clock[0], raising=False)
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir()
-    phase.write_text('external_repo="."\n')
+    phase.write_text(harness.PHASE_TOML)
     payload = json.dumps(harness.envelope(harness.BASELINE))
     return harness.close, payload, clock
 

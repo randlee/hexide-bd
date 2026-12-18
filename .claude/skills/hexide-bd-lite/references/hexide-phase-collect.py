@@ -76,7 +76,7 @@ beads = load_beads(Path(A.beads), PH)
 cfg = REPO / ".atm-bd" / f"phase-{PH}.toml"
 root = plan.get("beads", {}).get("root") or plan.get("root")
 if not root and cfg.is_file():
-    root = tomllib.loads(cfg.read_text())["plugin"]["root"]
+    root = tomllib.loads(cfg.read_text()).get("root")
 if not root:
     candidates = [
         i

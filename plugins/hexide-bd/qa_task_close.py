@@ -1,51 +1,46 @@
-"""QA task.close (diagrams/qa-close.yaml, locked 7 Dec 2026)."""
-
-import subprocess
+"""QA task.close (diagrams/qa-close.yaml; approved changes 16 Dec, PR #311/#313)."""
 
 from atm_bd_types import ErrorId as E, Refusal
 
 from .hexide_close_common import close as close_handle, template_values
-from .hexide_hook_io import BeadNotFound, show
+from .hexide_hook_io import phase_config
 
 
-def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=False):
-    values = template_values(envelope)
-    findings = values.get("findings")
-    if not isinstance(findings, list) or not all(
-        isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"]
-        for f in findings
-    ):
+def findings_shape(envelope):
+    findings = template_values(envelope).get("findings")
+    if not isinstance(findings, list) or len(finding_ids(envelope)) != len(findings):
         return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
-    ids = [f["id"] for f in findings]
-    try:  # one batched read: bd omits ids it cannot find, and fails only if none exist
-        shown = show(ids, cwd, runner) if ids else []
-    except BeadNotFound:
-        shown = []
-    records = {r["id"]: r for r in shown}
+
+
+def verify_qa_findings(req, envelope, records, root, open_only=False):
+    """Each finding is a stage:finding bead whose parent is the phase root (47ad53d)."""
+    if (refusal := findings_shape(envelope)) is not None:
+        return refusal
     missing = []
-    for finding_id in ids:
+    for finding_id in finding_ids(envelope):
         record = records.get(finding_id, {})
         if open_only and record.get("status") == "closed":  # findings audit
             record = {}
-        if "stage:finding" not in record.get("labels", []):
+        labels = record.get("labels") or []
+        if record.get("parent") != root or "stage:finding" not in labels:
             missing.append(finding_id)
     if missing:
         return Refusal(E.FINDINGS_NOT_POURED, ids=missing, sprint=req.task_id)
 
 
-def handle(req, envelope, cwd, io, bead, name):
-    return close_handle(
-        req,
-        envelope,
-        cwd,
-        io,
-        bead,
-        name,
-        lambda: verify_qa_findings(
-            req,
-            envelope,
-            cwd,
-            io,
-            open_only="stage:findings-audit" in bead.get("labels", []),
-        ),
-    )
+def finding_ids(envelope):
+    """Finding ids for the one `bd show <task> <f1>...` (hook-strategy rule 4)."""
+    findings = template_values(envelope).get("findings")
+    findings = findings if isinstance(findings, list) else []
+    return [
+        f["id"]
+        for f in findings
+        if isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"]
+    ]
+
+
+def handle(req, envelope, cwd, io, bead, name, shown):
+    audit = "stage:findings-audit" in bead.get("labels", [])
+    root = phase_config(cwd, name).get("root")
+    check = lambda: verify_qa_findings(req, envelope, shown, root, open_only=audit)  # noqa: E731
+    return close_handle(req, envelope, cwd, io, bead, name, check)

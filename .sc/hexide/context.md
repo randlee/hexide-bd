@@ -3,7 +3,8 @@
 Hexide is an opinionated architecture; it is the guidebook (`plugins/hexide-bd/resources/hexide/`). What correct is here (Rand, 15 Dec):
 
 1. Prompts and skills are concise, with no extraneous prose. They follow [synaptic-canvas's skill and agent guidelines](https://github.com/randlee/synaptic-canvas/blob/develop/docs/claude-code-skills-agents-guidelines.md) and pass atm-core's `prompt-rewrite-judge` skill (`.claude/skills/prompt-rewrite-judge/SKILL.md` in atm-core).
-2. Hooks never fail fast and never block an agent from closing. They match their documented diagrams (`plugins/hexide-bd/diagrams/`). No hook changes without owner approval.
+2. Hooks refuse only where their diagrams say; outside a running hexide phase they are not-applicable. They match their documented diagrams (`plugins/hexide-bd/diagrams/`). No hook changes without owner approval.
+   Hook rules: [hook-strategy.md](../../plugins/hexide-bd/diagrams/hook-strategy.md). Hook and cron document index: `~/.config/atm/share/hexide-bd/hooks-cron-reference.md`.
 3. Hexide's primary goal here is to optimize code maintainability for fast, efficient phase work.
 4. There are no questions about what correct is: no conflicting records, no gaps, no excess.
 

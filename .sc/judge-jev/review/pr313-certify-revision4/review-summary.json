@@ -1,0 +1,15 @@
+{
+  "raptor_commit": "edbf80f8f7b24dda3edfe1244c65f5ab113a2413",
+  "records": 24,
+  "import_issues": 0,
+  "quality_passed": 2,
+  "lowest_medians": {
+    "ADR-HXB-0004": 0.82,
+    "ADR-HXB-0006": 0.74
+  },
+  "pairs_per_candidate": 45,
+  "unresolved_findings": 0,
+  "diagram_topology_unchanged": true,
+  "shipped_lines": 1358,
+  "source_delta": -14
+}
