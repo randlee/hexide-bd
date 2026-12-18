@@ -10,7 +10,7 @@ def test_codeowners_patterns_match_tracked_files():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         pattern, *owners = line.split()
-        assert owners == ["@randlee"], line
+        assert owners == ["@rand-lee"], line
         assert subprocess.check_output(
             ["git", "ls-files", "--", pattern.removeprefix("/")], cwd=root, text=True
         ).strip(), pattern
