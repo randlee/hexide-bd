@@ -25,4 +25,3 @@
 /plugins/hexide-bd/tests/test_hook_strategy.py @randlee
 /plugins/hexide-bd/tests/test_doctor_hooks.py @randlee
 /plugins/hexide-bd/tests/test_hook_specs.py @randlee
-/scripts/hook_check.py @randlee

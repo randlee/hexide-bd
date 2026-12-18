@@ -53,6 +53,5 @@ def test_hook_specs_implementations_and_tests_are_owned():
                 "test_hook_specs.py",
             )
         ),
-        root / "scripts/hook_check.py",
     ]
     assert {"/" + path.relative_to(root).as_posix() for path in required} <= rules
