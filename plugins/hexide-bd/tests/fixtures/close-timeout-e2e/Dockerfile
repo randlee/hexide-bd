@@ -40,21 +40,20 @@ from pathlib import Path
 import hexide_bd_lite
 assets = Path(hexide_bd_lite.__file__).parent / "assets"
 manifest = assets / "profile.toml"
-text = manifest.read_text()
+text = manifest.read_text().replace("scripts/close.py", "scripts/probe.close.py")
 scripts = assets / "skills/hexide-bd-lite/scripts"
-for kind, module in (("dev", "dev_fix_task_close"), ("qa", "qa_task_close")):
-    text = text.replace(f"scripts/{kind}.close.py", f"scripts/probe.{kind}.close.py")
-    (scripts / f"probe.{kind}.close.py").write_text(
-        f"from hexide_bd.{module} import run as actual\n"
-        "from pathlib import Path\n"
-        "def run(req, variables, beads):\n"
-        "    if not variables.certify:\n"
-        "        with Path('/probe/route-invocations').open('a') as marker:\n"
-        "            marker.write('called\\n')\n"
-        "        with open('/probe/blocked-route') as fifo:\n"
-        "            fifo.read()\n"
-        "    return actual(req, variables, beads)\n"
-    )
+(scripts / "probe.close.py").write_text(
+    "import runpy\n"
+    f"actual = runpy.run_path({str(scripts / 'close.py')!r})['run']\n"
+    "from pathlib import Path\n"
+    "def run(req, variables, beads):\n"
+    "    if not variables.certify:\n"
+    "        with Path('/probe/route-invocations').open('a') as marker:\n"
+    "            marker.write('called\\n')\n"
+    "        with open('/probe/blocked-route') as fifo:\n"
+    "            fifo.read()\n"
+    "    return actual(req, variables, beads)\n"
+)
 manifest.write_text(text)
 PYCODE
 RUN /usr/sbin/useradd --uid 1000 --home-dir /probe/home --no-create-home probe
