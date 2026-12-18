@@ -8,7 +8,7 @@ flowchart TD
   start --> hexide
   hexide["phase is running hexide-bd?"]
   request["stdin deserializes to a typed close request?"]
-  certify["self_certify in the close vars? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"]
+  certify["Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"]
   bead["read the bead"]
   phase["bead belongs to this phase?"]
   route["this phase's QA bead?"]

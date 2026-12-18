@@ -27,7 +27,7 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
     original = harness.envelope
     form = {"valid": harness.CERTIFIED, "malformed": {**harness.CERTIFIED, "pr": "x"}}
     certify = (
-        {"self_certify": form[scenario["certify"]]}
+        {f"certify_{key}": value for key, value in form[scenario["certify"]].items()}
         if scenario["certify"] in form
         else {}
     )

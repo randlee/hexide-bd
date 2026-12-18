@@ -57,8 +57,10 @@ def close_outcome(envelope):
 def certified(req, envelope, cwd, io, verify):
     """A valid self_certify form skips bd; `verify` is the vars' own bd-free check."""
     # Workaround: atm-bd has no typed template vars (https://github.com/randlee/atm-bd/issues/450); remove when it lands.
-    form = template_values(envelope).get("self_certify")
-    if not form:
+    fields = tuple("bead bd_state commit pr reason at acknowledgement".split())
+    values = template_values(envelope)
+    form = {key: values.get(f"certify_{key}", "") for key in fields}
+    if all(value == "" for value in form.values()):
         return None
     commit = form.get("commit") if isinstance(form, dict) else None
     if not (

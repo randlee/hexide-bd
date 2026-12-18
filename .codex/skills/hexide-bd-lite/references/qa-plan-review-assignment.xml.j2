@@ -39,6 +39,6 @@ bd create "<title>" --parent <phase root> -l phase-<x> -l stage:finding --metada
 printf '%s\n' '{"findings":[{"id":"<finding bead id>"}],"identity":"<ATM_IDENTITY>","team":"<ATM_TEAM>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/qa-close.md.j2 --vars -
 ```
 listing every finding; use `{"findings":[]}` when none.]]></step>
-    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with self_certify filled (bead, bd_state=closed, commit, pr, reason, at, acknowledgement). The acknowledgement is `I certify {{ task_id | string | cdata_escape }} is complete at ` followed immediately by the same full 40-hex SHA supplied in `self_certify.commit`; ANC-151.]]></step>
+    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with certify_bead, certify_bd_state=closed, certify_commit, certify_pr, certify_reason, certify_at and certify_acknowledgement filled. Any non-empty certification field requires all seven fields. The acknowledgement is `I certify {{ task_id | string | cdata_escape }} is complete at ` followed immediately by the same full 40-hex SHA supplied in `certify_commit`; ANC-151.]]></step>
   </steps>
 </atm-task>

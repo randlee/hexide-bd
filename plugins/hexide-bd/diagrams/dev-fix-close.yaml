@@ -11,7 +11,7 @@ records: [REQ-HXB-0002, REQ-HXB-0003, REQ-ABL-0004, REQ-ABL-0006, REQ-ABT-0011]
 inputs:
   phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
   request: {values: [completed, refused, cancelled, malformed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest"}
-  certify: {values: [absent, valid, malformed, missing-ack, wrong-ack], read: "close template var self_certify {bead, bd_state, commit, pr, reason, at, acknowledgement}; bead = task, bd_state closed, commit 40-hex, pr int, reason and at non-empty, acknowledgement exactly I certify <bead> is complete at <commit> (Rand 16 Dec, ANC-151)"}
+  certify: {values: [absent, valid, malformed, missing-ack, wrong-ack], read: "optional close template vars certify_bead, certify_bd_state, certify_commit, certify_pr, certify_reason, certify_at, certify_acknowledgement; bead = task, bd_state closed, commit 40-hex, pr int, reason and at non-empty, acknowledgement exactly I certify <bead> is complete at <commit> (Rand 16 Dec, ANC-151)"}
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
   route: {values: [dev-fix, qa, report, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team), from the bead read (Rand 16 Dec)"}
@@ -38,7 +38,7 @@ decisions:
       - {id: request.malformed, when: "invalid model in a hexide phase (Rand 17 Dec 00:32)", given: {request: malformed}, to: refused-request}
       - {id: request.ok, when: "yes", baseline: true, to: certify}
   - id: certify
-    ask: "self_certify in the close vars? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
+    ask: "Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
     edges:
       - {id: certify.malformed, when: "malformed", given: {certify: malformed}, to: refused-certify}
       - {id: certify.ack-missing, when: "missing acknowledgement (ANC-151)", given: {certify: missing-ack}, to: refused-certify}

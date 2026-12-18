@@ -57,9 +57,14 @@ def envelope(scenario):
             form.pop("acknowledgement")
         if scenario.get("certify") == "wrong-ack":
             form["acknowledgement"] = "I completed something else"
-        values = {**values, "self_certify": form}
+        values.update({f"certify_{key}": value for key, value in form.items()})
     if scenario.get("certify") == "malformed":
-        values = {**values, "self_certify": {**CERTIFIED, "pr": "12"}}
+        values.update(
+            {
+                f"certify_{key}": value
+                for key, value in {**CERTIFIED, "pr": "12"}.items()
+            }
+        )
     return {
         "schema_version": "1.0.0",
         "hook": "task.close",

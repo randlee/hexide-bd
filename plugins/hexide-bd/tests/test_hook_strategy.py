@@ -248,12 +248,17 @@ def test_close_shared_cases(tmp_path, case, result, error, stage):
         ({**close_harness.CERTIFIED, "pr": "12"}, "refused"),
         ({**close_harness.CERTIFIED, "reason": ""}, "refused"),
         ({**close_harness.CERTIFIED, "at": None}, "refused"),
+        *[({key: value}, "refused") for key, value in close_harness.CERTIFIED.items()],
+        ({"pr": 0}, "refused"),
+        ({"pr": False}, "refused"),
     ],
 )
 @pytest.mark.parametrize("stage", ["dev", "qa"])
 def test_close_self_certify(tmp_path, form, result, stage):
     """Every close (Rand 16 Dec). Valid: inbox only; malformed: REQUEST_INVALID."""
-    values = {} if form is None else {"self_certify": form}
+    values = (
+        {} if form is None else {f"certify_{key}": value for key, value in form.items()}
+    )
     if stage == "dev":  # a certified close still carries its close JSON (Rand 16 Dec)
         values["fixed"] = close_harness.SHA
     reply, calls = close_call(tmp_path, stage=stage, status="closed", values=values)

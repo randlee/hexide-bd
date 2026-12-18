@@ -41,6 +41,12 @@ def frontmatter(name):
 
 
 def render(name, values, tmp_path):
+    if name in CLOSE_TEMPLATES:
+        metadata = frontmatter(name)
+        declared = set(metadata.get("defaults", {})) | set(
+            metadata.get("required_variables", [])
+        )
+        values = {key: value for key, value in values.items() if key in declared}
     variables = tmp_path / "vars.json"
     variables.write_text(json.dumps(values))
     return subprocess.run(
@@ -48,6 +54,8 @@ def render(name, values, tmp_path):
             "sc-compose",
             "render",
             "--strict",
+            "--unknown-var-mode",
+            "error",
             "--root",
             str(REFERENCES),
             "--file",
@@ -74,7 +82,7 @@ def test_close_template_renders_optional_certification(name, certified, tmp_path
         "team": "hexide-bd",
     }
     if certified:
-        values["self_certify"] = FORM
+        values.update({f"certify_{key}": value for key, value in FORM.items()})
     body = render(name, values, tmp_path)
     assert ("## Self-certification" in body) == certified
     if certified:
@@ -87,7 +95,7 @@ def test_close_template_renders_optional_certification(name, certified, tmp_path
 def test_close_template_examples_use_sample_values(name):
     examples = frontmatter(name)["metadata"]["examples"]
     assert re.search(r"<[^>]+>", json.dumps(examples)) is None
-    assert (REFERENCES / name).read_text().count("{% if self_certify %}") == 1
+    assert (REFERENCES / name).read_text().count("{% if certify_commit %}") == 1
 
 
 @pytest.mark.parametrize("name", ASSIGNMENTS)

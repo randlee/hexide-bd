@@ -1,13 +1,23 @@
 ---
 name: hexide-bd-findings-audit-close
 version: 0.1.0
-description: Findings audit close. findings[] lists existing phase findings that are not closed (fix not landed, not rejected); the close hook checks each is an open stage:finding bead. report holds the prose detail.
+description: Findings audit close. findings[] lists existing phase findings that are
+  not closed (fix not landed, not rejected); the close hook checks each is an open
+  stage:finding bead. report holds the prose detail.
 format: markdown
 required_variables:
 - findings
 defaults:
   report: ''
-  self_certify: ''
+  # Flat defaults bind optional fields under ATM policy: https://github.com/randlee/atm-core/issues/2723
+  # Inline body until includes work: https://github.com/randlee/sc-compose/issues/1228
+  certify_bead: ''
+  certify_bd_state: ''
+  certify_commit: ''
+  certify_pr: ''
+  certify_reason: ''
+  certify_at: ''
+  certify_acknowledgement: ''
 metadata:
   examples:
     default:
@@ -17,47 +27,33 @@ metadata:
     self_certified:
       findings: *id001
       report: https://github.com/randlee/hexide-bd/pull/313
-      self_certify:
-        bead: hxd-phase-d.wave1-doc_fixes
-        bd_state: closed
-        commit: 95bca8eff33f8894e745d49c2cb9feba227703d3
-        pr: 313
-        reason: ATM_HOOK_TIMEOUT on close and one retry
-        at: '2026-12-17T16:24:00-08:00'
-        acknowledgement: I certify hxd-phase-d.wave1-doc_fixes is complete at 95bca8eff33f8894e745d49c2cb9feba227703d3
+      certify_bead: hxd-phase-d.wave1-doc_fixes
+      certify_bd_state: closed
+      certify_commit: 95bca8eff33f8894e745d49c2cb9feba227703d3
+      certify_pr: 313
+      certify_reason: ATM_HOOK_TIMEOUT on close and one retry
+      certify_at: '2026-12-17T16:24:00-08:00'
+      certify_acknowledgement: I certify hxd-phase-d.wave1-doc_fixes is complete at
+        95bca8eff33f8894e745d49c2cb9feba227703d3
   type: findings-audit-close
   tags:
   - stage:findings-audit
-variables:
-  self_certify.bead:
-    required: false
-  self_certify.bd_state:
-    required: false
-  self_certify.commit:
-    required: false
-  self_certify.pr:
-    required: false
-  self_certify.reason:
-    required: false
-  self_certify.at:
-    required: false
-  self_certify.acknowledgement:
-    required: false
 ---
+
 {% for finding in findings %}- {{ finding.id }}
 {% else %}All findings landed or were rejected with a reason.
 {% endfor %}
 {{ report }}
 
 {# Inline until sibling Jinja includes render: https://github.com/randlee/sc-compose/issues/1228 #}
-{% if self_certify %}
+{% if certify_commit %}
 ## Self-certification
 
-- Bead: {{ self_certify.bead }}
-- Bead state: {{ self_certify.bd_state }}
-- Commit: {{ self_certify.commit }}
-- PR: {{ self_certify.pr }}
-- Reason: {{ self_certify.reason }}
-- Time: {{ self_certify.at }}
-- Acknowledgement: {{ self_certify.acknowledgement }}
+- Bead: {{ certify_bead }}
+- Bead state: {{ certify_bd_state }}
+- Commit: {{ certify_commit }}
+- PR: {{ certify_pr }}
+- Reason: {{ certify_reason }}
+- Time: {{ certify_at }}
+- Acknowledgement: {{ certify_acknowledgement }}
 {% endif %}
