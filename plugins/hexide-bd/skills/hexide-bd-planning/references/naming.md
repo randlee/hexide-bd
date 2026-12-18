@@ -16,12 +16,12 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | Phase plan, intent, anchors | `docs/plans/phase-<x>/plan.toml`, `intent.md`, `anchors.json`, `anchors.md`; ids `ANC-nnn` | existing; plan.toml: owner |
 | Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module: the same two folders under `docs/` with no module | existing |
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
-| Wave bead | Phase child containing its wave's dev, review and finding beads (ADR-HXB-0001) | proposal |
+| Wave bead | Phase child containing its wave's dev and review beads (ADR-HXB-0001) | proposal |
 | Dev bead | Wave child; module identified by label or assignee (ADR-HXB-0001) | proposal |
 | Parallel work | Coordinating parent and subtask children per `.atm-bd/hexide-bd-base/resources/parallel-work.md` rule 9 | owner |
 | Fix and finder QA | Next-wave children, including fix-only waves; fix blocks QA (ADR-HXB-0001) | proposal |
 | Hexide and quality-mgr review beads | Wave children blocked by that wave's dev beads (ADR-HXB-0001) | proposal |
-| Finding bead | Child of discovering wave (ADR-HXB-0001) | proposal |
+| Finding bead | Child of the phase root (ADR-HXB-0001) | proposal |
 | Phase landing | LandStack → conservative phase review → findings audit and any integration fixes/re-review → LandPhase; `.atm-bd/hexide-bd-base/resources/phase-lifecycle.md` | owner |
 | Report folder `<reports>` | `../../hexide-bd/modes/wave.md` Reports | owner (Rand 6 Dec) |
 | hexide-review report | `<reports>/hexide-wave-<n>-report.html`: a panel per hexide reviewer, the quality review and the architect, from `<reports>/wave-<n>/<step-id>.json` (`architect.json` for triage); wave-end step `hexide_wave_report` PRs both to `develop` | owner (Rand 6 Dec) |
