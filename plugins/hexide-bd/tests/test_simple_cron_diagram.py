@@ -454,6 +454,7 @@ def test_non_roster_assignee_and_templateless_bead_are_skipped(capsys):
     assert [a["request"]["task_id"] for a in reply["atm-action"]] == ["work"]
     ctx = SimpleNamespace(
         config=SimpleNamespace(phase="p"),
+        profile="hexide-bd-lite",
         beads_repo=Path.cwd(),
         team="t",
         identity="lead",
@@ -528,6 +529,7 @@ def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys, monkeyp
     assert result == {"result": "pass-through"}
     ctx = SimpleNamespace(
         config=SimpleNamespace(phase="p"),
+        profile="hexide-bd-lite",
         beads_repo=Path.cwd(),
         team="t",
         identity="lead",
