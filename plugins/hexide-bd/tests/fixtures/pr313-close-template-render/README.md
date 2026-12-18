@@ -1,1 +1,0 @@
-Render evidence for the five close templates, with and without self_certify. Each was rendered with sc-compose from a fresh wheel installation. See manifest.json for commands, variable files and outputs. Native sibling Jinja include failed in sc-compose 1.9.0 (https://github.com/randlee/sc-compose/issues/1228); these outputs exercise the permitted inline fallback.
