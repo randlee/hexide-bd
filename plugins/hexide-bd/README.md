@@ -36,6 +36,8 @@ subprocess.run(["atm-bd", "start", "--phase", "<x>"], check=True)
 
 To upgrade from `hexide-bd-lite`, first run `python -m pip uninstall hexide-bd-lite`, then `python -m pip install hexide-bd`.
 
+Hook rules: [hook-strategy.md](diagrams/hook-strategy.md).
+
 `atm-bd install` copies the profile's skills, roles and hooks into the repository. The phase file `.atm-bd/phase-<x>.toml` selects `hexide_bd:PhaseProfile`, the team and the phase root. `atm-bd stop --phase <x>` disables the phase hooks and schedule.
 
 Then plan and run:
