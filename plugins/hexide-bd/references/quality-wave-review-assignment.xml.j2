@@ -42,6 +42,6 @@ metadata:
 printf '%s\n' '{"findings":[{"id":"<finding bead id>"}],"identity":"<ATM_IDENTITY>","team":"<ATM_TEAM>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/qa-close.md.j2 --vars -
 ```
 listing every finding; use `{"findings":[]}` when none.]]></step>
-    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with self_certify filled (bead, bd_state=closed, commit, pr, reason, at).]]></step>
+    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with self_certify filled (bead, bd_state=closed, commit, pr, reason, at, acknowledgement exactly `I certify <bead> is complete at <commit>` using that form's bead and commit; ANC-151).]]></step>
   </steps>
 </atm-task>
