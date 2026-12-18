@@ -1,0 +1,3 @@
+{"reviewer":"quality-mgr hex-quality","mode":"quality","scope":["origin/scratch/phase-d-2 wave-2 work: templates_phase, hook_check_atm_bd, cron_skips_queues, gantt_adopt, budget escalation docs"],"frozen_head":"e3a0ff1d28681a7d20abd33b2a3554b5b22c7856","crates":[{"crate":"plugins/hexide-bd (python code lines)","lines":1353,"limit":1358}],"findings":[
+{"id":"hxd-phase-d.49","severity":"minor","location":".github/workflows/line-budget.yml:13","summary":"CEILING 1358 is 5 lines above measured 1353; comment says measured 1358","net_line_delta":0,"outcome":"open"}],
+"net_line_delta":0}
