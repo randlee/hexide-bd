@@ -84,5 +84,5 @@ def close(req, vars):
     root = req.task_id.split(".")[0]
     missing = [i for i in ids if i not in beads or i.split(".")[0] != root]
     if missing:
-        return Refusal(E.FINDINGS_NOT_POURED, ids=",".join(missing), fix="pour each finding under the phase root")
+        return Refusal(E.FINDINGS_NOT_POURED, ids=",".join(missing), sprint=req.task_id, fix="pour each finding under the phase root")
     return HookReply.pass_through()
