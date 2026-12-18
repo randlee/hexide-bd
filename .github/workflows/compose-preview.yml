@@ -36,7 +36,7 @@ jobs:
           version=$(uv run --python 3.12 --no-project --with "$ATM_BD_REQUIREMENT" python -c 'from importlib.metadata import version; print(version("atm-bd"))')
           python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/atm-bd-wheel" "atm-bd==$version"
           printf 'ATM_BD_WHEEL=%s\n' "$RUNNER_TEMP"/atm-bd-wheel/*.whl >> "$GITHUB_ENV"
-      - run: uv run --python 3.12 --no-project --with-requirements plugins/hexide-bd/tests/requirements.txt --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v
+      - run: uv run --python 3.12 --no-project --with-requirements plugins/hexide-bd/tests/requirements.txt --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v -rs
         env:
           ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
       - name: Regenerate diagram ADRs from YAML and reject drift
