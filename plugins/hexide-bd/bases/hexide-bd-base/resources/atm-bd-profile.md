@@ -36,17 +36,7 @@ Architect: `hex-arch-<wave>`; reviewer: assignee set at pour.
 
 Sole difficulty/model source: `DIFFICULTY_MODELS` in `randlee/atm-bd-orchestration`, `plugins/atm-bd-orchestration/skills/atm-beads/scripts/plan_contract.py` (read at `994b312`). Hexide adds no table.
 
-| Difficulty | Model classes |
-|---|---|
-| `hard` | fable, opus, astra |
-| `normal` | terra, opus, sonnet |
-| `fast` | luna, haiku |
-
 In that file, `model_matches` matches roster `model` strings containing the class name; `difficulty_tiers` permits that difficulty and one above.
-
-Proposals:
-- Balance harnesses at launch: owner default 50/50 Claude/Codex; change for low/out-of-token accounts. Ratio location undecided; count running agents, never a file.
-- Reviewer uses the opposite harness from the dev checked.
 
 ## Agent lifetime
 

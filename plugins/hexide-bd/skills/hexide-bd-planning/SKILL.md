@@ -21,16 +21,7 @@ A module is an owned crate, package, repository, dependency or dependant.
 
 ## Step 1 — Verify CLI Installation
 
-```python
-import shutil, subprocess
-for cli in ('bd', 'git', 'gh', 'sc-compose', 'atm', 'atm-bd'):
-    print(f"ok {cli}" if shutil.which(cli) else f"MISSING {cli}")
-subprocess.run(["bd", "version"], check=True)  # stop below 1.3.0
-```
-
-For a missing CLI or PATH entry, read `.atm-bd/hexide-bd-base/resources/installation-and-troubleshooting.md`; require every CLI.
-
-Then refresh the Hexide references: run `python3 .github/scripts/hexide_refs.py --update`, then `atm-bd install`, and commit any change before planning (the daily `hexide-refs` workflow opens an issue on stale copies). Read `.sc/hexide/context.md`.
+Run the CLI check in `.atm-bd/hexide-bd-base/resources/installation-and-troubleshooting.md`; require every CLI. Read `.sc/hexide/context.md`.
 
 ## Step 2 — Create the phase
 

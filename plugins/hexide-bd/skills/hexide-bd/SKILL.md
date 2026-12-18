@@ -20,15 +20,7 @@ A module is an owned crate, package, repository, dependency or dependant.
 
 ## Step 1 — Verify CLI Installation
 
-```python
-import shutil, subprocess
-for cli in ('bd', 'git', 'gh', 'atm', 'atm-bd'):
-    print(f"ok {cli}" if shutil.which(cli) else f"MISSING {cli}")
-subprocess.run(["bd", "version"], check=True)  # stop below 1.3.0
-subprocess.run(["gh", "stack", "--version"], check=True)
-```
-
-Missing/off-PATH CLI: read `.atm-bd/hexide-bd-base/resources/installation-and-troubleshooting.md` before proceeding; do not continue without the CLI.
+Run the CLI check in `.atm-bd/hexide-bd-base/resources/installation-and-troubleshooting.md`; require every CLI.
 
 ## Modes
 
