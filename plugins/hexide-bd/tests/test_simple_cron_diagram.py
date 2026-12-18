@@ -477,3 +477,58 @@ def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys):
         "cron skipped work: no worktree for branch wave/2; "
         "create it with the sc-git-worktree skill\n"
     )
+
+
+@pytest.mark.parametrize("count", [1, 3, 8])
+def test_assignments_share_one_worktree_listing(monkeypatch, tmp_path, count):
+    calls = []
+    listing = "worktree /detached\nHEAD a\ndetached\n\n" + "\n\n".join(
+        f"worktree /wave {i}\nHEAD b\nbranch refs/heads/wave/{i}" for i in range(count)
+    )
+
+    def git(args, **kwargs):
+        calls.append((args, kwargs))
+        return subprocess.CompletedProcess(args, 0, listing, "")
+
+    paths = cron.worktree_paths
+    monkeypatch.setattr(cron.time, "monotonic", lambda: 90)
+    monkeypatch.setattr(
+        cron,
+        "worktree_paths",
+        lambda repo, *, deadline: paths(repo, git, deadline=deadline),
+    )
+    good = [
+        replace(row(f"work-{i}"), metadata={**row("_").metadata, "branch": f"wave/{i}"})
+        for i in range(count)
+    ]
+    missing = replace(row("missing"), metadata={"branch": "wave/missing"})
+    fake = FakeCache([missing, *good])
+    fake.reader(
+        lambda *args: (
+            {"members": [{"name": "dev", "extra": {"max_tasks": count}}]}
+            if args[1] == "members"
+            else []
+        )
+    )
+    actions, skips = cron.plan_assignments(
+        {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
+        tmp_path,
+        "p",
+        100,
+    )
+    assert len(calls) == 1
+    assert calls[0][0] == [
+        "git",
+        "-C",
+        str(tmp_path),
+        "worktree",
+        "list",
+        "--porcelain",
+    ]
+    assert calls[0][1]["timeout"] == 10
+    assert [a["request"]["task_id"] for a in actions] == [b.id for b in good]
+    assert [
+        a["request"]["message_source"]["Template"]["explicit_values"]["worktree_path"]
+        for a in actions
+    ] == [f"/wave {i}" for i in range(count)]
+    assert skips == [{"kind": "error", "body": "skipped missing: 'wave/missing'"}]

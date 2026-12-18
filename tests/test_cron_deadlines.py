@@ -38,9 +38,9 @@ def test_shared_deadline_reaches_assignment_and_worktree(monkeypatch, tmp_path):
     monkeypatch.setattr(worktree.time, "monotonic", lambda: 90)
     monkeypatch.setattr(
         cron,
-        "worktree_for",
-        lambda branch, repo, *, deadline: (
-            seen.update(branch=branch, repo=repo, worktree_deadline=deadline) or "/work"
+        "worktree_paths",
+        lambda repo, *, deadline: (
+            seen.update(repo=repo, worktree_deadline=deadline) or {"wave": "/work"}
         ),
     )
 
@@ -69,7 +69,6 @@ def test_shared_deadline_reaches_assignment_and_worktree(monkeypatch, tmp_path):
         "phase": "p",
         "audit": "hexide-bd-swarm.cron",
         "assign_deadline": 100,
-        "branch": "wave",
         "worktree_deadline": 100,
         "values": {"templates": str(cron.REFERENCES), "worktree_path": "/work"},
     }

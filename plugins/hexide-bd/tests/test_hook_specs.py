@@ -137,6 +137,7 @@ def cron(scenario, root, patch):
         return subprocess.CompletedProcess(args, 0, json.dumps(read(*args)), "")
 
     patch.setattr(subprocess, "run", runner)
+    patch.setattr(cron_harness.cron, "worktree_paths", lambda repo, *, deadline: {})
     patch.setattr(cron_harness.cron.time, "monotonic", lambda: 100.0)
     try:
         reply = cron_harness.cron.run(

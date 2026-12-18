@@ -124,6 +124,11 @@ def test_profile_inherits_framework_defaults():
 def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
     monkeypatch.setattr(
         importlib.import_module(profile.__name__ + ".simple_cron"),
+        "worktree_paths",
+        lambda repo, *, deadline: {},
+    )
+    monkeypatch.setattr(
+        importlib.import_module(profile.__name__ + ".simple_cron"),
         "Bd",
         lambda repo, *, deadline: SimpleNamespace(ready=lambda phase: []),
     )

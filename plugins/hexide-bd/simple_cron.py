@@ -10,7 +10,7 @@ from atm_bd import cron_collect
 from atm_bd.bd import Bd
 from atm_bd.hook_protocol import answer_doctor
 
-from .hexide_worktree import ROOT, worktree_for
+from .hexide_worktree import ROOT, worktree_for, worktree_paths
 
 REFERENCES = (ROOT / "references").resolve()
 TEMPLATES = REFERENCES.parent
@@ -29,12 +29,10 @@ def worktree_values(bead, lookup=worktree_for):
 def plan_assignments(
     envelope, repo, phase, deadline, profile="hexide-bd-lite", values=None
 ):
-    values = values or (
-        lambda bead: worktree_values(
-            bead, lookup=lambda branch: worktree_for(branch, repo, deadline=deadline)
-        )
-    )
     ready = Bd(repo, deadline=deadline).ready(phase)
+    if values is None:
+        paths = worktree_paths(repo, deadline=deadline)
+        values = lambda bead: worktree_values(bead, paths.__getitem__)
     return cron_collect.assign_actions(
         envelope,
         ready,
