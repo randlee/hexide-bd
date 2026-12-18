@@ -114,13 +114,7 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
                 )
         assert "hexide_bd/hexide_identity.py" not in archive.namelist()
         for relative in (
-            "hexide_models.py",
-            "hexide_hook_io.py",
-            "hexide_close_common.py",
-            "task_start_hook_impl.py",
-            "task_assign_hook_impl.py",
-            "dev_fix_task_close.py",
-            "qa_task_close.py",
+            "hexide_checks.py",
             "simple_cron.py",
             "review_impl.py",
         ):

@@ -29,26 +29,15 @@ def test_hook_specs_implementations_and_tests_are_owned():
         *(
             root / "plugins/hexide-bd" / name
             for name in (
-                "task_start_hook_impl.py",
-                "task_assign_hook_impl.py",
-                "dev_fix_task_close.py",
-                "qa_task_close.py",
-                "hexide_close_common.py",
-                "hexide_hook_io.py",
+                "hexide_checks.py",
                 "simple_cron.py",
             )
         ),
         *(
             root / "plugins/hexide-bd/tests" / name
             for name in (
-                "test_hexide_close_dispatch.py",
-                "test_phase_simulation.py",
-                "test_qa_close_diagram.py",
                 "test_simple_cron_diagram.py",
-                "test_task_start_hook.py",
-                "test_hook_strategy.py",
-                "test_doctor_hooks.py",
-                "test_hook_specs.py",
+                "test_hexide_checks.py",
             )
         ),
     ]

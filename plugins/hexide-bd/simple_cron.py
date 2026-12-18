@@ -1,7 +1,6 @@
 """Cron tick from diagrams/cron.yaml: close_parents -> bd ready -> assign_actions (Rand 09:35)."""
 
 import json
-from importlib.resources import files
 import sys
 import time
 from pathlib import Path
@@ -46,29 +45,19 @@ def plan_assignments(
 
 
 def run(envelope, values=None, profile="hexide-bd-lite"):
+    """Cron's one job: assign bd ready beads to named agents with queue room (Rand 18 Dec)."""
     if envelope.get("hook") == "cron.stop":
         return {"stop": False}
     if (reply := answer_doctor(envelope)) is not None:
         return reply
-    end = time.monotonic() + BUDGET_S
-    step = "close"
     try:
-        phase = envelope["phase"]
-        root = (
-            Path(str(files("hexide_bd_lite") / "assets"))
-            if profile == "hexide-bd-lite"
-            else Path(str(files("hexide_bd_swarm") / "assets"))
+        actions, _ = plan_assignments(
+            envelope, Path.cwd(), envelope["phase"], time.monotonic() + BUDGET_S, profile, values
         )
-        cron_collect.close_parents(phase, root, deadline=end)
-        step = "assign"
-        actions, _ = plan_assignments(envelope, Path.cwd(), phase, end, profile, values)
-        if actions:
-            return {"result": "handled", "atm-action": actions}
+    except Exception as error:  # skip this tick, never crash the team; the next tick retries
+        print(f"cron skipped tick: {error!r}", file=sys.stderr)
         return {"result": "pass-through"}
-    # a failure ends the tick; ATM logs the failed run and the next tick retries
-    except Exception as error:
-        print(f"CRON_FAILED step={step}: {error!r}", file=sys.stderr)
-        raise SystemExit(1) from error
+    return {"result": "handled", "atm-action": actions} if actions else {"result": "pass-through"}
 
 
 if __name__ == "__main__":

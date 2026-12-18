@@ -19,9 +19,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from atm_bd.models.route_contract import PhaseVars
 import yaml
 
-from test_hexide_close_dispatch import close
 
 ROOT = Path(__file__).parents[1]
 SOURCES = sorted(
@@ -104,46 +104,15 @@ def parse(command):
     return template, json.loads(args[2] if value == "-" else value)
 
 
-def envelope(values):
-    return {"request": {"message_source": {"Template": {"explicit_values": values}}}}
-
-
-def runner(cmd, **_):
-    if tuple(cmd[:2]) == ("bd", "show"):
-        beads = [
-            {
-                "id": ident,
-                "labels": ["stage:finding"],
-                "dependencies": [{"type": "parent-child", "depends_on_id": "T"}],
-            }
-            for ident in cmd[2:-1]
-        ]
-        return SimpleNamespace(returncode=0, stdout=json.dumps(beads), stderr="")
-    return SimpleNamespace(returncode=0, stdout="", stderr="")
-
-
-def dev(values):
-    return close.dev.verify_dev_evidence(
-        load("hexide_models").DevClose.model_validate({"phase": "bo", **values}),
-        ROOT,
-        runner,
-    )
+def validates(model):
+    """The router validates close vars with the route's model before any check."""
+    return lambda values: model.model_validate({"phase": "d", **values}) and None
 
 
 HOOK_READS = {
-    "dev-fixed.md.j2": dev,
-    "dev-not-reproducible.md.j2": dev,
-    "qa-close.md.j2": lambda v: close.qa.verify_qa_findings(
-        SimpleNamespace(task_id="T"),
-        load("hexide_models").QaClose.model_validate({"phase": "bo", **v}),
-        {
-            i: SimpleNamespace(id=i, labels=["stage:finding"], parent="T")
-            for i in load("hexide_models")
-            .QaClose.model_validate({"phase": "bo", **v})
-            .ids()
-        },
-        "T",
-    ),
+    "dev-fixed.md.j2": validates(PhaseVars),
+    "dev-not-reproducible.md.j2": validates(PhaseVars),
+    "qa-close.md.j2": validates(load("hexide_checks").QaClose),
 }
 
 
