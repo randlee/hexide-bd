@@ -55,7 +55,7 @@ def run(envelope, values=None, profile="hexide-bd-lite"):
     try:
         phase = envelope["phase"]
         root = (
-            ROOT
+            Path(str(files("hexide_bd_lite") / "assets"))
             if profile == "hexide-bd-lite"
             else Path(str(files("hexide_bd_swarm") / "assets"))
         )

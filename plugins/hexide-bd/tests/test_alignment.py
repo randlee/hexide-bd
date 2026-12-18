@@ -210,7 +210,9 @@ def test_registry_lists_every_agent_with_its_version():
 
 def test_profile_version_matches_package_version():
     package = tomllib.loads((ROOT.parents[1] / "pyproject.toml").read_text())["project"]
-    profile = tomllib.loads((ROOT / "profile.toml").read_text())
+    profile = tomllib.loads(
+        (ROOT.parent / "hexide-bd-lite/assets/profile.toml").read_text()
+    )
     assert profile["version"] == package["version"]
 
 
