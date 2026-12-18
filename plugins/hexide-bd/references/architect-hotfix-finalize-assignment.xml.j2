@@ -36,7 +36,8 @@ metadata:
 bd list -l phase-<x> -l stage:finding --json
 ```
 Close each finding with its disposition (`fixed in plan`, `declined: <reason>`).]]></step>
-    <step id="c"><![CDATA[Pour the plan's dev work: a dev bead for each hard issue, and a fix bead (`"stage": "fix"`) wherever a clear issue's dev work differs from the plan. Pour nothing for clear work that already matches. Request: `.atm-bd/hexide-bd-base/resources/pour.md`.
+    <!-- The framework requires a profile-local pour guide until https://github.com/randlee/atm-bd/issues/491 is released; migrate to the base and remove this comment then. -->
+    <step id="c"><![CDATA[Pour the plan's dev work: a dev bead for each hard issue, and a fix bead (`"stage": "fix"`) wherever a clear issue's dev work differs from the plan. Pour nothing for clear work that already matches. Request: `.atm-bd/hexide-bd-lite/resources/pour.md`.
 ```
 sc-compose bead pour --request <hexide-wave.request.json> --json
 ```

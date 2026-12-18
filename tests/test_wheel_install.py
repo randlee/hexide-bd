@@ -36,7 +36,7 @@ def expected_assets(root):
     }
 
 
-def assert_base_resources(repo, recorded):
+def assert_base_resources(repo, recorded, profile):
     sources = ASSETS / "bases/hexide-bd-base/resources"
     resources = [path for path in sources.rglob("*") if path.is_file()]
     assert resources
@@ -45,8 +45,16 @@ def assert_base_resources(repo, recorded):
         destination = Path(".atm-bd/hexide-bd-base/resources") / relative
         assert destination.as_posix() in recorded
         assert (repo / destination).read_bytes() == source.read_bytes()
-    assert not (repo / ".atm-bd/hexide-bd-lite/resources").exists()
+    lite_resources = repo / ".atm-bd/hexide-bd-lite/resources"
+    if profile == "hexide-bd-lite":
+        assert {path.name for path in lite_resources.iterdir()} == {"pour.md"}
+        assert (lite_resources / "pour.md").read_bytes() == (
+            ROOT / "plugins/hexide-bd-lite/assets/resources/pour.md"
+        ).read_bytes()
+    else:
+        assert not lite_resources.exists()
     assert not (repo / ".atm-bd/hexide-bd-swarm/resources").exists()
+    assert not (sources / "pour.md").exists()
 
 
 @pytest.fixture(params=[False, True], ids=["clean", "render-log"])
@@ -223,7 +231,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     subprocess.run(install, env=env, check=True)
     manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
     recorded = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
-    assert_base_resources(repo, recorded)
+    assert_base_resources(repo, recorded, "hexide-bd-lite")
 
     def installed(relative):
         candidates = [
@@ -431,7 +439,7 @@ def test_fresh_swarm_install_shares_agents_and_references(
     )
     manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
     recorded = manifest["atm-bd"]["plugins"]["hexide-bd-swarm"]["sha256"]
-    assert_base_resources(repo, recorded)
+    assert_base_resources(repo, recorded, "hexide-bd-swarm")
     for harness in (".claude", ".codex", ".cursor"):
         for agent in (ASSETS / "agents").glob("*.md"):
             target = f"{harness}/agents/{agent.name}"
