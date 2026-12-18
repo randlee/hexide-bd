@@ -6,17 +6,22 @@ description: Close for review, triage, land, findings-audit and retrospective ta
 format: markdown
 required_variables:
 - report
+- phase
 defaults:
   certify: ''
 metadata:
   examples:
     default:
       report: https://github.com/randlee/hexide-bd/pull/313
+      phase: d
     self_certified:
       report: https://github.com/randlee/hexide-bd/pull/313
       certify: I certify bead hxd-phase-d.wave1-doc_fixes is closed
+      phase: d
   type: report-close
 ---
+Phase: {{ phase }}
+
 
 
 

@@ -7,6 +7,8 @@ messages (`--stdin`, an unfenced command with arguments) fail.
 """
 
 import json
+from functools import lru_cache
+import tempfile
 import tomllib
 import zipfile
 import re
@@ -38,9 +40,34 @@ INLINE = re.compile(r"`atm task (?:assign|open|close) [^`]*(?:\{\{|<)[^`]*`")
 JINJA = re.compile(r"\{\{.*?\}\}")
 
 
+@lru_cache(maxsize=None)
+def command_source(path):
+    text = path.read_text()
+    if not path.name.endswith("-assignment.xml.j2"):
+        return text
+    data = yaml.safe_load(text.split("---", 2)[1])
+    with tempfile.TemporaryDirectory() as directory:
+        variables = Path(directory) / "vars.json"
+        variables.write_text(json.dumps(data["metadata"]["examples"]["default"]))
+        return subprocess.run(
+            [
+                "sc-compose",
+                "render",
+                "--strict",
+                "--file",
+                str(path),
+                "--var-file",
+                str(variables),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+
 def commands():
     for path in SOURCES:
-        for block in FENCE.findall(path.read_text()):
+        for block in FENCE.findall(command_source(path)):
             for match in COMMAND.finditer(block):
                 start = block.rfind("\n", 0, match.start()) + 1
                 prefix = block[start : match.start()].strip()
@@ -122,7 +149,7 @@ def test_assignment_closes_pass_vars_on_stdin():
     closes = [
         (path, line)
         for path in ROOT.glob("references/*-assignment.xml.j2")
-        for line in path.read_text().splitlines()
+        for line in command_source(path).splitlines()
         if "atm task close " in line and "--vars" in line
     ]
     assert closes

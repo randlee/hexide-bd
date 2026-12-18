@@ -113,6 +113,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
     template = Path(__file__).parents[1] / "references/review-assignment.xml.j2"
     values = {
         "templates": str(Path(__file__).parents[1] / "references"),
+        "phase": "p",
         "task_id": "review-1",
         "worktree_path": "/wave",
         "base_commit": "base",

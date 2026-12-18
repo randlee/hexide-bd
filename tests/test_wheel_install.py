@@ -242,6 +242,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
         variables.write_text(
             json.dumps(
                 {
+                    "phase": "p",
                     "task_id": "qa",
                     "worktree_path": "/wave",
                     "base_commit": "base",

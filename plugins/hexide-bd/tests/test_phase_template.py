@@ -282,6 +282,7 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         "id": "dev-1",
         "assignee": "dev",
         "metadata": {
+            "phase": "p",
             "template": "references/dev-assignment.xml.j2",
             "branch": "wave/1",
             "base_commit": "abc",

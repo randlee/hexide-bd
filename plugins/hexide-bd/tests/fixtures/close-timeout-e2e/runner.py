@@ -121,6 +121,7 @@ def run_closes(stage, sha):
         if stage == "dev"
         else {"findings": [], "identity": "probe", "team": "e2e-probe"}
     )
+    variables["phase"] = "e2e"
     path = ROOT / "vars.json"
     path.write_text(json.dumps(variables))
     template = (
