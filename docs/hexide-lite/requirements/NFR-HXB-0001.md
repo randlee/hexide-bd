@@ -14,7 +14,7 @@
 
 ### Requirement Statement
 
-Definitions: hexide-lite is the profile of hexide-bd whose phase file registers its task-close hook. The task close is two hooks, dev/fix and QA, that share one ATM entry point. The hexide-lite task-close hook scripts are three files: the entry point `task_close_hook_impl.py`, the dev/fix hook `dev_fix_task_close.py` and the QA hook `qa_task_close.py`. A script's line count is the number that `wc -l` prints for that file.
+Definitions: hexide-lite is the profile of hexide-bd whose phase file registers its task-close hook. The task close is two hooks, dev/fix and QA, that share one ATM entry point. The hexide-lite task-close hook scripts are three files: the shared close policy `hexide_close_common.py`, the dev/fix hook `dev_fix_task_close.py` and the QA hook `qa_task_close.py`. A script's line count is the number that `wc -l` prints for that file.
 
 **MUST NOT statements:**
 

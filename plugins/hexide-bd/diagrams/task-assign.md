@@ -5,32 +5,13 @@ Rendered by sc-compose from `task-assign.yaml` with `flow.md.j2`. Do not edit; e
 ```mermaid
 flowchart TD
   start["task.assign, hexide-bd hook"]
-  start --> phase
-  phase["phase is running hexide-bd?"]
-  request["typed task request for a bead?"]
-  bead["bead exists and can be read?"]
-  route["belongs to this phase and has a stage?"]
+  start --> assignee
   assignee["bead assignee is the assign target?"]
   accept["pass-through"]
-  not_applicable["not-applicable"]
   refused_owner["refused: TASK_NOT_ASSIGNEE"]
-  refused_read["refused: CACHE_UNAVAILABLE"]
-  phase -->|"other profile"| not_applicable
-  phase -->|"no phase file"| not_applicable
-  phase -->|"yes"| request
-  request -->|"no"| not_applicable
-  request -->|"yes"| bead
-  bead -->|"not found"| not_applicable
-  bead -->|"read fails"| refused_read
-  bead -->|"yes"| route
-  route -->|"other phase"| not_applicable
-  route -->|"no stage"| not_applicable
-  route -->|"yes"| assignee
   assignee -->|"different"| refused_owner
   assignee -->|"unassigned"| refused_owner
   assignee -->|"yes"| accept
   style accept fill:#dcfae6,stroke:#067647
-  style not_applicable fill:#eaecf0,stroke:#475467
   style refused_owner fill:#fde2e1,stroke:#b42318
-  style refused_read fill:#fde2e1,stroke:#b42318
 ```
