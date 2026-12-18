@@ -19,20 +19,12 @@ from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 TIMEOUT = 2.5
 
 
-class BeadNotFound(Exception):
-    """The bd show command reported that the requested issue does not exist."""
-
-
 def show(ids, cwd, runner):
-    # Bd.ids omits hooked/pinned until fixed: https://github.com/randlee/atm-bd/issues/448
     try:
         return Bd(
             cwd, timeout=TIMEOUT, runner=lambda args, **kw: runner(tuple(args), **kw)
-        ).show(ids)
+        ).ids(ids)
     except BdError as error:
-        # Typed missing IDs are absent: https://github.com/randlee/atm-bd/issues/414
-        if "no issue" in str(error.__cause__).lower():
-            raise BeadNotFound(ids[-1]) from error
         raise RuntimeError(str(error.__cause__)) from error
 
 
@@ -53,7 +45,7 @@ def phase_config(cwd, name):
 
 
 def phase_bead(req, cwd, io, extra=()):
-    """One `bd show` of the task plus `extra` ids; None outside this phase."""
+    """One `Bd.ids` read of the task plus `extra` ids; None outside this phase."""
     shown = {r["id"]: r for r in show([req.task_id, *extra], cwd, io)}
     bead = shown.get(req.task_id) or {}
     name = (bead.get("metadata") or {}).get("phase")
@@ -131,8 +123,6 @@ def run_hook(
                 if scoped
                 else Reply.not_applicable()
             )
-    except BeadNotFound:
-        reply = Reply.not_applicable()
     except Exception as error:
         reply = Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
     if isinstance(reply, Refusal):

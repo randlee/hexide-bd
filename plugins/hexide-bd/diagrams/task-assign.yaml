@@ -4,9 +4,9 @@ records: []
 inputs:
   phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile"}
   request: {values: [typed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest for a bead"}
-  bead: {values: [present, missing, read-fails], read: "bd show <task> --json"}
+  bead: {values: [present, missing, read-fails], read: "bd list --id <task> --json (atm-bd Bd.ids)"}
   route: {values: [phase, other-phase, no-stage], read: "stage label + metadata.phase"}
-  assignee: {values: [target, other, none], read: "bd show assignee matched to the assign target by hexide_names.same_agent (bare name = request team)"}
+  assignee: {values: [target, other, none], read: "bd list --id assignee matched to the assign target by hexide_names.same_agent (bare name = request team)"}
 baseline: {phase: hexide, request: typed, bead: present, route: phase, assignee: target}
 start: phase
 decisions:

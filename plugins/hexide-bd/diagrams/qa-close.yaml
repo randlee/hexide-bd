@@ -13,7 +13,7 @@ inputs:
   phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
   request: {values: [completed, refused, cancelled, malformed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest"}
   certify: {values: [absent, valid, malformed], read: "optional close template var certify; exact text I certify bead {task_id} is closed (Rand 17 Dec 21:24-21:26)"}
-  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "one bd show <task> <finding ids...> --json (Rand 16 Dec)"}
+  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "one bd list --id <task>,<finding ids...> --json (atm-bd Bd.ids) (Rand 16 Dec)"}
   route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team) (Rand 16 Dec)"}
   findings: {values: [none, poured, not-poured, misplaced, closed, ill-typed], read: "findings[] of {id} from the close's --template/--vars; each id's record from the one bd show must carry stage:finding and have the phase file's root as parent (47ad53d; Rand 16 Dec)"}

@@ -129,7 +129,7 @@ def test_qa_close_rejects_invalid_findings_schema(source):
 
 
 def test_findings_checked_from_the_one_bd_show():
-    """40 findings come from the hook's one bd show (hxd-bu7p; Rand 16 Dec)."""
+    """40 findings come from the hook's one Bd.ids read (hxd-bu7p; Rand 16 Dec)."""
     from atm_bd_types import Refusal
 
     class Req:

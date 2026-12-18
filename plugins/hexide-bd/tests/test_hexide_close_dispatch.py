@@ -128,15 +128,12 @@ def execute(
         calls.append(tuple(args))
         code, stdout, stderr = 0, "", ""
         if args[0] == "bd":
-            found = [r for r in finding_records or [] if r["id"] in args[3:-1]]
+            found = [r for r in finding_records or [] if r["id"] in args[3].split(",")]
             stdout = json.dumps([bead, *found])
-            if scenario["bead"] in ("not-a-bead", "read-fails"):
-                code, stderr = (
-                    1,
-                    "no issue found matching"
-                    if scenario["bead"] == "not-a-bead"
-                    else "database unavailable",
-                )
+            if scenario["bead"] == "not-a-bead":
+                stdout = "[]"
+            elif scenario["bead"] == "read-fails":
+                code, stderr = 1, "database unavailable"
         elif args[0] == "git":
             code = {"refuses": 1, "git-fails": 128}.get(scenario["plugin"], git_exit)
         else:
@@ -202,7 +199,19 @@ def test_missing_or_other_metadata_phase_never_falls_back_to_request_phase(
     (tmp_path / ".atm-bd/phase-other.toml").write_text('root = "other"')
     reply, calls = execute(tmp_path, metadata_phase=metadata_phase)
     assert reply["result"] == "not-applicable"
-    assert calls == [("bd", "show", "bo-3", "--json")]
+    assert calls == [
+        (
+            "bd",
+            "list",
+            "--id",
+            "bo-3",
+            "--status",
+            "open,in_progress,hooked,blocked,deferred,pinned,closed",
+            "-n",
+            "0",
+            "--json",
+        )
+    ]
 
 
 @pytest.mark.parametrize("stage", ["fix", "dev"])
@@ -314,7 +323,23 @@ def test_out_of_scope_is_not_applicable(tmp_path, stage, phase_exists):
     reply, calls = execute(tmp_path, stage=stage, phase_exists=phase_exists)
     assert reply["result"] == "not-applicable"
     # Without a phase file the hexide gate answers before any bd call.
-    assert calls == ([("bd", "show", "bo-3", "--json")] if phase_exists else [])
+    assert calls == (
+        [
+            (
+                "bd",
+                "list",
+                "--id",
+                "bo-3",
+                "--status",
+                "open,in_progress,hooked,blocked,deferred,pinned,closed",
+                "-n",
+                "0",
+                "--json",
+            )
+        ]
+        if phase_exists
+        else []
+    )
 
 
 @pytest.mark.parametrize("stage", ["plan", "review", "triage", "land"])
@@ -322,7 +347,19 @@ def test_report_stages_are_not_applicable(tmp_path, stage):
     """Rand 16 Dec: stages in no close diagram are not-applicable."""
     reply, calls = execute(tmp_path, stage=stage, phase_exists=True)
     assert reply == {"result": "not-applicable"}
-    assert calls == [("bd", "show", "bo-3", "--json")]
+    assert calls == [
+        (
+            "bd",
+            "list",
+            "--id",
+            "bo-3",
+            "--status",
+            "open,in_progress,hooked,blocked,deferred,pinned,closed",
+            "-n",
+            "0",
+            "--json",
+        )
+    ]
 
 
 def test_missing_bd_executable_is_cache_unavailable(tmp_path):
@@ -419,7 +456,7 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
 
     def runner(args, **kwargs):
         calls.append(args)
-        if args[:2] == ("bd", "show"):  # bd omits an id it cannot find
+        if args[:2] == ("bd", "list"):  # bd omits an id it cannot find
             found = [qa_bead, finding] if poured else [qa_bead]
             return subprocess.CompletedProcess(args, 0, json.dumps(found), "")
         return subprocess.CompletedProcess(
@@ -427,9 +464,19 @@ def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
         )
 
     reply = json.loads(close.run(json.dumps(payload), tmp_path, runner))
-    # Rand 16 Dec: one bd call, `bd show <task> <f1>... --json` (hook-strategy rule 4).
+    # Rand 16 Dec: one bd call, `Bd.ids([task, f1, ...])` (hook-strategy rule 4).
     assert [a for a in calls if a[0] == "bd"] == [
-        ("bd", "show", "bo-3", "finding-1", "--json")
+        (
+            "bd",
+            "list",
+            "--id",
+            "bo-3,finding-1",
+            "--status",
+            "open,in_progress,hooked,blocked,deferred,pinned,closed",
+            "-n",
+            "0",
+            "--json",
+        )
     ]
     if poured:
         assert reply["result"] == "handled"

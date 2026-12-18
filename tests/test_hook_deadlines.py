@@ -67,12 +67,22 @@ def test_missing_id_is_not_applicable(hook, tmp_path):
 
     def runner(args, **kwargs):
         calls.append(args)
-        return subprocess.CompletedProcess(args, 1, "", "no issue found")
+        return subprocess.CompletedProcess(args, 0, "[]", "")
 
     reply = json.loads(close.run(payload, tmp_path, runner))
     assert reply["result"] == "not-applicable"
     assert len(calls) == 1
-    assert calls[0] == ("bd", "show", "bo-3", "--json")
+    assert calls[0] == (
+        "bd",
+        "list",
+        "--id",
+        "bo-3",
+        "--status",
+        "open,in_progress,hooked,blocked,deferred,pinned,closed",
+        "-n",
+        "0",
+        "--json",
+    )
 
 
 @pytest.mark.parametrize("status", ["hooked", "pinned"])

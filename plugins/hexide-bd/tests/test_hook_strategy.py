@@ -77,13 +77,27 @@ def call(name, root, case, party="dev@sc-compose", assignee="dev", task="bo-3"):
     def runner(args, **kwargs):
         calls.append(args)
         if case["bead"] == "missing":
-            return subprocess.CompletedProcess(args, 1, "", "no issue found")
+            return subprocess.CompletedProcess(args, 0, "[]", "")
         if case["bead"] == "read-fails":
             return subprocess.CompletedProcess(args, 1, "", "offline")
         return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
 
     reply = json.loads(HOOKS[name].run(json.dumps(payload), root, runner))
-    assert all(args == ("bd", "show", task, "--json") for args in calls)
+    assert all(
+        args
+        == (
+            "bd",
+            "list",
+            "--id",
+            task,
+            "--status",
+            "open,in_progress,hooked,blocked,deferred,pinned,closed",
+            "-n",
+            "0",
+            "--json",
+        )
+        for args in calls
+    )
     assert len(calls) <= 1
     return reply, calls
 
@@ -185,8 +199,9 @@ def close_call(root, party="dev@sc-compose", assignee="dev", stage="dev", **case
     def runner(args, **kwargs):
         calls.append(args)
         if args[0] == "bd" and case["bead"] != "present":
-            err = "no issue found" if case["bead"] == "missing" else "offline"
-            return subprocess.CompletedProcess(args, 1, "", err)
+            if case["bead"] == "missing":
+                return subprocess.CompletedProcess(args, 0, "[]", "")
+            return subprocess.CompletedProcess(args, 1, "", "offline")
         if args[0] == "atm":
             counts = {"unread": 0, "pending_ack": 0}
             return subprocess.CompletedProcess(

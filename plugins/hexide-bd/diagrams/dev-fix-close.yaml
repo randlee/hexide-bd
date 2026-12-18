@@ -12,7 +12,7 @@ inputs:
   phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
   request: {values: [completed, refused, cancelled, malformed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest"}
   certify: {values: [absent, valid, malformed, missing-ack, wrong-ack], read: "optional close template var certify; exact text I certify bead {task_id} is closed (Rand 17 Dec 21:24-21:26)"}
-  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd show <task> --json"}
+  bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "bd list --id <task> --json (atm-bd Bd.ids)"}
   route: {values: [dev-fix, qa, report, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team), from the bead read (Rand 16 Dec)"}
   plugin: {values: [ok, refuses, git-fails], read: "profile verify_dev_evidence: exactly one of the close template vars fixed | not_reproducible | declined (Rand 13 Dec); fixed: git rev-parse --verify --quiet <sha>^{commit} in the phase file's external_repo (Rand 16 Dec)"}

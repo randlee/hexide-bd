@@ -93,14 +93,9 @@ def test_phase_pours_assigns_and_closes(
         return members if args[1] == "members" else []
 
     def runner(args, **kwargs):
-        if args[:2] == ("bd", "show"):  # like bd: every id it finds, exit 1 if none
-            items = [records[i] for i in args[2:-1] if i in records]
-            return subprocess.CompletedProcess(
-                args,
-                0 if items else 1,
-                json.dumps(items) if items else "",
-                "no issue found",
-            )
+        if args[:2] == ("bd", "list"):  # Bd.ids omits missing IDs
+            items = [records[i] for i in args[3].split(",") if i in records]
+            return subprocess.CompletedProcess(args, 0, json.dumps(items), "")
         if args[0] == "git":
             return subprocess.CompletedProcess(args, 0, "", "")
         if args[:2] == ("atm", "list"):
