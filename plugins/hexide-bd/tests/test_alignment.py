@@ -7,6 +7,7 @@ messages (`--stdin`, an unfenced command with arguments) fail.
 """
 
 import json
+from hexide_test_support import load
 from functools import lru_cache
 import tempfile
 import tomllib
@@ -122,7 +123,11 @@ def runner(cmd, **_):
 
 
 def dev(values):
-    return close.dev.verify_dev_evidence(envelope(values), ROOT, runner)
+    return close.dev.verify_dev_evidence(
+        load("hexide_models").DevClose.model_validate({"phase": "bo", **values}),
+        ROOT,
+        runner,
+    )
 
 
 HOOK_READS = {
@@ -130,10 +135,12 @@ HOOK_READS = {
     "dev-not-reproducible.md.j2": dev,
     "qa-close.md.j2": lambda v: close.qa.verify_qa_findings(
         SimpleNamespace(task_id="T"),
-        envelope(v),
+        load("hexide_models").QaClose.model_validate({"phase": "bo", **v}),
         {
-            i: {"id": i, "labels": ["stage:finding"], "parent": "T"}
-            for i in close.qa.finding_ids(envelope(v))
+            i: SimpleNamespace(id=i, labels=["stage:finding"], parent="T")
+            for i in load("hexide_models")
+            .QaClose.model_validate({"phase": "bo", **v})
+            .ids()
         },
         "T",
     ),
@@ -217,7 +224,12 @@ def test_profile_version_matches_package_version():
 
 
 @pytest.mark.parametrize(
-    "script", sorted((ROOT / "skills/hexide-bd-lite/scripts").glob("*.py")), ids=str
+    "script",
+    [
+        ROOT / "skills/hexide-bd-lite/scripts" / name
+        for name in ("cron.py", "bootstrap.py")
+    ],
+    ids=str,
 )
 def test_hook_script_declares_one_timeout(script):
     text = script.read_text()

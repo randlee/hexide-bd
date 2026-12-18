@@ -30,12 +30,9 @@ def test_doctor_answers_without_identity_or_profile_work(name, monkeypatch, tmp_
     if name == "cron":
         reply = cron.run(request)
     else:
-        stdin = json.dumps(request)
-        if name == "task.close":
-            reply = json.loads(close.run(stdin, tmp_path, forbidden))
-        else:
-            hook = HOOKS["task.assign"] if name == "task.assign" else start
-            reply = json.loads(hook.run(stdin, tmp_path, forbidden))
+        from atm_bd.route_hook import worker
+
+        reply = json.loads(worker(json.dumps(request)))
     assert reply == {"success": True, "message": "ok", "findings": []}
 
 
@@ -45,7 +42,13 @@ def test_doctor_reports_missing_bootstrap_as_failure(
 ):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("sys.stdin", io.StringIO('{"hook":"doctor"}'))
-    runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts" / f"{name}.py"))
+    if name == "cron":
+        runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
+    else:
+        from atm_bd.route_hook import main
+
+        monkeypatch.setattr("sys.argv", ["route_hook.py"])
+        main()
     out, err = capsys.readouterr()
     reply = json.loads(out)
     assert set(reply) == {"success", "message", "findings"}

@@ -67,13 +67,19 @@ def qa(scenario, root, patch):
         values.update(
             findings=[{"id": "p-1"}] if findings is None else findings, **certify
         )
+        payload["request"]["message_source"] = close_harness.template(
+            "findings-audit-close"
+            if scenario["route"] == "findings-audit"
+            else "qa-close",
+            values,
+        )
         return payload
 
     record = json.loads((ROOT / "tests/fixtures/bd-show-finding.json").read_text())[0]
     record.update(
         id="p-1",
         status="closed" if scenario["findings"] == "closed" else "open",
-        parent="bo-3" if scenario["findings"] == "misplaced" else "bo-root",
+        parent="bo-root.task" if scenario["findings"] == "misplaced" else "bo-root",
     )
     if scenario["findings"] == "not-poured":
         record["labels"].remove("stage:finding")
@@ -83,7 +89,7 @@ def qa(scenario, root, patch):
     )
     if stage == "dev":  # Check the QA hook's scope, as in test_qa_close_diagram.
         patch.setattr(
-            close_harness.close.dev, "handle", lambda *args: HookReply.not_applicable()
+            close_harness.close.dev, "run", lambda *args: HookReply.not_applicable()
         )
     reply, _ = close_harness.execute(
         root, scenario, stage=stage, finding_records=[record]
@@ -212,6 +218,7 @@ ADAPTERS = {
     "task-start": start,
     "task-assign": assign,
     "cron": cron,
+    "task-refused": dev,
 }
 
 

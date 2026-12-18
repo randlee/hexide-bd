@@ -14,7 +14,7 @@ ROOT = Path(__file__).parents[1]
 def test_all_hook_spec_edges():
     profile = AdapterProfile()
     graphs, issues = hook_stage(profile, ROOT)
-    assert len(graphs) == 5
+    assert len(graphs) == 6
     assert {graph["path"] for graph in graphs} == set(profile.hook_adapters())
     assert issues == [], json.dumps(issues, indent=2)
 
@@ -46,3 +46,89 @@ def test_all_hook_spec_edges():
 )
 def test_hexide_adapter_normalizes_wire_replies(reply, expected):
     assert _normalise(reply) == expected
+
+
+def test_profile_routes_match_and_resolve():
+    import tomllib
+    from atm_bd.models.route_contract import load_script
+    from hexide_test_support import load
+
+    lite = tomllib.loads(
+        (ROOT.parent / "hexide-bd-lite/assets/profile.toml").read_text()
+    )["routes"]
+    swarm = tomllib.loads(
+        (ROOT.parent / "hexide-bd-swarm/assets/profile.toml").read_text()
+    )["routes"]
+    assert lite == swarm
+    assert not any("_" in row["types"] for row in lite)
+    stages = {kind: row["stages"] for row in lite for kind in row["types"]}
+    assert stages["dev-close"] == stages["fix-close"] == ["stage:dev", "stage:fix"]
+    assert stages["qa-close"] == ["stage:qa"]
+    assert stages["findings-audit-close"] == ["stage:findings-audit"]
+    assert stages["task-refused"] == []
+    assert stages["task-start"] == []
+    import sys
+    from unittest.mock import patch
+
+    with patch.dict(sys.modules, {"hexide_bd": sys.modules["hexide_bd_tests"]}):
+        for row in lite:
+            assert getattr(load("hexide_models"), row["model"].split(":")[1])
+            assert callable(load_script(ROOT / "skills/hexide-bd-lite" / row["script"]))
+
+
+def test_each_type_routes_to_its_script(tmp_path):
+    import subprocess
+    import tomllib
+    import test_hexide_close_dispatch as harness
+
+    rows = tomllib.loads(
+        (ROOT.parent / "hexide-bd-lite/assets/profile.toml").read_text()
+    )["routes"]
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(harness.PHASE_TOML)
+    for row in rows:
+        for kind in row["types"]:
+            payload = harness.envelope(harness.BASELINE)
+            payload["hook"] = row["hook"]
+            values = {"phase": "bo"}
+            if row["model"].endswith(":DevClose"):
+                values["fixed"] = harness.SHA
+            if row["model"].endswith(":QaClose"):
+                values["findings"] = []
+            payload["request"]["message_source"] = harness.template(kind, values)
+            payload["request"]["task_op"] = (
+                {
+                    "op": "close",
+                    "outcome": "refused" if kind == "task-refused" else "completed",
+                }
+                if row["hook"] == "task.close"
+                else None
+            )
+            if row["hook"] == "task.assign":
+                payload["request"]["to"] = {"agent": "dev", "team": "t"}
+            calls = []
+
+            def runner(args, **kwargs):
+                calls.append(tuple(args))
+                value = (
+                    [
+                        {
+                            "id": "bo-root.task",
+                            "status": "closed",
+                            "labels": row["stages"] or ["stage:dev"],
+                            "assignee": "dev",
+                            "metadata": {"phase": "bo"},
+                        }
+                    ]
+                    if args[0] == "bd"
+                    else {"bucket_counts": {"unread": 0, "pending_ack": 0}}
+                )
+                return subprocess.CompletedProcess(args, 0, json.dumps(value), "")
+
+            reply = json.loads(harness.routed(json.dumps(payload), tmp_path, runner))
+            assert reply["result"] == (
+                "handled" if row["hook"] == "task.close" else "pass-through"
+            ), (kind, reply)
+            assert [c for c in calls if c[0] == "bd"] == [
+                ("bd", "show", "bo-root.task", "--json")
+            ]

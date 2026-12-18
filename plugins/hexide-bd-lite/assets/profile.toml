@@ -3,3 +3,45 @@ version = "0.1.17"
 # bd types the cron may close when empty and unassigned (Rand 7 Dec).
 close_types = ["epic", "feature", "task"]
 base = "hexide-bd-base"
+
+[[routes]]
+hook = "task.close"
+types = ["dev-close", "fix-close"]
+model = "hexide_bd.hexide_models:DevClose"
+script = "scripts/dev.close.py"
+stages = ["stage:dev", "stage:fix"]
+
+[[routes]]
+hook = "task.close"
+types = ["qa-close"]
+model = "hexide_bd.hexide_models:QaClose"
+script = "scripts/qa.close.py"
+stages = ["stage:qa"]
+
+[[routes]]
+hook = "task.close"
+types = ["findings-audit-close"]
+model = "hexide_bd.hexide_models:QaClose"
+script = "scripts/qa.close.py"
+stages = ["stage:findings-audit"]
+
+[[routes]]
+hook = "task.close"
+types = ["task-refused"]
+model = "hexide_bd.hexide_models:Start"
+script = "scripts/task.close.py"
+stages = []
+
+[[routes]]
+hook = "task.start"
+types = ["task-start"]
+model = "hexide_bd.hexide_models:Start"
+script = "scripts/task.start.py"
+stages = []
+
+[[routes]]
+hook = "task.assign"
+types = ["dev-assignment", "final-review-assignment", "findings-audit-assignment", "hotfix-finalize-assignment", "hotfix-plan-assignment", "land-assignment", "qa-assignment", "retrospective-assignment", "review-assignment", "triage-assignment"]
+model = "hexide_bd.hexide_models:Assign"
+script = "scripts/task.assign.py"
+stages = []

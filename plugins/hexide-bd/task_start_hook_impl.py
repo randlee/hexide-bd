@@ -1,19 +1,12 @@
-"""Owned task.start routing (diagrams/task-start.yaml)."""
+"""Routed task ownership decision."""
 
-from functools import partial
+from atm_bd_types import same_agent
 
-import atm_bd_types as types
-
-from .hexide_hook_io import owned, run_hook
-from .hexide_names import same_agent
+from .hexide_hook_io import owned
 
 
-def handle(req, envelope, cwd, io, bead, name, shown):
-    who = envelope["caller"]
-    owner = bead.get("assignee")
+def run(req, variables, beads):
+    bead = beads[req.task_id]
     return owned(
-        req, bead, same_agent(owner, who["identity"], who["team"], envelope["team"])
+        req, bead, same_agent(bead.assignee, req.caller, req.caller_team, req.team)
     )
-
-
-run = partial(run_hook, handle, hook=types.Hook.TASK_START)

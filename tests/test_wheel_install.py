@@ -114,12 +114,11 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
                 )
         assert "hexide_bd/hexide_identity.py" not in archive.namelist()
         for relative in (
+            "hexide_models.py",
             "hexide_hook_io.py",
             "hexide_close_common.py",
             "task_start_hook_impl.py",
             "task_assign_hook_impl.py",
-            "hexide_names.py",
-            "task_close_hook_impl.py",
             "dev_fix_task_close.py",
             "qa_task_close.py",
             "simple_cron.py",
@@ -130,6 +129,14 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
                 == (ASSETS / relative).read_bytes()
             )
         assert not any(".sc-compose" in name for name in archive.namelist())
+        assert not any(
+            "probe." in name or "/probe/" in name for name in archive.namelist()
+        )
+        assert not any(
+            b"/probe/" in archive.read(name)
+            for name in archive.namelist()
+            if name.endswith(".py")
+        )
 
 
 def test_wheel_does_not_bundle_sc_rust_qa_agents_or_templates(wheel):
@@ -247,19 +254,24 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
                     )
         return repo / next(path for path in candidates if path in recorded)
 
-    for hook in ("close", "start"):
-        script = repo / ".claude/skills/hexide-bd-lite/scripts" / f"task.{hook}.py"
-        result = subprocess.run(
-            [str(python), str(script), f"task.{hook}"],
-            input="{}",
-            cwd=repo,
-            env=env,
-            text=True,
-            capture_output=True,
-            check=True,
-        )
-        # Rand 16 Dec: no running hexide phase or an untyped request: not-applicable.
-        assert json.loads(result.stdout)["result"] == "not-applicable"
+    result = subprocess.run(
+        [
+            str(python),
+            "-c",
+            "import sys; from atm_bd.route_hook import worker; print(worker(sys.stdin.read()))",
+        ],
+        input='{"hook":"doctor"}',
+        cwd=repo,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert json.loads(result.stdout) == {
+        "success": True,
+        "message": "ok",
+        "findings": [],
+    }
     reviewer = repo / ".claude/agents/hexide-bd-reviewer.md"
     assert (
         reviewer.read_bytes() == (ASSETS / "agents/hexide-bd-reviewer.md").read_bytes()

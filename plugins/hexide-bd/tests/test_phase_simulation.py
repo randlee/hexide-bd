@@ -14,7 +14,12 @@ from pathlib import Path
 from atm_bd_types import Hook, Stage, Status
 from test_wave_end_formula import preview, repo  # noqa: F401 - pytest fixture
 from test_simple_cron_diagram import FakeCache, cron, controlled_commands, row  # noqa: F401 - autouse fixture controls external commands
-from test_hexide_close_dispatch import close, envelope
+from test_hexide_close_dispatch import (
+    close,
+    envelope,
+    routed,
+    template as route_template,
+)
 from test_qa_close_diagram import qa
 from test_task_start_hook import request
 
@@ -93,8 +98,8 @@ def test_phase_pours_assigns_and_closes(
         return members if args[1] == "members" else []
 
     def runner(args, **kwargs):
-        if args[:2] == ("bd", "list"):  # Bd.ids omits missing IDs
-            items = [records[i] for i in args[3].split(",") if i in records]
+        if tuple(args[:2]) == ("bd", "show"):
+            items = [records[i] for i in args[2:-1] if i in records]
             return subprocess.CompletedProcess(args, 0, json.dumps(items), "")
         if args[0] == "git":
             return subprocess.CompletedProcess(args, 0, "", "")
@@ -178,11 +183,12 @@ def test_phase_pours_assigns_and_closes(
                     caller_identity=caller,
                     to={"agent": agent, "team": "t"},
                 )
-                result = json.loads(
-                    (assignment if hook == Hook.TASK_ASSIGN else ownership).run(
-                        json.dumps(payload), root, runner
-                    )
+                payload["request"]["message_source"] = (
+                    source
+                    if hook == Hook.TASK_ASSIGN
+                    else route_template("task-start", {"phase": "bo"})
                 )
+                result = json.loads(routed(json.dumps(payload), root, runner))
                 assert result["result"] == "pass-through"
             assigned.append(ident)
             records[ident]["status"] = "closed"
@@ -204,6 +210,12 @@ def test_phase_pours_assigns_and_closes(
                 }
                 if "stage:qa" in records[ident]["labels"]
                 else {"Template": {"explicit_values": {"fixed": SHA}}}
+            )
+            close_source = payload["request"]["message_source"]["Template"]
+            close_source["explicit_values"]["phase"] = "bo"
+            payload["request"]["message_source"] = route_template(
+                "qa-close" if "stage:qa" in records[ident]["labels"] else "dev-close",
+                close_source["explicit_values"],
             )
             if "stage:qa" in records[ident]["labels"]:
                 result = json.loads(close.run(json.dumps(payload), root, runner))

@@ -18,11 +18,9 @@ jobs:
         with:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
-      - name: Read atm-bd minimum
-        env:
-          ATM_BD_VARIANT: ${{ matrix.atm_bd }}
-        run: |
-          python3 -c 'import os, pathlib, re, tomllib; deps = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["dependencies"]; matches = [m.group(1) for d in deps if (m := re.fullmatch(r"atm-bd>=([^,;\s]+)", d))]; assert len(matches) == 1, "expected one atm-bd minimum"; print("ATM_BD_REQUIREMENT=" + ("." if os.environ["ATM_BD_VARIANT"] == "latest" else "atm-bd==" + matches[0]))' >> "$GITHUB_ENV"
+      # Temporary until the stable floor raise: https://github.com/randlee/atm-bd/issues/488
+      - name: Select router prerelease
+        run: echo 'ATM_BD_REQUIREMENT=https://github.com/randlee/atm-bd/releases/download/prerelease/v0.25.46/atm_bd-0.25.46-cp311-abi3-manylinux_2_34_x86_64.whl' >> "$GITHUB_ENV"
       - name: Install old Python for launcher tests
         id: old-python
         run: |
@@ -33,8 +31,7 @@ jobs:
       - run: uv run --python 3.12 --no-project --with pytest --with "$ATM_BD_REQUIREMENT" python -c "from atm_bd import relations"
       - name: Download the selected atm-bd wheel
         run: |
-          version=$(uv run --python 3.12 --no-project --with "$ATM_BD_REQUIREMENT" python -c 'from importlib.metadata import version; print(version("atm-bd"))')
-          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/atm-bd-wheel" "atm-bd==$version"
+          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/atm-bd-wheel" "$ATM_BD_REQUIREMENT"
           printf 'ATM_BD_WHEEL=%s\n' "$RUNNER_TEMP"/atm-bd-wheel/*.whl >> "$GITHUB_ENV"
       - run: uv run --python 3.12 --no-project --with-requirements plugins/hexide-bd/tests/requirements.txt --with "$ATM_BD_REQUIREMENT" pytest tests plugins/hexide-bd/tests -v -rs
         env:

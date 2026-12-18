@@ -56,7 +56,7 @@ def test_committed_profile_assets_match_fresh_install(
         "def selected(root, profile):\n    (root / 'selected.txt').write_text(profile)\n    raise RuntimeError('controlled stop')\n"
     )
     for profile in ("hexide-bd-lite", "hexide-bd-swarm"):
-        for name in ("cron.py", "task.assign.py", "task.start.py", "task.close.py"):
+        for name in ("cron.py",):
             script = target / ".claude/skills" / profile / "scripts" / name
             result = subprocess.run(
                 [sys.executable, str(script)],
