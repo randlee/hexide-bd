@@ -1,1 +1,0 @@
-{"index": "/tmp/senary-pr313-invalid-jev/idx.json", "files": 24, "records": 24, "issues": 0}
