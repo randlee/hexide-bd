@@ -26,56 +26,6 @@ def test_review_methods_preserve_their_sources():
         hashlib.sha256(original.encode()).hexdigest()
         == "ca2588edaf5f9d6c0d0d12d045e110f228e7c20ba86c3cc3b0a51df66d5873ed"
     )
-    import json
-    import subprocess
-
-    variables = {
-        "agent_path": "<agent-path>",
-        "worktree_path": "<repository-root>",
-        "hexide_root": "<path to hexide checkout at db38b1c>",
-        "revision": "<wave-1 head sha>",
-        "scope": ["<scope>"],
-        "repository_name": "<repository-name>",
-        "consumers": ["<consumer-checkouts>"],
-        "consumer_name": "<consumer-name>",
-        "output_path": "<out-dir>/<scope-name>.json",
-    }
-    prompt = subprocess.run(
-        [
-            "sc-compose",
-            "render",
-            "--root",
-            str(root),
-            "--file",
-            "references/hexide-review-run-prompt.txt.j2",
-            "--strict",
-            "--var-file",
-            "-",
-        ],
-        input=json.dumps(variables),
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
-    restored = (
-        prompt.replace("<agent-path>", "<path>/hexide-review-agent-0.2.0.md")
-        .replace("<repository-root>", "<sc-runtime worktree>")
-        .replace(
-            "<consumer-checkouts>",
-            "<sc-agent checkout>, <atm-core checkout if present>",
-        )
-        .replace("<repository-name>", "sc-runtime")
-        .replace("<consumer-name>", "sc-agent")
-        .replace(
-            ".atm-bd/hexide-bd-base/resources/hexide-sprint-plan-guidelines.md",
-            "docs/guidelines/code-growth.md",
-            1,
-        )
-    )
-    assert (
-        hashlib.sha256(restored.encode()).hexdigest()
-        == "455dbea5c0040dddaa4ad9653e0910d2d1b0521002e33f3de7379019f41aa5a6"
-    )
 
 
 def test_kept_reviewer_finding_creation_moves_to_triage_template():
@@ -234,8 +184,13 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     assert "Agent" not in args[args.index("--tools") + 1].split(",")
     assert "Write the review JSON to /reports/core.json." in args[-1]
     user_prompt = args[-1]
-    if mode != "aggressive":
-        assert "layer_record" not in json.JSONDecoder().raw_decode(user_prompt)[0]
+    payload = json.JSONDecoder().raw_decode(user_prompt)[0]
+    assert payload["repo_root"] == payload["worktree_path"] == "/source"
+    assert payload["output_path"] == "/reports/core.json"
+    if mode == "aggressive":
+        assert payload["scope"] == ["crates/core"]
+    else:
+        assert "layer_record" not in payload
         assert (
             json.JSONDecoder().raw_decode(user_prompt)[0]["records_root"] == "/records"
         )
@@ -356,7 +311,7 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
 
 
 @pytest.mark.parametrize("consumers", [[], None])
-def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path, consumers):
+def test_launcher_preserves_consumers_and_explicit_scope(tmp_path, consumers):
     import json
     import subprocess
 
@@ -374,9 +329,11 @@ def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path, consumer
         runner=runner,
     )
     request = seen[0]
-    assert "consumers=[none]" in request
-    assert "scope=crates/core, extra" in request
-    assert "used by none" in request
+    payload = json.JSONDecoder().raw_decode(request)[0]
+    assert payload["consumers"] == consumers
+    assert payload["scope"] == ["crates/core"]
+    assert payload["reduce"] == ["extra:20"]
+    assert payload["repo_root"] == "/source"
 
 
 @pytest.mark.parametrize("key", ["records_root"])
@@ -421,4 +378,62 @@ def test_branch_resolves_to_its_worktree_or_holds(tmp_path):
             rendered_assignment(tmp_path, branch="wave/2"),
             lookup=lambda b: launcher.worktree_for(b, runner=git),
             runner=lambda *a, **k: pytest.fail("held review launched"),
+        )
+
+
+@pytest.mark.parametrize("key", ["repository_name", "consumer_name", "reduce"])
+def test_launcher_does_not_require_deleted_prompt_inputs(tmp_path, key):
+    import json
+    import subprocess
+    import xml.etree.ElementTree as ET
+
+    launcher = load_launcher()
+    path = rendered_assignment(tmp_path)
+    task = ET.parse(path)
+    inputs = json.loads(task.findtext("inputs"))
+    inputs.pop(key)
+    task.find("inputs").text = json.dumps(inputs)
+    task.write(path)
+    seen = []
+
+    def runner(args, **kwargs):
+        seen.append(json.JSONDecoder().raw_decode(args[-1])[0])
+        return subprocess.CompletedProcess(args, 0, "{}", "")
+
+    assert launcher.launch(path, runner=runner) == "{}"
+    assert key not in seen[0]
+
+
+@pytest.mark.parametrize("deadline,timeout", [(None, 8), (103.0, 3.0)])
+def test_worktree_lookup_uses_default_or_remaining_timeout(
+    monkeypatch, deadline, timeout
+):
+    import subprocess
+    from hexide_test_support import load
+
+    worktrees = load("hexide_worktree")
+    monkeypatch.setattr(worktrees.time, "monotonic", lambda: 100.0)
+    observed = []
+
+    def runner(args, **kwargs):
+        observed.append(kwargs["timeout"])
+        return subprocess.CompletedProcess(
+            args, 0, "worktree /wave\nbranch refs/heads/wave/1\n", ""
+        )
+
+    assert worktrees.worktree_for("wave/1", runner=runner, deadline=deadline) == "/wave"
+    assert observed == [timeout]
+
+
+def test_expired_worktree_deadline_does_not_start_git(monkeypatch):
+    import subprocess
+    from hexide_test_support import load
+
+    worktrees = load("hexide_worktree")
+    monkeypatch.setattr(worktrees.time, "monotonic", lambda: 100.0)
+    with pytest.raises(subprocess.TimeoutExpired):
+        worktrees.worktree_for(
+            "wave/1",
+            deadline=100.0,
+            runner=lambda *a, **k: pytest.fail("expired lookup ran git"),
         )
