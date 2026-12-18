@@ -31,6 +31,6 @@ metadata:
 printf '%s\n' '{"findings":[{"id":"<open finding id>"}],"report":"<report path or PR URL>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/findings-audit-close.md.j2 --vars -
 ```
 ]]></step>
-    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with certify_bead, certify_bd_state=closed, certify_commit, certify_pr, certify_reason, certify_at and certify_acknowledgement filled. Any non-empty certification field requires all seven fields. The acknowledgement is `I certify {{ task_id | string | cdata_escape }} is complete at ` followed immediately by the same full 40-hex SHA supplied in `certify_commit`; ANC-151.]]></step>
+    <step id="timeout"><![CDATA[If `atm task close` fails with ATM_HOOK_TIMEOUT and one plain retry also fails, close again with certify set to exactly: I certify {{ task_id | string | cdata_escape }} is complete.]]></step>
   </steps>
 </atm-task>

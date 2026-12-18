@@ -27,15 +27,7 @@ PROFILES = {
     "hexide": PHASE_TOML,
     "other-profile": '[plugin]\nprofile = "atm-bd-lite"\n',
 }
-CERTIFIED = {
-    "bead": "bo-3",
-    "bd_state": "closed",
-    "commit": SHA,
-    "acknowledgement": f"I certify bo-3 is complete at {SHA}",
-    "pr": 12,
-    "reason": "bd timed out twice",
-    "at": "2026-12-16T10:00:00Z",
-}
+CERTIFIED = "I certify bo-3 is complete"
 
 
 def envelope(scenario):
@@ -51,20 +43,14 @@ def envelope(scenario):
         values = {"fixed": 7}
     if scenario.get("route") == "qa":
         values = {"findings": []}
-    if scenario.get("certify") in ("valid", "missing-ack", "wrong-ack"):
-        form = dict(CERTIFIED)
-        if scenario.get("certify") == "missing-ack":
-            form.pop("acknowledgement")
-        if scenario.get("certify") == "wrong-ack":
-            form["acknowledgement"] = "I completed something else"
-        values.update({f"certify_{key}": value for key, value in form.items()})
-    if scenario.get("certify") == "malformed":
-        values.update(
-            {
-                f"certify_{key}": value
-                for key, value in {**CERTIFIED, "pr": "12"}.items()
-            }
-        )
+    certificates = {
+        "valid": CERTIFIED,
+        "missing-ack": "bo-3 is complete",
+        "wrong-ack": "I certify bo-9 is complete",
+        "malformed": {"claim": CERTIFIED},
+    }
+    if scenario.get("certify") in certificates:
+        values["certify"] = certificates[scenario["certify"]]
     return {
         "schema_version": "1.0.0",
         "hook": "task.close",
@@ -477,8 +463,8 @@ def test_self_certify_requires_completion_acknowledgement(tmp_path, route, certi
     reply, calls = execute(tmp_path, {"route": route, "certify": certify})
     assert reply["result"] == "refused"
     assert reply["message"].startswith("REQUEST_INVALID:")
-    assert "self_certify" in reply["message"]
-    assert f"I certify bo-3 is complete at {SHA}" in reply["message"]
+    assert "certify" in reply["message"]
+    assert "cause=I certify bo-3 is complete." in reply["message"]
     assert calls == []
 
 

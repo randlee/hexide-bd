@@ -173,16 +173,7 @@ def run_closes(stage, sha):
             assert timeout_codes() > before_codes
             print("RETAINED ERROR CODE: ATM_HOOK_TIMEOUT", flush=True)
         assert marker.read_text().splitlines() == ["called"] * (attempt + 1)
-    form = {
-        "bead": task,
-        "bd_state": "closed",
-        "commit": sha,
-        "pr": 313,
-        "reason": "ATM_HOOK_TIMEOUT on close and one retry",
-        "at": "2026-12-17T19:14:00-08:00",
-        "acknowledgement": f"I certify {task} is complete at {sha}",
-    }
-    variables.update({f"certify_{key}": value for key, value in form.items()})
+    variables["certify"] = f"I certify {task} is complete"
     path.write_text(json.dumps(variables))
     before = marker.read_bytes()
     command(*close)

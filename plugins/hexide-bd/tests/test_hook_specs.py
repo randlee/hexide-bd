@@ -50,9 +50,7 @@ def qa(scenario, root, patch):
         payload = original(values)
         findings = {"none": [], "ill-typed": "x"}.get(scenario["findings"])
         values = payload["request"]["message_source"]["Template"]["explicit_values"]
-        certify = {
-            key: value for key, value in values.items() if key.startswith("certify_")
-        }
+        certify = {"certify": values["certify"]} if "certify" in values else {}
         values.clear()
         values.update(
             findings=[{"id": "p-1"}] if findings is None else findings, **certify

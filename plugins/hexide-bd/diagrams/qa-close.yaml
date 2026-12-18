@@ -12,7 +12,7 @@ records: [ADR-HXB-0001]
 inputs:
   phase: {values: [hexide, other-profile, missing], read: "request phase -> registered cwd .atm-bd/phase-<phase>.toml [plugin] profile (Rand 16 Dec)"}
   request: {values: [completed, refused, cancelled, malformed, untyped], read: "stdin envelope -> atm_bd_types.HookRequest"}
-  certify: {values: [absent, valid, malformed], read: "optional close template vars certify_bead, certify_bd_state, certify_commit, certify_pr, certify_reason, certify_at, certify_acknowledgement, as dev-fix-close.yaml (Rand 16 Dec: every task.close)"}
+  certify: {values: [absent, valid, malformed], read: "optional close template var certify; exact text I certify {task_id} is complete (Rand 17 Dec 20:14-20:16, SelfCertify revision 4)"}
   bead: {values: [closed, open, in_progress, hooked, blocked, deferred, pinned, not-a-bead, read-fails], read: "one bd show <task> <finding ids...> --json (Rand 16 Dec)"}
   route: {values: [qa, findings-audit, dev-fix, other-phase], read: "stage: label + metadata.phase -> .atm-bd/phase-<phase>.toml"}
   claim: {values: [caller, other, none], read: "hexide_names.same_agent(bead assignee, caller.identity, caller.team, request team) (Rand 16 Dec)"}
@@ -38,7 +38,7 @@ decisions:
       - {id: request.malformed, when: "invalid model in a hexide phase (Rand 17 Dec 00:32)", given: {request: malformed}, to: refused-request}
       - {id: request.ok, when: "yes", baseline: true, to: certify}
   - id: certify
-    ask: "Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
+    ask: "Non-empty certify close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)"
     edges:
       - {id: certify.malformed, when: "malformed", given: {certify: malformed}, to: refused-certify}
       - {id: certify.valid, when: "valid: no bd calls; findings checked for shape only (Rand 16 Dec)", given: {certify: valid}, to: inbox}
@@ -108,7 +108,7 @@ decisions:
 outcomes:
   refused-request: {result: refused, error: REQUEST_INVALID, when: "invalid close model in a hexide phase"}
   not-applicable: {result: not-applicable}
-  refused-certify: {result: refused, error: REQUEST_INVALID, when: "self_certify is malformed", remedy: "fix the self_certify fields, then close again"}
+  refused-certify: {result: refused, error: REQUEST_INVALID, when: "certify is not the exact acknowledgement", remedy: "I certify {task_id} is complete"}
   refused-findings-invalid: {result: refused, error: REQUEST_INVALID, when: "findings is not a list of {id}", remedy: "close with findings[] of {id}"}
   refused-read: {result: refused, error: CACHE_UNAVAILABLE, when: "bd or the inbox cannot be read", remedy: "close the task again; report to the lead if it repeats"}
   refused-not-closed: {result: refused, error: BEAD_NOT_CLOSED, when: "completed, bead not closed, caller is its assignee", remedy: "close the bead, then close the task again"}

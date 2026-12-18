@@ -25,15 +25,7 @@ ASSIGNMENTS = (
 )
 SHA = "95bca8eff33f8894e745d49c2cb9feba227703d3"
 BEAD = "hxd-phase-d.wave1-doc_fixes"
-FORM = {
-    "bead": BEAD,
-    "bd_state": "closed",
-    "commit": SHA,
-    "pr": 313,
-    "reason": "ATM_HOOK_TIMEOUT on close and one retry",
-    "at": "2026-12-17T16:24:00-08:00",
-    "acknowledgement": f"I certify {BEAD} is complete at {SHA}",
-}
+CERTIFY = f"I certify {BEAD} is complete"
 
 
 def frontmatter(name):
@@ -82,12 +74,9 @@ def test_close_template_renders_optional_certification(name, certified, tmp_path
         "team": "hexide-bd",
     }
     if certified:
-        values.update({f"certify_{key}": value for key, value in FORM.items()})
+        values["certify"] = CERTIFY
     body = render(name, values, tmp_path)
-    assert ("## Self-certification" in body) == certified
-    if certified:
-        for value in FORM.values():
-            assert str(value) in body
+    assert (CERTIFY in body) == certified
     assert re.search(r"<[^>]+>", body) is None
 
 
@@ -95,7 +84,11 @@ def test_close_template_renders_optional_certification(name, certified, tmp_path
 def test_close_template_examples_use_sample_values(name):
     examples = frontmatter(name)["metadata"]["examples"]
     assert re.search(r"<[^>]+>", json.dumps(examples)) is None
-    assert (REFERENCES / name).read_text().count("{% if certify_commit %}") == 1
+    assert (REFERENCES / name).read_text().count(
+        "{% if certify %}{{ certify }}{% endif %}"
+    ) == 1
+    assert frontmatter(name)["defaults"]["certify"] == ""
+    assert not any(key.startswith("certify_") for key in frontmatter(name)["defaults"])
 
 
 @pytest.mark.parametrize("name", ASSIGNMENTS)
@@ -107,5 +100,6 @@ def test_timeout_acknowledgement_uses_rendered_task_id(name, tmp_path):
     timeout = ET.fromstring(body).find(".//step[@id='timeout']")
     assert timeout is not None
     text = "".join(timeout.itertext())
-    assert f"I certify {BEAD} is complete at " in text
+    assert CERTIFY in text
+    assert f"{CERTIFY} at " not in text
     assert re.search(r"<[^>]+>", text) is None

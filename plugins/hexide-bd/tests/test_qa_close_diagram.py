@@ -25,11 +25,9 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
     finding = {"code": "RBP-003", "id": "p-1", "blocking": True}
     findings = [] if scenario["findings"] == "none" else [finding]
     original = harness.envelope
-    form = {"valid": harness.CERTIFIED, "malformed": {**harness.CERTIFIED, "pr": "x"}}
+    form = {"valid": harness.CERTIFIED, "malformed": "not the acknowledgement"}
     certify = (
-        {f"certify_{key}": value for key, value in form[scenario["certify"]].items()}
-        if scenario["certify"] in form
-        else {}
+        {"certify": form[scenario["certify"]]} if scenario["certify"] in form else {}
     )
 
     def envelope(values):

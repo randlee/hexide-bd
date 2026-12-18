@@ -238,34 +238,41 @@ def test_close_shared_cases(tmp_path, case, result, error, stage):
 
 
 @pytest.mark.parametrize(
-    "form, result",
+    "values, result, reads_bd",
     [
-        (None, "handled"),
-        (close_harness.CERTIFIED, "handled"),
-        ({**close_harness.CERTIFIED, "bead": "bo-9"}, "refused"),
-        ({**close_harness.CERTIFIED, "bd_state": "open"}, "refused"),
-        ({**close_harness.CERTIFIED, "commit": "abc"}, "refused"),
-        ({**close_harness.CERTIFIED, "pr": "12"}, "refused"),
-        ({**close_harness.CERTIFIED, "reason": ""}, "refused"),
-        ({**close_harness.CERTIFIED, "at": None}, "refused"),
-        *[({key: value}, "refused") for key, value in close_harness.CERTIFIED.items()],
-        ({"pr": 0}, "refused"),
-        ({"pr": False}, "refused"),
+        ({}, "handled", True),
+        ({"certify": ""}, "handled", True),
+        ({"certify": close_harness.CERTIFIED}, "handled", False),
+        *[
+            ({"certify": invalid}, "refused", False)
+            for invalid in (
+                None,
+                False,
+                0,
+                True,
+                12,
+                "bo-3 is complete",
+                "I certify bo-9 is complete",
+                close_harness.CERTIFIED + " ",
+                " " + close_harness.CERTIFIED,
+                close_harness.CERTIFIED + " at " + close_harness.SHA,
+                {"claim": close_harness.CERTIFIED},
+                [close_harness.CERTIFIED],
+            )
+        ],
     ],
 )
 @pytest.mark.parametrize("stage", ["dev", "qa"])
-def test_close_self_certify(tmp_path, form, result, stage):
-    """Every close (Rand 16 Dec). Valid: inbox only; malformed: REQUEST_INVALID."""
-    values = (
-        {} if form is None else {f"certify_{key}": value for key, value in form.items()}
-    )
-    if stage == "dev":  # a certified close still carries its close JSON (Rand 16 Dec)
+def test_close_self_certify(tmp_path, values, result, reads_bd, stage):
+    """Revision 4: exact acknowledgement, evidence and inbox, with no bd call."""
+    values = dict(values)
+    if stage == "dev":
         values["fixed"] = close_harness.SHA
     reply, calls = close_call(tmp_path, stage=stage, status="closed", values=values)
     assert reply["result"] == result
-    assert any(c[0] == "bd" for c in calls) == (form is None)
-    if form is close_harness.CERTIFIED and stage == "dev":
+    assert any(c[0] == "bd" for c in calls) == reads_bd
+    if values.get("certify") == close_harness.CERTIFIED and stage == "dev":
         assert any(c[0] == "git" for c in calls)
     if result == "refused":
         assert reply["message"].startswith("REQUEST_INVALID:")
-        assert "fix the self_certify fields" in reply["message"]
+        assert f"cause={close_harness.CERTIFIED}." in reply["message"]

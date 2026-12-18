@@ -9,15 +9,7 @@ required_variables:
 - identity
 - team
 defaults:
-  # Flat defaults bind optional fields under ATM policy: https://github.com/randlee/atm-core/issues/2723
-  # Inline body until includes work: https://github.com/randlee/sc-compose/issues/1228
-  certify_bead: ''
-  certify_bd_state: ''
-  certify_commit: ''
-  certify_pr: ''
-  certify_reason: ''
-  certify_at: ''
-  certify_acknowledgement: ''
+  certify: ''
 metadata:
   examples:
     default:
@@ -29,18 +21,12 @@ metadata:
       findings: *id001
       identity: senary
       team: hexide-bd
-      certify_bead: hxd-phase-d.wave1-doc_fixes
-      certify_bd_state: closed
-      certify_commit: 95bca8eff33f8894e745d49c2cb9feba227703d3
-      certify_pr: 313
-      certify_reason: ATM_HOOK_TIMEOUT on close and one retry
-      certify_at: '2026-12-17T16:24:00-08:00'
-      certify_acknowledgement: I certify hxd-phase-d.wave1-doc_fixes is complete at
-        95bca8eff33f8894e745d49c2cb9feba227703d3
+      certify: I certify hxd-phase-d.wave1-doc_fixes is complete
   type: qa-close
   tags:
   - stage:qa
 ---
+
 
 # QA complete
 
@@ -48,17 +34,6 @@ metadata:
 {% else %}No findings.
 {% endfor %}
 
-{# Inline until sibling Jinja includes render: https://github.com/randlee/sc-compose/issues/1228 #}
-{% if certify_commit %}
-## Self-certification
-
-- Bead: {{ certify_bead }}
-- Bead state: {{ certify_bd_state }}
-- Commit: {{ certify_commit }}
-- PR: {{ certify_pr }}
-- Reason: {{ certify_reason }}
-- Time: {{ certify_at }}
-- Acknowledgement: {{ certify_acknowledgement }}
-{% endif %}
+{% if certify %}{{ certify }}{% endif %}
 
 -- {{ identity }}@{{ team }}

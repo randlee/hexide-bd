@@ -1,7 +1,5 @@
 """Shared close policy; each route supplies its evidence verifier."""
 
-import re
-
 import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
@@ -55,25 +53,13 @@ def close_outcome(envelope):
 
 
 def certified(req, envelope, cwd, io, verify):
-    """A valid self_certify form skips bd; `verify` is the vars' own bd-free check."""
+    """An exact certify acknowledgement skips bd; evidence and inbox still run."""
     # Workaround: atm-bd has no typed template vars (https://github.com/randlee/atm-bd/issues/450); remove when it lands.
-    fields = tuple("bead bd_state commit pr reason at acknowledgement".split())
-    values = template_values(envelope)
-    form = {key: values.get(f"certify_{key}", "") for key in fields}
-    if all(value == "" for value in form.values()):
+    value = template_values(envelope).get("certify", "")
+    if value == "":
         return None
-    commit = form.get("commit") if isinstance(form, dict) else None
-    if not (
-        isinstance(form, dict)
-        and form.get("bead") == req.task_id
-        and form.get("bd_state") == "closed"
-        and form.get("acknowledgement")
-        == f"I certify {req.task_id} is complete at {form.get('commit')}"
-        and re.fullmatch(r"[0-9a-f]{40}", str(form.get("commit")))
-        and type(form.get("pr")) is int
-        and all(isinstance(form.get(k), str) and form[k] for k in ("reason", "at"))
-    ):
-        remedy = f"fix the self_certify fields (acknowledgement: 'I certify {req.task_id} is complete at {commit}'), then close again"
-        return Refusal(E.REQUEST_INVALID, field="self_certify", cause=remedy)
+    expected = f"I certify {req.task_id} is complete"
+    if value != expected:
+        return Refusal(E.REQUEST_INVALID, field="certify", cause=expected)
     refusal = verify() or inbox(envelope, cwd, io)
     return refusal or Reply.handled(close_actions(req, req.phase))
