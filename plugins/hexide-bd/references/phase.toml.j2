@@ -9,6 +9,7 @@ required_variables:
   - root
   - phase_lead
 defaults:
+  profile: "hexide-bd-lite"
   integration_branch: ""
   external_repo: ""
 metadata:
@@ -33,4 +34,4 @@ external_repo = {{ external_repo | tojson }}
 {% endif %}
 
 [plugin]
-profile = "hexide-bd-lite"
+profile = {{ profile | tojson }}
