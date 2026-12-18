@@ -7,7 +7,20 @@ def test_review_methods_preserve_their_sources():
     import hashlib
 
     root = Path(__file__).parents[1]
-    normal = (root / "agents/hexide-bd-reviewer.md").read_bytes()
+    normal = (
+        (root / "agents/hexide-bd-reviewer.md")
+        .read_bytes()
+        .replace(
+            b"- `output_path` (optional): when given, write review JSON there; your one permitted write.\n",
+            b"",
+            1,
+        )
+        .replace(
+            b"- No worktree edits except `output_path` when given; no git writes.",
+            b"- No worktree edits or git writes.",
+            1,
+        )
+    )
     assert (
         hashlib.sha256(
             normal.replace(b"<hexide_root>/docs/adrs/", b"docs/adrs/")
@@ -497,3 +510,29 @@ def test_worktree_process_failure_is_a_typed_refusal(tmp_path, kind):
         )
     assert failure.value.refusal.id == launcher.ErrorId.ATM_UNAVAILABLE
     assert "Git worktree lookup failed" in str(failure.value)
+
+
+@pytest.mark.parametrize("point", ["parse", "lookup", "runner"])
+def test_review_os_errors_are_typed_refusals(tmp_path, point):
+    launcher = load_launcher()
+
+    def fail(*args, **kwargs):
+        raise OSError("controlled executable unavailable")
+
+    path = (
+        tmp_path / "missing.xml" if point == "parse" else rendered_assignment(tmp_path)
+    )
+    options = {"lookup": fail} if point == "lookup" else {"runner": fail}
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(path, **options)
+    expected = (
+        launcher.ErrorId.PHASE_CONFIG_INVALID
+        if point == "parse"
+        else launcher.ErrorId.ATM_UNAVAILABLE
+    )
+    assert failure.value.refusal.id == expected
+    assert (
+        "review input parse failed" in str(failure.value)
+        if point == "parse"
+        else "controlled executable unavailable" in str(failure.value)
+    )

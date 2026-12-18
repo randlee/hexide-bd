@@ -9,6 +9,7 @@ from atm_bd_types import ErrorId, Refusal
 from .hexide_worktree import ROOT, NoWorktree, worktree_for
 
 MODEL = "sonnet"
+TIMEOUT_S = 1800
 TOOLS = ["Read", "Glob", "Grep", "Bash", "Write"]
 
 
@@ -29,7 +30,7 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
     try:
         task = ET.parse(path).getroot()
         inputs = json.loads(task.findtext("inputs") or "")
-    except (ET.ParseError, json.JSONDecodeError) as error:
+    except (ET.ParseError, json.JSONDecodeError, OSError) as error:
         refuse(f"review input parse failed: {error}")
     if not isinstance(inputs, dict):
         refuse("review inputs must be an object")
@@ -46,7 +47,7 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
         worktree = lookup(inputs["branch"])
     except NoWorktree as error:
         refuse(str(error))
-    except subprocess.SubprocessError as error:
+    except (subprocess.SubprocessError, OSError) as error:
         refuse(reason=f"Git worktree lookup failed: {error}")
     inputs["worktree_path"] = inputs["repo_root"] = worktree
     scopes = inputs["scope"]
@@ -88,21 +89,21 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
             capture_output=True,
             text=True,
             check=True,
-            timeout=1800,
+            timeout=TIMEOUT_S,
         ).stdout
     except subprocess.TimeoutExpired:
-        refuse(reason="Claude review exceeded 1800s; check the reviewer and retry")
+        refuse(
+            reason=f"Claude review exceeded {TIMEOUT_S}s; check the reviewer and retry"
+        )
     except subprocess.CalledProcessError as error:
         detail = (error.stderr or error.stdout or "")[-2000:]
         refuse(reason=f"Claude review exited {error.returncode}: {detail}")
+    except OSError as error:
+        refuse(reason=f"Could not launch Claude review: {error}")
 
 
 if __name__ == "__main__":
     try:
         sys.stdout.write(launch(sys.argv[1]))
-    except (
-        ReviewFailure,
-        OSError,
-        subprocess.SubprocessError,
-    ) as error:
+    except (ReviewFailure, OSError) as error:
         sys.exit(str(error))
