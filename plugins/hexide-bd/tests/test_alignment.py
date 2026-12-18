@@ -102,7 +102,13 @@ HOOK_READS = {
     "dev-fixed.md.j2": dev,
     "dev-not-reproducible.md.j2": dev,
     "qa-close.md.j2": lambda v: close.qa.verify_qa_findings(
-        SimpleNamespace(task_id="T"), envelope(v), ROOT, runner
+        SimpleNamespace(task_id="T"),
+        envelope(v),
+        {
+            i: {"id": i, "labels": ["stage:finding"], "parent": "T"}
+            for i in close.qa.finding_ids(envelope(v))
+        },
+        "T",
     ),
 }
 

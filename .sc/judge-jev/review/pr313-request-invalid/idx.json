@@ -1,0 +1,1730 @@
+{
+  "metadata": {
+    "repository": "urn:raptor:repo:hexide-bd",
+    "generated": "2026-12-17T22:57:47.564280+00:00",
+    "files": 24,
+    "records": 24
+  },
+  "requirements": [
+    {
+      "id": "REQ-HXB-0001",
+      "title": "Profile dispatch: assignee from pour, no concurrent same-file tasks",
+      "status": "Draft",
+      "version": "0.2.0",
+      "created": "2026-11-30",
+      "last_updated": "2026-12-03",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "A profile MUST assign a bead only to the assignee recorded on that bead."
+          },
+          {
+            "modal": "MustNot",
+            "text": "In hexide-lite, the lead MUST NOT assign a bead that changes a file which an open ATM task also changes."
+          }
+        ]
+      },
+      "rationale": "Owner anchor ANC-006 (\"asignee should be assigned at pour.\"), approved by Rand on 30 Nov 2026 at 18:13 PT. Rand on 3 Dec 2026 at 18:35 PT removed the busy-crate check, superseding ANC-007 (\"max 1-per-crate\") for the cron: the atm task queue runs one task at a time, and in hexide-lite the lead must not assign work on the same files at the same time.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "For a ready bead whose `assignee` is agent N, every `atm task assign` the cron issues for it names N.",
+            "checked": false
+          },
+          {
+            "text": "With an open ATM task changing file F, the hexide-lite lead issues no `atm task assign` for a bead that changes F.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0007",
+      "title": "Copy working implementations first; deviate only with proof",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-03",
+      "last_updated": "2026-12-03",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "A plan bead whose deliverable a working implementation already provides MUST name the source location of that implementation."
+          },
+          {
+            "modal": "Must",
+            "text": "The first commit of a plan bead that names a working implementation MUST copy that implementation."
+          },
+          {
+            "modal": "MustNot",
+            "text": "A plan bead MUST NOT copy queues, cron or console code from atm-bd-orchestration before an architecture review of that code."
+          },
+          {
+            "modal": "MustNot",
+            "text": "A reviewer MUST NOT approve a change to copied code that cites no proof of improvement."
+          }
+        ]
+      },
+      "rationale": "Rand Lee, 3 Dec 2026 23:02 PT: \"I always say copy and only make changes that are proven to improve.\" Copying keeps working behaviour; re-deriving from records risks losing it. arch-ai's relay of this rule (3 Dec 2026, 23:02 PT) supplies the proof list (benchmark, fixed defect, fewer lines with the same behaviour) and the rule that plans that re-derive instead of copying are rejected at the plan gate. Owner anchor A6 (Rand Lee, 30 Nov 2026, 11:32 PT, `docs/notes/2026-11-30-owner-statements.md`): \"Do not copy the mess from atm-bd without an architecture review first\"; as approved in `docs/plans/phase-a/anchor-runs/anchors-owner-approved-21.json` (A6), a copy of queues, cron or console code from atm-bd-orchestration waits for that review. arch-ai (4 Dec 2026, 08:06 PT) approved required adaptation to the target (names, crate paths, APIs), kept minimal, as part of copying rather than a change needing proof.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "The plan check finds, for each plan bead whose deliverable a working implementation provides, the repository and the path or commit of that implementation in the bead.",
+            "checked": false
+          },
+          {
+            "text": "The bead's first commit contains the named source's code unchanged apart from required adaptation to the target.",
+            "checked": false
+          },
+          {
+            "text": "For queues, cron or console code from atm-bd-orchestration, an architecture review of that code is recorded before the first commit.",
+            "checked": false
+          },
+          {
+            "text": "Each change to copied code merged after that first commit cites a benchmark result, a fixed defect, or a line count with the same behaviour in its review.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0008",
+      "title": "Separately installable profiles",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "hexide-bd MUST allow a repository to install hexide-bd-lite alone."
+          },
+          {
+            "modal": "Must",
+            "text": "hexide-bd MUST allow a repository to install hexide-bd-swarm alone."
+          },
+          {
+            "modal": "Must",
+            "text": "hexide-bd MUST allow a repository to install hexide-bd-lite and hexide-bd-swarm together."
+          }
+        ]
+      },
+      "rationale": "ANC-142 specifies separately installable hexide-bd-lite and hexide-bd-swarm profiles; ANC-119 permits one or several profiles in a repository.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "In separate scratch repositories, install hexide-bd-lite alone, hexide-bd-swarm alone, and both together; each installation succeeds.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0009",
+      "title": "Profile-base installation location and copies",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "When `atm-bd install` installs a profile that declares a profile-base, it MUST install that profile-base's formula and template files under `.atm-bd/<profile-base>/`, not `.atm-bd/<profile>/`."
+          },
+          {
+            "modal": "Must",
+            "text": "After `atm-bd install` has installed two profiles that declare the same profile-base, the repository MUST contain exactly one copy of each formula and template file that the profile-base provides."
+          }
+        ]
+      },
+      "rationale": "The profiles share formula and template files through their profile-base (ANC-054, ANC-058, ANC-059).",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "Install a profile that declares a profile-base; check that its base formula and template files are under `.atm-bd/<profile-base>/` and not under `.atm-bd/<profile>/` (ANC-054, ANC-058).",
+            "checked": false
+          },
+          {
+            "text": "Install both profiles sharing a profile-base; count copies of each base formula and template file in the repository (ANC-059).",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0010",
+      "title": "Profile-base writes and coordinated upgrades",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "On every profile upgrade, the profile-base MUST be written to `.atm-bd/<base>/`. (ANC-117)"
+          },
+          {
+            "modal": "Must",
+            "text": "When a profile sharing a profile-base is requested to upgrade, the upgrade MUST be refused if every profile sharing that profile-base is not upgraded together. (ANC-118)"
+          }
+        ]
+      },
+      "rationale": "Profiles can share a profile-base. (ANC-118)",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "Check that each profile upgrade writes the profile-base to `.atm-bd/<base>/`. (ANC-117)",
+            "checked": false
+          },
+          {
+            "text": "Check that a requested profile upgrade either upgrades all profiles sharing its profile-base or is refused. (ANC-118)",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [
+          {
+            "id": "REQ-HXB-0009",
+            "note": "covers installation of the profile-base. (ANC-117)"
+          }
+        ],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0011",
+      "title": "Profile installation path conflicts",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "`atm-bd lint` MUST report a conflict when two profiles, or a profile and its base, provide a file at the same installed path. (ANC-055)"
+          }
+        ]
+      },
+      "rationale": "A file can be provided by both a profile and its base, or by two profiles. (ANC-055)",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "Check that `atm-bd lint` reports a conflict for a file provided at the same installed path by two profiles, and for one provided by a profile and its base. (ANC-055)",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0012",
+      "title": "Role and formula file locations",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "A repository MUST contain exactly one copy of each role file: at `.atm-bd/<profile>/roles/<file>` for a role file one profile provides, or at `.atm-bd/<profile-base>/roles/<file>` for a role file shared through a profile-base."
+          },
+          {
+            "modal": "Must",
+            "text": "Every formula or role file installed or read by `atm-bd` MUST be under a directory path containing the name of the profile, or of the profile-base, that owns it. (ANC-025 v2)"
+          }
+        ]
+      },
+      "rationale": "ANC-146 requires role files to be stored once under their profile or shared profile-base. ANC-025 v2 requires each path to name the profile, or the profile-base, that owns the file.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "Inspect the installed role files and verify their count and paths against ANC-146.",
+            "checked": false
+          },
+          {
+            "text": "Inspect each installed or read formula and role file and verify that its directory path contains the name of the profile or profile-base that owns it. (ANC-025 v2)",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0013",
+      "title": "Repository-level provider and profile settings",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "The system MUST read the repository\u2019s `[provider]` settings from `.atm-bd/shared.toml`."
+          },
+          {
+            "modal": "Must",
+            "text": "The system MUST work with a phase file that does not contain `[provider]` settings."
+          },
+          {
+            "modal": "MustNot",
+            "text": "Phase files MUST NOT contain `[provider]` settings."
+          }
+        ]
+      },
+      "rationale": "ANC-085 places provider settings once per repository rather than in each phase.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "Verify that `[provider]` settings are read from `.atm-bd/shared.toml`.",
+            "checked": false
+          },
+          {
+            "text": "Verify that a phase file without `[provider]` settings works.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0014",
+      "title": "Profile-base declaration",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "A profile that has a profile-base MUST declare it with `base = \"<profile-base>\"` in its `profile.toml`. (ANC-116)"
+          }
+        ]
+      },
+      "rationale": "ANC-116 specifies how a profile declares its profile-base.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "For each profile that has a profile-base, inspect its `profile.toml` for a `base` declaration naming that profile-base. (ANC-116)",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0015",
+      "title": "Role instruction content",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "Every role line returned by `atm-bd instructions` MUST name its profile."
+          },
+          {
+            "modal": "Must",
+            "text": "When `.atm/roles/<role>.md` exists for the agent role, `atm-bd instructions` MUST include its text."
+          },
+          {
+            "modal": "Must",
+            "text": "The role text returned by `atm-bd instructions` MUST be the same for every harness."
+          }
+        ]
+      },
+      "rationale": "ANC-021, ANC-061 and ANC-063 govern the presentation and content of role instructions.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "Check that each returned role line names its profile (ANC-021).",
+            "checked": false
+          },
+          {
+            "text": "Provide a role file for the agent role and check that its text is included (ANC-061).",
+            "checked": false
+          },
+          {
+            "text": "Compare the returned role text across harnesses (ANC-063).",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0016",
+      "title": "Profile definition settings",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "Profile definition settings MUST default to the settings supplied by the package."
+          },
+          {
+            "modal": "Must",
+            "text": "Repository overrides of profile definition settings MUST be read only from `.atm-bd/<profile>/<profile>.toml`."
+          }
+        ]
+      },
+      "rationale": "ANC-131 specifies package defaults and repository overrides for profile definition settings.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "With no repository override, verify that profile definition settings use the package defaults.",
+            "checked": false
+          },
+          {
+            "text": "Provide a repository override at `.atm-bd/<profile>/<profile>.toml` and verify that it overrides the package settings; verify that other repository paths do not supply overrides.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "Source: ANC-131, `/Users/randlee/.config/atm/share/atm-bd/file-reorg-plan.md`, A4 Settings.",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0017",
+      "title": "Profile layout and shared base",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-12",
+      "last_updated": "2026-12-12",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "The hexide-bd distribution MUST provide hexide-bd-lite in `plugins/hexide-bd-lite/`. (ANC-142)"
+          },
+          {
+            "modal": "Must",
+            "text": "The hexide-bd distribution MUST provide hexide-bd-swarm in `plugins/hexide-bd-swarm/`. (ANC-142)"
+          },
+          {
+            "modal": "Must",
+            "text": "Each profile folder MUST hold its profile\u2019s registry information. (ANC-142)"
+          },
+          {
+            "modal": "Must",
+            "text": "The hexide-bd-lite and hexide-bd-swarm profiles MUST share the `hexide-bd` profile-base. (ANC-142)"
+          }
+        ]
+      },
+      "rationale": "ANC-142 specifies separate profile folders with registry information and a shared profile-base.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "Inspect the distribution for both named profile folders and the registry information in each.",
+            "checked": false
+          },
+          {
+            "text": "Inspect both profiles to verify they share the `hexide-bd` profile-base.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "NFR-HXB-0001",
+      "title": "hexide-lite close hook is at most 100 lines",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-11-30",
+      "last_updated": "2026-12-16",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "Definitions: hexide-lite is the profile of hexide-bd whose phase file registers its task-close hook. The task close is two hooks, dev/fix and QA, that share one ATM entry point. The hexide-lite task-close hook scripts are three files: the entry point `task_close_hook_impl.py`, the dev/fix hook `dev_fix_task_close.py` and the QA hook `qa_task_close.py`. A script's line count is the number that `wc -l` prints for that file.",
+        "statements": [
+          {
+            "modal": "MustNot",
+            "text": "The line count of each hexide-lite task-close hook script MUST NOT exceed 100."
+          }
+        ]
+      },
+      "rationale": "The owner's 08:50 statement says a limit of about 100 lines would have served the project, and the owner set the start at 100 lines for the close hook (anchor ANC-001).",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "A check runs `wc -l` on each hexide-lite task-close hook script and observes a number no greater than 100.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0002",
+      "title": "hexide-lite close hook refuses a close while the bead is open",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-11-30",
+      "last_updated": "2026-11-30",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "For a completed task close whose bead is not closed and whose caller is the bead's assignee by the name rule in `plugins/hexide-bd/diagrams/hook-strategy.md` rule 2, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`."
+          }
+        ]
+      },
+      "rationale": "The owner's 09:32 statement says the ATM task close hook would verify the bead is closed or reject the close (anchor ANC-004). The owner later limited that check to the caller's own bead (ADR-HXB-0004; `plugins/hexide-bd/diagrams/dev-fix-close.yaml`, rule 4).",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "A test runs the hexide-lite task-close hook on a completed task close whose bead has status open and whose caller is its assignee, and observes a refusal with the error identifier `BEAD_NOT_CLOSED`.",
+            "checked": false
+          },
+          {
+            "text": "With the other close checks passing, a test runs the hook on a completed task close whose bead has status open and whose caller is not its assignee, and observes an answer other than refused.",
+            "checked": false
+          },
+          {
+            "text": "With the other close checks passing, a test runs the hook on a completed task close whose bead has status closed and observes an answer other than refused.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "- atm-bd REQ-ABT-0019: defines the error identifier `BEAD_NOT_CLOSED`.\n- ADR-HXB-0004 and `plugins/hexide-bd/diagrams/dev-fix-close.yaml`, rule 4: define the assignee condition.",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0003",
+      "title": "hexide-lite close hook refuses a close while the closer's inbox is not clear",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-11-30",
+      "last_updated": "2026-11-30",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "The hexide-lite task-close hook MUST refuse a task close with the error identifier `INBOX_NOT_CLEAR` while the closing agent has at least one unread message or at least one pending ack."
+          }
+        ]
+      },
+      "rationale": "Rand proposed this rule on 30 Nov 2026 at 09:44 PT and approved it at 18:13 PT (anchor ANC-005). On 1 Dec 2026 arch-ai ruled that this record holds the refusal policy for an unclear inbox; atm-bd REQ-ABT-0020 defines the error identifier `INBOX_NOT_CLEAR` and its Fix. The inbox read is the one `atm list` call in `plugins/hexide-bd/diagrams/dev-fix-close.yaml` and `qa-close.yaml`; it counts unread messages in its `unread` bucket and pending acks in its `pending_ack` bucket.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "With one unread message and no pending ack for the closing agent, the hexide-lite task-close hook refuses the task close with the error identifier `INBOX_NOT_CLEAR`.",
+            "checked": false
+          },
+          {
+            "text": "With one pending ack and no unread message for the closing agent, the hexide-lite task-close hook refuses the task close with the error identifier `INBOX_NOT_CLEAR`.",
+            "checked": false
+          },
+          {
+            "text": "With `unread` and `pending_ack` both 0 for the closing agent, the hexide-lite task-close hook does not refuse the task close with the error identifier `INBOX_NOT_CLEAR`.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "docs/notes/2026-11-30-owner-statements.md\n\natm-bd REQ-ABT-0020 (error identifier `INBOX_NOT_CLEAR`; cited by id, not in Requires).",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0005",
+      "title": "hexide-lite never spawns or stops an agent",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-11-30",
+      "last_updated": "2026-11-30",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "MustNot",
+            "text": "The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent."
+          },
+          {
+            "modal": "MustNot",
+            "text": "The commands the hexide-lite cron returns MUST NOT include a command that launches or stops an agent."
+          }
+        ]
+      },
+      "rationale": "The owner's 13:12 statement describes hexide-lite as \"running hexide process w/ no agent spawning\", and locked anchor ANC-002 says the hexide-lite profile must not spawn an agent. The owner describes hexide-lite as the profile for easy, small tasks or phases where the user wants slower, more hands-on control.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "A test runs the hexide-lite task-close hook on a task close with a ready bead assigned to a team-mate, and observes that no returned command launches or stops an agent.",
+            "checked": false
+          },
+          {
+            "text": "A test runs the hexide-lite cron once with a ready bead assigned to a team-mate, and observes that no returned command launches or stops an agent.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": []
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "REQ-HXB-0006",
+      "title": "sc-runtime case-study wave collector",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-02",
+      "last_updated": "2026-12-02",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "requirement_statement": {
+        "text": "",
+        "statements": [
+          {
+            "modal": "Must",
+            "text": "The collector MUST write the wave file of wave n to `case-studies/sc-runtime/waves/wave-<n>.json`."
+          },
+          {
+            "modal": "Must",
+            "text": "The collector MUST write `case-studies/sc-runtime/waves/baseline.json` when that file does not exist."
+          },
+          {
+            "modal": "Must",
+            "text": "The collector MUST set each wave file field from the source that the Field sources table in `case-studies/sc-runtime/README.md` names for that field."
+          },
+          {
+            "modal": "Must",
+            "text": "The collector MUST regenerate the wave table from every file in `case-studies/sc-runtime/waves/`."
+          },
+          {
+            "modal": "MustNot",
+            "text": "The collector MUST NOT rewrite `case-studies/sc-runtime/waves/baseline.json` once that file exists."
+          }
+        ]
+      },
+      "rationale": "The approved case-study plan (\u00a72) makes finding quality the primary metric and sc-lint prod lines the secondary metric, counted with no hand-rolled counter, so each wave file field comes from the one source the README names for it. The README fixes the baseline that every wave is compared against, so `baseline.json` is written once.",
+      "success_criteria": {
+        "text": "",
+        "acceptance_criteria": [
+          {
+            "text": "A golden-fixture test gives the collector fixture command outputs and bead JSON and observes that the wave file and wave table it writes equal the expected fixtures, with no network access and no clock read.",
+            "checked": false
+          },
+          {
+            "text": "A test runs the collector when `baseline.json` does not exist and observes `baseline.json` written with the `head` and `lines` the Field sources table names.",
+            "checked": false
+          },
+          {
+            "text": "A test runs the collector when `baseline.json` exists and observes the file unchanged.",
+            "checked": false
+          },
+          {
+            "text": "The golden-fixture test observes that the collector runs no benchmark or test command.",
+            "checked": false
+          }
+        ],
+        "test_evidence": []
+      },
+      "dependencies": {
+        "text": "",
+        "requires": [],
+        "related": [
+          {
+            "id": "ADR-HXB-0001",
+            "note": null
+          }
+        ]
+      },
+      "product_applicability": {
+        "text": "",
+        "applies_to": [],
+        "does_not_apply_to": []
+      },
+      "implementation_notes": {
+        "text": "Source: the case-study plan at `~/.config/atm/share/sc-ai/sc-runtime-hexide-case-study-plan.md` \u00a72-3, approved by Rand Lee at 23:42 PT on 2 Dec 2026, with the assignment relayed by arch-ai in message 01M8XDNKD83YX9AP428EBH2NF9.",
+        "key_considerations": []
+      },
+      "test_strategy": {
+        "text": "",
+        "test_types": []
+      },
+      "related_documents": {
+        "text": "- ADR-HXB-0001: the wave loop whose waves this collector measures.\n- `case-studies/sc-runtime/README.md`: the wave JSON format, Field sources table and wave table this collector writes.",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ADR-HXB-0003",
+      "title": "task.start hook decision diagram",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "decision_date": "2026-12-05",
+      "context": {
+        "text": "Hook rules: [hook-strategy.md](../../../plugins/hexide-bd/diagrams/hook-strategy.md).\n\nHow can `ADR-HXB-0003` carry the `task.start` decision without introducing a second source for the diagram? The single source must be `plugins/hexide-bd/diagrams/task-start.yaml`. CI must verify byte-for-byte equality between the Mermaid embedded in the ADR and the Mermaid in `plugins/hexide-bd/diagrams/task-start.md`.\n\nRecord the `task.start` hook in its own `raptor`-template ADR, `ADR-HXB-0003`. From `plugins/hexide-bd/diagrams/task-start.yaml`, `scripts/render_diagrams.py` generates the diagram in `plugins/hexide-bd/diagrams/task-start.md` and regenerates the same Mermaid embedded here as the Decision.",
+        "background": "",
+        "problem_statement": ""
+      },
+      "decision": {
+        "text": "```mermaid\nflowchart TD\n  start[\"task.start, hexide-bd hook\"]\n  start --> phase\n  phase[\"phase is running hexide-bd?\"]\n  request[\"typed task request for a bead?\"]\n  bead[\"bead exists and can be read?\"]\n  route[\"belongs to this phase and has a stage?\"]\n  assignee[\"bead assignee is the authenticated caller?\"]\n  accept[\"pass-through\"]\n  not_applicable[\"not-applicable\"]\n  refused_owner[\"refused: TASK_NOT_ASSIGNEE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  phase -->|\"other profile\"| not_applicable\n  phase -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  phase -->|\"yes\"| request\n  request -->|\"no\"| not_applicable\n  request -->|\"yes\"| bead\n  bead -->|\"not found\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"yes\"| route\n  route -->|\"other phase\"| not_applicable\n  route -->|\"no stage\"| not_applicable\n  route -->|\"yes\"| assignee\n  assignee -->|\"different\"| refused_owner\n  assignee -->|\"unassigned\"| refused_owner\n  assignee -->|\"yes\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_owner fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n```",
+        "chosen_approach": "",
+        "key_principles": []
+      },
+      "rationale": {
+        "text": "Using the same input for both destinations makes the generated hook diagram available wherever readers consult it. The CI comparison checks whether the embedded text still matches the rendering.",
+        "benefits": [],
+        "trade_offs": []
+      },
+      "consequences": {
+        "text": "",
+        "positive": [
+          "A hook diagram change can be expressed once in the YAML and reflected in both documents."
+        ],
+        "negative": [
+          "Keeping the embedded diagram current adds an ADR output for the renderer to update."
+        ],
+        "neutral": []
+      },
+      "alternatives": {
+        "text": "",
+        "groups": [
+          {
+            "name": "Embed a one-time snapshot",
+            "description": "Copy the generated Mermaid into the ADR once when creating the record.",
+            "pros": [],
+            "cons": [],
+            "why_rejected": "After a source change, the original snapshot could differ from the current rendered diagram. Regenerating the embed carries the change into the Decision."
+          }
+        ]
+      },
+      "implementation": {
+        "text": "",
+        "key_components": [],
+        "integration_points": [],
+        "code_examples": ""
+      },
+      "impact_analysis": {
+        "text": "",
+        "affected_components": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "maintainability_impact": ""
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "ADR-HXB-0004",
+      "title": "Dev/fix task.close decision diagram",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "decision_date": "2026-12-05",
+      "context": {
+        "text": "Hook rules: [hook-strategy.md](../../../plugins/hexide-bd/diagrams/hook-strategy.md).\n\nHow can ADR-HXB-0004 show the dev/fix task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/dev-fix-close.yaml`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `scripts/render_diagrams.py` produces from that YAML.\n\nA completed dev/fix task close carries exactly one evidence form: `fixed`, `not_reproducible`, or `declined` (the architect\u2019s ruling on a reproduced and measured fix).\n\nUse `plugins/hexide-bd/diagrams/dev-fix-close.yaml` as the single source for the dev/fix task.close diagram. From that source, `scripts/render_diagrams.py` regenerates the following embedded Mermaid in the Decision of ADR-HXB-0004. The embedded diagram and the renderer\u2019s Mermaid output must match byte for byte.",
+        "background": "",
+        "problem_statement": ""
+      },
+      "decision": {
+        "text": "```mermaid\nflowchart TD\n  start[\"task.close (dev/fix)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"self_certify in the close vars? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  certified_verify[\"profile verify_dev_evidence passes? (git only; the vars carry the close JSON, Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's dev/fix bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  verify[\"profile verify_dev_evidence passes?\"]\n  closed[\"bead closed? (only the assignee is rejected; Rand 5 Dec)\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  qa_delegated[\"handled<br/>task.close + cron.trigger\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_plugin[\"refused: FIX_EVIDENCE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"missing acknowledgement (ANC-151)\"| refused_certify\n  certify -->|\"wrong acknowledgement (ANC-151)\"| refused_certify\n  certify -->|\"valid: no bd calls\"| certified_verify\n  certify -->|\"absent\"| bead\n  certified_verify -->|\"refusal\"| refused_plugin\n  certified_verify -->|\"git cannot be read\"| refused_read\n  certified_verify -->|\"none\"| inbox\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"no stage: label, or no phase file\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:plan, review, triage or land: report close, no checks (Rand 16 Dec)\"| not_applicable\n  route -->|\"stage:qa or stage:findings-audit\"| qa_delegated\n  route -->|\"stage:dev or stage:fix\"| outcome\n  outcome -->|\"completed\"| verify\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  verify -->|\"refusal\"| refused_plugin\n  verify -->|\"git cannot be read\"| refused_read\n  verify -->|\"none\"| closed\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"not closed, caller is not assignee\"| inbox\n  closed -->|\"closed\"| inbox\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no: someone else holds it\"| accept_give_back\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style qa_delegated fill:#dcfae6,stroke:#067647\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_plugin fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```",
+        "chosen_approach": "",
+        "key_principles": []
+      },
+      "rationale": {
+        "text": "Rendering the diagram from the YAML avoids keeping a second copy up to date by hand.",
+        "benefits": [],
+        "trade_offs": []
+      },
+      "consequences": {
+        "text": "",
+        "positive": [
+          "CI detects any difference between the generated and embedded Mermaid."
+        ],
+        "negative": [
+          "CI must obtain the renderer\u2019s Mermaid output to perform the comparison."
+        ],
+        "neutral": []
+      },
+      "alternatives": {
+        "text": "",
+        "groups": [
+          {
+            "name": "Compare the diagrams visually",
+            "description": "Check whether the embedded and generated diagrams look the same.",
+            "pros": [],
+            "cons": [],
+            "why_rejected": "Two diagrams can look the same while their Mermaid differs by a byte."
+          }
+        ]
+      },
+      "implementation": {
+        "text": "",
+        "key_components": [],
+        "integration_points": [],
+        "code_examples": ""
+      },
+      "impact_analysis": {
+        "text": "",
+        "affected_components": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "maintainability_impact": ""
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "ADR-HXB-0005",
+      "title": "Phase cron decision diagram",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "decision_date": "2026-12-05",
+      "context": {
+        "text": "The phase cron diagram needs a home where readers can find the decision and trust that it matches the source. ADR-HXB-0005 uses the raptor template, and plugins/hexide-bd/diagrams/cron.yaml must reflect the state after hxd-ajm.50. CI must check that the Mermaid embedded in ADR-HXB-0005 is byte-equal to the Mermaid rendered from that file by scripts/render_diagrams.py.\n\nADR-HXB-0005 is the one ADR dedicated to the phase cron. Its decision is the Mermaid embedded here, which scripts/render_diagrams.py regenerates from the sole source of the phase cron diagram, plugins/hexide-bd/diagrams/cron.yaml.",
+        "background": "",
+        "problem_statement": ""
+      },
+      "decision": {
+        "text": "```mermaid\nflowchart TD\n  start[\"cron (one tick)\"]\n  start --> cache\n  cache[\"live bd list / bd ready succeed? (Rand 18:44)\"]\n  phase[\"bead belongs to this phase?\"]\n  parent[\"closable parent (profile close_types, no assignee) with no open child and no open blocker?\"]\n  ready[\"ready: open, blockers closed, no open ATM task?\"]\n  load[\"assignee under 2x max open (read from atm)?\"]\n  assign[\"action<br/>task.assign\"]\n  close[\"action<br/>bd.close\"]\n  done[\"none\"]\n  cache -->|\"fails\"| done\n  cache -->|\"ok\"| phase\n  phase -->|\"other phase\"| done\n  phase -->|\"this phase\"| parent\n  parent -->|\"yes\"| close\n  parent -->|\"type not in close_types, or assigned\"| ready\n  parent -->|\"open blocker\"| ready\n  parent -->|\"open child\"| ready\n  parent -->|\"not a parent\"| ready\n  ready -->|\"no\"| done\n  ready -->|\"yes\"| load\n  load -->|\"at cap\"| done\n  load -->|\"under\"| assign\n  style assign fill:#dcfae6,stroke:#067647\n  style close fill:#dcfae6,stroke:#067647\n  style done fill:#dcfae6,stroke:#067647\n```",
+        "chosen_approach": "",
+        "key_principles": []
+      },
+      "rationale": {
+        "text": "Embedding the rendering lets a reader inspect the decision in the record and trace it back to its source.",
+        "benefits": [],
+        "trade_offs": []
+      },
+      "consequences": {
+        "text": "",
+        "positive": [
+          "Readers and CI can use the same embedded diagram to inspect and verify the decision."
+        ],
+        "negative": [
+          "Keeping the record current requires a regeneration whenever a source edit changes the rendered diagram."
+        ],
+        "neutral": []
+      },
+      "alternatives": {
+        "text": "",
+        "groups": [
+          {
+            "name": "Describe the tick in prose",
+            "description": "Write a narrative of one phase cron tick as the decision.",
+            "pros": [],
+            "cons": [],
+            "why_rejected": "The narrative would introduce a second account of the transitions that the diagram source already specifies."
+          }
+        ]
+      },
+      "implementation": {
+        "text": "",
+        "key_components": [],
+        "integration_points": [],
+        "code_examples": ""
+      },
+      "impact_analysis": {
+        "text": "",
+        "affected_components": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "maintainability_impact": ""
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "ADR-HXB-0006",
+      "title": "QA task.close decision diagram",
+      "status": "Draft",
+      "version": "0.1.0",
+      "created": "2026-12-07",
+      "last_updated": "2026-12-07",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "decision_date": "2026-12-07",
+      "context": {
+        "text": "Hook rules: [hook-strategy.md](../../../plugins/hexide-bd/diagrams/hook-strategy.md).\n\nHow can ADR-HXB-0006 show the QA task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/qa-close.yaml`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `scripts/render_diagrams.py` produces from that YAML.\n\nUse `plugins/hexide-bd/diagrams/qa-close.yaml` as the single source for the QA task.close diagram. From that source, `scripts/render_diagrams.py` regenerates the following embedded Mermaid in the Decision of ADR-HXB-0006. The embedded diagram and the renderer\u2019s Mermaid output must match byte for byte.",
+        "background": "",
+        "problem_statement": ""
+      },
+      "decision": {
+        "text": "```mermaid\nflowchart TD\n  start[\"task.close (qa)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"self_certify in the close vars? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's QA bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  closed[\"bead closed? (only the assignee is rejected)\"]\n  findings[\"profile verify_qa_findings passes?\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_findings[\"refused: FINDINGS_NOT_POURED\"]\n  refused_findings_invalid[\"refused: REQUEST_INVALID\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"valid: no bd calls; findings checked for shape only (Rand 16 Dec)\"| inbox\n  certify -->|\"absent\"| bead\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"not this phase's bead, or a stage in no close diagram (Rand 16 Dec)\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:dev or stage:fix\"| not_applicable\n  route -->|\"stage:qa\"| outcome\n  route -->|\"stage:findings-audit\"| outcome\n  outcome -->|\"completed\"| findings\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"closed, or caller is not assignee\"| inbox\n  findings -->|\"a listed id is not a stage:finding bead\"| refused_findings\n  findings -->|\"a listed finding's parent is not the phase root\"| refused_findings\n  findings -->|\"findings is not a list of {id}\"| refused_findings_invalid\n  findings -->|\"every listed id is a stage:finding bead\"| closed\n  findings -->|\"no findings\"| closed\n  findings -->|\"findings audit: a listed finding is closed\"| refused_findings\n  findings -->|\"findings audit: every listed finding is open\"| closed\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_findings fill:#fde2e1,stroke:#b42318\n  style refused_findings_invalid fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```",
+        "chosen_approach": "",
+        "key_principles": []
+      },
+      "rationale": {
+        "text": "Rendering the diagram from the YAML avoids keeping a second copy up to date by hand.",
+        "benefits": [],
+        "trade_offs": []
+      },
+      "consequences": {
+        "text": "",
+        "positive": [
+          "CI detects any difference between the generated and embedded Mermaid."
+        ],
+        "negative": [
+          "CI must obtain the renderer\u2019s Mermaid output to perform the comparison."
+        ],
+        "neutral": []
+      },
+      "alternatives": {
+        "text": "",
+        "groups": [
+          {
+            "name": "Compare the diagrams visually",
+            "description": "Check whether the embedded and generated diagrams look the same.",
+            "pros": [],
+            "cons": [],
+            "why_rejected": "Two diagrams can look the same while their Mermaid differs by a byte."
+          }
+        ]
+      },
+      "implementation": {
+        "text": "",
+        "key_components": [],
+        "integration_points": [],
+        "code_examples": ""
+      },
+      "impact_analysis": {
+        "text": "",
+        "affected_components": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "maintainability_impact": ""
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "ADR-HXB-0007",
+      "title": "task.assign decision diagram",
+      "status": "Proposed",
+      "version": "0.1.0",
+      "created": "2026-12-16",
+      "last_updated": "2026-12-16",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "decision_date": "2026-12-16",
+      "context": {
+        "text": "Hook rules: [hook-strategy.md](../../../plugins/hexide-bd/diagrams/hook-strategy.md).\n\nWhat must the hexide-bd `task.assign` hook check, and when must it stay out of the way? Forces:\n\n- Rand, 16 Dec: \"task assign would verify that bd and task agree. longer term (once bd cache is working) we could do more verification and set bd properties offloading work from agent.\"\n- Rand, 16 Dec: \"is the first gate for the hook: 'is phase running hexide-bd'. i.e. if phase is running atm-bd-lite, the hook should be passive (N/A). if the phase is started/running, AND request was typed THEN we do further analysis. if we block non-typed request, that would disallow any NON phase task which would block phase-lead from assigning a 'clean up x' before starting the next sprint, which I think is problematic.\"\n- Rand, 16 Dec: a mismatch between the bead assignee and the assign target is refused.\n- Hook strategy: gates run in order (phase running hexide-bd, typed bead request, one `bd show`, this phase and a stage label, then the hook's own decision); a refusal is returned to the caller, never a stderr-only warning; a hook call makes at most one `bd show`.\n- Known limitation: atm-bd does not supply the target's team ([atm-bd#449](https://github.com/randlee/atm-bd/issues/449)). Until it does, a bare assign target is treated as the hook's team.",
+        "background": "",
+        "problem_statement": ""
+      },
+      "decision": {
+        "text": "The `task.assign` hook verifies that the bead's bd assignee matches the assign target, using `hexide_names.same_agent`, and refuses a mismatch with `TASK_NOT_ASSIGNEE`. A phase not running hexide-bd, an untyped request, a missing bead, a bead of another phase or a bead without a stage label is not-applicable. A failed `bd show` is refused with `CACHE_UNAVAILABLE`. The diagram below is generated from `plugins/hexide-bd/diagrams/task-assign.yaml` by `scripts/render_diagrams.py` and is the spec.\n\n```mermaid\nflowchart TD\n  start[\"task.assign, hexide-bd hook\"]\n  start --> phase\n  phase[\"phase is running hexide-bd?\"]\n  request[\"typed task request for a bead?\"]\n  bead[\"bead exists and can be read?\"]\n  route[\"belongs to this phase and has a stage?\"]\n  assignee[\"bead assignee is the assign target?\"]\n  accept[\"pass-through\"]\n  not_applicable[\"not-applicable\"]\n  refused_owner[\"refused: TASK_NOT_ASSIGNEE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  phase -->|\"other profile\"| not_applicable\n  phase -->|\"no phase file\"| not_applicable\n  phase -->|\"yes\"| request\n  request -->|\"no\"| not_applicable\n  request -->|\"yes\"| bead\n  bead -->|\"not found\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"yes\"| route\n  route -->|\"other phase\"| not_applicable\n  route -->|\"no stage\"| not_applicable\n  route -->|\"yes\"| assignee\n  assignee -->|\"different\"| refused_owner\n  assignee -->|\"unassigned\"| refused_owner\n  assignee -->|\"yes\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_owner fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n```",
+        "chosen_approach": "",
+        "key_principles": []
+      },
+      "rationale": {
+        "text": "Checking that bd and the task agree at assignment catches a wrong recipient before work starts. Gating on the hexide-bd phase and a typed request first keeps atm-bd-lite phases and non-phase tasks, such as a \"clean up x\" task, unblocked.",
+        "benefits": [],
+        "trade_offs": []
+      },
+      "consequences": {
+        "text": "",
+        "positive": [
+          "An assignment to an agent other than the bead assignee is refused before the task is delivered.",
+          "Non-phase tasks and atm-bd-lite phases pass without a check."
+        ],
+        "negative": [
+          "Until atm-bd#449 lands, a bare target is assumed to be on the hook's team, so a cross-team target named without its team can be matched against the wrong team.",
+          "Each typed assignment in a hexide-bd phase costs one `bd show`, and a bd read failure refuses the assignment."
+        ],
+        "neutral": []
+      },
+      "alternatives": {
+        "text": "",
+        "groups": [
+          {
+            "name": "Refuse every untyped request",
+            "description": "Refuse any `task.assign` request that is not a typed bead request.",
+            "pros": [],
+            "cons": [],
+            "why_rejected": "It would disallow any non-phase task and block the phase lead from assigning a \"clean up x\" task before starting the next sprint (Rand, 16 Dec)."
+          },
+          {
+            "name": "Warn on mismatch instead of refusing",
+            "description": "Allow a mismatched assignment and print a warning.",
+            "pros": [],
+            "cons": [],
+            "why_rejected": "The hook strategy is refuse, never warn, and Rand decided a mismatch is refused."
+          },
+          {
+            "name": "Verify more and set bd properties now",
+            "description": "Do further verification at assignment and set bd properties for the agent.",
+            "pros": [],
+            "cons": [],
+            "why_rejected": "Rand placed this in the longer term, once the bd cache is working; the hook makes at most one `bd show`."
+          }
+        ]
+      },
+      "implementation": {
+        "text": "",
+        "key_components": [],
+        "integration_points": [],
+        "code_examples": ""
+      },
+      "impact_analysis": {
+        "text": "",
+        "affected_components": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "maintainability_impact": ""
+      },
+      "related_documents": {
+        "text": "",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "ADR-HXB-0001",
+      "title": "hexide wave loop and its convergence criterion",
+      "status": "Proposed",
+      "version": "0.3.1",
+      "created": "2026-12-02",
+      "last_updated": "2026-12-05",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "decision_date": "2026-12-02",
+      "context": {
+        "text": "Agents grow a codebase by overspecifying and writing heavy implementations. Hexide is meant as an optimisation loop that counters this growth: swarm tasks on a minimal dependency graph, on one branch, run by parallel agents, with a control loop that removes bloat. A loop needs a rule for what happens to each wave's findings and a criterion for when it has converged.",
+        "background": "",
+        "problem_statement": "Decide how findings flow from one wave to the next, which wave ends the loop, and how to tell that the loop is converging.\n\nForces:\n\n- Parallel agents on one branch produce controlled chaos; without a control loop, bloat and churn accumulate.\n- QA turns up churn (findings that are not real bugs) as well as real bugs; counting all findings alike would reward churn.\n- On a tight codebase only adversarial findings remain, so the number of rounds needed differs from codebase to codebase.\n- Every finding must be accounted for at phase end, so each fix must be traceable to its finding and back."
+      },
+      "decision": {
+        "text": "Each wave executes and then freezes; its findings are fixed in the next wave.",
+        "chosen_approach": "",
+        "key_principles": [
+          "A wave executes, then freezes: no further commits go to it. Hexide runs full QA once per wave; quality-mgr and the Hexide reviewer review the frozen head. Before closing its QA task, quality-mgr files every finding as a bead and reports each finding's code (for example RBP-003), bead id and blocking yes/no. QA declines ceremony findings; hexide-arch triages the findings.",
+          "Triage pours every accepted wave n finding's fix into wave n+1 beside its sprints, not before the whole wave: a dev fix bead and a QA bead assigned only to the QA agent(s) that reported the finding. There is no sanity bead (Rand 18:42, 3 Dec).",
+          "Triage gives a blocking fix a blocks dependency to each sprint it blocks: the sprint depends on the fix. A non-blocking fix has no blocking edge; it has only a related link to its finding. Unaffected wave n+1 sprints remain parallel to the fixes.",
+          "At wave N freeze, cut and dispatch wave N+1 from the frozen head without waiting for wave-N review closure or CI; red wave-N CI becomes a wave-N+1 bead.",
+          "The next wave is poured while the current one runs, and new work drops into it.",
+          "The lead, with hexide-arch, labels the last planned wave FINAL; there is no fixed round count. Each wave merges forward to the next wave at wave end. The final wave has no next wave: before land it verifies the stack is mergeable after all fixes are QA approved and CI is green (Rand 7 Dec: \"Merge forward to next wave at wave end.  Final wave has no next wave , final wave verifies stack mergeable after all fixes qa approved and ci green before land.\").",
+          "Each fix references its finding and each finding its fix, through a bd `related` dependency between the fix bead and the finding bead (`bd dep add <fix> <finding> -t related`). It does not block: only `blocks` edges gate `bd ready`.",
+          "At phase end, the quality-mgr findings audit accounts for every finding and confirms it done (standard quality-mgr).",
+          "Convergence criterion: real-bug findings per wave fall wave over wave; churn findings are declined at triage; code size falls toward a baseline that cannot easily be optimised further. No numeric threshold is set."
+        ]
+      },
+      "rationale": {
+        "text": "Rand Lee states that what matters is finding quality: real bugs should drop over time, and churn that QA turns up must be squashed by Hexide review and hexide-arch triage. With Hexide review, quality-mgr and hexide-arch triage, findings should drop quickly, so the lead can judge when a wave should be FINAL from the trend rather than from a count fixed in advance. Rand Lee (22:14, 3 Dec) set the freeze and the wave n+1 placement of all fixes, superseding the 18:42 current-wave fixes and restoring the 22:33 (2 Dec) rule.",
+        "benefits": [],
+        "trade_offs": []
+      },
+      "consequences": {
+        "text": "",
+        "positive": [
+          "Real-bug findings, not the raw finding count, measure progress, so churn does not count as work.",
+          "Code size falls toward a baseline, countering agent-made growth.",
+          "Every finding is traced to its fix in both directions and accounted for at phase end.",
+          "The `related` dependency links fix and finding without blocking either bead."
+        ],
+        "negative": [
+          "The end of the loop depends on the lead's judgement with hexide-arch; no rule ends it automatically.",
+          "Without numeric thresholds, convergence is a trend that arch-ai must verify by a data pull from sc-agent and sc-runtime, not a pass/fail check.",
+          "Each wave carries the cost of two reviews and a triage step.",
+          "A frozen wave cannot be patched, so even a blocking finding waits one wave."
+        ],
+        "neutral": []
+      },
+      "alternatives": {
+        "text": "",
+        "groups": [
+          {
+            "name": "Fixed round count",
+            "description": "End the loop after a set number of waves.",
+            "pros": [
+              "Predictable schedule."
+            ],
+            "cons": [
+              "The rounds needed differ by codebase; on a tight codebase only adversarial findings remain."
+            ],
+            "why_rejected": "Rand Lee rejected it (19:02, Q8): when a wave is FINAL is decided with the lead, with no fixed round count."
+          },
+          {
+            "name": "Converge on total finding count",
+            "description": "Treat the loop as converged when the number of all findings per wave falls.",
+            "pros": [
+              "Simple to count."
+            ],
+            "cons": [
+              "Churn findings count as progress or regress alike with real bugs."
+            ],
+            "why_rejected": "Rand Lee (19:31): what matters is finding quality; churn must be squashed at triage, so only real-bug findings measure convergence."
+          }
+        ]
+      },
+      "implementation": {
+        "text": "Source quotes (Rand Lee, relayed by arch-ai, 2 Dec 2026):\n\n- 13:44 (4 Dec, on arch-ab decision 7, \"FINAL means (a): findings on the last wave open a fix-only wave\"): \"7. You are defining final wave as FIX ONLY? I think that is a good strategy.\"\n- 22:33 (Q25, arch-ai message 01M8X9QSTBT619VAH9GZRFQ8AA): \"for a non-FINAL wave, your inference is right (reviews start when the wave's dev beads are done; next wave poured while the current runs). Add: new beads drop into the new wave, and fixes for wave n-1 findings are poured as tasks in wave n, each with a back link to its finding.\"\n- 17:43 (FINAL in-wave fixes superseded by 22:14, 3 Dec): \"hexide: a wave can be labelled the FINAL wave. In it, all findings are fixed and QA'd by the QA subagent that reported them (standard QA). Otherwise findings become dev tasks, with dependencies, in the next wave. Each fix references its finding, both ways. At phase end, the review accounts for every finding and confirms it done in a post-mortem (standard quality-mgr). Hexide is an optimisation loop with swarm tasks: minimal dependency graph, same branch, parallel agents, controlled chaos with a control loop that removes bloat.\"\n- 19:02 (Q8, arch-ai message 01M8WXX667Y973D4YMCSBWS8T5): \"when a wave is FINAL is decided with the lead. With hexide review + quality-mgr + hexide-arch triage, findings should drop quickly. On a tight codebase only adversarial findings remain, and hexide-arch is trained to counter those. Expectation: hexide on existing code (e.g. sc-runtime) shrinks the codebase until it reaches a baseline that can't easily be optimized further. This counters the growth agents manufacture by overspecifying and heavy implementations. arch-ai verifies with a data pull from sc-agent and sc-runtime.\"\n- 19:31 (arch-ai message 01M8X1VBHWM8VBHE3M5V8K2P2A, quoted; recorded in rulings-1120.md 19:31 in other words): \"what matters is finding quality: real bugs should drop over time, and churn QA turns up must be squashed by hexide review/hexide-arch triage.\"\n\nAmendment (5 Dec 2026, arch-ab 09:55; Rand 09:40, hxd-ajm.25): QA drops ceremony findings before pouring; every non-ceremony finding becomes a bead. The cron dispatches ready, gate-passing beads without a wave filter.\n\nAmendment (Rand 5 Dec 2026, direct to hex-lead; recorded on hxd-ajm.62, implemented by hxd-ajm.64): full QA runs once per wave. Before QA closes, quality-mgr files each finding with code, bead id and blocking yes/no. Triage pours wave n fixes beside wave n+1 sprints, adds a blocks edge only to the sprint(s) a blocking fix blocks, and gives a non-blocking fix only a related finding link.",
+        "key_components": [],
+        "integration_points": [],
+        "code_examples": ""
+      },
+      "impact_analysis": {
+        "text": "",
+        "affected_components": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "maintainability_impact": ""
+      },
+      "related_documents": {
+        "text": "- atm-bd ADR-ABD-0004: the lite finding/fix/qa bead graph that the wave loop's findings and fixes live in.\n- `plugins/hexide-bd/diagrams/dev-fix-close.yaml`: the own dev/fix close hook.",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    },
+    {
+      "id": "ADR-HXB-0002",
+      "title": "Hexide triage of changes that touch a hot path",
+      "status": "Proposed",
+      "version": "0.1.0",
+      "created": "2026-12-03",
+      "last_updated": "2026-12-03",
+      "owner": "Rand Lee",
+      "supersedes": null,
+      "superseded_by": null,
+      "decision_date": "2026-12-03",
+      "context": {
+        "text": "A hot path is code that a record pins to a benchmark: an NFR with a benchmark gate, sitr pointers from that NFR to the hot functions, and a `HOT PATH` marker at each pinned item. Hot paths carry hours of optimisation, and a change that touches one can undo it: in atm-core, edits near the message writer dropped throughput from 45k to 2k msg/s, and re-fixing that is churn on an already optimised path. Hexide needs a rule, in every repo it runs on, for how hexide-arch triage and QA treat such a change.",
+        "background": "",
+        "problem_statement": "Decide what happens to a change that touches a pinned hot path, given that each regression costs about 10x the change to re-verify.\n\nForces:\n\n- Re-verifying a hot path with a benchmark run costs about 10x the change itself.\n- A change aimed at improving the benchmark is low risk to attempt, because the benchmark run is part of that work.\n- Any other change touching a hot path carries a high regression risk.\n- Agents still need to change code near hot paths, so a hard block would stall legitimate work."
+      },
+      "decision": {
+        "text": "A touch on a pinned hot path raises a warning, not a merge block. hexide-arch at triage, and QA, decide what happens to the change.",
+        "chosen_approach": "",
+        "key_principles": [
+          "A change aimed at improving the hot path's benchmark may proceed; it includes a benchmark run.",
+          "Any other change that touches a hot path is rejected at hexide-arch triage and at QA unless its benefit is worth about 10x its cost (a 10% risk/reward ratio).",
+          "The default is to leave the hot path alone or route the change around it.",
+          "The rule applies in every repo hexide runs on, not only sc-runtime."
+        ]
+      },
+      "rationale": {
+        "text": "Rand Lee ruled that a touch on a hot path warns rather than blocks (Q18), and that, since re-verification costs about 10x the change, only benchmark-improving changes or changes worth that cost go ahead (Q27). The rule's scope, every repo hexide runs on rather than only sc-runtime, is arch-ai's request (message 01M8XEMTB64ZFF3QQWB7BC7C3M), not a Rand Lee ruling; plan section 5 pilots it on sc-runtime first. Source: plan section 5, `sc-runtime-hexide-case-study-plan.md` (Rand Lee Q18 23:36, Q27 23:57 with the verbatim 10% risk/reward wording, and Q27 settled 23:59, 2 Dec 2026, relayed by arch-ai message 01M8XEMTB64ZFF3QQWB7BC7C3M).",
+        "benefits": [],
+        "trade_offs": []
+      },
+      "consequences": {
+        "text": "",
+        "positive": [
+          "Optimised paths are protected from regression churn such as the atm-core 45k to 2k msg/s drop.",
+          "Benchmark-improving work stays cheap to attempt.",
+          "No merge is blocked by tooling; the decision stays with hexide-arch and QA."
+        ],
+        "negative": [
+          "A warning can be ignored; protection depends on hexide-arch and QA applying the rule.",
+          "Rejected changes must route around the hot path, which can add code elsewhere.",
+          "Judging whether a benefit is worth about 10x its cost is a judgement call, not a pass/fail check.",
+          "Each hot path needs an NFR, sitr pointers and markers kept in sync."
+        ],
+        "neutral": []
+      },
+      "alternatives": {
+        "text": "",
+        "groups": [
+          {
+            "name": "Merge block",
+            "description": "Block any merge whose change touches a pinned hot path.",
+            "pros": [
+              "Strongest protection of hot paths."
+            ],
+            "cons": [
+              "Stalls legitimate work, including benchmark-improving changes."
+            ],
+            "why_rejected": "Rand Lee rejected it (Q18): a touch raises a warning, not a merge block."
+          },
+          {
+            "name": "No rule",
+            "description": "Treat changes to hot paths like any other change.",
+            "pros": [
+              "No triage overhead."
+            ],
+            "cons": [
+              "Regression churn on optimised paths, as in atm-core's writer."
+            ],
+            "why_rejected": "Each regression costs a benchmark re-verification of about 10x the change, and re-fixing it is churn on a path already optimised."
+          }
+        ]
+      },
+      "implementation": {
+        "text": "",
+        "key_components": [],
+        "integration_points": [],
+        "code_examples": ""
+      },
+      "impact_analysis": {
+        "text": "",
+        "affected_components": "",
+        "performance_impact": "",
+        "security_impact": "",
+        "maintainability_impact": ""
+      },
+      "related_documents": {
+        "text": "- ADR-HXB-0001: the wave loop whose hexide-arch triage and QA steps apply this rule.\n- `plugins/hexide-bd/roles/hexide-bd-architect.md` step 4: the triage guidance that carries this rule.",
+        "requirements": [],
+        "architecture_decisions": [],
+        "design_documents": [],
+        "work_items": [],
+        "external_references": []
+      }
+    }
+  ],
+  "diagnostics": {
+    "issues": [],
+    "summary": {
+      "records": 24,
+      "counts": {},
+      "groups": [],
+      "aliases": {}
+    }
+  }
+}

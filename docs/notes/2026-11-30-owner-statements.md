@@ -1,6 +1,6 @@
 # Owner statements for hexide-bd, 30 Nov 2026
 
-Verbatim, with Pacific time. These are the source for anchors and records; nothing here is reworded. Statements from the same day about the atm-bd profile, agent names and the close hook are reflected in `plugins/hexide-bd/skills/hexide-swarm/references/atm-bd-profile.md`.
+Verbatim, with Pacific time. These are the source for anchors and records; nothing here is reworded. Statements from the same day about the atm-bd profile, agent names and the close hook are reflected in `plugins/hexide-bd/resources/atm-bd-profile.md`.
 
 ## 13:12: what lives where, and the two orchestration skills
 

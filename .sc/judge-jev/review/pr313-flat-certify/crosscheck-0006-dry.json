@@ -1,0 +1,933 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": true,
+    "pairs": 45,
+    "requests": 6,
+    "skipped": [],
+    "request_bodies": [
+      {
+        "model": "jev-latest",
+        "state": {
+          "a": {
+            "id": "ADR-HXB-0006",
+            "text": "```mermaid\nflowchart TD\n  start[\"task.close (qa)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's QA bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  closed[\"bead closed? (only the assignee is rejected)\"]\n  findings[\"profile verify_qa_findings passes?\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_findings[\"refused: FINDINGS_NOT_POURED\"]\n  refused_findings_invalid[\"refused: REQUEST_INVALID\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"valid: no bd calls; findings checked for shape only (Rand 16 Dec)\"| inbox\n  certify -->|\"absent\"| bead\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"not this phase's bead, or a stage in no close diagram (Rand 16 Dec)\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:dev or stage:fix\"| not_applicable\n  route -->|\"stage:qa\"| outcome\n  route -->|\"stage:findings-audit\"| outcome\n  outcome -->|\"completed\"| findings\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"closed, or caller is not assignee\"| inbox\n  findings -->|\"a listed id is not a stage:finding bead\"| refused_findings\n  findings -->|\"a listed finding's parent is not the phase root\"| refused_findings\n  findings -->|\"findings is not a list of {id}\"| refused_findings_invalid\n  findings -->|\"every listed id is a stage:finding bead\"| closed\n  findings -->|\"no findings\"| closed\n  findings -->|\"findings audit: a listed finding is closed\"| refused_findings\n  findings -->|\"findings audit: every listed finding is open\"| closed\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_findings fill:#fde2e1,stroke:#b42318\n  style refused_findings_invalid fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```"
+          }
+        },
+        "questions": {
+          "b1_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0001.s1) is: A profile MUST assign a bead only to the assignee recorded on that bead.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b1_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0001.s1) is: A profile MUST assign a bead only to the assignee recorded on that bead.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b2_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0001.s2) is: In hexide-lite, the lead MUST NOT assign a bead that changes a file which an open ATM task also changes.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b2_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0001.s2) is: In hexide-lite, the lead MUST NOT assign a bead that changes a file which an open ATM task also changes.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b3_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0007.s1) is: A plan bead whose deliverable a working implementation already provides MUST name the source location of that implementation.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b3_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0007.s1) is: A plan bead whose deliverable a working implementation already provides MUST name the source location of that implementation.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b4_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0007.s2) is: The first commit of a plan bead that names a working implementation MUST copy that implementation.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b4_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0007.s2) is: The first commit of a plan bead that names a working implementation MUST copy that implementation.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b5_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0007.s3) is: A plan bead MUST NOT copy queues, cron or console code from atm-bd-orchestration before an architecture review of that code.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b5_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0007.s3) is: A plan bead MUST NOT copy queues, cron or console code from atm-bd-orchestration before an architecture review of that code.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b6_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0007.s4) is: A reviewer MUST NOT approve a change to copied code that cites no proof of improvement.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b6_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0007.s4) is: A reviewer MUST NOT approve a change to copied code that cites no proof of improvement.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b7_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0008.s1) is: hexide-bd MUST allow a repository to install hexide-bd-lite alone.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b7_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0008.s1) is: hexide-bd MUST allow a repository to install hexide-bd-lite alone.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b8_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0008.s2) is: hexide-bd MUST allow a repository to install hexide-bd-swarm alone.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b8_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0008.s2) is: hexide-bd MUST allow a repository to install hexide-bd-swarm alone.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          }
+        }
+      },
+      {
+        "model": "jev-latest",
+        "state": {
+          "a": {
+            "id": "ADR-HXB-0006",
+            "text": "```mermaid\nflowchart TD\n  start[\"task.close (qa)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's QA bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  closed[\"bead closed? (only the assignee is rejected)\"]\n  findings[\"profile verify_qa_findings passes?\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_findings[\"refused: FINDINGS_NOT_POURED\"]\n  refused_findings_invalid[\"refused: REQUEST_INVALID\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"valid: no bd calls; findings checked for shape only (Rand 16 Dec)\"| inbox\n  certify -->|\"absent\"| bead\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"not this phase's bead, or a stage in no close diagram (Rand 16 Dec)\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:dev or stage:fix\"| not_applicable\n  route -->|\"stage:qa\"| outcome\n  route -->|\"stage:findings-audit\"| outcome\n  outcome -->|\"completed\"| findings\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"closed, or caller is not assignee\"| inbox\n  findings -->|\"a listed id is not a stage:finding bead\"| refused_findings\n  findings -->|\"a listed finding's parent is not the phase root\"| refused_findings\n  findings -->|\"findings is not a list of {id}\"| refused_findings_invalid\n  findings -->|\"every listed id is a stage:finding bead\"| closed\n  findings -->|\"no findings\"| closed\n  findings -->|\"findings audit: a listed finding is closed\"| refused_findings\n  findings -->|\"findings audit: every listed finding is open\"| closed\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_findings fill:#fde2e1,stroke:#b42318\n  style refused_findings_invalid fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```"
+          }
+        },
+        "questions": {
+          "b1_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0008.s3) is: hexide-bd MUST allow a repository to install hexide-bd-lite and hexide-bd-swarm together.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b1_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0008.s3) is: hexide-bd MUST allow a repository to install hexide-bd-lite and hexide-bd-swarm together.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b2_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0009.s1) is: When `atm-bd install` installs a profile that declares a profile-base, it MUST install that profile-base's formula and template files under `.atm-bd/<profile-base>/`, not `.atm-bd/<profile>/`.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b2_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0009.s1) is: When `atm-bd install` installs a profile that declares a profile-base, it MUST install that profile-base's formula and template files under `.atm-bd/<profile-base>/`, not `.atm-bd/<profile>/`.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b3_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0009.s2) is: After `atm-bd install` has installed two profiles that declare the same profile-base, the repository MUST contain exactly one copy of each formula and template file that the profile-base provides.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b3_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0009.s2) is: After `atm-bd install` has installed two profiles that declare the same profile-base, the repository MUST contain exactly one copy of each formula and template file that the profile-base provides.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b4_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0010.s1) is: On every profile upgrade, the profile-base MUST be written to `.atm-bd/<base>/`. (ANC-117). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b4_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0010.s1) is: On every profile upgrade, the profile-base MUST be written to `.atm-bd/<base>/`. (ANC-117). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b5_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0010.s2) is: When a profile sharing a profile-base is requested to upgrade, the upgrade MUST be refused if every profile sharing that profile-base is not upgraded together. (ANC-118). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b5_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0010.s2) is: When a profile sharing a profile-base is requested to upgrade, the upgrade MUST be refused if every profile sharing that profile-base is not upgraded together. (ANC-118). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b6_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0011.s1) is: `atm-bd lint` MUST report a conflict when two profiles, or a profile and its base, provide a file at the same installed path. (ANC-055). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b6_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0011.s1) is: `atm-bd lint` MUST report a conflict when two profiles, or a profile and its base, provide a file at the same installed path. (ANC-055). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b7_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0012.s1) is: A repository MUST contain exactly one copy of each role file: at `.atm-bd/<profile>/roles/<file>` for a role file one profile provides, or at `.atm-bd/<profile-base>/roles/<file>` for a role file shared through a profile-base.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b7_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0012.s1) is: A repository MUST contain exactly one copy of each role file: at `.atm-bd/<profile>/roles/<file>` for a role file one profile provides, or at `.atm-bd/<profile-base>/roles/<file>` for a role file shared through a profile-base.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b8_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0012.s2) is: Every formula or role file installed or read by `atm-bd` MUST be under a directory path containing the name of the profile, or of the profile-base, that owns it. (ANC-025 v2). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b8_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0012.s2) is: Every formula or role file installed or read by `atm-bd` MUST be under a directory path containing the name of the profile, or of the profile-base, that owns it. (ANC-025 v2). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          }
+        }
+      },
+      {
+        "model": "jev-latest",
+        "state": {
+          "a": {
+            "id": "ADR-HXB-0006",
+            "text": "```mermaid\nflowchart TD\n  start[\"task.close (qa)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's QA bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  closed[\"bead closed? (only the assignee is rejected)\"]\n  findings[\"profile verify_qa_findings passes?\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_findings[\"refused: FINDINGS_NOT_POURED\"]\n  refused_findings_invalid[\"refused: REQUEST_INVALID\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"valid: no bd calls; findings checked for shape only (Rand 16 Dec)\"| inbox\n  certify -->|\"absent\"| bead\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"not this phase's bead, or a stage in no close diagram (Rand 16 Dec)\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:dev or stage:fix\"| not_applicable\n  route -->|\"stage:qa\"| outcome\n  route -->|\"stage:findings-audit\"| outcome\n  outcome -->|\"completed\"| findings\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"closed, or caller is not assignee\"| inbox\n  findings -->|\"a listed id is not a stage:finding bead\"| refused_findings\n  findings -->|\"a listed finding's parent is not the phase root\"| refused_findings\n  findings -->|\"findings is not a list of {id}\"| refused_findings_invalid\n  findings -->|\"every listed id is a stage:finding bead\"| closed\n  findings -->|\"no findings\"| closed\n  findings -->|\"findings audit: a listed finding is closed\"| refused_findings\n  findings -->|\"findings audit: every listed finding is open\"| closed\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_findings fill:#fde2e1,stroke:#b42318\n  style refused_findings_invalid fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```"
+          }
+        },
+        "questions": {
+          "b1_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0013.s1) is: The system MUST read the repository’s `[provider]` settings from `.atm-bd/shared.toml`.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b1_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0013.s1) is: The system MUST read the repository’s `[provider]` settings from `.atm-bd/shared.toml`.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b2_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0013.s2) is: The system MUST work with a phase file that does not contain `[provider]` settings.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b2_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0013.s2) is: The system MUST work with a phase file that does not contain `[provider]` settings.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b3_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0013.s3) is: Phase files MUST NOT contain `[provider]` settings.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b3_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0013.s3) is: Phase files MUST NOT contain `[provider]` settings.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b4_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0014.s1) is: A profile that has a profile-base MUST declare it with `base = \"<profile-base>\"` in its `profile.toml`. (ANC-116). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b4_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0014.s1) is: A profile that has a profile-base MUST declare it with `base = \"<profile-base>\"` in its `profile.toml`. (ANC-116). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b5_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0015.s1) is: Every role line returned by `atm-bd instructions` MUST name its profile.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b5_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0015.s1) is: Every role line returned by `atm-bd instructions` MUST name its profile.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b6_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0015.s2) is: When `.atm/roles/<role>.md` exists for the agent role, `atm-bd instructions` MUST include its text.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b6_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0015.s2) is: When `.atm/roles/<role>.md` exists for the agent role, `atm-bd instructions` MUST include its text.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b7_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0015.s3) is: The role text returned by `atm-bd instructions` MUST be the same for every harness.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b7_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0015.s3) is: The role text returned by `atm-bd instructions` MUST be the same for every harness.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b8_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0016.s1) is: Profile definition settings MUST default to the settings supplied by the package.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b8_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0016.s1) is: Profile definition settings MUST default to the settings supplied by the package.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          }
+        }
+      },
+      {
+        "model": "jev-latest",
+        "state": {
+          "a": {
+            "id": "ADR-HXB-0006",
+            "text": "```mermaid\nflowchart TD\n  start[\"task.close (qa)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's QA bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  closed[\"bead closed? (only the assignee is rejected)\"]\n  findings[\"profile verify_qa_findings passes?\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_findings[\"refused: FINDINGS_NOT_POURED\"]\n  refused_findings_invalid[\"refused: REQUEST_INVALID\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"valid: no bd calls; findings checked for shape only (Rand 16 Dec)\"| inbox\n  certify -->|\"absent\"| bead\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"not this phase's bead, or a stage in no close diagram (Rand 16 Dec)\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:dev or stage:fix\"| not_applicable\n  route -->|\"stage:qa\"| outcome\n  route -->|\"stage:findings-audit\"| outcome\n  outcome -->|\"completed\"| findings\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"closed, or caller is not assignee\"| inbox\n  findings -->|\"a listed id is not a stage:finding bead\"| refused_findings\n  findings -->|\"a listed finding's parent is not the phase root\"| refused_findings\n  findings -->|\"findings is not a list of {id}\"| refused_findings_invalid\n  findings -->|\"every listed id is a stage:finding bead\"| closed\n  findings -->|\"no findings\"| closed\n  findings -->|\"findings audit: a listed finding is closed\"| refused_findings\n  findings -->|\"findings audit: every listed finding is open\"| closed\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_findings fill:#fde2e1,stroke:#b42318\n  style refused_findings_invalid fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```"
+          }
+        },
+        "questions": {
+          "b1_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0016.s2) is: Repository overrides of profile definition settings MUST be read only from `.atm-bd/<profile>/<profile>.toml`.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b1_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0016.s2) is: Repository overrides of profile definition settings MUST be read only from `.atm-bd/<profile>/<profile>.toml`.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b2_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0017.s1) is: The hexide-bd distribution MUST provide hexide-bd-lite in `plugins/hexide-bd-lite/`. (ANC-142). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b2_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0017.s1) is: The hexide-bd distribution MUST provide hexide-bd-lite in `plugins/hexide-bd-lite/`. (ANC-142). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b3_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0017.s2) is: The hexide-bd distribution MUST provide hexide-bd-swarm in `plugins/hexide-bd-swarm/`. (ANC-142). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b3_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0017.s2) is: The hexide-bd distribution MUST provide hexide-bd-swarm in `plugins/hexide-bd-swarm/`. (ANC-142). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b4_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0017.s3) is: Each profile folder MUST hold its profile’s registry information. (ANC-142). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b4_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0017.s3) is: Each profile folder MUST hold its profile’s registry information. (ANC-142). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b5_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0017.s4) is: The hexide-bd-lite and hexide-bd-swarm profiles MUST share the `hexide-bd` profile-base. (ANC-142). Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b5_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0017.s4) is: The hexide-bd-lite and hexide-bd-swarm profiles MUST share the `hexide-bd` profile-base. (ANC-142). How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b6_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (NFR-HXB-0001.s1) is: The line count of each hexide-lite task-close hook script MUST NOT exceed 100.. Its record defines: Definitions: hexide-lite is the profile of hexide-bd whose phase file registers its task-close hook. The task close is two hooks, dev/fix and QA, that share one ATM entry point. The hexide-lite task-close hook scripts are three files: the entry point `task_close_hook_impl.py`, the dev/fix hook `dev_fix_task_close.py` and the QA hook `qa_task_close.py`. A script's line count is the number that `wc -l` prints for that file.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b6_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (NFR-HXB-0001.s1) is: The line count of each hexide-lite task-close hook script MUST NOT exceed 100.. Its record defines: Definitions: hexide-lite is the profile of hexide-bd whose phase file registers its task-close hook. The task close is two hooks, dev/fix and QA, that share one ATM entry point. The hexide-lite task-close hook scripts are three files: the entry point `task_close_hook_impl.py`, the dev/fix hook `dev_fix_task_close.py` and the QA hook `qa_task_close.py`. A script's line count is the number that `wc -l` prints for that file.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b7_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0002.s1) is: For a completed task close whose bead is not closed and whose caller is the bead's assignee by the name rule in `plugins/hexide-bd/diagrams/hook-strategy.md` rule 2, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b7_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0002.s1) is: For a completed task close whose bead is not closed and whose caller is the bead's assignee by the name rule in `plugins/hexide-bd/diagrams/hook-strategy.md` rule 2, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b8_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0003.s1) is: The hexide-lite task-close hook MUST refuse a task close with the error identifier `INBOX_NOT_CLEAR` while the closing agent has at least one unread message or at least one pending ack.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b8_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0003.s1) is: The hexide-lite task-close hook MUST refuse a task close with the error identifier `INBOX_NOT_CLEAR` while the closing agent has at least one unread message or at least one pending ack.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          }
+        }
+      },
+      {
+        "model": "jev-latest",
+        "state": {
+          "a": {
+            "id": "ADR-HXB-0006",
+            "text": "```mermaid\nflowchart TD\n  start[\"task.close (qa)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's QA bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  closed[\"bead closed? (only the assignee is rejected)\"]\n  findings[\"profile verify_qa_findings passes?\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_findings[\"refused: FINDINGS_NOT_POURED\"]\n  refused_findings_invalid[\"refused: REQUEST_INVALID\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"valid: no bd calls; findings checked for shape only (Rand 16 Dec)\"| inbox\n  certify -->|\"absent\"| bead\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"not this phase's bead, or a stage in no close diagram (Rand 16 Dec)\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:dev or stage:fix\"| not_applicable\n  route -->|\"stage:qa\"| outcome\n  route -->|\"stage:findings-audit\"| outcome\n  outcome -->|\"completed\"| findings\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"closed, or caller is not assignee\"| inbox\n  findings -->|\"a listed id is not a stage:finding bead\"| refused_findings\n  findings -->|\"a listed finding's parent is not the phase root\"| refused_findings\n  findings -->|\"findings is not a list of {id}\"| refused_findings_invalid\n  findings -->|\"every listed id is a stage:finding bead\"| closed\n  findings -->|\"no findings\"| closed\n  findings -->|\"findings audit: a listed finding is closed\"| refused_findings\n  findings -->|\"findings audit: every listed finding is open\"| closed\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_findings fill:#fde2e1,stroke:#b42318\n  style refused_findings_invalid fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```"
+          }
+        },
+        "questions": {
+          "b1_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0005.s1) is: The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b1_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0005.s1) is: The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b2_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0005.s2) is: The commands the hexide-lite cron returns MUST NOT include a command that launches or stops an agent.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b2_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0005.s2) is: The commands the hexide-lite cron returns MUST NOT include a command that launches or stops an agent.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b3_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s1) is: The collector MUST write the wave file of wave n to `case-studies/sc-runtime/waves/wave-<n>.json`.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b3_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s1) is: The collector MUST write the wave file of wave n to `case-studies/sc-runtime/waves/wave-<n>.json`.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b4_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s2) is: The collector MUST write `case-studies/sc-runtime/waves/baseline.json` when that file does not exist.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b4_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s2) is: The collector MUST write `case-studies/sc-runtime/waves/baseline.json` when that file does not exist.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b5_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s3) is: The collector MUST set each wave file field from the source that the Field sources table in `case-studies/sc-runtime/README.md` names for that field.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b5_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s3) is: The collector MUST set each wave file field from the source that the Field sources table in `case-studies/sc-runtime/README.md` names for that field.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b6_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s4) is: The collector MUST regenerate the wave table from every file in `case-studies/sc-runtime/waves/`.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b6_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s4) is: The collector MUST regenerate the wave table from every file in `case-studies/sc-runtime/waves/`.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b7_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s5) is: The collector MUST NOT rewrite `case-studies/sc-runtime/waves/baseline.json` once that file exists.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b7_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (REQ-HXB-0006.s5) is: The collector MUST NOT rewrite `case-studies/sc-runtime/waves/baseline.json` once that file exists.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b8_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0003) is: ```mermaid\nflowchart TD\n  start[\"task.start, hexide-bd hook\"]\n  start --> phase\n  phase[\"phase is running hexide-bd?\"]\n  request[\"typed task request for a bead?\"]\n  bead[\"bead exists and can be read?\"]\n  route[\"belongs to this phase and has a stage?\"]\n  assignee[\"bead assignee is the authenticated caller?\"]\n  accept[\"pass-through\"]\n  not_applicable[\"not-applicable\"]\n  refused_owner[\"refused: TASK_NOT_ASSIGNEE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  phase -->|\"other profile\"| not_applicable\n  phase -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  phase -->|\"yes\"| request\n  request -->|\"no\"| not_applicable\n  request -->|\"yes\"| bead\n  bead -->|\"not found\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"yes\"| route\n  route -->|\"other phase\"| not_applicable\n  route -->|\"no stage\"| not_applicable\n  route -->|\"yes\"| assignee\n  assignee -->|\"different\"| refused_owner\n  assignee -->|\"unassigned\"| refused_owner\n  assignee -->|\"yes\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_owner fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n```. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b8_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0003) is: ```mermaid\nflowchart TD\n  start[\"task.start, hexide-bd hook\"]\n  start --> phase\n  phase[\"phase is running hexide-bd?\"]\n  request[\"typed task request for a bead?\"]\n  bead[\"bead exists and can be read?\"]\n  route[\"belongs to this phase and has a stage?\"]\n  assignee[\"bead assignee is the authenticated caller?\"]\n  accept[\"pass-through\"]\n  not_applicable[\"not-applicable\"]\n  refused_owner[\"refused: TASK_NOT_ASSIGNEE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  phase -->|\"other profile\"| not_applicable\n  phase -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  phase -->|\"yes\"| request\n  request -->|\"no\"| not_applicable\n  request -->|\"yes\"| bead\n  bead -->|\"not found\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"yes\"| route\n  route -->|\"other phase\"| not_applicable\n  route -->|\"no stage\"| not_applicable\n  route -->|\"yes\"| assignee\n  assignee -->|\"different\"| refused_owner\n  assignee -->|\"unassigned\"| refused_owner\n  assignee -->|\"yes\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_owner fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n```. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          }
+        }
+      },
+      {
+        "model": "jev-latest",
+        "state": {
+          "a": {
+            "id": "ADR-HXB-0006",
+            "text": "```mermaid\nflowchart TD\n  start[\"task.close (qa)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's QA bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  closed[\"bead closed? (only the assignee is rejected)\"]\n  findings[\"profile verify_qa_findings passes?\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_findings[\"refused: FINDINGS_NOT_POURED\"]\n  refused_findings_invalid[\"refused: REQUEST_INVALID\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"valid: no bd calls; findings checked for shape only (Rand 16 Dec)\"| inbox\n  certify -->|\"absent\"| bead\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"not this phase's bead, or a stage in no close diagram (Rand 16 Dec)\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:dev or stage:fix\"| not_applicable\n  route -->|\"stage:qa\"| outcome\n  route -->|\"stage:findings-audit\"| outcome\n  outcome -->|\"completed\"| findings\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"closed, or caller is not assignee\"| inbox\n  findings -->|\"a listed id is not a stage:finding bead\"| refused_findings\n  findings -->|\"a listed finding's parent is not the phase root\"| refused_findings\n  findings -->|\"findings is not a list of {id}\"| refused_findings_invalid\n  findings -->|\"every listed id is a stage:finding bead\"| closed\n  findings -->|\"no findings\"| closed\n  findings -->|\"findings audit: a listed finding is closed\"| refused_findings\n  findings -->|\"findings audit: every listed finding is open\"| closed\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_findings fill:#fde2e1,stroke:#b42318\n  style refused_findings_invalid fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```"
+          }
+        },
+        "questions": {
+          "b1_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0004) is: ```mermaid\nflowchart TD\n  start[\"task.close (dev/fix)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  certified_verify[\"profile verify_dev_evidence passes? (git only; the vars carry the close JSON, Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's dev/fix bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  verify[\"profile verify_dev_evidence passes?\"]\n  closed[\"bead closed? (only the assignee is rejected; Rand 5 Dec)\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  qa_delegated[\"handled<br/>task.close + cron.trigger\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_plugin[\"refused: FIX_EVIDENCE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"missing acknowledgement (ANC-151)\"| refused_certify\n  certify -->|\"wrong acknowledgement (ANC-151)\"| refused_certify\n  certify -->|\"valid: no bd calls\"| certified_verify\n  certify -->|\"absent\"| bead\n  certified_verify -->|\"refusal\"| refused_plugin\n  certified_verify -->|\"git cannot be read\"| refused_read\n  certified_verify -->|\"none\"| inbox\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"no stage: label, or no phase file\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:plan, review, triage or land: report close, no checks (Rand 16 Dec)\"| not_applicable\n  route -->|\"stage:qa or stage:findings-audit\"| qa_delegated\n  route -->|\"stage:dev or stage:fix\"| outcome\n  outcome -->|\"completed\"| verify\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  verify -->|\"refusal\"| refused_plugin\n  verify -->|\"git cannot be read\"| refused_read\n  verify -->|\"none\"| closed\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"not closed, caller is not assignee\"| inbox\n  closed -->|\"closed\"| inbox\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no: someone else holds it\"| accept_give_back\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style qa_delegated fill:#dcfae6,stroke:#067647\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_plugin fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b1_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0004) is: ```mermaid\nflowchart TD\n  start[\"task.close (dev/fix)\"]\n  start --> hexide\n  hexide[\"phase is running hexide-bd?\"]\n  request[\"stdin deserializes to a typed close request?\"]\n  certify[\"Any non-empty certify_* close var? (after ATM_HOOK_TIMEOUT; a findings var picks the QA shape check, else the dev evidence check; Rand 16 Dec)\"]\n  certified_verify[\"profile verify_dev_evidence passes? (git only; the vars carry the close JSON, Rand 16 Dec)\"]\n  bead[\"read the bead\"]\n  phase[\"bead belongs to this phase?\"]\n  route[\"this phase's dev/fix bead?\"]\n  outcome[\"task_op.outcome? (none: untyped, not-applicable)\"]\n  verify[\"profile verify_dev_evidence passes?\"]\n  closed[\"bead closed? (only the assignee is rejected; Rand 5 Dec)\"]\n  inbox[\"caller's inbox clear?\"]\n  claim[\"caller still holds the claim (in_progress or hooked, assignee = caller)?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  accept_give_back[\"handled<br/>task.close + cron.trigger\"]\n  not_applicable[\"not-applicable\"]\n  qa_delegated[\"handled<br/>task.close + cron.trigger\"]\n  refused_certify[\"refused: REQUEST_INVALID\"]\n  refused_claimed[\"refused: BEAD_STILL_CLAIMED\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_plugin[\"refused: FIX_EVIDENCE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  refused_request[\"refused: REQUEST_INVALID\"]\n  hexide -->|\"other profile\"| not_applicable\n  hexide -->|\"no or unreadable phase file (Rand 16 Dec)\"| not_applicable\n  hexide -->|\"yes\"| request\n  request -->|\"untyped: no request.task_op\"| not_applicable\n  request -->|\"invalid model in a hexide phase (Rand 17 Dec 00:32)\"| refused_request\n  request -->|\"yes\"| certify\n  certify -->|\"malformed\"| refused_certify\n  certify -->|\"missing acknowledgement (ANC-151)\"| refused_certify\n  certify -->|\"wrong acknowledgement (ANC-151)\"| refused_certify\n  certify -->|\"valid: no bd calls\"| certified_verify\n  certify -->|\"absent\"| bead\n  certified_verify -->|\"refusal\"| refused_plugin\n  certified_verify -->|\"git cannot be read\"| refused_read\n  certified_verify -->|\"none\"| inbox\n  bead -->|\"not a bead in this repo's DB\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"bead\"| phase\n  phase -->|\"no stage: label, or no phase file\"| not_applicable\n  phase -->|\"this phase\"| route\n  route -->|\"stage:plan, review, triage or land: report close, no checks (Rand 16 Dec)\"| not_applicable\n  route -->|\"stage:qa or stage:findings-audit\"| qa_delegated\n  route -->|\"stage:dev or stage:fix\"| outcome\n  outcome -->|\"completed\"| verify\n  outcome -->|\"refused\"| claim\n  outcome -->|\"cancelled\"| claim\n  verify -->|\"refusal\"| refused_plugin\n  verify -->|\"git cannot be read\"| refused_read\n  verify -->|\"none\"| closed\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"not closed, caller is not assignee\"| inbox\n  closed -->|\"closed\"| inbox\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  claim -->|\"yes, in_progress\"| refused_claimed\n  claim -->|\"yes, hooked\"| refused_claimed\n  claim -->|\"no: someone else holds it\"| accept_give_back\n  claim -->|\"no\"| accept_give_back\n  style accept fill:#dcfae6,stroke:#067647\n  style accept_give_back fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style qa_delegated fill:#dcfae6,stroke:#067647\n  style refused_certify fill:#fde2e1,stroke:#b42318\n  style refused_claimed fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_plugin fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n  style refused_request fill:#fde2e1,stroke:#b42318\n```. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b2_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0005) is: ```mermaid\nflowchart TD\n  start[\"cron (one tick)\"]\n  start --> cache\n  cache[\"live bd list / bd ready succeed? (Rand 18:44)\"]\n  phase[\"bead belongs to this phase?\"]\n  parent[\"closable parent (profile close_types, no assignee) with no open child and no open blocker?\"]\n  ready[\"ready: open, blockers closed, no open ATM task?\"]\n  load[\"assignee under 2x max open (read from atm)?\"]\n  assign[\"action<br/>task.assign\"]\n  close[\"action<br/>bd.close\"]\n  done[\"none\"]\n  cache -->|\"fails\"| done\n  cache -->|\"ok\"| phase\n  phase -->|\"other phase\"| done\n  phase -->|\"this phase\"| parent\n  parent -->|\"yes\"| close\n  parent -->|\"type not in close_types, or assigned\"| ready\n  parent -->|\"open blocker\"| ready\n  parent -->|\"open child\"| ready\n  parent -->|\"not a parent\"| ready\n  ready -->|\"no\"| done\n  ready -->|\"yes\"| load\n  load -->|\"at cap\"| done\n  load -->|\"under\"| assign\n  style assign fill:#dcfae6,stroke:#067647\n  style close fill:#dcfae6,stroke:#067647\n  style done fill:#dcfae6,stroke:#067647\n```. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b2_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0005) is: ```mermaid\nflowchart TD\n  start[\"cron (one tick)\"]\n  start --> cache\n  cache[\"live bd list / bd ready succeed? (Rand 18:44)\"]\n  phase[\"bead belongs to this phase?\"]\n  parent[\"closable parent (profile close_types, no assignee) with no open child and no open blocker?\"]\n  ready[\"ready: open, blockers closed, no open ATM task?\"]\n  load[\"assignee under 2x max open (read from atm)?\"]\n  assign[\"action<br/>task.assign\"]\n  close[\"action<br/>bd.close\"]\n  done[\"none\"]\n  cache -->|\"fails\"| done\n  cache -->|\"ok\"| phase\n  phase -->|\"other phase\"| done\n  phase -->|\"this phase\"| parent\n  parent -->|\"yes\"| close\n  parent -->|\"type not in close_types, or assigned\"| ready\n  parent -->|\"open blocker\"| ready\n  parent -->|\"open child\"| ready\n  parent -->|\"not a parent\"| ready\n  ready -->|\"no\"| done\n  ready -->|\"yes\"| load\n  load -->|\"at cap\"| done\n  load -->|\"under\"| assign\n  style assign fill:#dcfae6,stroke:#067647\n  style close fill:#dcfae6,stroke:#067647\n  style done fill:#dcfae6,stroke:#067647\n```. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b3_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0007) is: The `task.assign` hook verifies that the bead's bd assignee matches the assign target, using `hexide_names.same_agent`, and refuses a mismatch with `TASK_NOT_ASSIGNEE`. A phase not running hexide-bd, an untyped request, a missing bead, a bead of another phase or a bead without a stage label is not-applicable. A failed `bd show` is refused with `CACHE_UNAVAILABLE`. The diagram below is generated from `plugins/hexide-bd/diagrams/task-assign.yaml` by `scripts/render_diagrams.py` and is the spec.\n\n```mermaid\nflowchart TD\n  start[\"task.assign, hexide-bd hook\"]\n  start --> phase\n  phase[\"phase is running hexide-bd?\"]\n  request[\"typed task request for a bead?\"]\n  bead[\"bead exists and can be read?\"]\n  route[\"belongs to this phase and has a stage?\"]\n  assignee[\"bead assignee is the assign target?\"]\n  accept[\"pass-through\"]\n  not_applicable[\"not-applicable\"]\n  refused_owner[\"refused: TASK_NOT_ASSIGNEE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  phase -->|\"other profile\"| not_applicable\n  phase -->|\"no phase file\"| not_applicable\n  phase -->|\"yes\"| request\n  request -->|\"no\"| not_applicable\n  request -->|\"yes\"| bead\n  bead -->|\"not found\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"yes\"| route\n  route -->|\"other phase\"| not_applicable\n  route -->|\"no stage\"| not_applicable\n  route -->|\"yes\"| assignee\n  assignee -->|\"different\"| refused_owner\n  assignee -->|\"unassigned\"| refused_owner\n  assignee -->|\"yes\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_owner fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n```. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b3_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0007) is: The `task.assign` hook verifies that the bead's bd assignee matches the assign target, using `hexide_names.same_agent`, and refuses a mismatch with `TASK_NOT_ASSIGNEE`. A phase not running hexide-bd, an untyped request, a missing bead, a bead of another phase or a bead without a stage label is not-applicable. A failed `bd show` is refused with `CACHE_UNAVAILABLE`. The diagram below is generated from `plugins/hexide-bd/diagrams/task-assign.yaml` by `scripts/render_diagrams.py` and is the spec.\n\n```mermaid\nflowchart TD\n  start[\"task.assign, hexide-bd hook\"]\n  start --> phase\n  phase[\"phase is running hexide-bd?\"]\n  request[\"typed task request for a bead?\"]\n  bead[\"bead exists and can be read?\"]\n  route[\"belongs to this phase and has a stage?\"]\n  assignee[\"bead assignee is the assign target?\"]\n  accept[\"pass-through\"]\n  not_applicable[\"not-applicable\"]\n  refused_owner[\"refused: TASK_NOT_ASSIGNEE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  phase -->|\"other profile\"| not_applicable\n  phase -->|\"no phase file\"| not_applicable\n  phase -->|\"yes\"| request\n  request -->|\"no\"| not_applicable\n  request -->|\"yes\"| bead\n  bead -->|\"not found\"| not_applicable\n  bead -->|\"read fails\"| refused_read\n  bead -->|\"yes\"| route\n  route -->|\"other phase\"| not_applicable\n  route -->|\"no stage\"| not_applicable\n  route -->|\"yes\"| assignee\n  assignee -->|\"different\"| refused_owner\n  assignee -->|\"unassigned\"| refused_owner\n  assignee -->|\"yes\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style not_applicable fill:#eaecf0,stroke:#475467\n  style refused_owner fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n```. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b4_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0001) is: Each wave executes and then freezes; its findings are fixed in the next wave.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b4_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0001) is: Each wave executes and then freezes; its findings are fixed in the next wave.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          },
+          "b5_restates": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0002) is: A touch on a pinned hot path raises a warning, not a merge block. hexide-arch at triage, and QA, decide what happens to the change.. Does record B state an obligation that record A also states, so that one of the two statements could be deleted without losing a requirement?",
+            "criteria": {
+              "yes": "Yes.",
+              "no": "No."
+            }
+          },
+          "b5_relation": {
+            "type": "choice",
+            "instructions": "`a` is record A. Record B (ADR-HXB-0002) is: A touch on a pinned hot path raises a warning, not a merge block. hexide-arch at triage, and QA, decide what happens to the change.. How do record A and record B relate?",
+            "criteria": {
+              "unrelated": "they govern different behaviour, data or decisions.",
+              "compatible": "they govern the same behaviour, data or decision, and a system can satisfy both at once.",
+              "A restricts B": "A forbids or narrows something B requires or permits, so a system cannot satisfy both.",
+              "B restricts A": "the reverse.",
+              "both": "each forbids or narrows something the other requires or permits."
+            }
+          }
+        }
+      }
+    ]
+  }
+}

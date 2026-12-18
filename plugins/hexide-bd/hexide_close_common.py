@@ -4,6 +4,7 @@ import atm_bd_types as types
 from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 from .hexide_hook_io import read
+from .hexide_names import same_agent
 
 
 def template_values(envelope):
@@ -15,28 +16,50 @@ def close_actions(req, name):
     return [types.HookAction.close_original(req), types.HookAction.cron_trigger(name)]
 
 
-def report_close(req, envelope, cwd, io, bead, name):
-    return Reply.handled(close_actions(req, name))
-
-
-def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
-    actions = close_actions(req, name)
-    outcome = envelope["request"]["task_op"]["outcome"]
-    if outcome in ("refused", "cancelled"):
-        claimed = bead.get("status") in ("in_progress", "hooked")
-        if claimed and bead.get("assignee") == req.caller:
-            return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
-        return Reply.handled(actions)
-    refusal = verify()
-    if refusal is not None:
-        return refusal
-    if bead.get("status") != "closed" and bead.get("assignee") == req.caller:
-        return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
-    caller = f"{req.caller}@{envelope['team']}"
-    counts = read("atm", "list", caller, "--json", "--limit", "1", cwd=cwd, runner=io)[
+def inbox(envelope, cwd, io):
+    address = f"{envelope['caller']['identity']}@{envelope['caller']['team']}"
+    counts = read("atm", "list", address, "--json", "--limit", "1", cwd=cwd, runner=io)[
         "bucket_counts"
     ]
     unread, pending = counts["unread"], counts["pending_ack"]
     if unread != 0 or pending != 0:
         return Refusal(E.INBOX_NOT_CLEAR, unread=str(unread), pending_ack=str(pending))
-    return Reply.handled(actions)
+
+
+def close(req, envelope, cwd, io, bead, name, verify) -> Reply | Refusal:
+    who = envelope["caller"]
+
+    def owns(assignee):
+        return same_agent(assignee, who["identity"], who["team"], envelope["team"])
+
+    actions = close_actions(req, name)
+    if close_outcome(envelope) in ("refused", "cancelled"):
+        claimed = bead.get("status") in ("in_progress", "hooked")
+        if claimed and owns(bead.get("assignee")):
+            return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
+        return Reply.handled(actions)
+    if (refusal := verify()) is not None:
+        return refusal
+    if bead.get("status") != "closed" and owns(bead.get("assignee")):
+        return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
+    return inbox(envelope, cwd, io) or Reply.handled(actions)
+
+
+def close_outcome(envelope):
+    """completed | refused | cancelled, else None (untyped: not-applicable)."""
+    # Workaround: atm-bd's Python HookRequest has no outcome() (https://github.com/randlee/atm-bd/issues/454); remove when it lands.
+    outcome = (envelope["request"].get("task_op") or {}).get("outcome")
+    return outcome if outcome in ("completed", "refused", "cancelled") else None
+
+
+def certified(req, envelope, cwd, io, verify):
+    """An exact certify acknowledgement skips bd; evidence and inbox still run."""
+    # Workaround: atm-bd has no typed template vars (https://github.com/randlee/atm-bd/issues/450); remove when it lands.
+    value = template_values(envelope).get("certify", "")
+    if value == "":
+        return None
+    expected = f"I certify bead {req.task_id} is closed"
+    if value != expected:
+        return Refusal(E.REQUEST_INVALID, field="certify", cause=expected)
+    refusal = verify() or inbox(envelope, cwd, io)
+    return refusal or Reply.handled(close_actions(req, req.phase))
