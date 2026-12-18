@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase-d wave 2 hexide-review report</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase-d wave 2 hexide-review report</h1>
+  </header>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="#panel-001">wave-2 hexide-bd-reviewer arch-hex</a></th><td>6</td><td>0</td><td>0</td><td>0</td><td>0</td><td>6</td><td></td><td>-1</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-002">wave-2 quality-mgr hex-quality</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-003">wave-2 hexide-bd-architect arch-hex</a></th><td>7</td><td>5</td><td>1</td><td>1</td><td>0</td><td>0</td><td>3</td><td>-11</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer arch-hex <span class="status status-info">normal</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer arch-hex&quot;,&quot;mode&quot;:&quot;normal&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;e3a0ff1d28681a7d20abd33b2a3554b5b22c7856&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1353,&quot;limit&quot;:1358}],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-d.50&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_close_common.py:55-65&quot;,&quot;summary&quot;:&quot;a self-certified report close, as report-close.md.j2 documents it, is always refused FIX_EVIDENCE.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.51&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/diagrams/cron.yaml:1&quot;,&quot;summary&quot;:&quot;ADR-HXB-0005 still embeds the cron diagram from before wave 2 locked the stop, profile, template, roster and worktree gates.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.52&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py:56-63&quot;,&quot;summary&quot;:&quot;the fallback that asks atm-bd&#x27;\\&#x27;&#x27;s recorded interpreter is dead, because the released atm-bd deletes .atm-bd/python and writes no replacement.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.53&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/qa-close.md.j2:32-36&quot;,&quot;summary&quot;:&quot;five close templates render four blank lines between the Phase line and the body.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.54&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/dev-assignment.xml.j2:67-71&quot;,&quot;summary&quot;:&quot;the timeout and refused-close steps are copied verbatim across assignment templates.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.55&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_hook_io.py:27&quot;,&quot;summary&quot;:&quot;the atm-bd#448 workaround comment is stale, since the issue closed on 17 Dec.&quot;,&quot;net_line_delta&quot;:-1}],&quot;net_line_delta&quot;:-1}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>e3a0ff1d28681a7d20abd33b2a3554b5b22c7856</code> · scope plugins/hexide-bd · net line delta -1</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd</th><td>1353</td><td>1358</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-d.50</th><td>important</td><td><code>plugins/hexide-bd/hexide_close_common.py:55-65</code></td><td>a self-certified report close, as report-close.md.j2 documents it, is always refused FIX_EVIDENCE.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.51</th><td>important</td><td><code>plugins/hexide-bd/diagrams/cron.yaml:1</code></td><td>ADR-HXB-0005 still embeds the cron diagram from before wave 2 locked the stop, profile, template, roster and worktree gates.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.52</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py:56-63</code></td><td>the fallback that asks atm-bd&#x27;\&#x27;&#x27;s recorded interpreter is dead, because the released atm-bd deletes .atm-bd/python and writes no replacement.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.53</th><td>minor</td><td><code>plugins/hexide-bd/references/qa-close.md.j2:32-36</code></td><td>five close templates render four blank lines between the Phase line and the body.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.54</th><td>minor</td><td><code>plugins/hexide-bd/references/dev-assignment.xml.j2:67-71</code></td><td>the timeout and refused-close steps are copied verbatim across assignment templates.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.55</th><td>minor</td><td><code>plugins/hexide-bd/hexide_hook_io.py:27</code></td><td>the atm-bd#448 workaround comment is stale, since the issue closed on 17 Dec.</td><td>-1</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;origin/scratch/phase-d-2 wave-2 work: templates_phase, hook_check_atm_bd, cron_skips_queues, gantt_adopt, budget escalation docs&quot;],&quot;frozen_head&quot;:&quot;e3a0ff1d28681a7d20abd33b2a3554b5b22c7856&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd (python code lines)&quot;,&quot;lines&quot;:1353,&quot;limit&quot;:1358}],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-d.49&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;.github/workflows/line-budget.yml:13&quot;,&quot;summary&quot;:&quot;CEILING 1358 is 5 lines above measured 1353; comment says measured 1358&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>e3a0ff1d28681a7d20abd33b2a3554b5b22c7856</code> · scope origin/scratch/phase-d-2 wave-2 work: templates_phase, hook_check_atm_bd, cron_skips_queues, gantt_adopt, budget escalation docs · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd (python code lines)</th><td>1353</td><td>1358</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-d.49</th><td>minor</td><td><code>.github/workflows/line-budget.yml:13</code></td><td>CEILING 1358 is 5 lines above measured 1353; comment says measured 1358</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>hexide-bd-architect arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-architect arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;e3a0ff1d28681a7d20abd33b2a3554b5b22c7856&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1353,&quot;limit&quot;:1358}],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-d.49&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;.github/workflows/line-budget.yml&quot;,&quot;summary&quot;:&quot;line-budget CEILING 1358 is 5 lines above measured 1353 at the wave-2 head; its comment still says measured 1358&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.50&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_close_common.py:55-65&quot;,&quot;summary&quot;:&quot;a self-certified report close, as report-close.md.j2 documents it, is always refused FIX_EVIDENCE.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.51&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/diagrams/cron.yaml:1&quot;,&quot;summary&quot;:&quot;ADR-HXB-0005 still embeds the cron diagram from before wave 2 locked the stop, profile, template, roster and worktree gates.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.52&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py:56-63&quot;,&quot;summary&quot;:&quot;the fallback that asks atm-bd&#x27;\\&#x27;&#x27;s recorded interpreter is dead, because the released atm-bd deletes .atm-bd/python and writes no replacement.&quot;,&quot;net_line_delta&quot;:-10},{&quot;id&quot;:&quot;hxd-phase-d.53&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/qa-close.md.j2:32-36&quot;,&quot;summary&quot;:&quot;five close templates render four blank lines between the Phase line and the body.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.54&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/references/dev-assignment.xml.j2:67-71&quot;,&quot;summary&quot;:&quot;the timeout and refused-close steps are copied verbatim across assignment templates.&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-d.55&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_hook_io.py:27&quot;,&quot;summary&quot;:&quot;the atm-bd#448 workaround comment is stale, since the issue closed on 17 Dec.&quot;,&quot;net_line_delta&quot;:-1}],&quot;net_line_delta&quot;:-11,&quot;triage&quot;:[{&quot;call&quot;:&quot;duplicate&quot;,&quot;finding&quot;:&quot;hxd-phase-d.49&quot;,&quot;reason&quot;:&quot;duplicate: wave3-lower_ceiling resets the ceiling and its comment&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-d.wave3-lower_ceiling&quot;},{&quot;call&quot;:&quot;fix&quot;,&quot;finding&quot;:&quot;hxd-phase-d.50&quot;,&quot;reason&quot;:&quot;accepted: defect (Rand 16 Dec: report close, no checks); folded into adopt_router, which rewrites close routing, with a router-level test&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-d.wave3-adopt_router&quot;},{&quot;call&quot;:&quot;fix&quot;,&quot;finding&quot;:&quot;hxd-phase-d.51&quot;,&quot;reason&quot;:&quot;accepted: defect (ADR-HXB-0005 single source); adopt_router re-renders every diagram output&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-d.wave3-adopt_router&quot;},{&quot;call&quot;:&quot;fix&quot;,&quot;finding&quot;:&quot;hxd-phase-d.52&quot;,&quot;reason&quot;:&quot;accepted: dead code; adopt_router already rewrites bootstrap.py&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-d.wave3-adopt_router&quot;},{&quot;call&quot;:&quot;fix&quot;,&quot;finding&quot;:&quot;hxd-phase-d.53&quot;,&quot;reason&quot;:&quot;accepted: removal (-15 template lines)&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-d.wave3t4-wave2_findings_cleanup&quot;},{&quot;call&quot;:&quot;declined&quot;,&quot;finding&quot;:&quot;hxd-phase-d.54&quot;,&quot;reason&quot;:&quot;declined: shared include blocked by sc-compose#1228 (open); same as wave-1 F17/F18&quot;},{&quot;call&quot;:&quot;fix&quot;,&quot;finding&quot;:&quot;hxd-phase-d.55&quot;,&quot;reason&quot;:&quot;accepted: stale upstream-gap comment (CLAUDE.md upstream gaps; atm-bd#448 closed)&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-d.wave3t4-wave2_findings_cleanup&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;waves&quot;:[{&quot;wave&quot;:2,&quot;base&quot;:&quot;71d39a7&quot;,&quot;head&quot;:&quot;e3a0ff1&quot;,&quot;net_production_delta&quot;:98,&quot;line_budget_sum&quot;:15,&quot;dev_design_questions&quot;:3}],&quot;summary&quot;:&quot;Wave 2 delivered the cron definition, capacity and queue skips, templates_phase, reduce_paths, hook_check adoption and swarm shared assets, and stayed under its 1358 ceiling at 1353. The +98 net against +15 budgeted is not wave-2 overbuild: wave 2 merged develop forward (#311, #313, #317, #318) at ed2bbc5, so its delta mostly repeats wave 1&#x27;s +103 already triaged as (a). The root cause is that waves 1 and 2 were cut from one head (71d39a7) with no merge-forward bead; wave 3 needed merge_d1_d2 to reconcile them. Next phase: cut parallel waves only on disjoint paths, or pour a merge-forward bead at the cut. The normal review found 6 items plus 1 quality finding: 3 important defects (a self-certified report close always refused, ADR-HXB-0005&#x27;s stale cron diagram, a dead bootstrap fallback) fold into adopt_router, which rewrites that code; 2 small removals go to one wave-3 cleanup bead; 1 is declined behind sc-compose#1228; the ceiling comment is owned by lower_ceiling. The report-close defect means a documented self-certify path was never exercised end to end, so adopt_router must test it. wave2_end ran late because gantt_adopt moved to wave 4 with the end steps still blocked on it.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>e3a0ff1d28681a7d20abd33b2a3554b5b22c7856</code> · scope plugins/hexide-bd · net line delta -11</p>
+  <p class="section-summary">Wave 2 delivered the cron definition, capacity and queue skips, templates_phase, reduce_paths, hook_check adoption and swarm shared assets, and stayed under its 1358 ceiling at 1353. The +98 net against +15 budgeted is not wave-2 overbuild: wave 2 merged develop forward (#311, #313, #317, #318) at ed2bbc5, so its delta mostly repeats wave 1&#x27;s +103 already triaged as (a). The root cause is that waves 1 and 2 were cut from one head (71d39a7) with no merge-forward bead; wave 3 needed merge_d1_d2 to reconcile them. Next phase: cut parallel waves only on disjoint paths, or pour a merge-forward bead at the cut. The normal review found 6 items plus 1 quality finding: 3 important defects (a self-certified report close always refused, ADR-HXB-0005&#x27;s stale cron diagram, a dead bootstrap fallback) fold into adopt_router, which rewrites that code; 2 small removals go to one wave-3 cleanup bead; 1 is declined behind sc-compose#1228; the ceiling comment is owned by lower_ceiling. The report-close defect means a documented self-certify path was never exercised end to end, so adopt_router must test it. wave2_end ran late because gantt_adopt moved to wave 4 with the end steps still blocked on it.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd</th><td>1353</td><td>1358</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-d.49</th><td>minor</td><td><code>.github/workflows/line-budget.yml</code></td><td>line-budget CEILING 1358 is 5 lines above measured 1353 at the wave-2 head; its comment still says measured 1358</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.50</th><td>important</td><td><code>plugins/hexide-bd/hexide_close_common.py:55-65</code></td><td>a self-certified report close, as report-close.md.j2 documents it, is always refused FIX_EVIDENCE.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.51</th><td>important</td><td><code>plugins/hexide-bd/diagrams/cron.yaml:1</code></td><td>ADR-HXB-0005 still embeds the cron diagram from before wave 2 locked the stop, profile, template, roster and worktree gates.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.52</th><td>important</td><td><code>plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py:56-63</code></td><td>the fallback that asks atm-bd&#x27;\&#x27;&#x27;s recorded interpreter is dead, because the released atm-bd deletes .atm-bd/python and writes no replacement.</td><td>-10</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.53</th><td>minor</td><td><code>plugins/hexide-bd/references/qa-close.md.j2:32-36</code></td><td>five close templates render four blank lines between the Phase line and the body.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.54</th><td>minor</td><td><code>plugins/hexide-bd/references/dev-assignment.xml.j2:67-71</code></td><td>the timeout and refused-close steps are copied verbatim across assignment templates.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.55</th><td>minor</td><td><code>plugins/hexide-bd/hexide_hook_io.py:27</code></td><td>the atm-bd#448 workaround comment is stale, since the issue closed on 17 Dec.</td><td>-1</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-d.49</th><td>duplicate</td><td>hxd-phase-d.wave3-lower_ceiling</td><td>duplicate: wave3-lower_ceiling resets the ceiling and its comment</td></tr>
+      <tr><th scope="row">hxd-phase-d.50</th><td>fix</td><td>hxd-phase-d.wave3-adopt_router</td><td>accepted: defect (Rand 16 Dec: report close, no checks); folded into adopt_router, which rewrites close routing, with a router-level test</td></tr>
+      <tr><th scope="row">hxd-phase-d.51</th><td>fix</td><td>hxd-phase-d.wave3-adopt_router</td><td>accepted: defect (ADR-HXB-0005 single source); adopt_router re-renders every diagram output</td></tr>
+      <tr><th scope="row">hxd-phase-d.52</th><td>fix</td><td>hxd-phase-d.wave3-adopt_router</td><td>accepted: dead code; adopt_router already rewrites bootstrap.py</td></tr>
+      <tr><th scope="row">hxd-phase-d.53</th><td>fix</td><td>hxd-phase-d.wave3t4-wave2_findings_cleanup</td><td>accepted: removal (-15 template lines)</td></tr>
+      <tr><th scope="row">hxd-phase-d.54</th><td>declined</td><td></td><td>declined: shared include blocked by sc-compose#1228 (open); same as wave-1 F17/F18</td></tr>
+      <tr><th scope="row">hxd-phase-d.55</th><td>fix</td><td>hxd-phase-d.wave3t4-wave2_findings_cleanup</td><td>accepted: stale upstream-gap comment (CLAUDE.md upstream gaps; atm-bd#448 closed)</td></tr>
+    </tbody>
+  </table>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>
