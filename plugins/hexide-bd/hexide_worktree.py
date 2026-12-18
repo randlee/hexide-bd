@@ -16,7 +16,9 @@ class NoWorktree(LookupError):
         )
 
 
-def worktree_for(branch, repo=".", runner=subprocess.run, *, deadline=None):
+def worktree_paths(repo=".", runner=subprocess.run, *, deadline=None):
+    # Workaround: https://github.com/randlee/atm-bd/issues/503
+    # Delete once a released atm-bd ships cron_collect.worktrees_by_branch (#502).
     args = ["git", "-C", str(repo), "worktree", "list", "--porcelain"]
     options = {}
     if deadline is not None:
@@ -25,8 +27,16 @@ def worktree_for(branch, repo=".", runner=subprocess.run, *, deadline=None):
             raise subprocess.TimeoutExpired(args, 0)
         options["timeout"] = remaining
     listing = runner(args, capture_output=True, text=True, check=True, **options).stdout
+    paths = {}
     for block in listing.split("\n\n"):
         fields = dict(line.split(" ", 1) for line in block.splitlines() if " " in line)
-        if fields.get("branch") == f"refs/heads/{branch}":
-            return fields["worktree"]
+        if fields.get("branch", "").startswith("refs/heads/"):
+            paths[fields["branch"].removeprefix("refs/heads/")] = fields["worktree"]
+    return paths
+
+
+def worktree_for(branch, repo=".", runner=subprocess.run, *, deadline=None):
+    paths = worktree_paths(repo, runner, deadline=deadline)
+    if branch in paths:
+        return paths[branch]
     raise NoWorktree(branch)
