@@ -15,12 +15,28 @@ def test_review_methods_preserve_their_sources():
         == "8950d70cdea0369be5178b1bd6be8e1238cb3ed9168e0b2508c3dd89edd1ee22"
     )
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
-    original = aggressive.replace(
-        "name: hexide-bd-reviewer-aggressive\n", "name: hexide-review\n", 1
-    ).replace(
-        "restricting code growth: `.atm-bd/hexide-bd-base/resources/hexide-sprint-plan-guidelines.md`",
-        "[restricting code growth](../../../docs/guidelines/code-growth.md)",
-        1,
+    original = (
+        aggressive.replace(
+            "- `repo_root`, `hexide_root`: required paths; read Hexide's README defaults.",
+            "- `repo_root` (string, required): absolute path of the repository checkout.",
+            1,
+        )
+        .replace(
+            "- `revision`, `output_path`: required pinned commit and JSON destination.",
+            "- `revision` (string, required): the commit to review; read code at this revision only.",
+            1,
+        )
+        .replace(
+            "- Read-only except writing `output_path`; create no issues or other files.",
+            "- Read-only. Never edit files, create issues or render reports.",
+            1,
+        )
+        .replace("name: hexide-bd-reviewer-aggressive\n", "name: hexide-review\n", 1)
+        .replace(
+            "restricting code growth: `.atm-bd/hexide-bd-base/resources/hexide-sprint-plan-guidelines.md`",
+            "[restricting code growth](../../../docs/guidelines/code-growth.md)",
+            1,
+        )
     )
     assert (
         hashlib.sha256(original.encode()).hexdigest()
@@ -180,21 +196,20 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     assert args[args.index("--model") + 1] == "sonnet"
     agent = json.loads(args[args.index("--agents") + 1])["hexide-review"]
     assert agent["model"] == "sonnet"
+    assert agent["tools"] == args[args.index("--tools") + 1].split(",")
+    assert agent["tools"] == args[args.index("--allowedTools") + 1].split(",")
     assert args[args.index("--agent") + 1] == "hexide-review"
     assert "Agent" not in args[args.index("--tools") + 1].split(",")
-    assert "Write the review JSON to /reports/core.json." in args[-1]
     user_prompt = args[-1]
-    payload = json.JSONDecoder().raw_decode(user_prompt)[0]
+    payload = json.loads(user_prompt)
     assert payload["repo_root"] == payload["worktree_path"] == "/source"
     assert payload["output_path"] == "/reports/core.json"
     if mode == "aggressive":
         assert payload["scope"] == ["crates/core"]
     else:
         assert "layer_record" not in payload
-        assert (
-            json.JSONDecoder().raw_decode(user_prompt)[0]["records_root"] == "/records"
-        )
-        assert json.JSONDecoder().raw_decode(user_prompt)[0]["scope"] == {
+        assert json.loads(user_prompt)["records_root"] == "/records"
+        assert json.loads(user_prompt)["scope"] == {
             "kind": "slice",
             "modules": ["crates/core"],
         }
@@ -329,7 +344,7 @@ def test_launcher_preserves_consumers_and_explicit_scope(tmp_path, consumers):
         runner=runner,
     )
     request = seen[0]
-    payload = json.JSONDecoder().raw_decode(request)[0]
+    payload = json.loads(request)
     assert payload["consumers"] == consumers
     assert payload["scope"] == ["crates/core"]
     assert payload["reduce"] == ["extra:20"]
@@ -397,7 +412,7 @@ def test_launcher_does_not_require_deleted_prompt_inputs(tmp_path, key):
     seen = []
 
     def runner(args, **kwargs):
-        seen.append(json.JSONDecoder().raw_decode(args[-1])[0])
+        seen.append(json.loads(args[-1]))
         return subprocess.CompletedProcess(args, 0, "{}", "")
 
     assert launcher.launch(path, runner=runner) == "{}"
@@ -437,3 +452,48 @@ def test_expired_worktree_deadline_does_not_start_git(monkeypatch):
             deadline=100.0,
             runner=lambda *a, **k: pytest.fail("expired lookup ran git"),
         )
+
+
+@pytest.mark.parametrize(
+    "stderr,stdout,expected",
+    [
+        ("controlled stderr", "hidden stdout", "controlled stderr"),
+        ("", "controlled stdout", "controlled stdout"),
+        ("x" * 2100 + "tail", "", "x" * 1996 + "tail"),
+    ],
+)
+def test_claude_process_failure_is_a_typed_refusal(tmp_path, stderr, stdout, expected):
+    import subprocess
+
+    launcher = load_launcher()
+
+    def fail(args, **kwargs):
+        raise subprocess.CalledProcessError(7, args, output=stdout, stderr=stderr)
+
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(rendered_assignment(tmp_path), runner=fail)
+    assert failure.value.refusal.id == launcher.ErrorId.ATM_UNAVAILABLE
+    assert f"Claude review exited 7: {expected}" in str(failure.value)
+    if len(stderr) > 2000:
+        assert "x" * 2001 not in str(failure.value)
+
+
+@pytest.mark.parametrize("kind", ["timeout", "exit"])
+def test_worktree_process_failure_is_a_typed_refusal(tmp_path, kind):
+    import subprocess
+
+    launcher = load_launcher()
+
+    def fail(branch):
+        if kind == "timeout":
+            raise subprocess.TimeoutExpired(["git", "worktree", "list"], 8)
+        raise subprocess.CalledProcessError(128, ["git", "worktree", "list"])
+
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(
+            rendered_assignment(tmp_path),
+            lookup=fail,
+            runner=lambda *a, **k: pytest.fail("failed lookup launched review"),
+        )
+    assert failure.value.refusal.id == launcher.ErrorId.ATM_UNAVAILABLE
+    assert "Git worktree lookup failed" in str(failure.value)

@@ -9,6 +9,7 @@ from atm_bd_types import ErrorId, Refusal
 from .hexide_worktree import ROOT, NoWorktree, worktree_for
 
 MODEL = "sonnet"
+TOOLS = ["Read", "Glob", "Grep", "Bash", "Write"]
 
 
 class ReviewFailure(ValueError):
@@ -45,6 +46,8 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
         worktree = lookup(inputs["branch"])
     except NoWorktree as error:
         refuse(str(error))
+    except subprocess.SubprocessError as error:
+        refuse(reason=f"Git worktree lookup failed: {error}")
     inputs["worktree_path"] = inputs["repo_root"] = worktree
     scopes = inputs["scope"]
     scopes = scopes.get("modules", []) if isinstance(scopes, dict) else scopes
@@ -64,12 +67,12 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
         "description": "Read-only pinned review",
         "prompt": agent.read_text(),
         "model": MODEL,
-        "tools": ["Read", "Glob", "Grep", "Bash", "Write"],
+        "tools": TOOLS,
     }
-    request = f"{prompt}\nWrite the review JSON to {output}."
+    tools = ",".join(TOOLS)
     command = (
-        f"claude --print --model {MODEL} --no-session-persistence --tools Read,Glob,Grep,Bash,Write "
-        "--allowedTools Read,Glob,Grep,Bash,Write --permission-mode dontAsk --output-format stream-json --verbose"
+        f"claude --print --model {MODEL} --no-session-persistence --tools {tools} "
+        f"--allowedTools {tools} --permission-mode dontAsk --output-format stream-json --verbose"
     ).split()
     try:
         return runner(
@@ -79,7 +82,7 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
                 json.dumps({"hexide-review": reviewer}),
                 "--agent",
                 "hexide-review",
-                request,
+                prompt,
             ],
             cwd=worktree,
             capture_output=True,
@@ -89,6 +92,9 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
         ).stdout
     except subprocess.TimeoutExpired:
         refuse(reason="Claude review exceeded 1800s; check the reviewer and retry")
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or error.stdout or "")[-2000:]
+        refuse(reason=f"Claude review exited {error.returncode}: {detail}")
 
 
 if __name__ == "__main__":

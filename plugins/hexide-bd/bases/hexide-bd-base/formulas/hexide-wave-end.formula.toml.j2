@@ -3,7 +3,7 @@ name: hexide-wave-end
 version: 1.0.0
 description: hexide-wave-end pour
 format: toml
-required_variables: [phase, wave, branch, mode, qa, reduce, base_commit, architect, phase_lead, report_bead, scope, hexide_root, records_root, repository_name]
+required_variables: [phase, wave, branch, mode, qa, reduce, base_commit, architect, phase_lead, report_bead, scope, hexide_root, records_root]
 defaults:
   frozen_commit: ""
 metadata:
@@ -12,7 +12,6 @@ metadata:
       scope: ["crates/core"]
       hexide_root: "/hexide"
       records_root: "/hexide/docs"
-      repository_name: "example"
       mode: "normal"
       phase: "bo"
       branch: "wave/1"
@@ -69,7 +68,6 @@ scope = ["{{ review_scope }}"]
 {% else %}scope = [{% for item in scope %}"{{ item }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 reduce = [{% for target in targets %}"{{ target }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 {% endif %}
-repository_name = "{{ repository_name }}"
 hexide_root = "{{ hexide_root }}"
 records_root = "{{ records_root }}"
 base_commit = "{{ base_commit }}"
