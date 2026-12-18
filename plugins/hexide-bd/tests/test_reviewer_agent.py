@@ -18,7 +18,7 @@ def test_review_methods_preserve_their_sources():
     original = aggressive.replace(
         "name: hexide-bd-reviewer-aggressive\n", "name: hexide-review\n", 1
     ).replace(
-        "restricting code growth: `.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md`",
+        "restricting code growth: `.atm-bd/hexide-bd-base/resources/hexide-sprint-plan-guidelines.md`",
         "[restricting code growth](../../../docs/guidelines/code-growth.md)",
         1,
     )
@@ -67,7 +67,7 @@ def test_review_methods_preserve_their_sources():
         .replace("<repository-name>", "sc-runtime")
         .replace("<consumer-name>", "sc-agent")
         .replace(
-            ".atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md",
+            ".atm-bd/hexide-bd-base/resources/hexide-sprint-plan-guidelines.md",
             "docs/guidelines/code-growth.md",
             1,
         )

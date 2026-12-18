@@ -2,7 +2,7 @@
 
 `<p>` = project bead prefix; `<x>` = phase letter; `<repo>` = repository directory.
 
-Conventions: `.atm-bd/hexide-bd-lite/resources/hexide-sprint-plan-guidelines.md`, Naming.
+Conventions: `.atm-bd/hexide-bd-base/resources/hexide-sprint-plan-guidelines.md`, Naming.
 
 Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal** = undecided.
 
@@ -12,17 +12,17 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 | Plan branch / worktree | `plan/phase-<x>` / `<repo>-worktrees/plan/phase-<x>`, off trunk; the planner creates it | owner |
 | Integration branch / worktree | `integrate/phase-<x>` / `<repo>-worktrees/integrate/phase-<x>`, off trunk or planning's named branch; the planner creates it | owner |
 | Hexide plugin | `[plugin] profile = "hexide-bd-lite"` | owner (Rand Q35, 15:45) |
-| Phase file | `.atm-bd/phase-<x>.toml`; fields: `.atm-bd/hexide-bd-lite/resources/atm-bd-profile.md`; template: `<harness>/skills/hexide-bd-lite/references/phase.toml.j2` | owner |
+| Phase file | `.atm-bd/phase-<x>.toml`; fields: `.atm-bd/hexide-bd-base/resources/atm-bd-profile.md`; template: `<harness>/skills/hexide-bd-lite/references/phase.toml.j2` | owner |
 | Phase plan, intent, anchors | `docs/plans/phase-<x>/plan.toml`, `intent.md`, `anchors.json`, `anchors.md`; ids `ANC-nnn` | existing; plan.toml: owner |
 | Records | `docs/<module>/requirements/`, `docs/<module>/adr/`; cross-module: the same two folders under `docs/` with no module | existing |
 | Module boundaries | `boundaries/<module>/<module>.toml` | existing |
 | Wave bead | Phase child containing its wave's dev, review and finding beads (ADR-HXB-0001) | proposal |
 | Dev bead | Wave child; module identified by label or assignee (ADR-HXB-0001) | proposal |
-| Parallel work | Coordinating parent and subtask children per `.atm-bd/hexide-bd-lite/resources/parallel-work.md` rule 9 | owner |
+| Parallel work | Coordinating parent and subtask children per `.atm-bd/hexide-bd-base/resources/parallel-work.md` rule 9 | owner |
 | Fix and finder QA | Next-wave children, including fix-only waves; fix blocks QA (ADR-HXB-0001) | proposal |
 | Hexide and quality-mgr review beads | Wave children blocked by that wave's dev beads (ADR-HXB-0001) | proposal |
 | Finding bead | Child of discovering wave (ADR-HXB-0001) | proposal |
-| Phase landing | LandStack → conservative phase review → findings audit and any integration fixes/re-review → LandPhase; `.atm-bd/hexide-bd-lite/resources/phase-lifecycle.md` | owner |
+| Phase landing | LandStack → conservative phase review → findings audit and any integration fixes/re-review → LandPhase; `.atm-bd/hexide-bd-base/resources/phase-lifecycle.md` | owner |
 | Report folder `<reports>` | `../../hexide-bd/modes/wave.md` Reports | owner (Rand 6 Dec) |
 | hexide-review report | `<reports>/hexide-wave-<n>-report.html`: a panel per hexide reviewer, the quality review and the architect, from `<reports>/wave-<n>/<step-id>.json` (`architect.json` for triage); wave-end step `hexide_wave_report` PRs both to `develop` | owner (Rand 6 Dec) |
 | Phase hexide report | `<reports>/index.html`: the architect's critical evaluation of how hexide performed, from `<reports>/retrospective.json`; phase-end step `hexide_retrospective` | owner (Rand 6 Dec) |
@@ -39,6 +39,6 @@ Status: **existing** = sc-agent convention; **owner** = owner-stated; **proposal
 
 ## Phase file and close hook
 
-Phase-file fields, mode selection and the close-hook target: `.atm-bd/hexide-bd-lite/resources/atm-bd-profile.md`. Look up ADR-ABD-0001 through `records.md`.
+Phase-file fields, mode selection and the close-hook target: `.atm-bd/hexide-bd-base/resources/atm-bd-profile.md`. Look up ADR-ABD-0001 through `records.md`.
 
-Wave freeze, fix-only convergence and fix-to-finding `related` links: ADR-HXB-0001 and `.atm-bd/hexide-bd-lite/resources/parallel-work.md`. Resolve record ids using `records.md`.
+Wave freeze, fix-only convergence and fix-to-finding `related` links: ADR-HXB-0001 and `.atm-bd/hexide-bd-base/resources/parallel-work.md`. Resolve record ids using `records.md`.

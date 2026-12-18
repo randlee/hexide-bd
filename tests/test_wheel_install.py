@@ -36,6 +36,19 @@ def expected_assets(root):
     }
 
 
+def assert_base_resources(repo, recorded):
+    sources = ASSETS / "bases/hexide-bd-base/resources"
+    resources = [path for path in sources.rglob("*") if path.is_file()]
+    assert resources
+    for source in resources:
+        relative = source.relative_to(sources)
+        destination = Path(".atm-bd/hexide-bd-base/resources") / relative
+        assert destination.as_posix() in recorded
+        assert (repo / destination).read_bytes() == source.read_bytes()
+    assert not (repo / ".atm-bd/hexide-bd-lite/resources").exists()
+    assert not (repo / ".atm-bd/hexide-bd-swarm/resources").exists()
+
+
 @pytest.fixture(params=[False, True], ids=["clean", "render-log"])
 def package_source(staged_source, request):
     if request.param:
@@ -210,6 +223,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     subprocess.run(install, env=env, check=True)
     manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
     recorded = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
+    assert_base_resources(repo, recorded)
 
     def installed(relative):
         candidates = [
@@ -417,6 +431,7 @@ def test_fresh_swarm_install_shares_agents_and_references(
     )
     manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
     recorded = manifest["atm-bd"]["plugins"]["hexide-bd-swarm"]["sha256"]
+    assert_base_resources(repo, recorded)
     for harness in (".claude", ".codex", ".cursor"):
         for agent in (ASSETS / "agents").glob("*.md"):
             target = f"{harness}/agents/{agent.name}"

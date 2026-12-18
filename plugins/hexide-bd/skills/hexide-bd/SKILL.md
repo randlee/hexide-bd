@@ -14,7 +14,7 @@ requires:
 
 # Hexide BD
 
-Invoke `/hexide-bd --lite`, `/hexide-bd --swarm` or `/hexide-bd hot-fix`; select exactly one mode, then read only that mode's reference. Lite selects current team devs by `level:`; swarm uses a fresh dedicated `hexide-bd-dev` per crate and a per-wave `hexide-bd-architect`. Modes differ only in roster. Both follow `.atm-bd/hexide-bd-lite/resources/parallel-work.md` rule 2. QA and review run once after all wave work, never per bead.
+Invoke `/hexide-bd --lite`, `/hexide-bd --swarm` or `/hexide-bd hot-fix`; select exactly one mode, then read only that mode's reference. Lite selects current team devs by `level:`; swarm uses a fresh dedicated `hexide-bd-dev` per crate and a per-wave `hexide-bd-architect`. Modes differ only in roster. Both follow `.atm-bd/hexide-bd-base/resources/parallel-work.md` rule 2. QA and review run once after all wave work, never per bead.
 `bd ready` determines readiness; follow ADR-HXB-0001 through fix-only convergence.
 A module is an owned crate, package, repository, dependency or dependant.
 
@@ -28,7 +28,7 @@ subprocess.run(["bd", "version"], check=True)  # stop below 1.3.0
 subprocess.run(["gh", "stack", "--version"], check=True)
 ```
 
-Missing/off-PATH CLI: read `.atm-bd/hexide-bd-lite/resources/installation-and-troubleshooting.md` before proceeding; do not continue without the CLI.
+Missing/off-PATH CLI: read `.atm-bd/hexide-bd-base/resources/installation-and-troubleshooting.md` before proceeding; do not continue without the CLI.
 
 ## Modes
 
