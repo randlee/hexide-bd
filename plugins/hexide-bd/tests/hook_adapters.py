@@ -108,6 +108,11 @@ def cron(scenario, root, patch):
     work = cron_harness.row(
         "work", blockers=("blocker",) if scenario["ready"] == "not-ready" else ()
     )
+    work = cron_harness.replace(
+        work,
+        template=None if scenario["template"] == "missing" else work.template,
+        metadata={**work.metadata, "branch": "wave/1"},
+    )
     rows = [work]
     parent = scenario["parent"]
     if parent != "no-child":
@@ -141,7 +146,11 @@ def cron(scenario, root, patch):
     patch.setattr(cron_harness, "ACTIVE_READER", [None])
     read = cache.reader(
         lambda *args: (
-            {"members": [{"name": "dev", "extra": {}}]}
+            {
+                "members": []
+                if scenario["roster"] == "missing"
+                else [{"name": "dev", "extra": {}}]
+            }
             if args[1] == "members"
             else tasks
         )
@@ -151,11 +160,32 @@ def cron(scenario, root, patch):
         assert args[0] in ("bd", "atm")
         return subprocess.CompletedProcess(args, 0, json.dumps(read(*args)), "")
 
+    def git(args, **kwargs):
+        listing = "worktree /main\nHEAD a\nbranch refs/heads/develop\n"
+        if scenario["worktree"] == "found":
+            listing += "\nworktree /wave\nHEAD b\nbranch refs/heads/wave/1\n"
+        return subprocess.CompletedProcess(args, 0, listing, "")
+
     patch.setattr(subprocess, "run", runner)
     patch.setattr(cron_harness.cron.time, "monotonic", lambda: 100.0)
+    patch.setattr(
+        cron_harness.cron, "files", lambda name: ROOT.parent / "hexide-bd-swarm"
+    )
     try:
         reply = cron_harness.cron.run(
-            {"phase": "p", "team": "t", "caller": {"identity": "lead"}}
+            {
+                "hook": f"cron.{scenario['event']}",
+                "phase": "p",
+                "team": "t",
+                "caller": {"identity": "lead"},
+            },
+            values=lambda bead: cron_harness.cron.worktree_values(
+                bead,
+                lookup=lambda branch: cron_harness.cron.worktree_for(
+                    branch, runner=git
+                ),
+            ),
+            profile=f"hexide-bd-{scenario['profile']}",
         )
     except SystemExit as error:
         return {
@@ -163,6 +193,10 @@ def cron(scenario, root, patch):
             if error.code == 1 and scenario["cache"] == "read-fails"
             else f"exit:{error.code}"
         }
+    if scenario["event"] == "stop":
+        assert reply == {"stop": False}
+        assert cache.calls == []
+        return {"result": "none"}
     if scenario["cache"] == "read-fails":
         return {"result": "missing failure"}
     if cache.closes:
