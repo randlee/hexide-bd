@@ -1,5 +1,6 @@
 """Profile close decisions through the released router, with controlled commands."""
 
+import ast
 import json
 import subprocess
 import sys
@@ -381,3 +382,75 @@ def test_self_certified_report_has_no_evidence_check(tmp_path):
     assert json.loads(routed(json.dumps(payload), tmp_path, forbidden)) == {
         "result": "not-applicable"
     }
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "dev_fix_task_close.py",
+        "qa_task_close.py",
+        "hexide_close_common.py",
+        "simple_cron.py",
+    ],
+)
+def test_profile_close_scripts_stay_within_line_limit(name):
+    assert len((ROOT / name).read_text().splitlines()) <= 100
+    for node in ast.walk(ast.parse((ROOT / name).read_text())):
+        if isinstance(node, ast.ImportFrom):
+            module, names = node.module or "", [alias.name for alias in node.names]
+            if name == "simple_cron.py" and (module, names) in (
+                ("atm_bd.hook_protocol", ["answer_doctor"]),
+                ("atm_bd", ["cron_collect"]),
+                ("atm_bd.bd", ["Bd"]),
+            ):
+                continue
+            assert module != "atm_bd" and not module.startswith("atm_bd.")
+        if isinstance(node, ast.Import):
+            assert all(
+                alias.name != "atm_bd" and not alias.name.startswith("atm_bd.")
+                for alias in node.names
+            )
+
+
+@pytest.mark.parametrize("kind", ["dev-close", "qa-close", "findings-audit-close"])
+@pytest.mark.parametrize("stage", ["plan", "review", "triage", "land"])
+def test_close_routes_ignore_unlisted_stages(tmp_path, kind, stage):
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
+    payload = envelope(BASELINE)
+    values = {
+        "phase": "bo",
+        **({"fixed": SHA} if kind == "dev-close" else {"findings": []}),
+    }
+    payload["request"]["message_source"] = template(kind, values)
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(tuple(args))
+        assert args[0] == "bd", "out-of-stage close performed profile commands"
+        return subprocess.CompletedProcess(
+            args,
+            0,
+            json.dumps(
+                [
+                    {
+                        "id": "bo-root.task",
+                        "status": "closed",
+                        "labels": [f"stage:{stage}"],
+                        "metadata": {"phase": "bo"},
+                    }
+                ]
+            ),
+            "",
+        )
+
+    assert json.loads(routed(json.dumps(payload), tmp_path, runner)) == {
+        "result": "not-applicable"
+    }
+    assert calls == [("bd", "show", "bo-root.task", "--json")]
+
+
+def test_certify_retains_fixed_commit_refusal(tmp_path):
+    reply, calls = execute(tmp_path, {"certify": "valid", "plugin": "refuses"})
+    assert reply["message"].startswith("FIX_EVIDENCE:")
+    assert [call[0] for call in calls] == ["git"]
