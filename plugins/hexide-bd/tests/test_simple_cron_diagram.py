@@ -73,6 +73,7 @@ def row(
         template,
         issue_type,
         metadata={
+            "phase": "p",
             "worktree_path": "/worktree",
             "base_commit": "abc123",
             "module": "example",
@@ -282,6 +283,7 @@ def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     install_close_templates(tmp_path)
     metadata = {
+        "phase": "p",
         "template": "references/dev-assignment.xml.j2",
         "branch": "wave/1",
         "base_commit": "abc",
