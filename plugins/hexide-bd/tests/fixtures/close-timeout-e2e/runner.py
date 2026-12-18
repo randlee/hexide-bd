@@ -169,6 +169,7 @@ def run_closes(stage, sha):
         if "ATM_HOOK_TIMEOUT" not in result.stdout + result.stderr:
             # ATM 1.7.2 may print HOOK.TIMEOUT even with --json. Its retained
             # structured log records the canonical error code before CLI exit.
+            # Remove this fallback when https://github.com/randlee/atm-core/issues/2724 lands.
             assert timeout_codes() > before_codes
             print("RETAINED ERROR CODE: ATM_HOOK_TIMEOUT", flush=True)
         assert marker.read_text().splitlines() == ["called"] * (attempt + 1)
