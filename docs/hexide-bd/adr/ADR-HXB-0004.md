@@ -1,9 +1,9 @@
 # Decision: Dev/fix task.close decision diagram
 
-**Status:** Draft  
+**Status:** Approved  
 **Version:** 0.1.0  
 **Created:** 2026-12-05  
-**Last Updated:** 2026-12-05  
+**Last Updated:** 2026-12-17  
 **Owner:** Rand Lee  
 **Decision Date:** 2026-12-05  
 
@@ -11,7 +11,7 @@
 
 ## ADR-HXB-0004: Dev/fix task.close decision diagram
 
-**Status:** Draft  
+**Status:** Approved  
 
 ### Context
 Hook rules: [hook-strategy.md](../../../plugins/hexide-bd/diagrams/hook-strategy.md).

@@ -1,9 +1,9 @@
 # Decision: QA task.close decision diagram
 
-**Status:** Draft  
+**Status:** Approved  
 **Version:** 0.1.0  
 **Created:** 2026-12-07  
-**Last Updated:** 2026-12-07  
+**Last Updated:** 2026-12-17  
 **Owner:** Rand Lee  
 **Decision Date:** 2026-12-07  
 
@@ -11,7 +11,7 @@
 
 ## ADR-HXB-0006: QA task.close decision diagram
 
-**Status:** Draft  
+**Status:** Approved  
 
 ### Context
 Hook rules: [hook-strategy.md](../../../plugins/hexide-bd/diagrams/hook-strategy.md).
