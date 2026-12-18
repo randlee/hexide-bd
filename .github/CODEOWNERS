@@ -26,6 +26,6 @@
 
 /plugins/hexide-bd/diagrams/task-refused.yaml @randlee
 
-/plugins/hexide-bd/skills/hexide-bd-lite/scripts/dev.close.py @randlee
-/plugins/hexide-bd/skills/hexide-bd-lite/scripts/qa.close.py @randlee
 /plugins/hexide-bd/hexide_models.py @randlee
+
+/plugins/hexide-bd/skills/hexide-bd-lite/scripts/close.py @randlee

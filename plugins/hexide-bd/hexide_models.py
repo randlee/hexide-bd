@@ -43,3 +43,25 @@ class Start(PhaseVars):
 
 class Assign(PhaseVars):
     pass
+
+
+# Workaround: https://github.com/randlee/atm-bd/issues/497
+# Remove Close when the router selects the model after reading the stage.
+class Close(PhaseVars):
+    """Temporary phase-only variables for post-read stage dispatch.
+
+    The stage-selected verifier validates its variables after the router's read.
+    Keep the former finding_ids filtering for that one read; malformed shapes
+    remain the selected QA verifier's refusal, as before router adoption.
+    """
+
+    def ids(self):
+        findings = getattr(self, "findings", None)
+        findings = findings if isinstance(findings, list) else []
+        return [
+            finding["id"]
+            for finding in findings
+            if isinstance(finding, dict)
+            and isinstance(finding.get("id"), str)
+            and finding["id"]
+        ]

@@ -1,6 +1,9 @@
 """Dev/fix close: verify a fixed commit, then bead state and inbox."""
 
 from atm_bd_types import ErrorId as E, Refusal
+from pydantic import ValidationError
+
+from .hexide_models import DevClose
 
 from .hexide_close_common import close
 from .hexide_hook_io import phase_config
@@ -28,9 +31,11 @@ def verify_dev_evidence(variables, cwd, runner):
 
 def run(req, variables, beads):
     def verify(cwd, io):
+        try:
+            values = DevClose.model_validate(variables.model_dump())
+        except ValidationError:
+            return Refusal(E.FIX_EVIDENCE, cause="fixed, not_reproducible or declined")
         config = phase_config(cwd, variables.phase)
-        return verify_dev_evidence(
-            variables, cwd / config.get("external_repo", "."), io
-        )
+        return verify_dev_evidence(values, cwd / config.get("external_repo", "."), io)
 
     return close(req, variables, beads, verify)

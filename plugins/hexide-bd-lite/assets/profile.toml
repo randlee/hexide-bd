@@ -4,26 +4,14 @@ version = "0.1.17"
 close_types = ["epic", "feature", "task"]
 base = "hexide-bd-base"
 
+# Select the verifier after the bead read until stage-aware model routing ships:
+# https://github.com/randlee/atm-bd/issues/497
 [[routes]]
 hook = "task.close"
-types = ["dev-close", "fix-close"]
-model = "hexide_bd.hexide_models:DevClose"
-script = "scripts/dev.close.py"
-stages = ["stage:dev", "stage:fix"]
-
-[[routes]]
-hook = "task.close"
-types = ["qa-close"]
-model = "hexide_bd.hexide_models:QaClose"
-script = "scripts/qa.close.py"
-stages = ["stage:qa"]
-
-[[routes]]
-hook = "task.close"
-types = ["findings-audit-close"]
-model = "hexide_bd.hexide_models:QaClose"
-script = "scripts/qa.close.py"
-stages = ["stage:findings-audit"]
+types = ["_"]
+model = "hexide_bd.hexide_models:Close"
+script = "scripts/close.py"
+stages = ["stage:dev", "stage:fix", "stage:qa", "stage:findings-audit"]
 
 [[routes]]
 hook = "task.close"

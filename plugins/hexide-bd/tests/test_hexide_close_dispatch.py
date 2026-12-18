@@ -454,3 +454,118 @@ def test_certify_retains_fixed_commit_refusal(tmp_path):
     reply, calls = execute(tmp_path, {"certify": "valid", "plugin": "refuses"})
     assert reply["message"].startswith("FIX_EVIDENCE:")
     assert [call[0] for call in calls] == ["git"]
+
+
+@pytest.mark.parametrize(
+    "kind,stage,error",
+    [
+        ("dev-close", "dev", None),
+        ("qa-close", "qa", None),
+        ("qa-close", "dev", "FIX_EVIDENCE"),
+        ("dev-close", "qa", "REQUEST_INVALID"),
+    ],
+)
+def test_close_dispatch_uses_bead_stage(tmp_path, kind, stage, error):
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
+    payload = envelope(BASELINE)
+    payload["request"]["message_source"] = template(
+        kind,
+        {
+            "phase": "bo",
+            **({"fixed": SHA} if kind == "dev-close" else {"findings": []}),
+        },
+    )
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(tuple(args))
+        data = (
+            [
+                {
+                    "id": "bo-root.task",
+                    "status": "closed",
+                    "assignee": "dev",
+                    "labels": [f"stage:{stage}"],
+                    "metadata": {"phase": "bo"},
+                }
+            ]
+            if args[0] == "bd"
+            else {"bucket_counts": {"unread": 0, "pending_ack": 0}}
+        )
+        return subprocess.CompletedProcess(args, 0, json.dumps(data), "")
+
+    reply = json.loads(routed(json.dumps(payload), tmp_path, runner))
+    assert [call for call in calls if call[0] == "bd"] == [
+        ("bd", "show", "bo-root.task", "--json")
+    ]
+    assert reply["result"] == ("refused" if error else "handled")
+    if error:
+        assert reply["message"].startswith(error + ":")
+        assert [call[0] for call in calls] == ["bd"]
+
+
+@pytest.mark.parametrize("qa", [False, True])
+def test_certified_close_chooses_verifier_from_vars(tmp_path, qa):
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
+    payload = envelope(BASELINE)
+    values = {
+        "phase": "bo",
+        "certify": CERTIFIED,
+        **({"findings": []} if qa else {"fixed": SHA}),
+    }
+    payload["request"]["message_source"] = template(
+        "dev-close" if qa else "qa-close", values
+    )
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(tuple(args))
+        assert args[0] != "bd", "certified close read bd"
+        return subprocess.CompletedProcess(
+            args, 0, json.dumps({"bucket_counts": {"unread": 0, "pending_ack": 0}}), ""
+        )
+
+    reply = json.loads(routed(json.dumps(payload), tmp_path, runner))
+    assert reply["result"] == "handled"
+    assert [call[0] for call in calls] == (["atm"] if qa else ["git", "atm"])
+
+
+@pytest.mark.parametrize("source", ["untyped", "empty", "phase-only"])
+def test_loose_close_model_preserves_empty_call_refusals(tmp_path, source):
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
+    payload = envelope(BASELINE)
+    payload["request"]["message_source"] = (
+        {"Inline": ""}
+        if source == "untyped"
+        else template("dev-close", {"phase": "bo"} if source == "phase-only" else {})
+    )
+    calls = []
+
+    def runner(args, **kwargs):
+        calls.append(tuple(args))
+        assert args[0] == "bd"
+        return subprocess.CompletedProcess(
+            args,
+            0,
+            json.dumps(
+                [
+                    {
+                        "id": "bo-root.task",
+                        "status": "closed",
+                        "labels": ["stage:dev"],
+                        "metadata": {"phase": "bo"},
+                    }
+                ]
+            ),
+            "",
+        )
+
+    reply = json.loads(routed(json.dumps(payload), tmp_path, runner))
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith(
+        ("FIX_EVIDENCE" if source == "phase-only" else "REQUEST_INVALID") + ":"
+    )
+    assert len(calls) == (1 if source == "phase-only" else 0)
