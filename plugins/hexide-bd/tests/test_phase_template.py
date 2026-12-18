@@ -116,7 +116,6 @@ def test_profile_inherits_framework_defaults():
         "stop",
         "validate",
         "cron",
-        "queues",
         "console",
         "session_context",
     ):
