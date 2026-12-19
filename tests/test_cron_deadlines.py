@@ -88,23 +88,3 @@ def test_worktree_runner_uses_remaining_time(monkeypatch):
     with pytest.raises(subprocess.TimeoutExpired):
         worktree.worktree_for("wave", runner=runner, deadline=90)
     assert len(calls) == 1
-
-
-def test_swarm_tick_closes_its_own_profile(monkeypatch, tmp_path):
-    seen = {}
-    monkeypatch.setattr(cron, "files", lambda name: tmp_path / name)
-    monkeypatch.setattr(cron.time, "monotonic", lambda: 10)
-    monkeypatch.setattr(
-        cron.cron_collect,
-        "close_parents",
-        lambda phase, root, *, deadline: seen.update(root=root, deadline=deadline),
-    )
-    monkeypatch.setattr(
-        cron,
-        "plan_assignments",
-        lambda envelope, repo, phase, deadline, profile, values: ([], []),
-    )
-    assert cron.run({"phase": "p"}, profile="hexide-bd-swarm") == {
-        "result": "pass-through"
-    }
-    assert seen == {"root": tmp_path / "hexide_bd_swarm/assets", "deadline": 38}

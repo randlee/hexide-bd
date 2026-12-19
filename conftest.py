@@ -12,15 +12,6 @@ import pytest
 ROOT = Path(__file__).resolve().parent
 
 
-@pytest.fixture(autouse=True)
-def source_profile_resources(monkeypatch):
-    """Resolve profile resources for the source-only cron harness."""
-    if cron := sys.modules.get("hexide_bd_tests.simple_cron"):
-        monkeypatch.setattr(
-            cron, "files", lambda name: ROOT / "plugins" / name.replace("_", "-")
-        )
-
-
 @pytest.fixture
 def prepare_install():
     def prepare(repo, base, *, seed=True):

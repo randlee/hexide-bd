@@ -49,7 +49,7 @@ metadata:
     <step id="d"><![CDATA[Missing lower-module item: neither edit nor work around it. Send {{ phase_lead | string | cdata_escape }} its signature, why needed and blocked task and file a request bead for that module in the wave with those fields. Finish independent work; report partial, leaving bead and task open.]]></step>
     <step id="e"><![CDATA[Build fails solely from another module's ongoing edits: wait/retry at most {{ retry_limit | string | cdata_escape }}. Never fix another module.]]></step>
 {% if coordinator | default(false) %}
-    <step id="parallel"><![CDATA[Coordinating parent: follow plugin `.atm-bd/hexide-bd-lite/resources/parallel-work.md` rule 9. Prompt each subagent with its child bead JSON from `bd show <child> --json`; subagents never touch bd or ATM. Apply results; close work children; merge locally, validate and push wave branch; close blocked merge-and-validate child before parent bead.]]></step>
+    <step id="parallel"><![CDATA[Coordinating parent: follow plugin `.atm-bd/hexide-bd-base/resources/parallel-work.md` rule 9. Prompt each subagent with its child bead JSON from `bd show <child> --json`; subagents never touch bd or ATM. Apply results; close work children; merge locally, validate and push wave branch; close blocked merge-and-validate child before parent bead.]]></step>
 {% endif %}
     <step id="f"><![CDATA[Run every supplied command; all must pass. Report only commands run in this task.]]></step>
     <step id="budget"><![CDATA[If measured growth exceeds the bead's line_budget, stop and escalate to hexide-bd-architect using `{{ templates | string | cdata_escape }}/budget-escalation.md.j2`; never self-raise or escalate to the owner.]]></step>

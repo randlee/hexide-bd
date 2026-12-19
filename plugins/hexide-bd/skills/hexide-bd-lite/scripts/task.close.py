@@ -1,3 +1,3 @@
-"""Refused or cancelled close route loaded by atm-bd."""
+"""Route script for atm-bd's router (profile.toml [[routes]])."""
 
-from hexide_bd.hexide_close_common import refused as run
+from hexide_bd.hexide_checks import doctor, close as run  # noqa: F401

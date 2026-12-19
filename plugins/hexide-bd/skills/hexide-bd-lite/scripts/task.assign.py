@@ -1,3 +1,3 @@
-"""Route script loaded by atm-bd."""
+"""Route script for atm-bd's router (profile.toml [[routes]])."""
 
-from hexide_bd.task_assign_hook_impl import run
+from hexide_bd.hexide_checks import doctor, assign as run  # noqa: F401

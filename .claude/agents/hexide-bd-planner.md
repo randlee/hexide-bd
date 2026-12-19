@@ -83,6 +83,7 @@ Return fenced JSON:
 
 ## Pours
 
+<!-- The framework requires a profile-local pour guide until https://github.com/randlee/atm-bd/issues/491 is released; migrate to the base and remove this comment then. -->
 Pour each wave and its wave-end graph; pour the phase-end graph once, at plan time (request: `.atm-bd/hexide-bd-lite/resources/pour.md`):
 
 ```

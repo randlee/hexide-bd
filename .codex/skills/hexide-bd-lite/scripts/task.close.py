@@ -1,7 +1,3 @@
-from pathlib import Path
-import runpy
+"""Route script for atm-bd's router (profile.toml [[routes]])."""
 
-TIMEOUT_MS = 2500
-runpy.run_path(str(Path(__file__).with_name("bootstrap.py")))["launch"](
-    "hexide_bd.task_close_hook_impl", Path(__file__).resolve().parents[1].name, "hook"
-)
+from hexide_bd.hexide_checks import doctor, close as run  # noqa: F401
