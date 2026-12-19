@@ -1,0 +1,20 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "PR #347 (hexide-bd#346 wave branch names; 0.1.21)"
+ ],
+ "frozen_head": "9cc48b5e2e4f7dc37cc64dea351aff92e1a233b7",
+ "crates": [],
+ "findings": [
+  {
+   "id": "wave1-minor-1",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests (fixture)",
+   "summary": "fixture reflow beyond rename, likely Ruff-forced",
+   "net_line_delta": 0,
+   "outcome": "declined"
+  }
+ ],
+ "net_line_delta": 0
+}
