@@ -792,11 +792,37 @@ def test_triage_report_uses_actual_finding_outcomes(tmp_path, monkeypatch):
         json.dumps(
             {
                 "reviewer": "reviewer",
-                "findings": [],
+                "findings": [
+                    {"id": "hxd-phase-d.81", "outcome": "open"},
+                    {"id": "hxd-phase-d.84", "outcome": "fixed 9d14d47"},
+                    {"id": "hxd-phase-d.89", "outcome": "declined"},
+                    {"id": "hxd-phase-d.21"},
+                ],
                 "triage": [
-                    {"call": "fix", "outcome": "open", "fix_bead": "fix-1"},
-                    {"call": "fix", "outcome": "fixed abc123", "fix_bead": "fix-2"},
-                    {"call": "decline", "outcome": "declined"},
+                    {
+                        "call": "fix",
+                        "finding": "hxd-phase-d.21",
+                        "reason": "accepted: defect",
+                        "fix_bead": "hxd-phase-d.wave3t1-findings_parent_docs",
+                    },
+                    {
+                        "call": "fix",
+                        "finding": "hxd-phase-d.81",
+                        "reason": "defect",
+                        "fix_bead": "hxd-ulk9",
+                    },
+                    {
+                        "call": "fix",
+                        "finding": "hxd-phase-d.84",
+                        "reason": "fixed outside the wave",
+                        "fix_bead": "",
+                    },
+                    {
+                        "call": "declined",
+                        "finding": "hxd-phase-d.89",
+                        "reason": "not a defect",
+                        "fix_bead": "",
+                    },
                 ],
                 "net_line_delta": 0,
                 "crates": [],
@@ -814,4 +840,9 @@ def test_triage_report_uses_actual_finding_outcomes(tmp_path, monkeypatch):
     monkeypatch.setattr(subprocess, "run", render)
     namespace = runpy.run_path(str(SCRIPT.parent / "hexide-report-render.py"))
     assert namespace["main"]([str(tmp_path / "wave.html"), "Wave", str(report)]) == 0
-    assert pages[-1]["rows"][0]["outcome"] == {"open": 1, "fixed": 1, "declined": 1}
+    assert pages[-1]["rows"][0]["outcome"] == {
+        "open": 1,
+        "fixed": 1,
+        "declined": 1,
+        "not recorded": 1,
+    }
