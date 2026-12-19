@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase-e hexide report</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase-e hexide report</h1>
+  </header>
+  <section class="section summary">
+    <h2>Phase e: what got done</h2>
+    <p><strong>Phase PR:</strong> <span class="status status-fail">none recorded</span> (no <code>pr_url</code> on the phase-end <code>create_pr</code> bead)</p>
+    <div class="cards">
+      <div class="card"><div class="big">0.0 h</div>agent dev/fix time</div>
+      <div class="card"><div class="big">15.1 h</div>wall time (2026-12-19 07:26 UTC &rarr; 2026-12-19 22:35 UTC)</div>
+      <div class="card"><div class="big">0 / 3</div>findings fixed, in 0 fix beads</div>
+    </div>
+    <h3>Notes</h3>
+    <ul>
+      <li><strong>H1:</strong> delivered: hexide-bd#346 wave branches wave/phase-&lt;x&gt;-&lt;wave&gt;, released 0.1.21; scope then grew to 0.1.22 (#350, #351, #353), also delivered, but past the &#x27;no changes beyond the fix, under 30 minutes&#x27; intent</li>
+    </ul>
+    <table>
+      <thead><tr><th scope="col">Item</th><th scope="col">Wave</th><th scope="col">What</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      </tbody>
+    </table>
+    <p class="subtitle">Base <code>5920cec98e6dd7d19a5c49db8ca58edacc086d0c</code> &rarr; final <code>c5a182cc577c9d87865ec5e7b82cc7b3ce0cf218</code>.</p>
+  </section>
+
+  <section class="section">
+    <h2>Cost and time</h2>
+    <table>
+      <thead><tr><th scope="col">Wave</th><th scope="col">Delivers</th><th scope="col">Start (UTC)</th><th scope="col">End (UTC)</th><th scope="col">Wall h</th><th scope="col">Dev/fix agent h</th><th scope="col">Freeze &rarr; triage h</th><th scope="col">Blocked h</th></tr></thead>
+      <tbody>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th scope="col">hex-quality</th><th scope="col">arch-hex</th><th scope="col">hexad</th><th scope="col">senary</th><th scope="col">hex-lead</th></tr></thead>
+      <tbody><tr><td>0.0 h</td><td>0.0 h</td><td>0.0 h</td><td>0.0 h</td><td>0.0 h</td></tr></tbody>
+    </table>
+    <p><a href="phase-report.html">Phase timeline and report</a></p>
+  </section>
+
+
+  <section class="section">
+    <h2>Review signal</h2>
+    <table>
+      <thead><tr><th scope="col">Reviewer / check family</th><th scope="col">Findings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decline rate</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">hexide-bd-reviewer</th><td>3</td><td>0</td><td>2</td><td>0</td><td>67%</td></tr>
+      </tbody>
+    </table>
+    <h3>Which beads produced findings (git blame of each finding's first line at its frozen head)</h3>
+    <table>
+      <thead><tr><th scope="col">Bead</th><th scope="col">Findings</th><th scope="col">Bead title</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">hxd-b0b4</th><td>2</td><td>Hexide plan index: wave containers stage:wave, index before plan gate (#351)</td></tr>
+      </tbody>
+    </table>
+    <p>Fix check:  (a fix commit that does not touch the finding's file is usually a records or docs change, or a fix that landed elsewhere).</p>
+    <details><summary>Repeat findings (0): the same file and lines flagged again in a later wave</summary>
+    <table>
+      <thead><tr><th scope="col">File</th><th scope="col">First</th><th scope="col">Again</th></tr></thead>
+      <tbody>
+      </tbody>
+    </table>
+    </details>
+  </section>
+  <h2>Wave panels</h2>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="hexide-wave-1-report.html">wave-1 arch-hex</a></th><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="hexide-wave-2-report.html">wave-2 arch-hex</a></th><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-003">phase arch-hex</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;phase-e wave 1 (hxd-phase-e #346, PR #347)&quot;,&quot;frozen_head&quot;:&quot;9cc48b5e2e4f7dc37cc64dea351aff92e1a233b7&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;wave1-minor-1&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/tests (fixture)&quot;,&quot;summary&quot;:&quot;Ruff reflow; declined&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;declined&quot;}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>9cc48b5e2e4f7dc37cc64dea351aff92e1a233b7</code> · scope p, h, a, s, e, -, e,  , w, a, v, e,  , 1,  , (, h, x, d, -, p, h, a, s, e, -, e,  , #, 3, 4, 6, ,,  , P, R,  , #, 3, 4, 7, ) · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">wave1-minor-1</th><td>minor</td><td><code>plugins/hexide-bd/tests (fixture)</code></td><td>Ruff reflow; declined</td><td>0</td><td>declined</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;phase-e wave 2 (hxd-b0b4, #351, PR #354) plus PR #353 QA findings&quot;,&quot;frozen_head&quot;:&quot;276adfff434bfdb0e4156ec293bc5c65495a2072&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-e.56&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/README.md:30&quot;,&quot;summary&quot;:&quot;install pointer unresolvable from plugins/hexide-bd&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;wave2-minor-1&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-waves.relations.json&quot;,&quot;summary&quot;:&quot;inter-wave edge only test-injected&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-e.58&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd-lite/assets/resources/pour.md:24&quot;,&quot;summary&quot;:&quot;wave-end/phase-end parent and ref not named&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-e.56&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-0k4y&quot;,&quot;reason&quot;:&quot;same-line path fix on PR #353 at e76b0bd&quot;},{&quot;finding&quot;:&quot;wave2-minor-1&quot;,&quot;call&quot;:&quot;declined&quot;,&quot;fix_bead&quot;:&quot;&quot;,&quot;reason&quot;:&quot;by design waves carry no blocks edges: wave.md:12 &#x27;no next-wave bead waits&#x27;, step 7 N+1 dispatches at N&#x27;s freeze; index now lists every wave; edges appear exactly where planners write cross-wave dev edges (wave.md:9). #351 is fixed.&quot;},{&quot;finding&quot;:&quot;hxd-phase-e.58&quot;,&quot;call&quot;:&quot;decision&quot;,&quot;fix_bead&quot;:&quot;&quot;,&quot;reason&quot;:&quot;docs wording; wave.md:12 already names parent and ref; carried phase-f-carry, no edges into phase e&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;summary&quot;:&quot;| finding | call | fix bead | reason |\n|---|---|---|---|\n| hxd-phase-e.56 | fix | hxd-0k4y | README:30 path, fixed e76b0bd on PR #353 |\n| wave2-minor-1 | declined | - | waves have no inter-wave blocks by design (wave.md:12, step 7) |\n| hxd-phase-e.58 | decision | - | phase-f-carry docs wording |\n\nDecider: hxd-phase-e.wave2_end-hexide_wave_triage. Wave: 3 findings triaged, 1 fix call, 1 distinct fix bead (1 finding), no 1:1 over two findings. Line budget: hxd-b0b4 production +2 against raised budget 35. Dev design questions: 2 (sc-compose container labels; export_graph id rule), both answered within the plan. Removal accounting: no removal findings this wave. Evaluation: #351 lands as designed with no hook/cron growth; the review&#x27;s edge concern reflects hexide&#x27;s no-wait wave design, not a gap. Discrepancy: reports worktree hexide-report/phase-e is missing, reported to hex-lead.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>276adfff434bfdb0e4156ec293bc5c65495a2072</code> · scope p, h, a, s, e, -, e,  , w, a, v, e,  , 2,  , (, h, x, d, -, b, 0, b, 4, ,,  , #, 3, 5, 1, ,,  , P, R,  , #, 3, 5, 4, ),  , p, l, u, s,  , P, R,  , #, 3, 5, 3,  , Q, A,  , f, i, n, d, i, n, g, s · net line delta 0</p>
+  <p class="section-summary">| finding | call | fix bead | reason |
+|---|---|---|---|
+| hxd-phase-e.56 | fix | hxd-0k4y | README:30 path, fixed e76b0bd on PR #353 |
+| wave2-minor-1 | declined | - | waves have no inter-wave blocks by design (wave.md:12, step 7) |
+| hxd-phase-e.58 | decision | - | phase-f-carry docs wording |
+
+Decider: hxd-phase-e.wave2_end-hexide_wave_triage. Wave: 3 findings triaged, 1 fix call, 1 distinct fix bead (1 finding), no 1:1 over two findings. Line budget: hxd-b0b4 production +2 against raised budget 35. Dev design questions: 2 (sc-compose container labels; export_graph id rule), both answered within the plan. Removal accounting: no removal findings this wave. Evaluation: #351 lands as designed with no hook/cron growth; the review&#x27;s edge concern reflects hexide&#x27;s no-wait wave design, not a gap. Discrepancy: reports worktree hexide-report/phase-e is missing, reported to hex-lead.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-e.56</th><td>minor</td><td><code>plugins/hexide-bd/README.md:30</code></td><td>install pointer unresolvable from plugins/hexide-bd</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">wave2-minor-1</th><td>minor</td><td><code>plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-waves.relations.json</code></td><td>inter-wave edge only test-injected</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-e.58</th><td>minor</td><td><code>plugins/hexide-bd-lite/assets/resources/pour.md:24</code></td><td>wave-end/phase-end parent and ref not named</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-e.56</th><td>fix</td><td>hxd-0k4y</td><td>same-line path fix on PR #353 at e76b0bd</td></tr>
+      <tr><th scope="row">wave2-minor-1</th><td>declined</td><td></td><td>by design waves carry no blocks edges: wave.md:12 &#x27;no next-wave bead waits&#x27;, step 7 N+1 dispatches at N&#x27;s freeze; index now lists every wave; edges appear exactly where planners write cross-wave dev edges (wave.md:9). #351 is fixed.</td></tr>
+      <tr><th scope="row">hxd-phase-e.58</th><td>decision</td><td></td><td>docs wording; wave.md:12 already names parent and ref; carried phase-f-carry, no edges into phase e</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">retrospective</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;retrospective&quot;,&quot;scope&quot;:[&quot;phase-e&quot;],&quot;frozen_head&quot;:&quot;c5a182cc577c9d87865ec5e7b82cc7b3ce0cf218&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0,&quot;summary&quot;:&quot;Phase e opened as a 30-minute hot-fix (hexide-bd#346 wave branch names, release 0.1.21) and grew into two releases: 0.1.21 and 0.1.22 (planning formula #350, install path #353, plan index #351/#354). Both shipped and the local probe walk passed on atm-bd 0.25.54. The code was right first time far more often than the process was: the wave reviews raised 3 findings (2 declined by design, 1 carried to phase f as hxd-phase-e.58), which is the headline count; PR QA raised 4 more outside the wave reviews (.33, .35, .54, .56), all fixed; no removals. The cost was ceremony that hexide should have done itself: a hand-made root, ledger and plan index at start; dev beads poured empty; a release merged before its preflight; and three people-made mistakes (hand-poured beads, an early claim, a push to a merged branch). Scope grew past the hot-fix intent without a new intent file.&quot;,&quot;retrospective&quot;:{&quot;went_sideways&quot;:&quot;(1) atm-bd start needed a hand-made root, ledger and plan index. (2) Dev beads were poured with empty paths and commands. (3) Fix PR #350 hand-poured beads with bd create and was rejected. (4) Release PR #356 merged to main before preflight; the missing v0.1.22 phase reports cost #357/#358 and a second round. (5) An urgent nudge led to an early bd claim, so hxd-9h5o was in_progress before dispatch and never reached bd ready. (6) A fix was pushed to merged #353&#x27;s branch and needed #355. (7) The hot-fix intent (&#x27;no changes beyond the fix, under 30 minutes&#x27;) was outgrown by #350/#351/#353 without a phase-e intent.md.&quot;,&quot;helped&quot;:&quot;Root-causing from bd history and logs instead of guessing (hxd-9h5o, PROFILE_UNAVAILABLE, preflight 50539633640). The byte-identical wheel comparison before release. The local probe-bead walk before each release (walk 11 PASS). Background overlap reviews, which found hxd-9h5o already in flight and prevented a duplicate bead. bead attach with parent+ref for waves (#351), which made the plan index work.&quot;,&quot;real_issues&quot;:&quot;Hot-fix start and pour lack the steps atm-bd start needs (root, ledger, index) and the pour validation that would refuse empty dev beads; the release flow lets a release PR merge before the release-report gate runs. These are hexide gaps, filed as beads. Items 3, 5 and 6 are discipline: claim only from the cron task, pour only through formulas, fix merged PRs on a new branch. The phase collector hard-codes origin/integrate/phase-&lt;x&gt; (hxd-j1v8); this report needed --points.&quot;,&quot;recommendations&quot;:&quot;Write intent.md when a hot-fix&#x27;s scope grows, or start a new phase. Never claim a dev bead before its ATM task arrives. Run the release preflight on the release PR. Make hot-fix start self-sufficient so atm-bd start works without hand edits.&quot;,&quot;cancelled&quot;:[],&quot;beads&quot;:[{&quot;repo&quot;:&quot;.&quot;,&quot;ids&quot;:[&quot;hxd-ochv&quot;,&quot;hxd-6nzh&quot;,&quot;hxd-s03v&quot;,&quot;hxd-j1v8&quot;]}]}}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>c5a182cc577c9d87865ec5e7b82cc7b3ce0cf218</code> · scope phase-e · net line delta 0</p>
+  <p class="section-summary">Phase e opened as a 30-minute hot-fix (hexide-bd#346 wave branch names, release 0.1.21) and grew into two releases: 0.1.21 and 0.1.22 (planning formula #350, install path #353, plan index #351/#354). Both shipped and the local probe walk passed on atm-bd 0.25.54. The code was right first time far more often than the process was: the wave reviews raised 3 findings (2 declined by design, 1 carried to phase f as hxd-phase-e.58), which is the headline count; PR QA raised 4 more outside the wave reviews (.33, .35, .54, .56), all fixed; no removals. The cost was ceremony that hexide should have done itself: a hand-made root, ledger and plan index at start; dev beads poured empty; a release merged before its preflight; and three people-made mistakes (hand-poured beads, an early claim, a push to a merged branch). Scope grew past the hot-fix intent without a new intent file.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+  <dl>
+    <dt>What went sideways</dt><dd>(1) atm-bd start needed a hand-made root, ledger and plan index. (2) Dev beads were poured with empty paths and commands. (3) Fix PR #350 hand-poured beads with bd create and was rejected. (4) Release PR #356 merged to main before preflight; the missing v0.1.22 phase reports cost #357/#358 and a second round. (5) An urgent nudge led to an early bd claim, so hxd-9h5o was in_progress before dispatch and never reached bd ready. (6) A fix was pushed to merged #353&#x27;s branch and needed #355. (7) The hot-fix intent (&#x27;no changes beyond the fix, under 30 minutes&#x27;) was outgrown by #350/#351/#353 without a phase-e intent.md.</dd>
+    <dt>Techniques that helped</dt><dd>Root-causing from bd history and logs instead of guessing (hxd-9h5o, PROFILE_UNAVAILABLE, preflight 50539633640). The byte-identical wheel comparison before release. The local probe-bead walk before each release (walk 11 PASS). Background overlap reviews, which found hxd-9h5o already in flight and prevented a duplicate bead. bead attach with parent+ref for waves (#351), which made the plan index work.</dd>
+    <dt>Real issues</dt><dd>Hot-fix start and pour lack the steps atm-bd start needs (root, ledger, index) and the pour validation that would refuse empty dev beads; the release flow lets a release PR merge before the release-report gate runs. These are hexide gaps, filed as beads. Items 3, 5 and 6 are discipline: claim only from the cron task, pour only through formulas, fix merged PRs on a new branch. The phase collector hard-codes origin/integrate/phase-&lt;x&gt; (hxd-j1v8); this report needed --points.</dd>
+    <dt>Recommendations for next time</dt><dd>Write intent.md when a hot-fix&#x27;s scope grows, or start a new phase. Never claim a dev bead before its ATM task arrives. Run the release preflight on the release PR. Make hot-fix start self-sufficient so atm-bd start works without hand edits.</dd>
+    <dt>Cancelled beads</dt><dd><ul></ul></dd>
+    <dt>Process-improvement beads</dt><dd>hxd-ochv, hxd-6nzh, hxd-s03v, hxd-j1v8 (.)</dd>
+  </dl>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>
