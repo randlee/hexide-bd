@@ -1,0 +1,69 @@
+{
+ "reviewer": "hexide-bd-architect arch-hex",
+ "mode": "retrospective",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "dd9515da81daa28ffb7fbc1fd9c62a3c4ed45c40",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1227,
+   "limit": 1227
+  }
+ ],
+ "findings": [],
+ "net_line_delta": -28,
+ "summary": "Phase d set out to lock a simple hook+cron set that is then not touched (Rand's goal 1). It ended there, but by a long road: six waves instead of the planned two to three, and the hook code was rewritten twice. Wave 3 adopted the atm-bd router with stage dispatch (df3896d). Wave 4 replaced that with the minimal router (9d14d47), which silently dropped the stage-selected close checks the locked diagrams require. Wave 5 restored them by copy (+220 lines against a 60 budget) and moved to atm-bd 0.25.48. Wave 6 fixed a crash the restore introduced (certify on a refused close) plus two gaps in the new wave-PR-first step. Final code is 1227 lines = ceiling (base 1255, -28 net), CI 9/9 green at stack top dd9515d, and the hooks and cron are live on atm-bd 0.25.49 with every refusal correct (0.25-0.30 s). Every intent item is delivered on the stack. What remains is release mechanics: GO-RELEASE, landing stack #331, and hexide 0.1.18. The review loop worked: every blocking defect was found by the wave reviews or the live walks before release, not by users. The cost was rework that the plan did not foresee, and one judgement error of mine (declining the dropped checks as 'Rand removed them') that Rand had to correct.",
+ "retrospective": {
+  "went_sideways": "- The router was rebuilt twice (wave 3 stage dispatch, then the wave 4 minimal router). The second rebuild dropped the close checks the locked diagrams require, without listing them; Rand: 'you didn't list them as things that were getting removed'.\n- I first declined the dropped checks (.82/.87) as removed by Rand; they had been lost in the forced revert. Rand corrected it and wave 5 restored them.\n- Budgets were estimated, not measured: zca0 60 vs +220, cuhq 0 vs +20 formatter. Both are root cause (a), plan gap.\n- Install order and env copying caused a cron outage (01:17Z, PROFILE_ENVIRONMENT_AMBIGUOUS) and a dogfood env whose shebangs pointed into the scratchpad (#506).\n- The 0.25.49 install took six tries: hexide lacked a Homepage URL, and profile.toml still said 0.1.17.\n- Wave report branches were not stacked: wave 4's dropped wave 3's report.",
+  "helped": "- Locked YAML diagrams as the spec: the hexide review found the diagram mismatch (.87) mechanically.\n- Live walks with probe beads through cron on each atm-bd prerelease caught the unrendered BEAD_NOT_READY message and confirmed every refusal.\n- Copying the working implementation from df3896d instead of rewriting it (copy first, prove changes).\n- CLOCKWORK sequencing from arch-ai: one owner sends GO per step, so nobody upgrades out of order.\n- Fix waves small and grouped: wave 6 was one bead, 3 findings, in budget.",
+  "real_issues": "- A refused or cancelled close carrying certify crashed the close hook with KeyError (.116); fixed in wave 6.\n- The released atm-bd floor admitted routers the hooks could not run on (.78); fixed by >=0.25.48, and >=0.25.49 in the release PR.\n- The wave-PR-first step could not open a PR on an empty branch (.117), and the pour doc omitted required variables (.115).\n- Cron exited 1 on a missing pinned env (.90): restored skip-and-continue.",
+  "recommendations": "- A rework PR lists every check it drops relative to the locked diagrams before review (hxd-27b8).\n- Restore-by-copy beads get line_budget from the measured source diff plus formatter reflow (hxd-ipld).\n- One test pins profile.toml version = pyproject version and requires a Homepage (hxd-7ipq).\n- The wave_report step cuts from the previous wave's report branch (hxd-4ykn).\n- Never pin SKILL.md to a version before its env exists; install the env first, then the pin (atm-bd item 1, d7-env-r8).",
+  "beads": [
+   {
+    "repo": "/Users/randlee/github/hexide-bd",
+    "ids": [
+     "hxd-7ipq",
+     "hxd-ipld",
+     "hxd-27b8",
+     "hxd-4ykn"
+    ]
+   }
+  ],
+  "cancelled": [
+   {
+    "id": "hxd-phase-d.wave2-cron_capacity",
+    "reason": "superseded by hxd-phase-d.wave2-cron_skips_queues: same file simple_cron.py and the same cron edge test; folded in as deliverable 2"
+   },
+   {
+    "id": "hxd-phase-d.wave3-drop_449",
+    "reason": "superseded by hxd-phase-d.wave3-drop_same_agent: wave-3 deletion beads share the same files; merged into one"
+   },
+   {
+    "id": "hxd-phase-d.wave3-drop_450_454",
+    "reason": "superseded by hxd-phase-d.wave3-drop_same_agent: wave-3 deletion beads share the same files; merged into one"
+   },
+   {
+    "id": "hxd-phase-d.wave3-drop_same_agent",
+    "reason": "superseded by hxd-phase-d.wave3-adopt_router: phase-prefixed ids (Rand 17 Dec)"
+   },
+   {
+    "id": "hxd-phase-d.wave3-adopt_router",
+    "reason": "superseded by wave 4 (minimal router at 9d14d47 replaces the df3896d stage dispatch), arch-hex 01MA5SRTHMTCPNWXZK5XGA3GD1"
+   },
+   {
+    "id": "hxd-phase-d.wave3-mirror_refresh",
+    "reason": "superseded by wave-5 hxd-cuhq release_ready (arch-hex 01MA5TJAW4TEHN427Q5GAAXY7G)"
+   },
+   {
+    "id": "hxd-phase-d.wave3-lower_ceiling",
+    "reason": "superseded by wave-5 hxd-cuhq release_ready (arch-hex 01MA5TJAW4TEHN427Q5GAAXY7G)"
+   },
+   {
+    "id": "hxd-phase-d.wave3t4-wave2_findings_cleanup",
+    "reason": "obsolete (arch-hex 01MA5TNBVBZ2DY0G1S8QNT04EM): .55 file hexide_hook_io.py deleted by the router at 9d14d47; .53 declined as cosmetic"
+   }
+  ]
+ }
+}

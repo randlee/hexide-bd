@@ -1,0 +1,42 @@
+{
+  "reviewer": "hexide-bd-reviewer arch-hex",
+  "mode": "conservative",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "df3896d383c0d7d4603ac6b3682ade26f0196db0",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd",
+      "lines": 1222,
+      "limit": 1358
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.78",
+      "severity": "blocking",
+      "location": "pyproject.toml:10",
+      "summary": "the declared atm-bd range admits releases whose router the hooks cannot run on.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.79",
+      "severity": "important",
+      "location": "plugins/hexide-bd/hexide_hook_io.py:12-20",
+      "summary": "a routed task.close can run past ATM's 2.5 s limit: hexide starts a new 2.5 s deadline after the router has spent up to 1.5 s reading beads.",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.80",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/hexide_models.py:40-45",
+      "summary": "Start and Assign are empty subclasses of PhaseVars that add nothing.",
+      "net_line_delta": -6,
+      "outcome": "declined"
+    }
+  ],
+  "net_line_delta": -6
+}

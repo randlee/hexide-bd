@@ -1,0 +1,9 @@
+{
+ "H1": "delivered: simple hook+cron set on the atm-bd minimal router, live on 0.25.49 (stack #331 top dd9515d; lands on GO-RELEASE)",
+ "H2": "delivered: one name rule (atm_bd_types.same_agent) in assign, start and close; hook-strategy rule 2 tests",
+ "H3": "delivered: task.assign checks bd and task agree; BEAD_NOT_READY kept (Rand 18 Dec)",
+ "H4": "delivered: untyped and other-profile requests are not-applicable",
+ "H5": "delivered: certify requires the completion acknowledgement (ANC-151); refused/cancelled closes fixed in wave 6",
+ "H6": "delivered: one worktree per wave, phase-lead opens the wave PR first (.64, fixed .115/.117)",
+ "H7": "partly: comments and tests are exempt from the line count; the 10% margin was not applied to wave-5 budgets (zca0, cuhq misses)"
+}
