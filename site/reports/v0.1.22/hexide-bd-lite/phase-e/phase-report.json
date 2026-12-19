@@ -2,7 +2,7 @@
  "phase": "e",
  "team": "hexide-bd",
  "root": "hxd-phase-e",
- "generated_at": "2026-12-19T22:33:45.936841Z",
+ "generated_at": "2026-12-19T22:35:31.883201Z",
  "sprints": [
   {
    "id": "hxd-phase-e",
@@ -87,6 +87,8 @@
     "hxd-phase-e.75",
     "hxd-phase-e.76",
     "hxd-phase-e.77",
+    "hxd-phase-e.78",
+    "hxd-phase-e.79",
     "hxd-phase-e.8",
     "hxd-phase-e.9",
     "hxd-phase-e.phase_end-architect_final_review",
@@ -1097,8 +1099,8 @@
    "assigner": "hex-lead",
    "assigned_at": "2026-12-19T22:31:59.422887+00:00",
    "started_at": "2026-12-19T22:32:07.108115+00:00",
-   "closed_at": null,
-   "outcome": "active"
+   "closed_at": "2026-12-19T22:34:02.237117+00:00",
+   "outcome": "completed"
   }
  ],
  "beads": {
@@ -1120,7 +1122,7 @@
      "assignee": null,
      "f": "2026-12-19T07:19:45.272Z",
      "id": "hxd-phase-e",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "open"
     }
    ]
@@ -1145,7 +1147,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:00.668Z",
      "id": "hxd-phase-e.1",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1177,7 +1179,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:26.753Z",
      "id": "hxd-phase-e.10",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1209,7 +1211,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:17.834Z",
      "id": "hxd-phase-e.11",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1241,7 +1243,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:19.046Z",
      "id": "hxd-phase-e.12",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1273,7 +1275,7 @@
      "assignee": "senary",
      "f": "2026-12-19T07:43:18.462Z",
      "id": "hxd-phase-e.13",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1312,7 +1314,7 @@
      "assignee": "hexad",
      "f": "2026-12-19T07:43:12.188Z",
      "id": "hxd-phase-e.14",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1351,7 +1353,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T07:43:02.774Z",
      "id": "hxd-phase-e.15",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1390,7 +1392,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-19T07:44:18.381Z",
      "id": "hxd-phase-e.16",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1429,7 +1431,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:43:31.035Z",
      "id": "hxd-phase-e.17",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1461,7 +1463,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:43:31.489Z",
      "id": "hxd-phase-e.18",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1493,7 +1495,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:43:32.057Z",
      "id": "hxd-phase-e.19",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1525,7 +1527,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:03.195Z",
      "id": "hxd-phase-e.2",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1557,7 +1559,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:43:32.576Z",
      "id": "hxd-phase-e.20",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1589,7 +1591,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:15.693Z",
      "id": "hxd-phase-e.21",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1621,7 +1623,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:18.904Z",
      "id": "hxd-phase-e.22",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1653,7 +1655,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:39.78Z",
      "id": "hxd-phase-e.23",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1692,7 +1694,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:25.958Z",
      "id": "hxd-phase-e.24",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1724,7 +1726,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:24.58Z",
      "id": "hxd-phase-e.25",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1763,7 +1765,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:27.864Z",
      "id": "hxd-phase-e.26",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1795,7 +1797,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:28.892Z",
      "id": "hxd-phase-e.27",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1827,7 +1829,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:42.921Z",
      "id": "hxd-phase-e.28",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1866,7 +1868,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:43.545Z",
      "id": "hxd-phase-e.29",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1905,7 +1907,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:21.527Z",
      "id": "hxd-phase-e.3",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1944,7 +1946,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:44.204Z",
      "id": "hxd-phase-e.30",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -1976,7 +1978,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:34.11Z",
      "id": "hxd-phase-e.31",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2008,7 +2010,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:44:37.539Z",
      "id": "hxd-phase-e.32",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2039,7 +2041,7 @@
      "assignee": null,
      "f": "2026-12-19T08:28:54.929Z",
      "id": "hxd-phase-e.33",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2070,7 +2072,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T08:27:34.3Z",
      "id": "hxd-phase-e.34",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2108,7 +2110,7 @@
      "assignee": null,
      "f": "2026-12-19T08:29:50.296Z",
      "id": "hxd-phase-e.35",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2139,7 +2141,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T08:28:22.847Z",
      "id": "hxd-phase-e.36",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2177,7 +2179,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T08:35:43.899Z",
      "id": "hxd-phase-e.37",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2216,7 +2218,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:34.225Z",
      "id": "hxd-phase-e.38",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2248,7 +2250,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:37.203Z",
      "id": "hxd-phase-e.39",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2280,7 +2282,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:08.776Z",
      "id": "hxd-phase-e.4",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2312,7 +2314,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:57.269Z",
      "id": "hxd-phase-e.40",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2351,7 +2353,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:43.82Z",
      "id": "hxd-phase-e.41",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2383,7 +2385,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:42.632Z",
      "id": "hxd-phase-e.42",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2422,7 +2424,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:45.69Z",
      "id": "hxd-phase-e.43",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2454,7 +2456,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:46.511Z",
      "id": "hxd-phase-e.44",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2486,7 +2488,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:27:00.035Z",
      "id": "hxd-phase-e.45",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2525,7 +2527,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:27:00.484Z",
      "id": "hxd-phase-e.46",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2564,7 +2566,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:27:00.944Z",
      "id": "hxd-phase-e.47",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2596,7 +2598,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:51.941Z",
      "id": "hxd-phase-e.48",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2628,7 +2630,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:26:55.366Z",
      "id": "hxd-phase-e.49",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2660,7 +2662,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:07.686Z",
      "id": "hxd-phase-e.5",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2699,7 +2701,7 @@
      "assignee": "senary",
      "f": "2026-12-19T20:29:49.014Z",
      "id": "hxd-phase-e.50",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2738,7 +2740,7 @@
      "assignee": "hexad",
      "f": "2026-12-19T20:29:45.2Z",
      "id": "hxd-phase-e.51",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2777,7 +2779,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T20:29:36.724Z",
      "id": "hxd-phase-e.52",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2816,7 +2818,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-19T20:29:38.515Z",
      "id": "hxd-phase-e.53",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2854,7 +2856,7 @@
      "assignee": null,
      "f": "2026-12-19T20:31:51.941Z",
      "id": "hxd-phase-e.54",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2885,7 +2887,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T20:31:06.585Z",
      "id": "hxd-phase-e.55",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2923,7 +2925,7 @@
      "assignee": null,
      "f": "2026-12-19T20:50:27.501Z",
      "id": "hxd-phase-e.56",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2954,7 +2956,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T20:35:22.631Z",
      "id": "hxd-phase-e.57",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -2993,7 +2995,7 @@
      "assignee": null,
      "f": "2026-12-19T22:31:29.046Z",
      "id": "hxd-phase-e.58",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3024,7 +3026,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T20:53:51.287Z",
      "id": "hxd-phase-e.59",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3063,7 +3065,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:10.819Z",
      "id": "hxd-phase-e.6",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3095,7 +3097,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:18.756Z",
      "id": "hxd-phase-e.60",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3127,7 +3129,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:21.532Z",
      "id": "hxd-phase-e.61",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3159,7 +3161,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:41.522Z",
      "id": "hxd-phase-e.62",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3198,7 +3200,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:28.135Z",
      "id": "hxd-phase-e.63",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3230,7 +3232,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:26.869Z",
      "id": "hxd-phase-e.64",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3269,7 +3271,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:29.868Z",
      "id": "hxd-phase-e.65",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3301,7 +3303,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:30.868Z",
      "id": "hxd-phase-e.66",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3333,7 +3335,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:44.64Z",
      "id": "hxd-phase-e.67",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3372,7 +3374,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:45.209Z",
      "id": "hxd-phase-e.68",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3411,7 +3413,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:45.796Z",
      "id": "hxd-phase-e.69",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3443,7 +3445,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:11.745Z",
      "id": "hxd-phase-e.7",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3475,7 +3477,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:36.015Z",
      "id": "hxd-phase-e.70",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3507,7 +3509,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:55:39.332Z",
      "id": "hxd-phase-e.71",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3539,7 +3541,7 @@
      "assignee": "senary",
      "f": "2026-12-19T20:58:41.503Z",
      "id": "hxd-phase-e.72",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3578,7 +3580,7 @@
      "assignee": "hexad",
      "f": "2026-12-19T20:58:50.439Z",
      "id": "hxd-phase-e.73",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3617,7 +3619,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T20:58:30.682Z",
      "id": "hxd-phase-e.74",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3656,7 +3658,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-19T20:58:33.646Z",
      "id": "hxd-phase-e.75",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3694,7 +3696,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T21:13:56.246Z",
      "id": "hxd-phase-e.76",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3732,7 +3734,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T22:33:17.936Z",
      "id": "hxd-phase-e.77",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3747,6 +3749,68 @@
      "f": "2026-12-19T22:33:16.493Z",
      "id": "hxd-phase-e.77",
      "l": "2026-12-19T22:33:16.493Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-e.78": {
+   "title": "phase-e report base 19f098e is after wave 1 head 9cc48b5; headline says 3 findings 0 fixed vs audit 5 findings 4 fixed (PR #360)",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-e",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-19T22:35:06.885Z",
+     "id": "hxd-phase-e.78",
+     "l": "2026-12-19T22:35:09.533Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-e.79": {
+   "title": "QA PR #360 phase-e retrospective at d18053b",
+   "description": "",
+   "status": "closed",
+   "close_reason": "FAIL at d18053bde92466816998085cfe02360e668816e8 (PR #360): 1 finding hxd-phase-e.78 (wrong base 19f098e after w1 head; headline 3 findings/0 fixed contradicts retrospective 5/4); 6 added files only under site/reports/v0.1.22/hexide-bd-lite/phase-e; retrospective claims checked (4 follow-up beads hxd-ochv hxd-6nzh hxd-s03v hxd-j1v8 exist and are open, PRs #347 #350 #353-#358 exist merged, final c5a182c); CI at last look 5/9 success, compile and previews still running",
+   "type": "task",
+   "labels": [
+    "phase-e",
+    "scope:epic",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-19T22:35:09Z",
+   "closed_at": "2026-12-19T22:35:09Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-19T22:35:09.533Z",
+     "id": "hxd-phase-e.79",
+     "l": "2026-12-19T22:35:09.533Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-19T22:35:08.907Z",
+     "id": "hxd-phase-e.79",
+     "l": "2026-12-19T22:35:08.907Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-19T22:35:08.263Z",
+     "id": "hxd-phase-e.79",
+     "l": "2026-12-19T22:35:08.263Z",
      "status": "open"
     }
    ]
@@ -3771,7 +3835,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:25.296Z",
      "id": "hxd-phase-e.8",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3810,7 +3874,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:40:26.008Z",
      "id": "hxd-phase-e.9",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3847,7 +3911,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-19T22:31:01.189Z",
      "id": "hxd-phase-e.phase_end-architect_final_review",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3884,7 +3948,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:26:29.701Z",
      "id": "hxd-phase-e.phase_end-complete_pr",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "open"
     }
    ]
@@ -3907,7 +3971,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T22:29:38.352Z",
      "id": "hxd-phase-e.phase_end-create_pr",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3937,7 +4001,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T22:31:36.189Z",
      "id": "hxd-phase-e.phase_end-findings_audit",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -3974,7 +4038,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T22:32:13.823Z",
      "id": "hxd-phase-e.phase_end-fixes_re_review",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4011,7 +4075,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-19T22:32:06.863Z",
      "id": "hxd-phase-e.phase_end-hexide_retrospective",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "in_progress"
     },
     {
@@ -4041,7 +4105,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T22:28:19.877Z",
      "id": "hxd-phase-e.phase_end-land_stack",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4071,7 +4135,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T22:31:57.848Z",
      "id": "hxd-phase-e.phase_end-phase_review",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4108,7 +4172,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:26:29.701Z",
      "id": "hxd-phase-e.phase_end-stop_phase",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "open"
     }
    ]
@@ -4131,7 +4195,7 @@
      "assignee": null,
      "f": "2026-12-19T07:20:16.203Z",
      "id": "hxd-phase-e.stack",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "open"
     }
    ]
@@ -4154,7 +4218,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T22:30:26.498Z",
      "id": "hxd-phase-e.wave1_end-hexide_wave_report",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4184,7 +4248,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T07:27:16.682Z",
      "id": "hxd-phase-e.wave1_end-hexide_wave_review_1",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4214,7 +4278,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-19T07:34:14.665Z",
      "id": "hxd-phase-e.wave1_end-hexide_wave_triage",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4251,7 +4315,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T07:28:30.338Z",
      "id": "hxd-phase-e.wave1_end-quality_wave_review",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4288,7 +4352,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T22:30:27.46Z",
      "id": "hxd-phase-e.wave2_end-hexide_wave_report",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4318,7 +4382,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-19T20:45:44.622Z",
      "id": "hxd-phase-e.wave2_end-hexide_wave_review_1",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4348,7 +4412,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-19T22:28:04.523Z",
      "id": "hxd-phase-e.wave2_end-hexide_wave_triage",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4385,7 +4449,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-19T20:47:42.659Z",
      "id": "hxd-phase-e.wave2_end-quality_wave_review",
-     "l": "2026-12-19T22:33:17.936Z",
+     "l": "2026-12-19T22:35:09.533Z",
      "status": "closed"
     },
     {
@@ -4449,15 +4513,15 @@
    "detail": "task has no start event"
   },
   {
-   "kind": "bead-closed-no-task-close",
-   "bead_id": "hxd-phase-e.76",
-   "task_id": "hxd-phase-e.76",
-   "detail": "bead is closed without a task close"
+   "kind": "task-closed-bead-open",
+   "bead_id": "hxd-phase-e.phase_end-hexide_retrospective",
+   "task_id": "hxd-phase-e.phase_end-hexide_retrospective",
+   "detail": "in_progress"
   },
   {
    "kind": "bead-closed-no-task-close",
-   "bead_id": "hxd-phase-e.20",
-   "task_id": "hxd-phase-e.20",
+   "bead_id": "hxd-phase-e.17",
+   "task_id": "hxd-phase-e.17",
    "detail": "bead is closed without a task close"
   },
   {
@@ -4474,6 +4538,30 @@
   },
   {
    "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-e.59",
+   "task_id": "hxd-phase-e.59",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-e.34",
+   "task_id": "hxd-phase-e.34",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-e.79",
+   "task_id": "hxd-phase-e.79",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-e.76",
+   "task_id": "hxd-phase-e.76",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
    "bead_id": "hxd-phase-e.77",
    "task_id": "hxd-phase-e.77",
    "detail": "bead is closed without a task close"
@@ -4486,14 +4574,8 @@
   },
   {
    "kind": "bead-closed-no-task-close",
-   "bead_id": "hxd-phase-e.55",
-   "task_id": "hxd-phase-e.55",
-   "detail": "bead is closed without a task close"
-  },
-  {
-   "kind": "bead-closed-no-task-close",
-   "bead_id": "hxd-phase-e.59",
-   "task_id": "hxd-phase-e.59",
+   "bead_id": "hxd-phase-e.20",
+   "task_id": "hxd-phase-e.20",
    "detail": "bead is closed without a task close"
   },
   {
@@ -4504,14 +4586,8 @@
   },
   {
    "kind": "bead-closed-no-task-close",
-   "bead_id": "hxd-phase-e.34",
-   "task_id": "hxd-phase-e.34",
-   "detail": "bead is closed without a task close"
-  },
-  {
-   "kind": "bead-closed-no-task-close",
-   "bead_id": "hxd-phase-e.17",
-   "task_id": "hxd-phase-e.17",
+   "bead_id": "hxd-phase-e.55",
+   "task_id": "hxd-phase-e.55",
    "detail": "bead is closed without a task close"
   },
   {
@@ -4573,23 +4649,30 @@
       "fix_bead": null,
       "reason": "pour.md:24 docs wording; wave.md:12 already names parent and ref; carried to phase-f, no edges into phase e",
       "decided_by": "hxd-phase-e.wave2_end-hexide_wave_triage"
+     },
+     {
+      "finding": "hxd-phase-e.78",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "not recorded",
+      "decided_by": "not recorded"
      }
     ],
     "ratio": {
-     "findings": 5,
+     "findings": 6,
      "triaged": 2,
      "fix_calls": 1,
      "fix_beads": 1,
-     "per_fix": 5.0
+     "per_fix": 6.0
     }
    }
   ],
   "ratio": {
-   "findings": 5,
+   "findings": 6,
    "triaged": 2,
    "fix_calls": 1,
    "fix_beads": 1,
-   "per_fix": 5.0
+   "per_fix": 6.0
   }
  },
  "deferred": []
