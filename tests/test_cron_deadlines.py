@@ -87,6 +87,6 @@ def test_worktree_runner_uses_remaining_time(monkeypatch):
     monkeypatch.setattr(subprocess, "run", runner)
     assert worktree.worktree_for("wave", deadline=100) == "/wave"
     assert calls[0]["timeout"] == 10
-    with pytest.raises(subprocess.TimeoutExpired):
+    with pytest.raises(worktree.NoWorktree):
         worktree.worktree_for("wave", deadline=90)
     assert len(calls) == 1

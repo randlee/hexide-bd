@@ -860,3 +860,88 @@ def test_wave_end_requires_review_inputs(repo, missing):
     )
     assert result.returncode != 0
     assert missing in result.stderr
+
+
+def test_two_attached_waves_export_plan_index(repo):
+    import runpy
+
+    from atm_bd.plan_graph import build_graph, export_graph, read_index
+
+    root, fake = repo
+    phase_root = "hxd-phase-e"
+    wave_ids = [f"{phase_root}.waves-wave_{n}" for n in (1, 2)]
+    work_ids = [f"{wave}.wave-work" for wave in wave_ids]
+    existing = root / "existing.json"
+    existing.write_text(json.dumps([phase_root]))
+    fake.write_text(
+        fake.read_text().replace(
+            'ident in ("phase-1", "dev-1", "dev-2", "work")',
+            'ident in json.loads(pathlib.Path("existing.json").read_text())',
+        )
+    )
+    containers, steps = preview(
+        repo,
+        "hexide-waves",
+        {"phase": "e", "waves": ["1", "2"]},
+        parent=phase_root,
+        ref="waves",
+    )
+    beads = [{"id": phase_root}]
+
+    def snapshot(graph, definitions):
+        rows = []
+        for node in graph["nodes"]:
+            if node["step"] is None:
+                continue
+            row = {**definitions[node["step"]], "id": node["id"], "dependencies": []}
+            for edge in graph["edges"]:
+                if edge["from"] != row["id"]:
+                    continue
+                if edge["type"] == "parent-child":
+                    row["parent"] = edge["to"]
+                else:
+                    row["dependencies"].append({"id": edge["to"], "type": edge["type"]})
+            rows.append(row)
+        return rows
+
+    beads.extend(snapshot(containers, steps))
+    existing.write_text(json.dumps([row["id"] for row in beads]))
+    for number, parent in enumerate(wave_ids, 1):
+        graph, work = preview(
+            repo,
+            "hexide-wave",
+            {
+                "phase": "e",
+                "wave": str(number),
+                "base_commit": "abc123",
+                "work": [
+                    {
+                        "id": "work",
+                        "title": "Work",
+                        "description": "Work",
+                        "dev": "dev",
+                        "line_budget": 0,
+                    }
+                ],
+            },
+            parent=parent,
+            ref="wave",
+            extra_relations=[]
+            if number == 1
+            else [
+                {"from": "step:work", "to": f"bead:{work_ids[0]}", "type": "blocks"},
+            ],
+        )
+        beads.extend(snapshot(graph, work))
+        existing.write_text(json.dumps([row["id"] for row in beads]))
+    profile = runpy.run_path(str(ROOT / "__init__.py"))["PhaseProfile"]()
+    graph = build_graph(phase_root, profile.container_stage, beads)
+    names = [f"phase-e.waves-wave_{n}" for n in (1, 2)]
+    assert graph["index"] == [
+        {"sprint": names[0], "depends_on": []},
+        {"sprint": names[1], "depends_on": [names[0]]},
+    ]
+    assert all(f"hxd-{name}" == ident for name, ident in graph["containers"].items())
+    index, dag = export_graph(root, "e", "plans/phase-e/phase-e.jsonl", graph)
+    assert read_index(root, str(index.relative_to(root))) == (graph["index"], [])
+    assert dag.is_file()

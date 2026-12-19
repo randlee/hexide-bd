@@ -19,7 +19,7 @@ jobs:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
       - name: Select published atm-bd wheel
-        run: echo 'ATM_BD_REQUIREMENT=https://files.pythonhosted.org/packages/cf/2f/0eaa94499c2dad2d3665ebbd843ef9d345bb45d6fe23dd461f94070a905a/atm_bd-0.25.50-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=c4eb38e6dfa19edd3cb2d6ecbdf74c55c187bd01b26c68039749c8c3b1ca5caa' >> "$GITHUB_ENV"
+        run: echo 'ATM_BD_REQUIREMENT=https://files.pythonhosted.org/packages/01/6d/8aaf9c7da507b629866aa91e9ee320145fe2196a85f43f217fea0c5de2e5/atm_bd-0.25.54-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=5afe98b780153b388c396860345d67e1a3b01364ba5f3c964d163249e54265eb' >> "$GITHUB_ENV"
       - name: Install old Python for launcher tests
         id: old-python
         run: |

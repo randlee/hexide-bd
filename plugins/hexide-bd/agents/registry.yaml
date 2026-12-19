@@ -6,6 +6,9 @@ agents:
   hexide-bd-reviewer-aggressive:
     version: 0.2.0
     path: agents/hexide-bd-reviewer-aggressive.md
+  hexide-bd-records-reader:
+    version: 0.1.0
+    path: agents/hexide-bd-records-reader.md
   hexide-bd-planner:
     version: 0.1.0
     path: agents/hexide-bd-planner.md
