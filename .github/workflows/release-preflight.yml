@@ -246,6 +246,16 @@ jobs:
         if: ${{ always() && steps.meta.outcome == 'success' && steps.report_tools.outcome == 'success' }}
         uses: astral-sh/setup-uv@v6
 
+      - name: Set up Rust for report compilation
+        if: ${{ always() && steps.meta.outcome == 'success' && steps.report_tools.outcome == 'success' }}
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+
+      - name: Install sc-compose for report compilation
+        if: ${{ always() && steps.meta.outcome == 'success' && steps.report_tools.outcome == 'success' }}
+        run: cargo install sc-compose --version 1.9.0 --locked
+
       - id: generate_reports
         name: Generate compile and lint reports
         if: ${{ always() && steps.meta.outcome == 'success' && steps.report_tools.outcome == 'success' }}
