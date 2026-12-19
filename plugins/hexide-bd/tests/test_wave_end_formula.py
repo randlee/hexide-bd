@@ -66,7 +66,7 @@ def assert_compiles(steps):
 
 
 def preview(
-    repo, name, variables, *, parent=None, extra_relations=None, ref="wave_end"
+    repo, name, variables, *, parent=None, extra_relations=None, ref="wave_end", omit=()
 ):
     from atm_bd import relations
 
@@ -79,8 +79,13 @@ def preview(
         "scope": ["crates/core"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
+        "parent_branch": "integrate/phase-p9",
+        "trunk": "integrate/phase-p9",
+        "stack": 42,
         **variables,
     }
+    for key in omit:
+        variables.pop(key, None)
     stem = f"{parent}.{ref}.{name}" if parent else name
     rendered = root / f".atm-bd/pour/{stem}.formula.toml"
     rendered.parent.mkdir(parents=True, exist_ok=True)
@@ -127,7 +132,7 @@ def compose(root, request):
     return payload
 
 
-def test_wave_preview_has_independent_work(repo):
+def test_wave_preview_requires_linked_pr_before_work(repo):
     variables = {
         "phase": "p9",
         "wave": "1",
@@ -151,12 +156,49 @@ def test_wave_preview_has_independent_work(repo):
         ],
     }
     graph, steps = preview(repo, "hexide-wave", variables)
-    assert {n["step"] for n in graph["nodes"] if n["step"]} == {"one", "two"}
+    assert list(steps) == ["wave_pr", "one", "two"]
+    assert {n["step"] for n in graph["nodes"] if n["step"]} == {"wave_pr", "one", "two"}
+    first = steps["wave_pr"]
+    assert first["assignee"] == "lead"
+    assert first["labels"] == ["stage:land", "phase-p9"]
+    assert first["metadata"] == {
+        "phase": "p9",
+        "wave": "1",
+        "branch": "wave/1",
+        "parent_branch": "integrate/phase-p9",
+        "base_commit": "abc123",
+        "trunk": "integrate/phase-p9",
+        "stack": 42,
+        "template": "references/land-assignment.xml.j2",
+    }
+    assert (
+        "/sc-gh-stack-view --stack 42 --trunk integrate/phase-p9"
+        in first["description"]
+    )
+    assert "linked, COHERENT and mergeable" in first["description"]
     assert steps["one"]["assignee"] == "dev1"
     assert steps["one"]["labels"] == ["stage:dev", "phase-p9"]
     assert steps["one"]["metadata"]["template"] == "references/dev-assignment.xml.j2"
     assert_compiles(steps)
-    assert not any(e["type"] == "blocks" for e in graph["edges"])
+    assert {(e["from"], e["to"]) for e in graph["edges"] if e["type"] == "blocks"} == {
+        ("step:one", "step:wave_pr"),
+        ("step:two", "step:wave_pr"),
+    }
+
+
+@pytest.mark.parametrize(
+    "field", ["branch", "base_commit", "parent_branch", "trunk", "stack"]
+)
+def test_wave_pr_stack_information_is_required(repo, field):
+    with pytest.raises(Refusal) as error:
+        preview(
+            repo,
+            "hexide-wave",
+            {"wave": "1", "base_commit": "base", "work": []},
+            omit=[field],
+        )
+    assert error.value.code == "BEADS_RENDER_FAILED"
+    assert field in str(error.value)
 
 
 @pytest.mark.parametrize("stage", ["dev", "fix", "clear"])
@@ -234,7 +276,8 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
         ],
     }
     graph, steps = preview(repo, "hexide-wave", variables)
-    assert steps["consumer"]["needs"] == ["contract"]
+    assert steps["contract"]["needs"] == ["wave_pr"]
+    assert steps["consumer"]["needs"] == ["wave_pr", "contract"]
     assert ("step:consumer", "step:contract", "blocks") in {
         (edge["from"], edge["to"], edge["type"]) for edge in graph["edges"]
     }
@@ -448,7 +491,13 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
     rendered = root / ".atm-bd/pour/hexide-wave.formula.toml"
     rendered.parent.mkdir(parents=True)
     variables = {"phase": "p9", "wave": "1", "branch": "wave/1", "phase_lead": "lead"}
-    variables.update(base_commit="abc123", work=revised_work)
+    variables.update(
+        base_commit="abc123",
+        parent_branch="integrate/phase-p9",
+        trunk="integrate/phase-p9",
+        stack=42,
+        work=revised_work,
+    )
     payload = compose(
         root,
         {
