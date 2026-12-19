@@ -207,7 +207,7 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         "metadata": {
             "phase": "p",
             "template": "references/dev-assignment.xml.j2",
-            "branch": "wave/1",
+            "branch": "wave/phase-a-1",
             "base_commit": "abc",
             "module": "core",
             "paths": "core",
@@ -228,7 +228,7 @@ def test_queue_warnings_render_ready_dev_from_wheel(
             "atm",
             'if [ "$1" = members ]; then echo \'{"members":[{"name":"dev"}]}\'; else echo "[]"; fi',
         ),
-        ("git", 'printf "worktree /wave\\nbranch refs/heads/wave/1\\n\\n"'),
+        ("git", 'printf "worktree /wave\\nbranch refs/heads/wave/phase-a-1\\n\\n"'),
     ):
         path = binary / name
         path.write_text("#!/bin/sh\n" + body + "\n")
