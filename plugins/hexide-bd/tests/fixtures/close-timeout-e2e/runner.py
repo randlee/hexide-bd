@@ -164,13 +164,14 @@ def run_closes(stage, sha):
             for line in retained.read_text().splitlines()
         )
 
-    # A hung bd belongs to native routing and fails closed before ATM's deadline.
+    # A hung profile bead read fails closed before ATM's deadline.
     unavailable = command(*close, check=False)
     assert unavailable.returncode != 0
     assert "CACHE_UNAVAILABLE" in unavailable.stdout + unavailable.stderr
     assert marker.read_text().splitlines() == ["called"]
     shim_source = shim.read_text()
     shim.unlink()
+    (ROOT / "probe-enabled").touch()
     route_marker = ROOT / "route-invocations"
     for attempt in range(2):
         before_codes = timeout_codes()

@@ -23,7 +23,7 @@ jobs:
         run: |
           uv build --wheel --out-dir "$RUNNER_TEMP/wheels" "$GITHUB_WORKSPACE"
           uv venv --python 3.12 "$RUNNER_TEMP/hexide-venv"
-          uv pip install --python "$RUNNER_TEMP/hexide-venv/bin/python" "$RUNNER_TEMP"/wheels/hexide_bd-*.whl
+          uv pip install --python "$RUNNER_TEMP/hexide-venv/bin/python" "$RUNNER_TEMP"/wheels/hexide_bd-*.whl "https://github.com/randlee/atm-bd/releases/download/prerelease/v0.25.48/atm_bd-0.25.48-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=1af5591528d068cc60106f93291692f756fc633f2576f23573651c6a6368837f"
           repo="$RUNNER_TEMP/$PROFILE"
           git clone --quiet --no-local "$GITHUB_WORKSPACE" "$repo"
           git -C "$repo" checkout --quiet --detach "$GITHUB_SHA"

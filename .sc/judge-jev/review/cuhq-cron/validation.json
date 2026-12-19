@@ -1,0 +1,97 @@
+{
+  "bead": "hxd-cuhq",
+  "baseline": "80d2209f34c4a800665597b4e59321c07965e16a",
+  "release": {
+    "tag": "prerelease/v0.25.48",
+    "macos_wheel_sha256": "1f781c6d0c34b36a93037701ea5e291c8bfe1184320459fb762d583ff60eca8c",
+    "linux_wheel_sha256": "1af5591528d068cc60106f93291692f756fc633f2576f23573651c6a6368837f",
+    "sdist_sha256": "b092ef8ecbbcb76216aff3e2422e5c81f6ea654804f09503422d8ede0b47c1d6"
+  },
+  "validation": {
+    "full_suite": {
+      "passed": 569,
+      "failed": 0,
+      "command": "ATM_BD_WHEEL=<0.25.48 mac wheel> ATM_TEST_OLD_PYTHON=<3.10> DOCKER_CONTEXT=colima uv run -q --python 3.12 --no-project --with-requirements plugins/hexide-bd/tests/requirements.txt --with <0.25.48 mac wheel> pytest -q -p no:randomly tests plugins/hexide-bd/tests",
+      "includes": "both real Docker dev/QA timeout and self-certified closes; installed mirror parity"
+    },
+    "status_hook_after_type_fix": {
+      "passed": 28,
+      "failed": 0
+    },
+    "pyright": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "fresh_installs_and_compiles": [
+      {
+        "profile": "hexide-bd-lite",
+        "operation": "install",
+        "exit_code": 0
+      },
+      {
+        "profile": "hexide-bd-lite",
+        "operation": "compile",
+        "exit_code": 0
+      },
+      {
+        "profile": "hexide-bd-swarm",
+        "operation": "install",
+        "exit_code": 0
+      },
+      {
+        "profile": "hexide-bd-swarm",
+        "operation": "compile",
+        "exit_code": 0
+      }
+    ],
+    "raptor": {
+      "records": 24,
+      "issues": 0
+    },
+    "jev": {
+      "record": "ADR-HXB-0005",
+      "runs": [
+        "cuhq-cron-r1",
+        "cuhq-cron-r2",
+        "cuhq-cron-r3"
+      ],
+      "verdicts": [
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "gate": "PASS",
+      "lowest_median": 0.79
+    },
+    "cross_record_review": "complete;23peers/45pairs/skipped[];no findings"
+  },
+  "count": {
+    "before": 1207,
+    "after": 1198,
+    "delta": -9,
+    "budget": 0,
+    "ceiling": 1198
+  },
+  "consolidation": {
+    "removed": "copied git-worktree parser, now SDK cron_collect.worktrees_by_branch once/tick; stale #497 adapter doc statements removed by arch01MA5Y826DY2QFKZR7ZZA0W60H",
+    "retained": "phase/stage/missing-bead checks because routes.py does not perform them, agreed by arch; untyped handling already delegated to SDK with no extra local guard",
+    "upstream_links_remaining": {
+      "416": "OPEN bootstrap gap",
+      "490": "OPEN shared role gap",
+      "491": "OPEN shared pour guide gap",
+      "446": "OPEN report metrics/panels gap",
+      "369": "OPEN public runner gap"
+    },
+    "test_coverage": "Missing branch still skips assignment; SDK map gathered once for multiple beads; controlled lookup failure skips tick; deadline forwarded to SDK and remaining/expired runner assertions retained in tests/test_cron_deadlines.py. Removed local parser-only assertions are superseded by these boundary tests."
+  },
+  "generator": "Only derived cron.md,ADR5 embedded Mermaid and cron site pages regenerated from unchanged locked YAML; authored ADR text unchanged.",
+  "codeowners_for_final_review": [
+    "plugins/hexide-bd/hexide_checks.py",
+    "plugins/hexide-bd/simple_cron.py",
+    "plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py",
+    "plugins/hexide-bd/tests/test_hexide_checks.py",
+    "plugins/hexide-bd/tests/test_simple_cron_diagram.py"
+  ],
+  "installation_safety": "Only scratch/phase-d-5 installer mirrors and private /tmp/senary-cuhq-048/{repo,venv,home}; no main checkout or live phase registration changes.",
+  "pending": "exact pushed-head CI and stack331/PR334 status before close"
+}

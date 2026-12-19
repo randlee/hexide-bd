@@ -4,6 +4,7 @@ The old-Python launcher test needs ATM_TEST_OLD_PYTHON set to a Python 3.8-3.10
 (e.g. `uv python find 3.10`); CI sets it."""
 
 import io
+import json
 import os
 import sys
 from pathlib import Path
@@ -38,15 +39,14 @@ def test_installed_cron_uses_selected_python(tmp_path, monkeypatch):
     ]
 
 
-def test_installed_cron_without_recorded_python_fails_visibly(
+def test_installed_cron_without_recorded_python_skips_tick(
     tmp_path, monkeypatch, capsys
 ):
     import runpy
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("sys.stdin", io.StringIO('{"hook": "cron.tick"}'))
-    with pytest.raises(SystemExit) as failed:
-        runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
+    runpy.run_path(str(ROOT / "skills/hexide-bd-lite/scripts/cron.py"))
     out, err = capsys.readouterr()
-    assert failed.value.code == 1 and out == ""
+    assert json.loads(out) == {"result": "pass-through"}
     assert "atm-bd install" in err

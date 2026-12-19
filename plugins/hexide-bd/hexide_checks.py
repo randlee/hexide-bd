@@ -48,7 +48,7 @@ def assign(req, vars):
         for dep in bead.get("dependencies") or []
     )
     if bead.get("status") != "open" or blocked:
-        return Refusal(E.BEAD_NOT_READY, bead=req.task_id, fix="assign only a bd ready bead")
+        return Refusal(E.BEAD_NOT_READY, bead=req.task_id, status="blocked" if bead.get("status") == "open" else str(bead.get("status", "")), fix="assign only a bd ready bead")
     return _owner(req, bead, req.assignee, req.assignee_team or req.team)
 
 

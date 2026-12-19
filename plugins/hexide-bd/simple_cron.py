@@ -28,11 +28,11 @@ def worktree_values(bead, lookup=worktree_for):
 def plan_assignments(
     envelope, repo, phase, deadline, profile="hexide-bd-lite", values=None
 ):
-    values = values or (
-        lambda bead: worktree_values(
-            bead, lookup=lambda branch: worktree_for(branch, repo, deadline=deadline)
+    if values is None:
+        worktrees = cron_collect.worktrees_by_branch(repo, deadline)
+        values = lambda bead: worktree_values(
+            bead, lookup=lambda branch: worktree_for(branch, worktrees=worktrees)
         )
-    )
     ready = Bd(repo, deadline=deadline).ready(phase)
     return cron_collect.assign_actions(
         envelope,

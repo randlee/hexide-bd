@@ -124,6 +124,7 @@ class FakeCache:
 @pytest.fixture(autouse=True)
 def controlled_commands(monkeypatch):
     # Remove when atm-bd exposes a runner: https://github.com/randlee/atm-bd/issues/369
+    monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", lambda repo, deadline=None: {})
     real_run = subprocess.run
     ACTIVE_READER[0] = None
 
@@ -198,7 +199,7 @@ def test_diagram_edges_match_cron(edge, capsys, monkeypatch):
 
     profile = f"hexide-bd-{scenario['profile']}"
     values = lambda bead: cron.worktree_values(
-        bead, lookup=lambda branch: cron.worktree_for(branch, runner=git)
+        bead, lookup=lambda branch: cron.worktree_for(branch, worktrees={"wave/1": "/wave"} if scenario["worktree"] == "found" else {})
     )
     envelope = {
         "hook": f"cron.{scenario['event']}",
@@ -368,7 +369,7 @@ def test_cron_stop_reply_is_boolean_stop():
 
 @pytest.mark.parametrize(
     "hook,reply",
-    [("cron.stop", {"stop": False}), ("cron.tick", None)],
+    [("cron.stop", {"stop": False}), ("cron.tick", {"result": "pass-through"})],
 )
 def test_cron_script_fallback_reply_shape(tmp_path, hook, reply):
     script = ROOT / "skills/hexide-bd-lite/scripts/cron.py"
@@ -383,10 +384,7 @@ def test_cron_script_fallback_reply_shape(tmp_path, hook, reply):
         "PHASE_CONFIG_INVALID step=bootstrap: select hexide-bd-lite python"
         in out.stderr
     )
-    if reply is None:  # a failed tick exits non-zero with no reply
-        assert out.returncode == 1 and out.stdout == ""
-    else:
-        assert out.returncode == 0 and json.loads(out.stdout) == reply
+    assert out.returncode == 0 and json.loads(out.stdout) == reply
 
 
 def test_non_roster_assignee_and_templateless_bead_are_skipped(capsys):
@@ -468,14 +466,7 @@ def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys, monkeyp
         )
 
     fake.reader(read)
-    worktree_for = cron.worktree_for
-    monkeypatch.setattr(
-        cron,
-        "worktree_for",
-        lambda branch, repo, *, deadline: worktree_for(
-            branch, repo, runner=git, deadline=deadline
-        ),
-    )
+    monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", lambda repo, deadline=None: {})
     result = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
     assert result == {"result": "pass-through"}
     ctx = SimpleNamespace(
@@ -511,3 +502,27 @@ def test_capacity_counts_existing_assigned_and_active_tasks(states, expected, ca
     reply = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
     assert len(reply.get("atm-action", [])) == expected
     assert capsys.readouterr().err == ""
+
+
+def test_tick_collects_worktrees_once_for_all_assignments(monkeypatch):
+    rows = [replace(row(name), metadata={"branch": "wave/1"}) for name in ("one", "two")]
+    fake = FakeCache(rows)
+    fake.reader(lambda *args: {"members": [{"name": "dev", "extra": {}}]} if args[1] == "members" else [])
+    calls = []
+    def collect(repo, deadline):
+        calls.append((repo, deadline))
+        return {"wave/1": "/wave"}
+    monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", collect)
+    reply = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
+    assert len(calls) == 1
+    assert len(reply["atm-action"]) == 2
+    assert all(a["request"]["message_source"]["Template"]["explicit_values"]["worktree_path"] == "/wave" for a in reply["atm-action"])
+
+
+def test_worktree_collection_failure_skips_tick(monkeypatch, capsys):
+    def fail(repo, deadline):
+        raise ValueError("controlled git failure")
+    monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", fail)
+    monkeypatch.setattr(cron, "Bd", lambda *a, **k: pytest.fail("failed lookup reached bd"))
+    assert cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}}) == {"result": "pass-through"}
+    assert capsys.readouterr().err == "cron skipped tick: ValueError('controlled git failure')\n"

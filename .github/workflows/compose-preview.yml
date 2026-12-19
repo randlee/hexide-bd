@@ -18,9 +18,9 @@ jobs:
         with:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
-      # Temporary until the stable floor raise: https://github.com/randlee/atm-bd/issues/488
+      # Use the approved prerelease until atm-bd 0.25.48 is available on PyPI.
       - name: Select router prerelease
-        run: echo 'ATM_BD_REQUIREMENT=https://github.com/randlee/atm-bd/releases/download/prerelease/v0.25.46/atm_bd-0.25.46-cp311-abi3-manylinux_2_34_x86_64.whl' >> "$GITHUB_ENV"
+        run: echo 'ATM_BD_REQUIREMENT=https://github.com/randlee/atm-bd/releases/download/prerelease/v0.25.48/atm_bd-0.25.48-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=1af5591528d068cc60106f93291692f756fc633f2576f23573651c6a6368837f' >> "$GITHUB_ENV"
       - name: Install old Python for launcher tests
         id: old-python
         run: |

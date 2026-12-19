@@ -35,14 +35,7 @@ def test_tick_budget_is_inside_launcher_timeout():
 
 def test_shared_deadline_reaches_assignment_and_worktree(monkeypatch, tmp_path):
     seen = {}
-    monkeypatch.setattr(worktree.time, "monotonic", lambda: 90)
-    monkeypatch.setattr(
-        cron,
-        "worktree_for",
-        lambda branch, repo, *, deadline: (
-            seen.update(branch=branch, repo=repo, worktree_deadline=deadline) or "/work"
-        ),
-    )
+    monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", lambda repo, deadline: (seen.update(repo=repo, worktree_deadline=deadline) or {"wave": "/work", "other": "/wrong"}))
 
     class FakeBd:
         def __init__(self, repo, *, deadline):
@@ -69,22 +62,22 @@ def test_shared_deadline_reaches_assignment_and_worktree(monkeypatch, tmp_path):
         "phase": "p",
         "audit": "hexide-bd-swarm.cron",
         "assign_deadline": 100,
-        "branch": "wave",
         "worktree_deadline": 100,
         "values": {"templates": str(cron.REFERENCES), "worktree_path": "/work"},
     }
 
 
 def test_worktree_runner_uses_remaining_time(monkeypatch):
-    monkeypatch.setattr(worktree.time, "monotonic", lambda: 90)
+    monkeypatch.setattr(worktree.cron_collect.time, "monotonic", lambda: 90)
     calls = []
 
     def runner(args, **kwargs):
         calls.append(kwargs)
-        return SimpleNamespace(stdout="worktree /wave\nbranch refs/heads/wave\n")
+        return SimpleNamespace(returncode=0, stdout="worktree /wave\nbranch refs/heads/wave\n")
 
-    assert worktree.worktree_for("wave", runner=runner, deadline=100) == "/wave"
+    monkeypatch.setattr(subprocess, "run", runner)
+    assert worktree.worktree_for("wave", deadline=100) == "/wave"
     assert calls[0]["timeout"] == 10
     with pytest.raises(subprocess.TimeoutExpired):
-        worktree.worktree_for("wave", runner=runner, deadline=90)
+        worktree.worktree_for("wave", deadline=90)
     assert len(calls) == 1

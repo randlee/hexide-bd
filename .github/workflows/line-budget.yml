@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: hexide-bd shipped Python under budget
         env:
-          CEILING: 1358 # SelfCertify revision 4 (Rand 17 Dec 20:14-20:16 via arch-hex): one exact certify string; measured 1358, shrunk from 1372.
+          CEILING: 1198 # Measured at phase-d wave 5 after atm-bd 0.25.48 consolidation (hxd-cuhq).
           TARGET: 1000
         run: |
           N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | grep -v -E '^[[:space:]]*#' | wc -l)

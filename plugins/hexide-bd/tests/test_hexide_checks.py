@@ -159,3 +159,15 @@ def test_self_certified_close_makes_no_bd_call(route, text, expected, reads, mon
     req = request("task.close", "close", "completed", values={"certify": text})
     assert expected in outcome(routes.route(req, "task.close", route.repo))
     assert len(FakeBd.calls) == reads
+
+
+@pytest.mark.parametrize("state,reported", [
+    ({"status": "in_progress"}, "in_progress"),
+    ({"status": "closed"}, "closed"),
+    ({"blocker": "open"}, "blocked"),
+])
+def test_assign_not_ready_message_renders_status(route, state, reported):
+    req = request("task.assign", None, kind="dev-assignment", assignee="senary")
+    text = outcome(route(req, "task.assign", [bead(**state)]))
+    assert "BEAD_NOT_READY" in text and reported in text
+    assert "<" not in text
