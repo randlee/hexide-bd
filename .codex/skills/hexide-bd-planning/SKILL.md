@@ -58,7 +58,7 @@ File each owner decision as a phase decision bead: `<what-must-be-decided>|<reco
 
 ## Step 5 — Transition
 
-When checks exit 0, follow `references/start-and-transition.md`: merge plan to trunk, trunk to integration branch, then start `/hexide-bd` in the selected mode.
+After the wave cut, follow `references/start-and-transition.md`: merge plan to trunk, trunk to integration branch, then start `/hexide-bd` in the selected mode.
 
 ## Sub-agents
 
@@ -75,5 +75,5 @@ Start with `run_in_background: true`, at most four at once; each returns fenced 
 
 - Only records and plan files from this skill land on trunk.
 - Never edit checks, anchors or records to make a line disappear.
-- Do not analyse without writing: a round changing no file and filing no bead fails; report it and stop.
+- Every round writes a file or files a bead.
 - Do not ask the user what a record or anchor already decides.
