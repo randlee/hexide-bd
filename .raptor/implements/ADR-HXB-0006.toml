@@ -2,7 +2,7 @@
 
 [[pointers]]
 record = "ADR-HXB-0006"
-path_glob = "plugins/hexide-bd/task_close_hook_impl.py"
+path_glob = "plugins/hexide-bd/hexide_checks.py"
 language = "python"
 query = "(module) @impl"
 capture = "impl"

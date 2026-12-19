@@ -1,0 +1,89 @@
+{
+  "bead": "hxd-zca0",
+  "source": {
+    "plugins/hexide-bd/hexide_close_common.py": {
+      "source": "df3896d:plugins/hexide-bd/hexide_close_common.py",
+      "identical": true,
+      "raw_lines": 59
+    },
+    "plugins/hexide-bd/dev_fix_task_close.py": {
+      "source": "df3896d:plugins/hexide-bd/dev_fix_task_close.py",
+      "identical": true,
+      "raw_lines": 41
+    },
+    "plugins/hexide-bd/qa_task_close.py": {
+      "source": "df3896d:plugins/hexide-bd/qa_task_close.py",
+      "identical": false,
+      "raw_lines": 45
+    },
+    "plugins/hexide-bd/hexide_hook_io.py": {
+      "source": "df3896d:plugins/hexide-bd/hexide_hook_io.py",
+      "identical": false,
+      "raw_lines": 42
+    },
+    "plugins/hexide-bd/hexide_models.py": {
+      "source": "df3896d:plugins/hexide-bd/hexide_models.py",
+      "identical": false,
+      "raw_lines": 37
+    }
+  },
+  "adaptations": [
+    "SDK-native run(req, vars) route facade with the existing same_agent ownership rule",
+    "Convert the single Bd.show dictionary result to SDK Bead for copied attribute access",
+    "Choose findings-audit verifier from req.template_type()",
+    "Omit unused models/ownership helper and the prohibited stage-dispatch adapter"
+  ],
+  "checks": {
+    "restored_hook_tests": {
+      "passed": 200,
+      "failed": 0
+    },
+    "full_suite": {
+      "passed": 561,
+      "failed": 3,
+      "failures": [
+        "test_close_timeout_e2e.py::test_real_close_timeout_then_self_certify[dev]",
+        "test_close_timeout_e2e.py::test_real_close_timeout_then_self_certify[qa]",
+        "test_installed_assets_current.py::test_committed_profile_assets_match_fresh_install"
+      ],
+      "disposition": "hxd-cuhq; lead authorization 01MA5WT5S26R73AZGZCVNQEYJP"
+    },
+    "pyright_errors": 0,
+    "raptor_records": 24,
+    "raptor_issues": 0,
+    "jev": {
+      "verdicts": [
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "gate": "PASS",
+      "lowest_median": 0.73,
+      "runs": [
+        "zca0-assign-r1",
+        "zca0-assign-r2",
+        "zca0-assign-r3"
+      ]
+    },
+    "fresh_wheel_install_exit": 0,
+    "fresh_lite_compile_exit": 0,
+    "cross_record_review": "complete; 23 peers / 45 pairs; no findings; skipped []"
+  },
+  "budget": {
+    "before": 989,
+    "after": 1209,
+    "delta": 220,
+    "budget": 60,
+    "miss": 160,
+    "ceiling": 1358,
+    "ruling": "(a) plan gap, arch-hex 01MA5WCB4VEG51M9D7BM5F0VBJ; budget and ceiling unchanged"
+  },
+  "readiness_approval": "Rand: it is fine to keep; arch-hex 01MA5W0RJ2341Z7KM52FYZT3A0; hold released hex-lead 01MA5WCYX9A8M08HQFQZZY2ZWF",
+  "exclusions": [
+    "No root-ID rejection",
+    "No untyped guard",
+    "No #497 adapter",
+    "No installed mirrors",
+    "No other diagram/ADR changes"
+  ]
+}

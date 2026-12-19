@@ -379,32 +379,27 @@ def test_normal_missing_records_refused_before_launch(tmp_path, key, mode):
     )
 
 
-def test_branch_resolves_to_its_worktree_or_holds(tmp_path):
-    import subprocess
+def test_branch_resolves_to_its_worktree_or_holds(tmp_path, monkeypatch):
+    from hexide_test_support import load
 
-    listing = (
-        "worktree /main\nHEAD aaa\nbranch refs/heads/develop\n\n"
-        "worktree /wave\nHEAD bbb\nbranch refs/heads/wave/1\n\n"
-        "worktree /detached\nHEAD ccc\ndetached\n"
+    worktrees = load("hexide_worktree")
+    monkeypatch.setattr(
+        worktrees.cron_collect,
+        "worktrees_by_branch",
+        lambda repo, deadline=None: {"wave/1": "/wave"},
     )
-    calls = []
-
-    def git(args, **kwargs):
-        calls.append(args)
-        return subprocess.CompletedProcess(args, 0, listing, "")
-
     launcher = load_launcher()
-    assert launcher.worktree_for("wave/1", repo="/r", runner=git) == "/wave"
-    assert calls[0] == ["git", "-C", "/r", "worktree", "list", "--porcelain"]
+    assert launcher.worktree_for("wave/1", repo="/r") == "/wave"
     with pytest.raises(launcher.NoWorktree) as held:
-        launcher.worktree_for("wave/2", runner=git)
-    assert str(held.value) == (
-        "no worktree for branch wave/2; create it with the sc-git-worktree skill"
+        launcher.worktree_for("wave/2")
+    assert (
+        str(held.value)
+        == "no worktree for branch wave/2; create it with the sc-git-worktree skill"
     )
     with pytest.raises(launcher.ReviewFailure, match="no worktree for branch wave/2"):
         launcher.launch(
             rendered_assignment(tmp_path, branch="wave/2"),
-            lookup=lambda b: launcher.worktree_for(b, runner=git),
+            lookup=launcher.worktree_for,
             runner=lambda *a, **k: pytest.fail("held review launched"),
         )
 
@@ -432,39 +427,20 @@ def test_launcher_does_not_require_deleted_prompt_inputs(tmp_path, key):
     assert key not in seen[0]
 
 
-@pytest.mark.parametrize("deadline,timeout", [(None, 8), (103.0, 3.0)])
-def test_worktree_lookup_uses_default_or_remaining_timeout(
-    monkeypatch, deadline, timeout
-):
-    import subprocess
+@pytest.mark.parametrize("deadline", [None, 103.0, 100.0])
+def test_worktree_lookup_delegates_deadline_to_sdk(monkeypatch, deadline):
     from hexide_test_support import load
 
     worktrees = load("hexide_worktree")
-    monkeypatch.setattr(worktrees.time, "monotonic", lambda: 100.0)
     observed = []
 
-    def runner(args, **kwargs):
-        observed.append(kwargs["timeout"])
-        return subprocess.CompletedProcess(
-            args, 0, "worktree /wave\nbranch refs/heads/wave/1\n", ""
-        )
+    def collect(repo, end):
+        observed.append((repo, end))
+        return {"wave/1": "/wave"}
 
-    assert worktrees.worktree_for("wave/1", runner=runner, deadline=deadline) == "/wave"
-    assert observed == [timeout]
-
-
-def test_expired_worktree_deadline_does_not_start_git(monkeypatch):
-    import subprocess
-    from hexide_test_support import load
-
-    worktrees = load("hexide_worktree")
-    monkeypatch.setattr(worktrees.time, "monotonic", lambda: 100.0)
-    with pytest.raises(subprocess.TimeoutExpired):
-        worktrees.worktree_for(
-            "wave/1",
-            deadline=100.0,
-            runner=lambda *a, **k: pytest.fail("expired lookup ran git"),
-        )
+    monkeypatch.setattr(worktrees.cron_collect, "worktrees_by_branch", collect)
+    assert worktrees.worktree_for("wave/1", repo="/r", deadline=deadline) == "/wave"
+    assert observed == [(Path("/r"), deadline)]
 
 
 @pytest.mark.parametrize(

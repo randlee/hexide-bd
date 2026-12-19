@@ -17,7 +17,7 @@ assets = {
         ("gastownhall/beads", "v1.3.4", "beads_1.3.4_linux_amd64.tar.gz", "175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a"),
     ),
 }
-for repo, version, name, digest in (*assets[os.environ["TARGETARCH"]], ("randlee/atm-bd", "prerelease/v0.25.46", "atm_bd-0.25.46.tar.gz", "075897ab09de2f0ce32bb13f055a72e2fb8522d1e80544d7182af00717dea440")):
+for repo, version, name, digest in (*assets[os.environ["TARGETARCH"]], ("randlee/atm-bd", "prerelease/v0.25.48", "atm_bd-0.25.48.tar.gz", "b092ef8ecbbcb76216aff3e2422e5c81f6ea654804f09503422d8ede0b47c1d6")):
     path = pathlib.Path("/tmp") / name
     urllib.request.urlretrieve(f"https://github.com/{repo}/releases/download/{version}/{name}", path)
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, name
@@ -29,7 +29,7 @@ for repo, version, name, digest in (*assets[os.environ["TARGETARCH"]], ("randlee
                     target.write_bytes(archive.extractfile(member).read())
                     target.chmod(0o755)
 PY
-RUN pip install --no-cache-dir /tmp/atm_bd-0.25.46.tar.gz
+RUN pip install --no-cache-dir /tmp/atm_bd-0.25.48.tar.gz
 RUN git init /opt/marketplace && git -C /opt/marketplace remote add origin https://github.com/randlee/synaptic-canvas.git && git -C /opt/marketplace fetch --depth 1 origin 75c276c0ae51f01e2fa4922ede9b154bbb1611b3 && git -C /opt/marketplace checkout --detach FETCH_HEAD
 COPY pyproject.toml setup.py LICENSE /src/
 COPY plugins /src/plugins
@@ -40,19 +40,19 @@ from pathlib import Path
 import hexide_bd_lite
 assets = Path(hexide_bd_lite.__file__).parent / "assets"
 manifest = assets / "profile.toml"
-text = manifest.read_text().replace("scripts/close.py", "scripts/probe.close.py")
+text = manifest.read_text().replace("scripts/task.close.py", "scripts/probe.close.py")
 scripts = assets / "skills/hexide-bd-lite/scripts"
 (scripts / "probe.close.py").write_text(
     "import runpy\n"
-    f"actual = runpy.run_path({str(scripts / 'close.py')!r})['run']\n"
+    f"actual = runpy.run_path({str(scripts / 'task.close.py')!r})['run']\n"
     "from pathlib import Path\n"
-    "def run(req, variables, beads):\n"
-    "    if not variables.certify:\n"
+    "def run(req, variables):\n"
+    "    if not variables.certify and Path('/probe/probe-enabled').exists():\n"
     "        with Path('/probe/route-invocations').open('a') as marker:\n"
     "            marker.write('called\\n')\n"
     "        with open('/probe/blocked-route') as fifo:\n"
     "            fifo.read()\n"
-    "    return actual(req, variables, beads)\n"
+    "    return actual(req, variables)\n"
 )
 manifest.write_text(text)
 PYCODE

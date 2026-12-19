@@ -47,7 +47,7 @@ def launch(path, *, runner=subprocess.run, lookup=worktree_for):
         worktree = lookup(inputs["branch"])
     except NoWorktree as error:
         refuse(str(error))
-    except (subprocess.SubprocessError, OSError) as error:
+    except (subprocess.SubprocessError, OSError, ValueError) as error:
         refuse(reason=f"Git worktree lookup failed: {error}")
     inputs["worktree_path"] = inputs["repo_root"] = worktree
     scopes = inputs["scope"]

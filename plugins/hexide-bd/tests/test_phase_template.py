@@ -133,6 +133,11 @@ def test_queue_warnings_supply_wheel_template_directory(
         "Bd",
         lambda repo, *, deadline: SimpleNamespace(ready=lambda phase: []),
     )
+    monkeypatch.setattr(
+        importlib.import_module(profile.__name__ + ".simple_cron").cron_collect,
+        "worktrees_by_branch",
+        lambda repo, deadline: {},
+    )
     observed = {}
 
     def assign(envelope, beads, root, caller, *, extra_values, deadline):

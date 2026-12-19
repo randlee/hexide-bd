@@ -3,21 +3,14 @@
 from pathlib import Path
 
 from atm_bd.bd import Bd
-from atm_bd.models.route_contract import PhaseVars
+from atm_bd.models.beads import Bead
 from atm_bd_types import ErrorId as E, HookReply, Outcome, Refusal, same_agent
-from pydantic import BaseModel
 
-
+from . import dev_fix_task_close as dev, qa_task_close as qa
+from .hexide_close_common import refused
+from .hexide_models import Finding, QaClose  # noqa: F401 - public route model
 
 TIMEOUT = 2.0  # under ATM's 2.5 s hook limit
-
-
-class Finding(BaseModel):
-    id: str
-
-
-class QaClose(PhaseVars):
-    findings: list[Finding]
 
 
 def doctor():
@@ -29,9 +22,13 @@ def _read(req, ids=()):
     try:
         beads = Bd(Path.cwd(), timeout=TIMEOUT).show([req.task_id, *ids])
     except Exception as error:
-        return None, Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
+        return {}, Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
     beads = {bead["id"]: bead for bead in beads}
-    return beads, None if req.task_id in beads else HookReply.not_applicable()
+    bead = beads.get(req.task_id, {})
+    applies = (bead.get("metadata") or {}).get("phase", req.phase) == req.phase and any(
+        label.startswith("stage:") for label in bead.get("labels") or []
+    )
+    return beads, None if applies else HookReply.not_applicable()
 
 
 def _owner(req, bead, name, team):
@@ -52,7 +49,14 @@ def assign(req, vars):
         for dep in bead.get("dependencies") or []
     )
     if bead.get("status") != "open" or blocked:
-        return Refusal(E.BEAD_NOT_READY, bead=req.task_id, fix="assign only a bd ready bead")
+        return Refusal(
+            E.BEAD_NOT_READY,
+            bead=req.task_id,
+            status="blocked"
+            if bead.get("status") == "open"
+            else str(bead.get("status", "")),
+            fix="assign only a bd ready bead",
+        )
     return _owner(req, bead, req.assignee, req.assignee_team or req.team)
 
 
@@ -63,26 +67,30 @@ def start(req, vars):
 
 
 def close(req, vars):
-    """Completed: bead closed, findings poured. Refused or cancelled: bead open.
-
-    Self-certified (Rand 17 Dec): no bd call; the text must name this task."""
+    """Native typed route; df3896d profile decisions consume the one bead read."""
+    kind = req.template_type()
+    if kind == "report-close":
+        return HookReply.not_applicable()
     if vars.certify:
-        if vars.certify.strip() == f"I certify bead {req.task_id} is closed":
-            return HookReply.pass_through()
-        return Refusal(E.REQUEST_INVALID, field="certify", fix=f"I certify bead {req.task_id} is closed")
-    ids = [finding.id for finding in getattr(vars, "findings", [])]
-    beads, stop = _read(req, ids)
-    if stop:
-        return stop
-    status = beads[req.task_id].get("status")
+        if vars.certify != f"I certify bead {req.task_id} is closed":
+            return Refusal(
+                E.REQUEST_INVALID,
+                field="certify",
+                fix=f"I certify bead {req.task_id} is closed",
+            )
+        beads = {}
+    else:
+        ids = [finding.id for finding in getattr(vars, "findings", [])]
+        records, stop = _read(req, ids)
+        if stop:
+            return stop
+        if req.outcome == Outcome.COMPLETED and not set(
+            records[req.task_id].get("labels") or []
+        ).intersection(("stage:dev", "stage:fix", "stage:qa", "stage:findings-audit")):
+            return HookReply.not_applicable()
+        beads = {key: Bead.model_validate(record) for key, record in records.items()}
     if req.outcome != Outcome.COMPLETED:
-        if status == "open":
-            return HookReply.pass_through()
-        return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id, fix=f"bd update {req.task_id} --status open, then close again")
-    if status != "closed":
-        return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id, fix=f"bd close {req.task_id}, then close again")
-    root = req.task_id.split(".")[0]
-    missing = [i for i in ids if i not in beads or i.split(".")[0] != root]
-    if missing:
-        return Refusal(E.FINDINGS_NOT_POURED, ids=",".join(missing), sprint=req.task_id, fix="pour each finding under the phase root")
-    return HookReply.pass_through()
+        return refused(req, vars, beads)
+    return (qa if kind in ("qa-close", "findings-audit-close") else dev).run(
+        req, vars, beads
+    )

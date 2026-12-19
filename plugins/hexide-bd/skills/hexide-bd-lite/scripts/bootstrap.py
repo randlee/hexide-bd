@@ -36,4 +36,4 @@ def launch(module, profile, fallback, args=()):
             if request.get("hook") == "cron.stop":
                 print('{"stop": false}')
             else:
-                sys.exit(1)
+                print('{"result": "pass-through"}')
