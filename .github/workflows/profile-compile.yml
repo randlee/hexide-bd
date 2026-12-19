@@ -20,11 +20,10 @@ jobs:
       - name: Install and compile profile
         env:
           PROFILE: ${{ matrix.profile }}
-          PIP_FIND_LINKS: https://github.com/randlee/atm-bd/releases/download/prerelease/v0.25.49/atm_bd-0.25.49-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=e66549da000df449b2642cb4278c7e1d7215bd681cf04595d7f8c17501cd385c
         run: |
           uv build --wheel --out-dir "$RUNNER_TEMP/wheels" "$GITHUB_WORKSPACE"
           uv venv --python 3.12 "$RUNNER_TEMP/hexide-venv"
-          uv pip install --python "$RUNNER_TEMP/hexide-venv/bin/python" "$RUNNER_TEMP"/wheels/hexide_bd-*.whl "https://github.com/randlee/atm-bd/releases/download/prerelease/v0.25.49/atm_bd-0.25.49-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=e66549da000df449b2642cb4278c7e1d7215bd681cf04595d7f8c17501cd385c"
+          uv pip install --python "$RUNNER_TEMP/hexide-venv/bin/python" "$RUNNER_TEMP"/wheels/hexide_bd-*.whl "https://files.pythonhosted.org/packages/cf/2f/0eaa94499c2dad2d3665ebbd843ef9d345bb45d6fe23dd461f94070a905a/atm_bd-0.25.50-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=c4eb38e6dfa19edd3cb2d6ecbdf74c55c187bd01b26c68039749c8c3b1ca5caa"
           repo="$RUNNER_TEMP/$PROFILE"
           git clone --quiet --no-local "$GITHUB_WORKSPACE" "$repo"
           git -C "$repo" checkout --quiet --detach "$GITHUB_SHA"

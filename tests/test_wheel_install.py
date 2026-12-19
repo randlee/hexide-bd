@@ -236,7 +236,6 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     assert list(repo.iterdir()) == [sentinel] and sentinel.read_text() == "preserve"
     assert list(home.iterdir()) == []
     env = prepare_install(repo, tmp_path)
-    env["PIP_FIND_LINKS"] = str(Path(os.environ["ATM_BD_WHEEL"]).parent)
     subprocess.run(install, env=env, check=True)
     manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
     recorded = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
