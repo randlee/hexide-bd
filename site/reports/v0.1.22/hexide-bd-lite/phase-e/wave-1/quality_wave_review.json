@@ -1,0 +1,1 @@
+{"reviewer":"quality-mgr hex-quality","mode":"quality","scope":["phase-e wave 1 at 9cc48b5e2e4f7dc37cc64dea351aff92e1a233b7 vs base 5920cec: hxd-i6nx wave branch naming wave/phase-<x>-<n>, 0.1.21 stamp"],"frozen_head":"9cc48b5e2e4f7dc37cc64dea351aff92e1a233b7","crates":[{"crate":"plugins/hexide-bd (python code lines)","lines":0,"limit":1227}],"findings":[],"net_line_delta":0}

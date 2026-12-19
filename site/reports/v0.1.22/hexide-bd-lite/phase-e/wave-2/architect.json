@@ -1,0 +1,21 @@
+{
+  "reviewer": "arch-hex",
+  "mode": "triage",
+  "scope": "phase-e wave 2 (hxd-b0b4, #351, PR #354) plus PR #353 QA findings",
+  "frozen_head": "276adfff434bfdb0e4156ec293bc5c65495a2072",
+  "crates": [],
+  "findings": [
+    {"id": "hxd-phase-e.56", "severity": "minor", "location": "plugins/hexide-bd/README.md:30", "summary": "install pointer unresolvable from plugins/hexide-bd", "net_line_delta": 0},
+    {"id": "wave2-minor-1", "severity": "minor", "location": "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-waves.relations.json", "summary": "inter-wave edge only test-injected", "net_line_delta": 0},
+    {"id": "hxd-phase-e.58", "severity": "minor", "location": "plugins/hexide-bd-lite/assets/resources/pour.md:24", "summary": "wave-end/phase-end parent and ref not named", "net_line_delta": 0}
+  ],
+  "net_line_delta": 0,
+  "triage": [
+    {"finding": "hxd-phase-e.56", "call": "fix", "fix_bead": "hxd-0k4y", "reason": "same-line path fix on PR #353 at e76b0bd"},
+    {"finding": "wave2-minor-1", "call": "declined", "fix_bead": "", "reason": "by design waves carry no blocks edges: wave.md:12 'no next-wave bead waits', step 7 N+1 dispatches at N's freeze; index now lists every wave; edges appear exactly where planners write cross-wave dev edges (wave.md:9). #351 is fixed."},
+    {"finding": "hxd-phase-e.58", "call": "decision", "fix_bead": "", "reason": "docs wording; wave.md:12 already names parent and ref; carried phase-f-carry, no edges into phase e"}
+  ],
+  "overages": [],
+  "limit_changes": [],
+  "summary": "| finding | call | fix bead | reason |\n|---|---|---|---|\n| hxd-phase-e.56 | fix | hxd-0k4y | README:30 path, fixed e76b0bd on PR #353 |\n| wave2-minor-1 | declined | - | waves have no inter-wave blocks by design (wave.md:12, step 7) |\n| hxd-phase-e.58 | decision | - | phase-f-carry docs wording |\n\nDecider: hxd-phase-e.wave2_end-hexide_wave_triage. Wave: 3 findings triaged, 1 fix call, 1 distinct fix bead (1 finding), no 1:1 over two findings. Line budget: hxd-b0b4 production +2 against raised budget 35. Dev design questions: 2 (sc-compose container labels; export_graph id rule), both answered within the plan. Removal accounting: no removal findings this wave. Evaluation: #351 lands as designed with no hook/cron growth; the review's edge concern reflects hexide's no-wait wave design, not a gap. Discrepancy: reports worktree hexide-report/phase-e is missing, reported to hex-lead."
+}
