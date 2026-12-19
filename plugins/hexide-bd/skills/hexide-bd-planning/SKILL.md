@@ -1,7 +1,7 @@
 ---
 name: hexide-bd-planning
 version: 0.2.0
-description: Plan a Hexide phase as anchors, records, modules and wave beads; iterate until mechanical checks pass. Use for a new phase, "plan phase", "hexide planning", "write the plan", or planning to start hexide-bd.
+description: Plan a Hexide phase: intake by discussion, PRD or beads, then the hexide-plan formula (skeleton, records, records passes, wave designs, wave cut). Use for a new phase, "plan phase", "hexide planning", "write the plan", or planning to start hexide-bd.
 requires:
   cli:
     - name: bd
