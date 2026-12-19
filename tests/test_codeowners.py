@@ -29,10 +29,8 @@ def test_hook_specs_implementations_and_tests_are_owned():
         *(
             root / "plugins/hexide-bd" / name
             for name in (
-                "task_close_hook_impl.py",
                 "task_start_hook_impl.py",
                 "task_assign_hook_impl.py",
-                "hexide_names.py",
                 "dev_fix_task_close.py",
                 "qa_task_close.py",
                 "hexide_close_common.py",
@@ -53,6 +51,5 @@ def test_hook_specs_implementations_and_tests_are_owned():
                 "test_hook_specs.py",
             )
         ),
-        root / "scripts/hook_check.py",
     ]
     assert {"/" + path.relative_to(root).as_posix() for path in required} <= rules

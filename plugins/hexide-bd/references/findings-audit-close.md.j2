@@ -7,6 +7,7 @@ description: Findings audit close. findings[] lists existing phase findings that
 format: markdown
 required_variables:
 - findings
+- phase
 defaults:
   report: ''
   certify: ''
@@ -16,14 +17,18 @@ metadata:
       findings: &id001
       - id: hxd-phase-d.11
       report: https://github.com/randlee/hexide-bd/pull/313
+      phase: d
     self_certified:
       findings: *id001
       report: https://github.com/randlee/hexide-bd/pull/313
       certify: I certify bead hxd-phase-d.wave1-doc_fixes is closed
+      phase: d
   type: findings-audit-close
   tags:
   - stage:findings-audit
 ---
+Phase: {{ phase }}
+
 
 
 

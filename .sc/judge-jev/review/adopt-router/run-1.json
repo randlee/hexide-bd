@@ -1,0 +1,371 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": false,
+    "results": [
+      {
+        "record": {
+          "id": "ADR-HXB-0003",
+          "kind": "adr",
+          "source": {
+            "raptor_index": ".sc/judge-jev/review/adopt-router/index.json"
+          }
+        },
+        "tree": {
+          "id": "quality-adr",
+          "sha256": "2ee15b3641c6e3effae3eb7892151a110f0eda740080f83a0a1be9e2cd257fc1",
+          "source": "shipped",
+          "path": ".codex/skills/judge-jev/assets/questions/quality-adr.json"
+        },
+        "definitions": [
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/ADR-HXB-0003",
+            "term": "ADR-HXB-0003",
+            "digest": "107844bb74e6767458241f1df734befac87b06c0c79b422950382feb752104e7"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/CI",
+            "term": "CI",
+            "digest": "0d881cd7adae9b52583ef9e01aa4441124312ac6bfa554c41e136722d5a76dfa"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/Mermaid",
+            "term": "Mermaid",
+            "digest": "1c174f9bb703ba3aaf942bc73a349d29d80adda529463226ce52162586b4a45c"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Ftask-start.md",
+            "term": "plugins/hexide-bd/diagrams/task-start.md",
+            "digest": "d091d223b05f3a7fa56b7d57c3471774dac7a3c428f3c32d803f7f7f527ffc71"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Ftask-start.yaml",
+            "term": "plugins/hexide-bd/diagrams/task-start.yaml",
+            "digest": "b51b513f0df0f826dd26242bb36f41b922512474fd9e8c0f0230aec60d30f482"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/task.start",
+            "term": "task.start",
+            "digest": "70d94f17e30967ad62a01bba74df07635482145c8312604ba010cf82eddf911b"
+          }
+        ],
+        "verdict": "yes",
+        "path": [
+          "wave-1"
+        ],
+        "waves": [
+          {
+            "node": "wave-1",
+            "request_id": "quality/ADR-HXB-0003/wave-1/r1",
+            "reason": [
+              {
+                "id": "context",
+                "text": "`item.text` is one architecture decision record as JSON. Does its context name the problem and the forces behind the decision?",
+                "choice": "problem and forces",
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "confidence": 0.96,
+                "probabilities": {
+                  "background only": 0.01,
+                  "missing": 0.02,
+                  "problem and forces": 0.97
+                },
+                "runner_up": {
+                  "choice": "missing",
+                  "probability": 0.02,
+                  "criterion": "No context in substance. Fix: add the problem and its forces."
+                }
+              },
+              {
+                "id": "alternatives",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the alternatives considered?",
+                "choice": "named with reasons rejected",
+                "criterion": "Names alternatives and why each was rejected.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "named only": 0.0,
+                  "named with reasons rejected": 1.0,
+                  "none": 0.0
+                },
+                "runner_up": null
+              },
+              {
+                "id": "consequences",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the decision's consequences?",
+                "choice": "positive and negative",
+                "criterion": "Names benefits and costs.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "missing": 0.0,
+                  "positive and negative": 1.0,
+                  "positive only": 0.0
+                },
+                "runner_up": null
+              }
+            ],
+            "next": null,
+            "verdict": "yes",
+            "models": [
+              "jev-1.14.0"
+            ]
+          }
+        ]
+      },
+      {
+        "record": {
+          "id": "ADR-HXB-0004",
+          "kind": "adr",
+          "source": {
+            "raptor_index": ".sc/judge-jev/review/adopt-router/index.json"
+          }
+        },
+        "tree": {
+          "id": "quality-adr",
+          "sha256": "2ee15b3641c6e3effae3eb7892151a110f0eda740080f83a0a1be9e2cd257fc1",
+          "source": "shipped",
+          "path": ".codex/skills/judge-jev/assets/questions/quality-adr.json"
+        },
+        "definitions": [
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/ADR-HXB-0004",
+            "term": "ADR-HXB-0004",
+            "digest": "8cf36a22b33ca862dd73166abb1c8fe32a4cf44f46bb9b361bf2e7a3cbc3a3c6"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/CI",
+            "term": "CI",
+            "digest": "0d881cd7adae9b52583ef9e01aa4441124312ac6bfa554c41e136722d5a76dfa"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/Mermaid",
+            "term": "Mermaid",
+            "digest": "1c174f9bb703ba3aaf942bc73a349d29d80adda529463226ce52162586b4a45c"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/dev%2Ffix%20task.close",
+            "term": "dev/fix task.close",
+            "digest": "0740a3ae058338a92578a14c978b74aa41e867b249b50fb79b3be83aa6de3921"
+          },
+          {
+            "iri": "urn:judge-jev:definition:hexide-bd/diagram/plugins%2Fhexide-bd%2Fdiagrams%2Fdev-fix-close.yaml",
+            "term": "plugins/hexide-bd/diagrams/dev-fix-close.yaml",
+            "digest": "dffe735c0a6c11fb40db5a1b9653371db6ce993134c15676fa95b77517a79c61"
+          }
+        ],
+        "verdict": "yes",
+        "path": [
+          "wave-1"
+        ],
+        "waves": [
+          {
+            "node": "wave-1",
+            "request_id": "quality/ADR-HXB-0004/wave-1/r1",
+            "reason": [
+              {
+                "id": "context",
+                "text": "`item.text` is one architecture decision record as JSON. Does its context name the problem and the forces behind the decision?",
+                "choice": "problem and forces",
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "confidence": 0.85,
+                "probabilities": {
+                  "background only": 0.02,
+                  "missing": 0.08,
+                  "problem and forces": 0.9
+                },
+                "runner_up": {
+                  "choice": "missing",
+                  "probability": 0.08,
+                  "criterion": "No context in substance. Fix: add the problem and its forces."
+                }
+              },
+              {
+                "id": "alternatives",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the alternatives considered?",
+                "choice": "named with reasons rejected",
+                "criterion": "Names alternatives and why each was rejected.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "named only": 0.0,
+                  "named with reasons rejected": 1.0,
+                  "none": 0.0
+                },
+                "runner_up": null
+              },
+              {
+                "id": "consequences",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the decision's consequences?",
+                "choice": "positive and negative",
+                "criterion": "Names benefits and costs.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "missing": 0.0,
+                  "positive and negative": 1.0,
+                  "positive only": 0.0
+                },
+                "runner_up": null
+              }
+            ],
+            "next": null,
+            "verdict": "yes",
+            "models": [
+              "jev-1.14.0"
+            ]
+          }
+        ]
+      },
+      {
+        "record": {
+          "id": "ADR-HXB-0006",
+          "kind": "adr",
+          "source": {
+            "raptor_index": ".sc/judge-jev/review/adopt-router/index.json"
+          }
+        },
+        "tree": {
+          "id": "quality-adr",
+          "sha256": "2ee15b3641c6e3effae3eb7892151a110f0eda740080f83a0a1be9e2cd257fc1",
+          "source": "shipped",
+          "path": ".codex/skills/judge-jev/assets/questions/quality-adr.json"
+        },
+        "verdict": "yes",
+        "path": [
+          "wave-1"
+        ],
+        "waves": [
+          {
+            "node": "wave-1",
+            "request_id": "quality/ADR-HXB-0006/wave-1/r1",
+            "reason": [
+              {
+                "id": "context",
+                "text": "`item.text` is one architecture decision record as JSON. Does its context name the problem and the forces behind the decision?",
+                "choice": "problem and forces",
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "confidence": 0.73,
+                "probabilities": {
+                  "background only": 0.04,
+                  "missing": 0.14,
+                  "problem and forces": 0.82
+                },
+                "runner_up": {
+                  "choice": "missing",
+                  "probability": 0.14,
+                  "criterion": "No context in substance. Fix: add the problem and its forces."
+                }
+              },
+              {
+                "id": "alternatives",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the alternatives considered?",
+                "choice": "named with reasons rejected",
+                "criterion": "Names alternatives and why each was rejected.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "named only": 0.0,
+                  "named with reasons rejected": 1.0,
+                  "none": 0.0
+                },
+                "runner_up": null
+              },
+              {
+                "id": "consequences",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the decision's consequences?",
+                "choice": "positive and negative",
+                "criterion": "Names benefits and costs.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "missing": 0.0,
+                  "positive and negative": 1.0,
+                  "positive only": 0.0
+                },
+                "runner_up": null
+              }
+            ],
+            "next": null,
+            "verdict": "yes",
+            "models": [
+              "jev-1.14.0"
+            ]
+          }
+        ]
+      },
+      {
+        "record": {
+          "id": "ADR-HXB-0007",
+          "kind": "adr",
+          "source": {
+            "raptor_index": ".sc/judge-jev/review/adopt-router/index.json"
+          }
+        },
+        "tree": {
+          "id": "quality-adr",
+          "sha256": "2ee15b3641c6e3effae3eb7892151a110f0eda740080f83a0a1be9e2cd257fc1",
+          "source": "shipped",
+          "path": ".codex/skills/judge-jev/assets/questions/quality-adr.json"
+        },
+        "verdict": "yes",
+        "path": [
+          "wave-1"
+        ],
+        "waves": [
+          {
+            "node": "wave-1",
+            "request_id": "quality/ADR-HXB-0007/wave-1/r1",
+            "reason": [
+              {
+                "id": "context",
+                "text": "`item.text` is one architecture decision record as JSON. Does its context name the problem and the forces behind the decision?",
+                "choice": "problem and forces",
+                "criterion": "Names the problem and the forces or constraints that shaped the decision.",
+                "confidence": 0.68,
+                "probabilities": {
+                  "background only": 0.15,
+                  "missing": 0.06,
+                  "problem and forces": 0.79
+                },
+                "runner_up": {
+                  "choice": "background only",
+                  "probability": 0.15,
+                  "criterion": "Gives background but no problem. Fix: state the problem."
+                }
+              },
+              {
+                "id": "alternatives",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the alternatives considered?",
+                "choice": "named with reasons rejected",
+                "criterion": "Names alternatives and why each was rejected.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "named only": 0.0,
+                  "named with reasons rejected": 1.0,
+                  "none": 0.0
+                },
+                "runner_up": null
+              },
+              {
+                "id": "consequences",
+                "text": "`item.text` is one architecture decision record as JSON. Does it name the decision's consequences?",
+                "choice": "positive and negative",
+                "criterion": "Names benefits and costs.",
+                "confidence": 1.0,
+                "probabilities": {
+                  "missing": 0.0,
+                  "positive and negative": 1.0,
+                  "positive only": 0.0
+                },
+                "runner_up": null
+              }
+            ],
+            "next": null,
+            "verdict": "yes",
+            "models": [
+              "jev-1.14.0"
+            ]
+          }
+        ]
+      }
+    ],
+    "log": {
+      "run": "adopt-router-1"
+    }
+  }
+}

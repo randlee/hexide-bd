@@ -18,7 +18,7 @@ class NoWorktree(LookupError):
 
 def worktree_for(branch, repo=".", runner=subprocess.run, *, deadline=None):
     args = ["git", "-C", str(repo), "worktree", "list", "--porcelain"]
-    options = {}
+    options = {"timeout": 8}
     if deadline is not None:
         remaining = deadline - time.monotonic()
         if remaining <= 0:

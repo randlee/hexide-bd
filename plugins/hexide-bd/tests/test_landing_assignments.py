@@ -80,7 +80,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
 
 
 def test_findings_audit_reference_requires_complete_landed_or_rejected_inventory():
-    reference = (ROOT / "resources/findings-audit.md").read_text()
+    reference = (ROOT / "bases/hexide-bd-base/resources/findings-audit.md").read_text()
     assert "bd list --all" in reference and "-n 0" in reference
     assert "git merge-base --is-ancestor" in reference
     assert "finding id | fix SHA | landed yes/no" in reference

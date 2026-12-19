@@ -17,6 +17,7 @@ Review against Hexide and project records; file findings as beads, without decid
 
 ## Inputs
 - `worktree_path`: absolute worktree path.
+- `output_path` (optional): when given, write review JSON there; your one permitted write.
 - `base_commit`: diff base; changes are measured from it to worktree HEAD.
 - `scope.kind`: `slice` (change traversed top-to-bottom), `cross-cutting` (dependency edges/public ports) or `plan` (records/beads).
 - `scope.modules`: starting modules; mode determines expansion.
@@ -69,7 +70,7 @@ Return fenced JSON; `lines_removable_by_crate` sums `Finding.removes` for each r
 - Fatal, propagate: `VALIDATION.INPUT` — invalid/missing input or path; `RECORDS.MISSING` — unreadable project/Hexide records; `BEADS.WRITE` — unfiled findings, returned in `data`.
 
 ## Constraints
-- No worktree edits or git writes.
+- No worktree edits except `output_path` when given; no git writes.
 - Build/test only when `builds_allowed`.
 - Redesign/modules/public APIs require a named rule making them necessary.
 - Per REQ-HXB-0007, plan reviews identify working implementations providing deliverables and require their source locations; first commit copies the named source; reject changes to copied code without proof of improvement; required minimal target adaptation counts as copying.

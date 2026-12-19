@@ -79,7 +79,6 @@ def preview(
         "scope": ["crates/core"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
-        "repository_name": "example-repo",
         **variables,
     }
     stem = f"{parent}.{ref}.{name}" if parent else name
@@ -241,12 +240,29 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
     }
 
 
+@pytest.mark.parametrize("target", ["plugins/hexide-bd", "hexide-bd"])
+def test_aggressive_reduce_scope_preserves_repository_relative_path(repo, target):
+    variables = {
+        "mode": "aggressive",
+        "wave": "1",
+        "qa": "quality-mgr",
+        "reduce": [target],
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "architect": "architect",
+        "report_bead": "findings",
+    }
+    _, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    metadata = steps["hexide_wave_review_1"]["metadata"]
+    assert metadata["scope"] == metadata["reduce"] == [target]
+
+
 def test_wave_end_preview_contains_every_mandatory_review(repo):
     variables = {
         "mode": "aggressive",
         "wave": "1",
         "qa": "quality-mgr",
-        "reduce": "core:20",
+        "reduce": "crates/core:20",
         "base_commit": "abc123",
         "frozen_commit": "def456",
         "architect": "arch",
@@ -462,7 +478,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         "mode": "aggressive",
         "wave": "2",
         "qa": "quality-mgr",
-        "reduce": ["core", "store:cache", "store:ports"],
+        "reduce": ["crates/core", "crates/store:cache", "crates/store:ports"],
         "base_commit": "base",
         "frozen_commit": "frozen",
         "architect": "architect",
@@ -489,7 +505,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
     ):
         metadata = steps[step_id]["metadata"]
         assert metadata["scope"] == metadata["reduce"] == [scope]
-        assert metadata["repository_name"] == "example-repo"
+        assert "repository_name" not in metadata
         assert metadata["hexide_root"] == "/hexide"
         assert metadata["records_root"] == "/hexide/docs"
         assert metadata["frozen_commit"] == "frozen"
@@ -500,7 +516,6 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             "worktree_path": "/source",
             "phase_lead": "lead",
             "hexide_root": "/hexide",
-            "repository_name": "project",
             "templates": str(ROOT / "references"),
         }
         var_file = repo[0] / f"{step_id}.json"
@@ -542,13 +557,18 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             assignment, runner=capture, lookup={"wave/1": "/source"}.__getitem__
         )
         prompt = calls[0][-1]
-        assert f"revision=frozen, scope={scope}, consumers=[none]" in prompt
-        if scope.startswith("crates/store/"):
-            assert "scope=crates/store," not in prompt
+        assert json.loads(prompt) == {
+            **inputs,
+            "worktree_path": "/source",
+            "repo_root": "/source",
+            "output_path": "/source/.atm-bd/reviews/" + step_id + ".json",
+        }
+        assert json.loads(prompt)["scope"] == [scope]
+        assert "repository_name" not in inputs and "consumer_name" not in inputs
 
 
 @pytest.mark.parametrize("mode", ["aggressive", "normal", "conservative"])
-@pytest.mark.parametrize("reduce", ["", [], ["core", "core:20"]])
+@pytest.mark.parametrize("reduce", ["", [], ["crates/core", "crates/core:20"]])
 def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
     repo, mode, reduce
 ):
@@ -740,9 +760,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
     assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)
 
 
-@pytest.mark.parametrize(
-    "missing", ["scope", "hexide_root", "records_root", "repository_name"]
-)
+@pytest.mark.parametrize("missing", ["scope", "hexide_root", "records_root"])
 def test_wave_end_requires_review_inputs(repo, missing):
     root, _ = repo
     variables = {
@@ -759,7 +777,6 @@ def test_wave_end_requires_review_inputs(repo, missing):
         "scope": ["src"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
-        "repository_name": "example-repo",
     }
     del variables[missing]
     path = root / "vars.json"

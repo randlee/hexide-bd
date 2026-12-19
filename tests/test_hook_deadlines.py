@@ -28,37 +28,31 @@ def hook(tmp_path, monkeypatch):
     "durations,expected",
     [([1.0, 1.0, 0.25], [2.5, 1.5, 0.5]), ([1.0, 1.5], [2.5, 1.5])],
 )
-def test_child_reads_share_remaining_hook_budget(hook, tmp_path, durations, expected):
-    close, payload, clock = hook
+def test_child_reads_share_remaining_hook_budget(
+    hook, monkeypatch, durations, expected
+):
+    from types import SimpleNamespace
+    from hexide_test_support import load
+
+    _, _, clock = hook
     calls, timeouts = [], []
 
     def runner(args, **kwargs):
         calls.append(args)
         timeouts.append(kwargs["timeout"])
+        assert kwargs["env"]["ATM_IDENTITY"] == "dev"
         clock[0] += durations[len(calls) - 1]
-        if args[0] == "bd":
-            value = [
-                {
-                    "id": "bo-3",
-                    "metadata": {"phase": "bo"},
-                    "labels": ["stage:dev"],
-                    "status": "closed",
-                }
-            ]
-        elif args[0] == "atm":
-            value = {"bucket_counts": {"unread": 0, "pending_ack": 0}}
-        else:
-            return subprocess.CompletedProcess(args, 0, "", "")
-        return subprocess.CompletedProcess(args, 0, json.dumps(value), "")
+        return subprocess.CompletedProcess(args, 0, "", "")
 
-    reply = json.loads(close.run(payload, tmp_path, runner))
+    monkeypatch.setattr(subprocess, "run", runner)
+    io = load("hexide_hook_io").commands(SimpleNamespace(caller="dev"))
+    for index in range(len(durations)):
+        io(["git" if index == 0 else "atm", "controlled"])
     assert timeouts == expected
-    if len(durations) == 3:
-        assert reply["result"] == "handled"
-    else:
+    if len(durations) == 2:
+        with pytest.raises(subprocess.TimeoutExpired):
+            io(["atm", "must-not-run"])
         assert len(calls) == 2
-        assert reply["result"] == "refused"
-        assert reply["message"].startswith("CACHE_UNAVAILABLE:")
 
 
 def test_missing_id_is_not_applicable(hook, tmp_path):
@@ -67,12 +61,12 @@ def test_missing_id_is_not_applicable(hook, tmp_path):
 
     def runner(args, **kwargs):
         calls.append(args)
-        return subprocess.CompletedProcess(args, 1, "", "no issue found")
+        return subprocess.CompletedProcess(args, 0, "[]", "")
 
     reply = json.loads(close.run(payload, tmp_path, runner))
     assert reply["result"] == "not-applicable"
     assert len(calls) == 1
-    assert calls[0] == ("bd", "show", "bo-3", "--json")
+    assert tuple(calls[0]) == ("bd", "show", "bo-root.task", "--json")
 
 
 @pytest.mark.parametrize("status", ["hooked", "pinned"])
@@ -88,7 +82,7 @@ def test_hook_read_preserves_locked_statuses(hook, tmp_path, status):
         rows = (
             [
                 {
-                    "id": "bo-3",
+                    "id": "bo-root.task",
                     "metadata": {"phase": "bo"},
                     "labels": ["stage:dev"],
                     "status": status,

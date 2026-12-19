@@ -46,6 +46,8 @@ def plan_assignments(
 
 
 def run(envelope, values=None, profile="hexide-bd-lite"):
+    if envelope.get("hook") == "cron.stop":
+        return {"stop": False}
     if (reply := answer_doctor(envelope)) is not None:
         return reply
     end = time.monotonic() + BUDGET_S
@@ -53,17 +55,13 @@ def run(envelope, values=None, profile="hexide-bd-lite"):
     try:
         phase = envelope["phase"]
         root = (
-            ROOT
+            Path(str(files("hexide_bd_lite") / "assets"))
             if profile == "hexide-bd-lite"
             else Path(str(files("hexide_bd_swarm") / "assets"))
         )
         cron_collect.close_parents(phase, root, deadline=end)
         step = "assign"
-        actions, skips = plan_assignments(
-            envelope, Path.cwd(), phase, end, profile, values
-        )
-        for skip in skips:  # a skip, not a failure: the tick continues
-            print(f"cron {skip['body']}", file=sys.stderr)
+        actions, _ = plan_assignments(envelope, Path.cwd(), phase, end, profile, values)
         if actions:
             return {"result": "handled", "atm-action": actions}
         return {"result": "pass-through"}
@@ -75,12 +73,9 @@ def run(envelope, values=None, profile="hexide-bd-lite"):
 
 if __name__ == "__main__":
     envelope = json.load(sys.stdin)
-    stop = envelope.get("hook") == "cron.stop"
     print(
         json.dumps(
-            {"stop": False}
-            if stop
-            else run(
+            run(
                 envelope, profile=sys.argv[1] if len(sys.argv) > 1 else "hexide-bd-lite"
             )
         )

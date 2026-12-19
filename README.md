@@ -46,6 +46,10 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 Skills, agents, the task start, assign and close hooks and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete.
 
+## Contributor maintenance
+
+Refresh vendored Hexide references with `python3 .github/scripts/hexide_refs.py --update`.
+
 ## License
 
 See [LICENSE](LICENSE).

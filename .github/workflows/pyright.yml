@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Wheel stub requested: https://github.com/randlee/atm-bd/issues/410
-      ATM_BD_STUB: https://raw.githubusercontent.com/randlee/atm-bd/2e899e1/crates/atm-bd-types/stubs/atm_bd_types.pyi
+      ATM_BD_STUB: https://raw.githubusercontent.com/randlee/atm-bd/5592a8c25f2963a42e966d4938ea8504e628cd8a/crates/atm-bd-types/stubs/atm_bd_types.pyi
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

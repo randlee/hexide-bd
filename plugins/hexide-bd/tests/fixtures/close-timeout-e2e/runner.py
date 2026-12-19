@@ -53,6 +53,7 @@ def exercise(stage):
         ROOT / "home/.cache/atm-bd/marketplace" / marketplace_sha,
     )
     command("atm-bd", "install", "hexide-bd-lite", "--ref", marketplace_sha)
+    os.mkfifo(ROOT / "blocked-route", 0o600)
     errors = (ROOT / "daemon-stderr.log").open("w")
     # Supported test mode for an isolated, network-disabled OS account; peer transport
     # is outside this test's task-close path: https://github.com/randlee/atm-core/issues/2722.
@@ -109,7 +110,7 @@ def run_closes(stage, sha):
         "register",
         "task.close",
         "--module",
-        str(REPO / ".claude/skills/hexide-bd-lite/scripts/task.close.py"),
+        str(__import__("atm_bd.route_hook", fromlist=["__file__"]).__file__),
         "--phase",
         "e2e",
         "--cwd",
@@ -121,6 +122,7 @@ def run_closes(stage, sha):
         if stage == "dev"
         else {"findings": [], "identity": "probe", "team": "e2e-probe"}
     )
+    variables["phase"] = "e2e"
     path = ROOT / "vars.json"
     path.write_text(json.dumps(variables))
     template = (
@@ -162,6 +164,14 @@ def run_closes(stage, sha):
             for line in retained.read_text().splitlines()
         )
 
+    # A hung bd belongs to native routing and fails closed before ATM's deadline.
+    unavailable = command(*close, check=False)
+    assert unavailable.returncode != 0
+    assert "CACHE_UNAVAILABLE" in unavailable.stdout + unavailable.stderr
+    assert marker.read_text().splitlines() == ["called"]
+    shim_source = shim.read_text()
+    shim.unlink()
+    route_marker = ROOT / "route-invocations"
     for attempt in range(2):
         before_codes = timeout_codes()
         result = command(*close, check=False)
@@ -172,12 +182,18 @@ def run_closes(stage, sha):
             # Remove this fallback when https://github.com/randlee/atm-core/issues/2724 lands.
             assert timeout_codes() > before_codes
             print("RETAINED ERROR CODE: ATM_HOOK_TIMEOUT", flush=True)
-        assert marker.read_text().splitlines() == ["called"] * (attempt + 1)
+        assert route_marker.read_text().splitlines() == ["called"] * (attempt + 1)
     variables["certify"] = f"I certify bead {task} is closed"
     path.write_text(json.dumps(variables))
+    shim.write_text(shim_source)
+    shim.chmod(0o755)
     before = marker.read_bytes()
+    before_route = route_marker.read_bytes()
     command(*close)
     assert marker.read_bytes() == before, "self-certified close invoked bd"
+    assert route_marker.read_bytes() == before_route, (
+        "certified close took the blocking path"
+    )
     print(
         f"PASS {stage}: two ATM_HOOK_TIMEOUT refusals, then self-certified close without bd",
         flush=True,

@@ -9,7 +9,9 @@ import yaml
 
 @pytest.mark.parametrize("old_version", [None, "9.9.9"])
 def test_wheel_stamps_skill_frontmatter(staged_source, build_wheel, old_version):
-    skill = staged_source / "plugins/hexide-bd/skills/hexide-bd-lite/SKILL.md"
+    skill = (
+        staged_source / "plugins/hexide-bd-lite/assets/skills/hexide-bd-lite/SKILL.md"
+    )
     if old_version:
         skill.write_text(
             skill.read_text().replace(
@@ -20,7 +22,7 @@ def test_wheel_stamps_skill_frontmatter(staged_source, build_wheel, old_version)
     before = skill.read_bytes()
     with zipfile.ZipFile(build_wheel(staged_source)) as archive:
         content = archive.read(
-            "hexide_bd/assets/skills/hexide-bd-lite/SKILL.md"
+            "hexide_bd_lite/assets/skills/hexide-bd-lite/SKILL.md"
         ).decode()
     frontmatter = content.split("---", 2)[1]
     expected = tomllib.loads((staged_source / "pyproject.toml").read_text())["project"][

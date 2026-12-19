@@ -1,6 +1,7 @@
 """Exercise the draft QA close diagram with controlled hook inputs."""
 
 import json
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
@@ -54,7 +55,7 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
     if (
         scenario["findings"] == "misplaced"
     ):  # filed under the QA bead, not the phase root
-        record["parent"] = "bo-3"
+        record["parent"] = "bo-root.task"
     if scenario["findings"] != "closed":
         record["status"] = "open"
     if scenario["findings"] == "not-poured":
@@ -64,11 +65,6 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
     stage = {"dev-fix": "dev", "findings-audit": "findings-audit"}.get(
         scenario["route"], "qa"
     )
-    if stage == "dev":  # the single match sends dev/fix beads to dev_fix_task_close
-        monkeypatch.setattr(qa, "handle", lambda *a: pytest.fail("QA close ran"))
-        monkeypatch.setattr(
-            harness.close.dev, "handle", lambda *a: Reply.not_applicable()
-        )
     reply, _ = execute(tmp_path, scenario, stage=stage, finding_records=[record])
     target = edge["to"]
     nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
@@ -108,32 +104,27 @@ def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, stat
 
 
 @pytest.mark.parametrize(
-    "source",
+    "values",
     [
-        {"Inline": "no template"},
-        {"Template": {"explicit_values": {"findings": "x"}}},
-        {"Template": {"explicit_values": {"findings": [{"id": ""}]}}},
-        {"Template": {"explicit_values": {"findings": [{"code": "RBP-1"}]}}},
+        {},
+        {"phase": "bo", "findings": "x"},
+        {"phase": "bo", "findings": [{"id": ""}]},
+        {"phase": "bo", "findings": [{"code": "RBP-1"}]},
     ],
 )
-def test_qa_close_rejects_invalid_findings_schema(source):
-    from atm_bd_types import Refusal
+def test_qa_model_rejects_invalid_findings_schema(values):
+    from pydantic import ValidationError
 
-    class Req:
-        task_id = "bo-3"
-
-    refusal = qa.verify_qa_findings(
-        Req(), {"request": {"message_source": source}}, {}, "bo-root"
-    )
-    assert isinstance(refusal, Refusal) and "REQUEST_INVALID" in repr(refusal)
+    with pytest.raises(ValidationError):
+        harness.MODELS.QaClose.model_validate(values)
 
 
 def test_findings_checked_from_the_one_bd_show():
-    """40 findings come from the hook's one bd show (hxd-bu7p; Rand 16 Dec)."""
+    """40 findings come from the hook's one Bd.ids read (hxd-bu7p; Rand 16 Dec)."""
     from atm_bd_types import Refusal
 
     class Req:
-        task_id = "bo-3"
+        task_id = "bo-root.task"
 
     ids = [f"f-{n}" for n in range(40)]
     poured = set(ids[:38])  # f-38 never poured, f-39 not a finding
@@ -150,8 +141,14 @@ def test_findings_checked_from_the_one_bd_show():
     envelope = {
         "request": {"message_source": {"Template": {"explicit_values": values}}}
     }
-    assert qa.finding_ids(envelope) == ids
-    refusal = qa.verify_qa_findings(Req(), envelope, records, "bo-root")
+    variables = harness.MODELS.QaClose.model_validate({"phase": "bo", **values})
+    assert variables.ids() == ids
+    refusal = qa.verify_qa_findings(
+        Req(),
+        variables,
+        {key: SimpleNamespace(**row) for key, row in records.items()},
+        "bo-root",
+    )
     assert isinstance(refusal, Refusal)
     assert (
         "f-38" in repr(refusal)

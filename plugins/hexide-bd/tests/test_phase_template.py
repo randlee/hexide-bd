@@ -23,12 +23,13 @@ sys.modules[spec.name] = profile
 spec.loader.exec_module(profile)
 
 
+@pytest.mark.parametrize("selected_profile", [None, "hexide-bd-swarm", "named-profile"])
 @pytest.mark.parametrize("external_repo", [None, '../code "quoted"\\directory'])
 @pytest.mark.parametrize(
     "integration_branch", [None, "", "integrate/phase-template-test"]
 )
 def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
-    tmp_path, monkeypatch, external_repo, integration_branch
+    tmp_path, monkeypatch, external_repo, integration_branch, selected_profile
 ):
     values = {
         "phase": "template-test",
@@ -36,6 +37,8 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         "root": "project-phase-template-test",
         "phase_lead": "phase-lead",
     }
+    if selected_profile is not None:
+        values["profile"] = selected_profile
     if integration_branch is not None:
         values["integration_branch"] = integration_branch
     if external_repo is not None:
@@ -98,7 +101,7 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     monkeypatch.setattr(atm_bd_profile, "Bd", FakeBd)
     with pytest.raises(Reached):
         profile.PhaseProfile().validate(context)
-    assert config.plugin.profile == "hexide-bd-lite"
+    assert config.plugin.profile == (selected_profile or "hexide-bd-lite")
     assert "hooks" not in data and "cron" not in data
     assert config.plugin.settings == {}
     assert ("external_repo" in data) == (external_repo is not None)
@@ -121,7 +124,10 @@ def test_profile_inherits_framework_defaults():
         assert getattr(profile.PhaseProfile, name) is getattr(CoreProfile, name)
 
 
-def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
+@pytest.mark.parametrize("selected_profile", ["hexide-bd-lite", "hexide-bd-swarm"])
+def test_queue_warnings_supply_wheel_template_directory(
+    tmp_path, monkeypatch, selected_profile
+):
     monkeypatch.setattr(
         importlib.import_module(profile.__name__ + ".simple_cron"),
         "Bd",
@@ -130,7 +136,7 @@ def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
     observed = {}
 
     def assign(envelope, beads, root, caller, *, extra_values, deadline):
-        observed.update(extra_values({}))
+        observed.update(extra_values({}), assigned_by=caller)
         return [], [{"body": "controlled warning"}]
 
     monkeypatch.setattr(
@@ -139,105 +145,17 @@ def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
         assign,
     )
     ctx = SimpleNamespace(
-        config=SimpleNamespace(phase="p"),
+        config=SimpleNamespace(
+            phase="p", plugin=SimpleNamespace(profile="wrong-profile")
+        ),
+        profile=selected_profile,
         beads_repo=tmp_path,
         team="t",
         identity="lead",
     )
     assert profile.PhaseProfile().queue_warnings(ctx) == ["controlled warning"]
     assert observed["templates"] == str(ROOT / "references")
-
-
-@pytest.mark.parametrize("hook", ["close", "start", "assign"])
-def test_installed_hook_launcher_uses_selected_python_and_preserves_request(
-    tmp_path, hook
-):
-    import os
-    import sys
-
-    package = tmp_path / "hexide_bd"
-    package.mkdir()
-    (package / "__init__.py").write_text("")
-    (package / f"task_{hook}_hook_impl.py").write_text(
-        "def run(stdin):\n    return stdin\n"
-    )
-    from conftest import fake_selector
-
-    fake_selector(tmp_path, sys.executable)
-    launcher_phase(tmp_path, "hexide-bd-lite")
-    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
-    request = '{"phase":"bo","request":"controlled"}'
-    result = subprocess.run(
-        [sys.executable, str(script), f"task.{hook}"],
-        cwd=tmp_path,
-        env={**os.environ, "PYTHONPATH": str(tmp_path)},
-        input=request,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert result.stdout == request + "\n"
-
-
-def launcher_phase(root, profile):
-    (root / ".atm-bd").mkdir(exist_ok=True)
-    (root / ".atm-bd/phase-bo.toml").write_text(
-        f'phase = "bo"\nteam = "t"\nroot = "r"\nplan = "p"\n[plugin]\nprofile = "{profile}"\n'
-    )
-
-
-@pytest.mark.parametrize("hook", ["close", "start", "assign"])
-def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
-    """No interpreter for the profile: refuse with a remedy, never warn (rule 3)."""
-    import sys
-
-    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
-    result = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=tmp_path,
-        input='{"phase":"bo"}',
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    reply = json.loads(result.stdout)
-    assert result.stderr == "" and reply["result"] == "refused"
-    assert reply["message"].startswith("CACHE_UNAVAILABLE:")
-    assert "atm-bd install" in reply["message"]
-
-
-@pytest.mark.parametrize("hook", ["close", "start", "assign"])
-@pytest.mark.parametrize("profile", ["hexide-bd-lite", "atm-bd-lite", None])
-def test_launcher_reads_profile_before_hexide_loads(tmp_path, hook, profile):
-    """Rand 16 Dec: atm_bd reads the profile first; only a hexide phase loads hexide."""
-    import os
-    import sys
-
-    from conftest import fake_selector
-
-    package = tmp_path / "hexide_bd"
-    package.mkdir()
-    (package / "__init__.py").write_text("raise ImportError('hexide broken')\n")
-    fake_selector(tmp_path, sys.executable)
-    if profile:
-        launcher_phase(tmp_path, profile)
-    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
-    result = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=tmp_path,
-        env={**os.environ, "PYTHONPATH": str(tmp_path)},
-        input='{"phase":"bo"}',
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    reply = json.loads(result.stdout)
-    assert result.stderr == ""
-    if profile != "hexide-bd-lite":
-        assert reply == {"result": "not-applicable"}
-    else:
-        assert reply["result"] == "refused"
-        assert reply["message"].startswith("CACHE_UNAVAILABLE: hexide broken.")
+    assert observed["assigned_by"] == f"{selected_profile}.cron"
 
 
 def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
@@ -282,6 +200,7 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         "id": "dev-1",
         "assignee": "dev",
         "metadata": {
+            "phase": "p",
             "template": "references/dev-assignment.xml.j2",
             "branch": "wave/1",
             "base_commit": "abc",
@@ -322,6 +241,7 @@ def test_queue_warnings_render_ready_dev_from_wheel(
     monkeypatch.setattr(cron.cron_collect, "assign_actions", capture)
     ctx = SimpleNamespace(
         config=SimpleNamespace(phase="p"),
+        profile="hexide-bd-lite",
         beads_repo=tmp_path,
         team="t",
         identity="lead",
@@ -345,56 +265,3 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         cwd=unpacked,
     )
     assert result.returncode == 0, result.stderr
-
-
-def test_launcher_doctor_reports_broken_hexide_import(tmp_path):
-    """atm doctor still gets its own failure shape when hexide cannot load."""
-    import os
-    import sys
-
-    from conftest import fake_selector
-
-    package = tmp_path / "hexide_bd"
-    package.mkdir()
-    (package / "__init__.py").write_text("raise ImportError('hexide broken')\n")
-    fake_selector(tmp_path, sys.executable)
-    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / "task.close.py"
-    result = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=tmp_path,
-        env={**os.environ, "PYTHONPATH": str(tmp_path)},
-        input='{"hook":"doctor"}',
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    reply = json.loads(result.stdout)
-    assert reply["success"] is False and reply["findings"] == []
-    assert "hexide broken" in reply["message"] and "atm-bd install" in reply["message"]
-
-
-@pytest.mark.parametrize("profile", ["hexide-bd-lite", "atm-bd-lite"])
-def test_launcher_without_hexide_interpreter_asks_atm_bd(tmp_path, profile):
-    """Rand 16 Dec: no hexide interpreter, so atm-bd's recorded one reads the profile."""
-    import sys
-
-    (tmp_path / ".atm-bd").mkdir()
-    (tmp_path / ".atm-bd/python").write_text(sys.executable + "\n")
-    launcher_phase(tmp_path, profile)
-    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / "task.start.py"
-    result = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=tmp_path,
-        input='{"phase":"bo"}',
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    reply = json.loads(result.stdout)
-    assert result.stderr == ""
-    if profile == "atm-bd-lite":
-        assert reply == {"result": "not-applicable"}
-    else:
-        assert reply["result"] == "refused"
-        assert reply["message"].startswith("CACHE_UNAVAILABLE: select hexide-bd-lite")
-        assert "atm-bd install" in reply["message"]

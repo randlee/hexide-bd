@@ -1,306 +1,22 @@
-"""Run every declared edge against a real hook with controlled command reads."""
+"""Run the released compiler stage against every Hexide hook specification."""
 
-from contextlib import redirect_stderr
-import io
-import itertools
 import json
 from pathlib import Path
-import subprocess
 
 import pytest
-import yaml
-from atm_bd_types import HookReply, Status
+from atm_bd.transaction_compiler import hook_stage
 
-import hook_check
-import test_hexide_close_dispatch as close_harness
-import test_simple_cron_diagram as cron_harness
-import test_hook_strategy as strategy
+from hook_adapters import AdapterProfile, _normalise
 
 ROOT = Path(__file__).parents[1]
 
 
-def _observation(reply, warnings=""):
-    if warnings:
-        reply = {**reply, "error": warnings.partition(":")[0]}
-    return reply
-
-
-def _normalise(reply):
-    error = reply.get("error") or reply.get("message", "").partition(":")[0]
-    return {
-        "result": reply["result"],
-        "error": error or None,
-        "actions": reply.get(
-            "actions", [a["command"] for a in reply.get("atm-action", [])]
-        ),
-    }
-
-
-def dev(scenario, root, patch):
-    warnings = io.StringIO()
-    with redirect_stderr(warnings):
-        reply, _ = close_harness.execute(root, scenario)
-    return _observation(reply, warnings.getvalue())
-
-
-def qa(scenario, root, patch):
-    original = close_harness.envelope
-
-    def envelope(values):
-        payload = original(values)
-        findings = {"none": [], "ill-typed": "x"}.get(scenario["findings"])
-        values = payload["request"]["message_source"]["Template"]["explicit_values"]
-        certify = {"certify": values["certify"]} if "certify" in values else {}
-        values.clear()
-        values.update(
-            findings=[{"id": "p-1"}] if findings is None else findings, **certify
-        )
-        return payload
-
-    record = json.loads((ROOT / "tests/fixtures/bd-show-finding.json").read_text())[0]
-    record.update(
-        id="p-1",
-        status="closed" if scenario["findings"] == "closed" else "open",
-        parent="bo-3" if scenario["findings"] == "misplaced" else "bo-root",
-    )
-    if scenario["findings"] == "not-poured":
-        record["labels"].remove("stage:finding")
-    patch.setattr(close_harness, "envelope", envelope)
-    stage = {"dev-fix": "dev", "findings-audit": "findings-audit"}.get(
-        scenario["route"], "qa"
-    )
-    if stage == "dev":  # Check the QA hook's scope, as in test_qa_close_diagram.
-        patch.setattr(
-            close_harness.close.dev, "handle", lambda *args: HookReply.not_applicable()
-        )
-    reply, _ = close_harness.execute(
-        root, scenario, stage=stage, finding_records=[record]
-    )
-    return reply
-
-
-def start(scenario, root, patch):
-    owner = {"other": "someone", "none": None}.get(scenario["assignee"], "dev")
-    return strategy.call("task.start", root, scenario, assignee=owner)[0]
-
-
-def assign(scenario, root, patch):
-    owner = {"other": "someone", "none": None}.get(scenario["assignee"], "dev")
-    return strategy.call("task.assign", root, scenario, assignee=owner)[0]
-
-
-def cron(scenario, root, patch):
-    work = cron_harness.row(
-        "work", blockers=("blocker",) if scenario["ready"] == "not-ready" else ()
-    )
-    rows = [work]
-    parent = scenario["parent"]
-    if parent != "no-child":
-        rows += [
-            cron_harness.row(
-                "parent",
-                Status.IN_PROGRESS,
-                blockers=("blocker",) if parent == "blocked" else (),
-                assignee=None,
-                issue_type="bug" if parent == "not-closable" else "epic",
-            ),
-            cron_harness.row(
-                "child",
-                Status.OPEN if parent == "open-child" else Status.CLOSED,
-                "parent",
-                assignee=None,
-            ),
-        ]
-    cache = cron_harness.FakeCache(
-        [] if scenario["phase"] == "other" else rows,
-        fail=scenario["cache"] == "read-fails",
-    )
-    tasks = (
-        [
-            {"task_id": f"existing-{n}", "assignee": "dev", "state": "active"}
-            for n in range(2)
-        ]
-        if scenario["load"] == "at-cap"
-        else []
-    )
-    patch.setattr(cron_harness, "ACTIVE_READER", [None])
-    read = cache.reader(
-        lambda *args: (
-            {"members": [{"name": "dev", "extra": {}}]}
-            if args[1] == "members"
-            else tasks
-        )
-    )
-
-    def runner(args, **kwargs):
-        assert args[0] in ("bd", "atm")
-        return subprocess.CompletedProcess(args, 0, json.dumps(read(*args)), "")
-
-    patch.setattr(subprocess, "run", runner)
-    patch.setattr(cron_harness.cron.time, "monotonic", lambda: 100.0)
-    try:
-        reply = cron_harness.cron.run(
-            {"phase": "p", "team": "t", "caller": {"identity": "lead"}}
-        )
-    except SystemExit as error:
-        return {
-            "result": "none"
-            if error.code == 1 and scenario["cache"] == "read-fails"
-            else f"exit:{error.code}"
-        }
-    if scenario["cache"] == "read-fails":
-        return {"result": "missing failure"}
-    if cache.closes:
-        return {"result": "action", "actions": ["bd.close"]}
-    if any(a["command"] == "task.assign" for a in reply.get("atm-action", [])):
-        return {"result": "action", "actions": ["task.assign"]}
-    return {"result": "none"}
-
-
-ADAPTERS = {
-    "dev-fix-close": dev,
-    "qa-close": qa,
-    "task-start": start,
-    "task-assign": assign,
-    "cron": cron,
-}
-
-
-@pytest.mark.parametrize(
-    "path", sorted((ROOT / "diagrams").glob("*.yaml")), ids=lambda p: p.stem
-)
-def test_all_hook_spec_edges(path, tmp_path, monkeypatch):
-    spec = yaml.safe_load(path.read_text())
-    sequence = itertools.count()
-
-    def run(scenario):
-        case = tmp_path / str(next(sequence))
-        case.mkdir()
-        with monkeypatch.context() as patch:
-            patch.chdir(case)
-            return _normalise(ADAPTERS[path.stem](scenario, case, patch))
-
-    results = hook_check.check(spec, run)
-    assert len(results) == len(hook_check.edges(spec))
-    assert all(r["ok"] for r in results), json.dumps(
-        [r for r in results if not r["ok"]], indent=2
-    )
-    assert "color=red" not in hook_check.dot(spec, results)
-
-
-def controlled_spec():
-    return {
-        "hook": "controlled",
-        "start": "gate",
-        "inputs": {"value": {"values": ["good", "bad"]}},
-        "baseline": {"value": "good"},
-        "decisions": [
-            {
-                "id": "gate",
-                "ask": "value?",
-                "edges": [
-                    {"id": "good", "baseline": True, "to": "accept"},
-                    {"id": "bad", "given": {"value": "bad"}, "to": "accept"},
-                ],
-            }
-        ],
-        "outcomes": {"accept": {"result": "handled"}},
-    }
-
-
-def test_forced_bad_edge_is_red():
-    spec = controlled_spec()
-    results = hook_check.check(
-        spec, lambda s: {"result": "refused" if s["value"] == "bad" else "handled"}
-    )
-    assert [r["ok"] for r in results] == [True, False]
-    graph = hook_check.dot(spec, results)
-    assert "color=red" in next(
-        line for line in graph.splitlines() if 'id="bad"' in line
-    )
-    assert "color=red" not in next(
-        line for line in graph.splitlines() if 'id="good"' in line
-    )
-
-
-@pytest.mark.parametrize(
-    "case,code",
-    [
-        ("value", "SPEC_VALUE"),
-        ("target", "SPEC_TARGET"),
-        ("unreachable", "SPEC_UNREACHABLE"),
-        ("conflict", "SPEC_CONFLICT"),
-    ],
-)
-def test_invalid_specs_refuse_with_remedy(case, code):
-    spec = controlled_spec()
-    gate = spec["decisions"][0]
-    if case == "value":
-        gate["edges"][1]["given"]["value"] = "unknown"
-    elif case == "target":
-        gate["edges"][1]["to"] = "unknown"
-    elif case == "unreachable":
-        spec["start"] = "accept"
-    else:
-        gate["edges"][1]["to"] = "child"
-        spec["decisions"].append(
-            {
-                "id": "child",
-                "ask": "value?",
-                "edges": [
-                    {
-                        "id": "child.good",
-                        "baseline": True,
-                        "given": {"value": "good"},
-                        "to": "accept",
-                    }
-                ],
-            }
-        )
-    results = hook_check.check(spec, lambda s: {"result": "handled"})
-    refused = [r for r in results if not r["ok"]]
-    assert refused
-    assert any(f"{code}: " in r["actual"] for r in refused)
-    assert "color=red" in hook_check.dot(spec, results)
-
-
-@pytest.mark.parametrize("command", ["run", "call", "check_output", "system"])
-def test_adapter_processes_refuse_before_execution(command):
-    import os
-
-    def run(scenario):
-        if command == "system":
-            os.system("bd show controlled")
-        else:
-            getattr(subprocess, command)(["bd", "show", "controlled"])
-        raise AssertionError("process guard did not refuse")
-
-    results = hook_check.check(controlled_spec(), run)
-    assert all(not r["ok"] and "ADAPTER_COMMAND:" in r["actual"] for r in results)
-
-
-@pytest.mark.parametrize(
-    "outcome,reply",
-    [
-        (
-            {"result": "handled", "error": "CONTROLLED"},
-            {"result": "handled", "message": "CONTROLLED: raw wire reply"},
-        ),
-        (
-            {"result": "handled", "actions": ["task.close"]},
-            {"result": "handled", "atm-action": [{"command": "task.close"}]},
-        ),
-        (
-            {"result": "handled", "error": "profile refusal"},
-            {"result": "handled", "error": "UNRELATED"},
-        ),
-    ],
-)
-def test_checker_requires_normalized_adapter_fields(outcome, reply):
-    spec = controlled_spec()
-    spec["outcomes"]["accept"] = outcome
-    results = hook_check.check(spec, lambda scenario: reply)
-    assert all(not result["ok"] for result in results)
+def test_all_hook_spec_edges():
+    profile = AdapterProfile()
+    graphs, issues = hook_stage(profile, ROOT)
+    assert len(graphs) == 6
+    assert {graph["path"] for graph in graphs} == set(profile.hook_adapters())
+    assert issues == [], json.dumps(issues, indent=2)
 
 
 @pytest.mark.parametrize(
@@ -330,3 +46,112 @@ def test_checker_requires_normalized_adapter_fields(outcome, reply):
 )
 def test_hexide_adapter_normalizes_wire_replies(reply, expected):
     assert _normalise(reply) == expected
+
+
+def test_profile_routes_match_and_resolve():
+    import tomllib
+    from atm_bd.models.route_contract import load_script
+    from hexide_test_support import load
+
+    lite = tomllib.loads(
+        (ROOT.parent / "hexide-bd-lite/assets/profile.toml").read_text()
+    )["routes"]
+    swarm = tomllib.loads(
+        (ROOT.parent / "hexide-bd-swarm/assets/profile.toml").read_text()
+    )["routes"]
+    assert lite == swarm
+    completed = [
+        row for row in lite if row["hook"] == "task.close" and row["types"] == ["_"]
+    ]
+    assert len(completed) == 1
+    assert completed[0]["model"] == "hexide_bd.hexide_models:Close"
+    assert completed[0]["script"] == "scripts/close.py"
+    assert completed[0]["stages"] == [
+        "stage:dev",
+        "stage:fix",
+        "stage:qa",
+        "stage:findings-audit",
+    ]
+    refused = next(row for row in lite if row["types"] == ["task-refused"])
+    assert refused["stages"] == []
+    assert refused["script"] == "scripts/task.close.py"
+    import sys
+    from unittest.mock import patch
+
+    with patch.dict(sys.modules, {"hexide_bd": sys.modules["hexide_bd_tests"]}):
+        for row in lite:
+            assert getattr(load("hexide_models"), row["model"].split(":")[1])
+            assert callable(load_script(ROOT / "skills/hexide-bd-lite" / row["script"]))
+
+
+def test_each_type_routes_to_its_script(tmp_path):
+    import subprocess
+    import tomllib
+    import test_hexide_close_dispatch as harness
+
+    rows = tomllib.loads(
+        (ROOT.parent / "hexide-bd-lite/assets/profile.toml").read_text()
+    )["routes"]
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(harness.PHASE_TOML)
+    cases = [
+        (row, kind, row["stages"] or ["stage:dev"])
+        for row in rows
+        if row["types"] != ["_"]
+        for kind in row["types"]
+    ]
+    completed = next(row for row in rows if row["types"] == ["_"])
+    cases += [
+        (completed, kind, [stage])
+        for kind, stage in (
+            ("dev-close", "stage:dev"),
+            ("fix-close", "stage:fix"),
+            ("qa-close", "stage:qa"),
+            ("findings-audit-close", "stage:findings-audit"),
+        )
+    ]
+    for row, kind, stages in cases:
+        payload = harness.envelope(harness.BASELINE)
+        payload["hook"] = row["hook"]
+        values = {"phase": "bo"}
+        if kind in ("dev-close", "fix-close"):
+            values["fixed"] = harness.SHA
+        if kind in ("qa-close", "findings-audit-close"):
+            values["findings"] = []
+        payload["request"]["message_source"] = harness.template(kind, values)
+        payload["request"]["task_op"] = (
+            {
+                "op": "close",
+                "outcome": "refused" if kind == "task-refused" else "completed",
+            }
+            if row["hook"] == "task.close"
+            else None
+        )
+        if row["hook"] == "task.assign":
+            payload["request"]["to"] = {"agent": "dev", "team": "t"}
+        calls = []
+
+        def runner(args, **kwargs):
+            calls.append(tuple(args))
+            value = (
+                [
+                    {
+                        "id": "bo-root.task",
+                        "status": "closed",
+                        "labels": stages,
+                        "assignee": "dev",
+                        "metadata": {"phase": "bo"},
+                    }
+                ]
+                if args[0] == "bd"
+                else {"bucket_counts": {"unread": 0, "pending_ack": 0}}
+            )
+            return subprocess.CompletedProcess(args, 0, json.dumps(value), "")
+
+        reply = json.loads(harness.routed(json.dumps(payload), tmp_path, runner))
+        assert reply["result"] == (
+            "handled" if row["hook"] == "task.close" else "pass-through"
+        ), (kind, reply)
+        assert [c for c in calls if c[0] == "bd"] == [
+            ("bd", "show", "bo-root.task", "--json")
+        ]

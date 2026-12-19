@@ -8,6 +8,7 @@ required_variables:
 - findings
 - identity
 - team
+- phase
 defaults:
   certify: ''
 metadata:
@@ -17,15 +18,19 @@ metadata:
       - id: hxd-phase-d.9
       identity: senary
       team: hexide-bd
+      phase: d
     self_certified:
       findings: *id001
       identity: senary
       team: hexide-bd
       certify: I certify bead hxd-phase-d.wave1-doc_fixes is closed
+      phase: d
   type: qa-close
   tags:
   - stage:qa
 ---
+Phase: {{ phase }}
+
 
 
 

@@ -13,10 +13,7 @@ class PhaseProfile(CoreProfile):
         assert ctx.config is not None
         repo, phase = ctx.beads_repo, ctx.config.phase
         envelope = {"team": ctx.team, "caller": {"identity": ctx.identity}}
-        profile = getattr(
-            getattr(ctx.config, "plugin", None), "profile", "hexide-bd-lite"
-        )
         _, skips = plan_assignments(
-            envelope, repo, phase, time.monotonic() + BUDGET_S, profile
+            envelope, repo, phase, time.monotonic() + BUDGET_S, ctx.profile
         )
         return [skip["body"] for skip in skips]

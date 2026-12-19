@@ -1,0 +1,78 @@
+hook: task.close (refused/cancelled)
+records:
+- ADR-HXB-0004
+- ADR-HXB-0006
+inputs:
+  request: {values: [refused, cancelled], read: routed task-refused outcome}
+  bead:
+    values:
+    - closed
+    - open
+    - in_progress
+    - hooked
+    read: routed task record status
+  claim:
+    values:
+    - caller
+    - other
+    - none
+    read: atm_bd_types.same_agent(bead assignee, caller.identity, caller.team, request team), from the
+      bead read (Rand 16 Dec)
+baseline:
+  bead: closed
+  claim: none
+  request: refused
+start: claim
+decisions:
+- id: claim
+  ask: caller still holds the claim (in_progress or hooked, assignee = caller)?
+  page:
+    title: Caller still holds claim?
+    sub: 'Yes: reject, set bead open'
+  edges:
+  - id: claim.in-progress
+    rule:
+    - 7
+    - refused or cancelled, the agent is the assignee, and the bead is still in_progress or hooked
+    - 'reject: set the bead open, then close again'
+    when: yes, in_progress
+    given:
+      request: refused
+      bead: in_progress
+      claim: caller
+    to: refused-claimed
+  - id: claim.hooked
+    when: yes, hooked
+    given:
+      request: refused
+      bead: hooked
+      claim: caller
+    to: refused-claimed
+  - id: claim.other
+    when: 'no: someone else holds it'
+    given:
+      request: refused
+      bead: in_progress
+      claim: other
+    to: accept-give-back
+  - id: claim.no
+    rule:
+    - 8
+    - refused or cancelled, otherwise
+    - close the task + atm cron trigger
+    when: 'no'
+    baseline: true
+    to: accept-give-back
+outcomes:
+  refused-claimed:
+    result: refused
+    error: BEAD_STILL_CLAIMED
+    when: refused/cancelled while the caller still holds the claim
+    remedy: bd update <id> --status open, then close again
+  accept-give-back:
+    result: handled
+    page: Accept
+    note: Assignee kept
+    actions:
+    - task.close
+    - cron.trigger

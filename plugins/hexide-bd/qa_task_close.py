@@ -1,46 +1,45 @@
-"""QA task.close (diagrams/qa-close.yaml; approved changes 16 Dec, PR #311/#313)."""
+"""QA close: verify poured findings, then bead state and inbox."""
 
 from atm_bd_types import ErrorId as E, Refusal
+from pydantic import ValidationError
 
-from .hexide_close_common import close as close_handle, template_values
+from .hexide_models import QaClose
+
+from .hexide_close_common import close
 from .hexide_hook_io import phase_config
 
 
-def findings_shape(envelope):
-    findings = template_values(envelope).get("findings")
-    if not isinstance(findings, list) or len(finding_ids(envelope)) != len(findings):
-        return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
-
-
-def verify_qa_findings(req, envelope, records, root, open_only=False):
-    """Each finding is a stage:finding bead whose parent is the phase root (47ad53d)."""
-    if (refusal := findings_shape(envelope)) is not None:
-        return refusal
+def verify_qa_findings(req, variables, records, root, open_only=False):
     missing = []
-    for finding_id in finding_ids(envelope):
-        record = records.get(finding_id, {})
-        if open_only and record.get("status") == "closed":  # findings audit
-            record = {}
-        labels = record.get("labels") or []
-        if record.get("parent") != root or "stage:finding" not in labels:
+    for finding_id in variables.ids():
+        record = records.get(finding_id)
+        if (
+            record is None
+            or (open_only and record.status == "closed")
+            or getattr(record, "parent", None) != root
+            or "stage:finding" not in (record.labels or [])
+        ):
             missing.append(finding_id)
     if missing:
         return Refusal(E.FINDINGS_NOT_POURED, ids=missing, sprint=req.task_id)
 
 
-def finding_ids(envelope):
-    """Finding ids for the one `bd show <task> <f1>...` (hook-strategy rule 4)."""
-    findings = template_values(envelope).get("findings")
-    findings = findings if isinstance(findings, list) else []
-    return [
-        f["id"]
-        for f in findings
-        if isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"]
-    ]
+def run(req, variables, beads):
+    def verify(cwd, io):
+        try:
+            values = QaClose.model_validate(variables.model_dump())
+        except ValidationError:
+            return Refusal(
+                E.REQUEST_INVALID, field="findings", cause="findings[] of {id}"
+            )
+        if not variables.certify:
+            audit = "stage:findings-audit" in (beads[req.task_id].labels or [])
+            return verify_qa_findings(
+                req,
+                values,
+                beads,
+                phase_config(cwd, variables.phase).get("root"),
+                open_only=audit,
+            )
 
-
-def handle(req, envelope, cwd, io, bead, name, shown):
-    audit = "stage:findings-audit" in bead.get("labels", [])
-    root = phase_config(cwd, name).get("root")
-    check = lambda: verify_qa_findings(req, envelope, shown, root, open_only=audit)  # noqa: E731
-    return close_handle(req, envelope, cwd, io, bead, name, check)
+    return close(req, variables, beads, verify)

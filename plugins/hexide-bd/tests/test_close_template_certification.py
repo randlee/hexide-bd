@@ -66,6 +66,7 @@ def render(name, values, tmp_path):
 @pytest.mark.parametrize("certified", [False, True], ids=["plain", "self-certified"])
 def test_close_template_renders_optional_certification(name, certified, tmp_path):
     values = {
+        "phase": "d",
         "fixed": SHA,
         "not_reproducible": "Controlled fixture does not reproduce the finding",
         "findings": [],

@@ -1,0 +1,14 @@
+{
+  "canonical_index": "index-final.json",
+  "historical_index_alias": {
+    "index.json": "index-final.json"
+  },
+  "reason": "Only NFR shared-policy pointer changed between imports. All five ADR candidate objects sent for their deciding quality runs are byte-identical under sorted JSON serialization. Superseded crosschecks are discarded; final corpus checks retained. NFR author index retained because its deciding runs cite that separate source path.",
+  "unchanged_adr_sha256": {
+    "ADR-HXB-0003": "a376595dd120da63ffd64aa2b73d223ef7e8dda5719660e94933902360b4d453",
+    "ADR-HXB-0004": "da1bd36a5b8b1746c024ba070d98ca4049bad9af8b2b4c9147e9fcbb1385505a",
+    "ADR-HXB-0005": "5e68e182ae7c33f5badeed43761e019629ccaf798c79ebafa30bc5f14ba96676",
+    "ADR-HXB-0006": "d0ec5a82bcdd053d22eda2d09151f211f2dba4a2400c849b34d416fd453d8375",
+    "ADR-HXB-0007": "0f73ce7200c3b5a1b29c50c0cf4ccc3899502c8aed052a2df61349f7de0c4367"
+  }
+}
