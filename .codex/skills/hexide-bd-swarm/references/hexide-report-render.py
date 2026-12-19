@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             triage = report.get("triage") or []
             outcomes = (
-                ["fixed" if item["call"] == "fix" else item["call"] for item in triage]
+                [outcome(item.get("outcome")) for item in triage]
                 if triage
                 else [outcome(item.get("outcome")) for item in report["findings"]]
             )

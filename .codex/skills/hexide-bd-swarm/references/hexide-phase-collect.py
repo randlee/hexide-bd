@@ -16,7 +16,12 @@ from functools import cache
 from hexide_outcome import outcome
 
 from atm_bd.bd import Bd, apply_status_history, blocked_hours
-from atm_bd.phase_report import load_beads, stage as bead_stage
+from atm_bd.phase_report import (
+    collect as collect_phase,
+    load_beads,
+    stage as bead_stage,
+)
+from atm_bd.phase_report_layout import render as render_phase
 
 ap = argparse.ArgumentParser()
 for a in ("--repo", "--beads", "--phase", "--plan", "--intent"):
@@ -193,35 +198,8 @@ for n in sorted(waves):
         }
     )
 
-# Gantt geometry (px), one row per agent.
 t0 = min((x["start"] for x in bars), default=None)
 t1 = max((x["end"] for x in bars), default=None)
-span = max((t1 - t0).total_seconds(), 1) if bars else 1
-W = 900
-agents = sorted({x["agent"] for x in bars})
-rows = [{"agent": a, "y": 20 + 24 * k} for k, a in enumerate(agents)]
-gantt = {"width": W + 140, "height": 24 * len(agents) + 40, "rows": rows}
-gantt["ticks"], gantt["bars"] = [], []
-for x in bars:
-    gantt["bars"].append(
-        {
-            "x": 140 + round(W * (x["start"] - t0).total_seconds() / span, 1),
-            "w": max(2, round(W * (x["end"] - x["start"]).total_seconds() / span, 1)),
-            "y": 22 + 24 * agents.index(x["agent"]),
-            "stage": x["stage"],
-            "label": f"{x['bead']} ({x['stage']}, {hours(x['start'], x['end'])} h)",
-        }
-    )
-h = t0.replace(minute=0, second=0) if t0 else None
-while h and h <= t1:
-    if h >= t0 and h.hour % 3 == 0:
-        gantt["ticks"].append(
-            {
-                "x": 140 + round(W * (h - t0).total_seconds() / span, 1),
-                "label": h.strftime("%d %Hh"),
-            }
-        )
-    h += dt.timedelta(hours=1)
 
 # Crate sizes at each point (sc-lint production lines) and limits.
 wave_dirs = sorted((int(p.name.split("-")[1]), p) for p in Path(".").glob("wave-*"))
@@ -496,7 +474,27 @@ out = {
         }
         for k, v in caused.most_common(10)
     ],
-    "gantt": gantt,
 }
+if bars:
+    config = tomllib.loads(cfg.read_text()) if cfg.is_file() else {}
+    atm_config = (
+        tomllib.loads((REPO / ".atm.toml").read_text())
+        if (REPO / ".atm.toml").is_file()
+        else {}
+    )
+    team = (
+        config.get("team")
+        or (atm_config.get("core") or {}).get("default_team")
+        or (atm_config.get("atm") or {}).get("default_team")
+    )
+    if not team:
+        raise SystemExit("cannot determine ATM team for phase report")
+    phase_report = collect_phase(
+        Path(A.beads), team, config.get("phase", PH), config.get("root", root)
+    )
+    report_path = Path(A.out).parent / "phase-report.json"
+    report_path.write_text(json.dumps(phase_report, indent=1, default=str) + "\n")
+    render_phase(report_path, report_path.with_suffix(".html"))
+    out["phase_report"] = "phase-report.html"
 Path(A.out).write_text(json.dumps(out, indent=1, default=str) + "\n")
 print(json.dumps(out["headline"]), len(bars), "bars", len(rows), "deliverables")

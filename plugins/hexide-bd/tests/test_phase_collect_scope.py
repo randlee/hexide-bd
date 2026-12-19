@@ -26,11 +26,35 @@ FAKE_BD = textwrap.dedent(
 )
 
 
+def fake_phase_report(tmp_path, env):
+    """Keep the upstream boundary deterministic and record its inputs."""
+    shim = tmp_path / "shim"
+    shim.mkdir(exist_ok=True)
+    (shim / "sitecustomize.py").write_text(
+        "import json, os\n"
+        "from pathlib import Path\n"
+        "from atm_bd import phase_report, phase_report_layout\n"
+        "def collect(beads, team, phase, root):\n"
+        "    Path(os.environ['PHASE_REPORT_CALL']).write_text(json.dumps([str(beads), team, phase, root]))\n"
+        "    return {'team': team, 'phase': phase, 'root': root}\n"
+        "def render(source, output):\n"
+        "    Path(output).write_text('upstream phase report')\n"
+        "phase_report.collect = collect\n"
+        "phase_report_layout.render = render\n"
+    )
+    env["PYTHONPATH"] = str(shim) + os.pathsep + env.get("PYTHONPATH", "")
+    env["PHASE_REPORT_CALL"] = str(tmp_path / "phase-report-call.json")
+    return env
+
+
 def test_reads_only_phase_beads(tmp_path):
     repo = tmp_path / "repo"
     (repo / "docs").mkdir(parents=True)
     (repo / ".atm-bd").mkdir()
-    (repo / ".atm-bd/phase-h.toml").write_text('root = "run-phase-h"\n')
+    (repo / ".atm-bd/phase-h.toml").write_text(
+        'root = "run-phase-h"\nteam = "team-h"\nphase = "h"\n'
+    )
+    (repo / ".atm.toml").write_text('[atm]\ndefault_team = "team-h"\n')
     (repo / "docs" / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n')
     for c in (
         ["init", "-q"],
@@ -69,6 +93,7 @@ def test_reads_only_phase_beads(tmp_path):
         "BD_LOG": str(log),
         "BD_DB": str(tmp_path / "db.json"),
     }
+    fake_phase_report(tmp_path, env)
     subprocess.run(
         [
             sys.executable,
@@ -116,7 +141,10 @@ def collector_fixture(tmp_path, with_lint=False):
     repo = tmp_path / "repo"
     repo.mkdir()
     (repo / ".atm-bd").mkdir()
-    (repo / ".atm-bd/phase-h.toml").write_text('root = "run-phase-h"\n')
+    (repo / ".atm-bd/phase-h.toml").write_text(
+        'root = "run-phase-h"\nteam = "team-h"\nphase = "h"\n'
+    )
+    (repo / ".atm.toml").write_text('[atm]\ndefault_team = "team-h"\n')
     (repo / "plan.toml").write_text('[beads]\nwaves = ["w1"]\n')
     if with_lint:
         (repo / "sc-lint.toml").write_text("")
@@ -171,7 +199,7 @@ def collector_fixture(tmp_path, with_lint=False):
         "--out",
         str(tmp_path / "phase.json"),
     ]
-    return repo, env, cmd
+    return repo, fake_phase_report(tmp_path, env), cmd
 
 
 def test_phase_plan_with_string_reduce_numbered_intent_and_no_phase_file(tmp_path):
@@ -201,7 +229,12 @@ def test_phase_plan_with_string_reduce_numbered_intent_and_no_phase_file(tmp_pat
         ("1", '"First deliverable"'),
         ("2", '"Second deliverable"'),
     ]
-    assert report["gantt"]["bars"]
+    assert json.loads((tmp_path / "phase-report-call.json").read_text())[1:] == [
+        "team-h",
+        "h",
+        "run-phase-h",
+    ]
+    assert (tmp_path / "phase-report.html").read_text() == "upstream phase report"
 
 
 def test_string_reduce_entries_are_accepted(tmp_path):
@@ -505,12 +538,21 @@ def controlled_collector(
 ):
     """Run collection against fixed reads, including git failures and timeouts."""
     import runpy
-    from atm_bd import bd, phase_report
+    from atm_bd import bd, phase_report, phase_report_layout
 
     repo = tmp_path / "repo"
     repo.mkdir()
     (repo / "plan.toml").write_text('[beads]\nroot="phase-h"\nwaves=["w1"]\n')
     (repo / "intent.md").write_text("")
+    (repo / ".atm.toml").write_text('[core]\ndefault_team = "team-h"\n')
+    monkeypatch.setattr(
+        phase_report, "collect", lambda *args: {"phase": args[2], "root": args[3]}
+    )
+    monkeypatch.setattr(
+        phase_report_layout,
+        "render",
+        lambda source, output: Path(output).write_text("upstream phase report"),
+    )
     records = (
         beads
         if beads is not None
@@ -617,12 +659,9 @@ def test_cancelled_phase_without_timed_beads_has_empty_gantt(tmp_path, monkeypat
     collect, _ = controlled_collector(tmp_path, monkeypatch, beads=[])
     collect()
     report = json.loads((tmp_path / "phase.json").read_text())
-    assert (
-        report["gantt"]["bars"]
-        == report["gantt"]["rows"]
-        == report["gantt"]["ticks"]
-        == []
-    )
+    assert "gantt" not in report
+    assert "phase_report" not in report
+    assert not (tmp_path / "phase-report.html").exists()
     assert not {"start", "end", "wall_h"} & report.keys()
 
 
@@ -743,3 +782,36 @@ def test_deliverable_formats_use_the_same_wave_and_markup_rules(tmp_path, monkey
         {"id": "1", "what": "First", "wave": 2, "status": ""},
         {"id": "H2", "what": "Second", "wave": 2, "status": ""},
     ]
+
+
+def test_triage_report_uses_actual_finding_outcomes(tmp_path, monkeypatch):
+    import runpy
+
+    report = tmp_path / "report.json"
+    report.write_text(
+        json.dumps(
+            {
+                "reviewer": "reviewer",
+                "findings": [],
+                "triage": [
+                    {"call": "fix", "outcome": "open", "fix_bead": "fix-1"},
+                    {"call": "fix", "outcome": "fixed abc123", "fix_bead": "fix-2"},
+                    {"call": "decline", "outcome": "declined"},
+                ],
+                "net_line_delta": 0,
+                "crates": [],
+            }
+        )
+    )
+    pages = []
+
+    def render(args, **kwargs):
+        data = json.loads(Path(args[args.index("--var-file") + 1]).read_text())
+        pages.append(data)
+        Path(args[args.index("--output") + 1]).write_text("rendered")
+
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    monkeypatch.setattr(subprocess, "run", render)
+    namespace = runpy.run_path(str(SCRIPT.parent / "hexide-report-render.py"))
+    assert namespace["main"]([str(tmp_path / "wave.html"), "Wave", str(report)]) == 0
+    assert pages[-1]["rows"][0]["outcome"] == {"open": 1, "fixed": 1, "declined": 1}
