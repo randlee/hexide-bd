@@ -21,7 +21,7 @@ metadata:
     <step id="e"><![CDATA[Fix each finding in plan.toml or the new record; a wrong existing record is an owner decision bead.]]></step>
     <step id="f"><![CDATA[Write in plan.toml each sprint's associated record ids.]]></step>
     <step id="g"><![CDATA[Note here: records read, findings, fixes.]]></step>
-    <step id="h"><![CDATA[If any: `bd create` pass n+1 with this bead's labels and metadata; `bd dep add` each plan_wave_*_design on it.]]></step>
+    <step id="h"><![CDATA[If any: `sc-compose bead repour` hexide-plan with record_passes extended by one.]]></step>
     <step id="close"><![CDATA[Commit and push the plan branch. Read and acknowledge all inbox messages; close with the deliverable summary and commit:
 ```
 printf '%s\n' '{"phase":{{ phase | tojson | cdata_escape }},"report":"<deliverables, commit>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/report-close.md.j2 --vars -

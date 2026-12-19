@@ -60,6 +60,15 @@ def test_chain(tmp_path, waves):
     assert steps["plan_wave_cut"]["needs"] == designs
 
 
+def test_extra_pass_rewires_design(tmp_path):
+    steps = render(tmp_path, [1, 2], record_passes=[1, 2, 3, 4])
+    assert steps["plan_records_pass_4"]["needs"] == ["plan_records_pass_3"]
+    assert all(
+        steps[f"plan_wave_{w}_design"]["needs"] == ["plan_records_pass_4"]
+        for w in (1, 2)
+    )
+
+
 def test_pass_count_and_templates(tmp_path):
     steps = render(tmp_path, [1], record_passes=[1])
     assert steps["plan_wave_1_design"]["needs"] == ["plan_records_pass_1"]
