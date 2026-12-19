@@ -1,7 +1,7 @@
 ---
 name: hexide-bd-swarm
 description: Install and run the Hexide swarm profile.
-version: 0.1.18
+version: 0.1.19
 ---
 
 Use the installed `hexide-bd` skill for phase work in swarm mode.

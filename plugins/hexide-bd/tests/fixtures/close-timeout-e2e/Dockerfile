@@ -56,7 +56,7 @@ scripts = assets / "skills/hexide-bd-lite/scripts"
 )
 manifest.write_text(text)
 PYCODE
-RUN pip wheel --no-build-isolation --no-deps --wheel-dir /opt/wheels /src && pip install --no-index --find-links /opt/wheels hexide-bd==0.1.18
+RUN pip wheel --no-build-isolation --no-deps --wheel-dir /opt/wheels /src && pip install --no-index --find-links /opt/wheels /opt/wheels/hexide_bd-*.whl
 RUN /usr/sbin/useradd --uid 1000 --home-dir /probe/home --no-create-home probe
 COPY plugins/hexide-bd/tests/fixtures/close-timeout-e2e/runner.py /runner.py
 ENV PIP_FIND_LINKS=/opt/wheels PIP_NO_INDEX=1
