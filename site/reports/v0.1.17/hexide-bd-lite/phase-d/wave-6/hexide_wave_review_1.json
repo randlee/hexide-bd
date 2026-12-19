@@ -1,0 +1,26 @@
+{
+  "reviewer": "hexide-bd-reviewer arch-hex",
+  "mode": "conservative",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "dd9515da81daa28ffb7fbc1fd9c62a3c4ed45c40",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd",
+      "lines": 1227,
+      "limit": 1227
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.118",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/diagrams/hook-strategy.md:5",
+      "summary": "gate order says any non-empty certify on task.close skips the bead read, but refused and cancelled closes now read the bead.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": 0
+}
