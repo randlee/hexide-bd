@@ -149,7 +149,7 @@ def test_diagram_edges_match_cron(edge, capsys, monkeypatch):
     work = replace(
         work,
         template=None if scenario["template"] == "missing" else work.template,
-        metadata={**work.metadata, "branch": "wave/1"},
+        metadata={**work.metadata, "branch": "wave/phase-a-1"},
     )
     rows = [work]
     parent = scenario.get("parent", "no-child")  # parent close removed (Rand 18 Dec)
@@ -196,7 +196,7 @@ def test_diagram_edges_match_cron(edge, capsys, monkeypatch):
     def git(args, **kwargs):
         listing = "worktree /main\nHEAD a\nbranch refs/heads/develop\n"
         if scenario["worktree"] == "found":
-            listing += "\nworktree /wave\nHEAD b\nbranch refs/heads/wave/1\n"
+            listing += "\nworktree /wave\nHEAD b\nbranch refs/heads/wave/phase-a-1\n"
         return subprocess.CompletedProcess(args, 0, listing, "")
 
     profile = f"hexide-bd-{scenario['profile']}"
@@ -204,7 +204,9 @@ def test_diagram_edges_match_cron(edge, capsys, monkeypatch):
         bead,
         lookup=lambda branch: cron.worktree_for(
             branch,
-            worktrees={"wave/1": "/wave"} if scenario["worktree"] == "found" else {},
+            worktrees={"wave/phase-a-1": "/wave"}
+            if scenario["worktree"] == "found"
+            else {},
         ),
     )
     envelope = {
@@ -287,7 +289,7 @@ def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     metadata = {
         "phase": "p",
         "template": "references/dev-assignment.xml.j2",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "base_commit": "abc",
         "module": "m",
         "paths": "src",
@@ -306,7 +308,9 @@ def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     fake.reader(read)
     result = cron.run(
         {"phase": "p", "team": "t", "caller": {"identity": "lead"}},
-        lambda bead: cron.worktree_values(bead, {"wave/1": "/wave"}.__getitem__),
+        lambda bead: cron.worktree_values(
+            bead, {"wave/phase-a-1": "/wave"}.__getitem__
+        ),
     )
     source = result["atm-action"][0]["request"]["message_source"]["Template"]
     template = Path(source["canonical_template_path"])
@@ -465,7 +469,10 @@ def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys, monkeyp
         listing = "worktree /main\nHEAD a\nbranch refs/heads/develop\n"
         return subprocess.CompletedProcess(args, 0, listing, "")
 
-    metadata = {"template": "references/dev-assignment.xml.j2", "branch": "wave/2"}
+    metadata = {
+        "template": "references/dev-assignment.xml.j2",
+        "branch": "wave/phase-a-2",
+    }
     fake = FakeCache([replace(row("work"), metadata=metadata)])
 
     def read(*args):
@@ -487,7 +494,7 @@ def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys, monkeyp
         identity="lead",
     )
     assert sorted(PhaseProfile().queue_warnings(ctx)) == [
-        "skipped work: no worktree for branch wave/2; create it with the sc-git-worktree skill"
+        "skipped work: no worktree for branch wave/phase-a-2; create it with the sc-git-worktree skill"
     ]
     assert capsys.readouterr().err == ""
 
@@ -516,7 +523,8 @@ def test_capacity_counts_existing_assigned_and_active_tasks(states, expected, ca
 
 def test_tick_collects_worktrees_once_for_all_assignments(monkeypatch):
     rows = [
-        replace(row(name), metadata={"branch": "wave/1"}) for name in ("one", "two")
+        replace(row(name), metadata={"branch": "wave/phase-a-1"})
+        for name in ("one", "two")
     ]
     fake = FakeCache(rows)
     fake.reader(
@@ -528,7 +536,7 @@ def test_tick_collects_worktrees_once_for_all_assignments(monkeypatch):
 
     def collect(repo, deadline):
         calls.append((repo, deadline))
-        return {"wave/1": "/wave"}
+        return {"wave/phase-a-1": "/wave"}
 
     monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", collect)
     reply = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})

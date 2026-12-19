@@ -73,7 +73,7 @@ def preview(
     root, fake = repo
     variables = {
         "phase": "p9",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "phase_lead": "lead",
         "templates": str(ROOT / "references"),
         "scope": ["crates/core"],
@@ -136,7 +136,7 @@ def test_wave_preview_requires_linked_pr_before_work(repo):
     variables = {
         "phase": "p9",
         "wave": "1",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "base_commit": "abc123",
         "work": [
             {
@@ -164,7 +164,7 @@ def test_wave_preview_requires_linked_pr_before_work(repo):
     assert first["metadata"] == {
         "phase": "p9",
         "wave": "1",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "parent_branch": "integrate/phase-p9",
         "base_commit": "abc123",
         "trunk": "integrate/phase-p9",
@@ -179,8 +179,8 @@ def test_wave_preview_requires_linked_pr_before_work(repo):
     description = first["description"]
     assert "git commit --allow-empty" in description
     assert "wave 1 start" in description
-    assert "git push -u origin wave/1" in description
-    assert description.index("git push -u origin wave/1") < description.index(
+    assert "git push -u origin wave/phase-a-1" in description
+    assert description.index("git push -u origin wave/phase-a-1") < description.index(
         "Open the PR"
     )
     assert steps["one"]["assignee"] == "dev1"
@@ -262,7 +262,7 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
     variables = {
         "phase": "p9",
         "wave": "1",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "base_commit": "abc123",
         "work": [
             {
@@ -330,7 +330,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert steps["hexide_wave_review_1"]["labels"] == ["stage:review", "phase-p9"]
     common = {
         "phase": "p9",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "base_commit": "abc123",
         "frozen_commit": "def456",
         "report_bead": "findings",
@@ -497,7 +497,12 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
     ]
     rendered = root / ".atm-bd/pour/hexide-wave.formula.toml"
     rendered.parent.mkdir(parents=True)
-    variables = {"phase": "p9", "wave": "1", "branch": "wave/1", "phase_lead": "lead"}
+    variables = {
+        "phase": "p9",
+        "wave": "1",
+        "branch": "wave/phase-a-1",
+        "phase_lead": "lead",
+    }
     variables.update(
         base_commit="abc123",
         parent_branch="integrate/phase-p9",
@@ -610,7 +615,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         task.find("inputs").text = json.dumps(inputs)
         ET.ElementTree(task).write(assignment)
         launcher.launch(
-            assignment, runner=capture, lookup={"wave/1": "/source"}.__getitem__
+            assignment, runner=capture, lookup={"wave/phase-a-1": "/source"}.__getitem__
         )
         prompt = calls[0][-1]
         assert json.loads(prompt) == {
@@ -730,7 +735,7 @@ def test_wave_formula_preserves_fix_stage(repo):
     variables = {
         "phase": "p9",
         "wave": "2",
-        "branch": "wave/2",
+        "branch": "wave/phase-a-2",
         "base_commit": "base",
         "work": [
             {
@@ -822,7 +827,7 @@ def test_wave_end_requires_review_inputs(repo, missing):
     variables = {
         "phase": "p",
         "wave": "1",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "mode": "normal",
         "qa": "qa",
         "reduce": [],

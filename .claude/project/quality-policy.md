@@ -46,8 +46,8 @@ exceptions in their own prompts. It is per repository, not per profile.
 | Phase id | next unused letter, lower case, in order a, b, c ... z, aa, ab | `b` |
 | Plan directory | `docs/plans/phase-<x>/` | `docs/plans/phase-a/` |
 | Phase branch | `integrate/phase-<x>`, cut from `develop` | `integrate/phase-b` |
-| Wave branch | `scratch/phase-<x>-<n>` | `scratch/phase-b-1` |
-| Worktree directory | equals the branch name | `hexide-bd-worktrees/scratch/phase-b-1` |
+| Wave branch | `wave/phase-<x>-<n>` | `wave/phase-b-1` |
+| Worktree directory | equals the branch name | `hexide-bd-worktrees/wave/phase-b-1` |
 
 Phases named before this rule (`h1pre`, `h1rep`, `h1w2`, `h1w3`, `h1w4`, `rpt`)
 keep their names.

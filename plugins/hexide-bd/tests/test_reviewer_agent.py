@@ -97,7 +97,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
         "worktree_path": "/wave",
         "base_commit": "base",
         "frozen_commit": "pinned",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "phase_lead": "lead",
         "mode": "aggressive",
         "reduce": ["core:20"],
@@ -128,7 +128,10 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
     inputs = json.loads(task.findtext("inputs"))
     assert task.findtext("agent") == "agents/hexide-bd-reviewer.md"
     assert task.find("launcher").get("model") is None
-    assert inputs["revision"] == "origin/wave/1" and inputs["base_commit"] == "base"
+    assert (
+        inputs["revision"] == "origin/wave/phase-a-1"
+        and inputs["base_commit"] == "base"
+    )
     assert "layer_record" not in inputs
     assert inputs["scope"] == ["crates/core"] and inputs["consumers"] == ["/consumer"]
     assert inputs["budgets"] is None and inputs["builds_allowed"] is False
@@ -159,7 +162,7 @@ def load_launcher():
     from hexide_test_support import load
 
     launcher = load("review_impl")
-    worktrees = {"wave/1": "/source"}
+    worktrees = {"wave/phase-a-1": "/source"}
     launcher.launch = functools.partial(launcher.launch, lookup=worktrees.__getitem__)
     return launcher
 
@@ -170,7 +173,7 @@ def rendered_assignment(tmp_path, **updates):
 
     inputs = {
         "hexide_root": "/hexide",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "revision": "pinned",
         "scope": ["crates/core"],
         "consumers": ["/consumer"],
@@ -315,7 +318,9 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
         "#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\nPath(os.environ['REVIEW_CAPTURE']).write_text(json.dumps(sys.argv[1:]))\nprint('{}')\n"
     )
     fake.chmod(0o755)
-    subprocess.run(["git", "init", "-q", "-b", "wave/1", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "init", "-q", "-b", "wave/phase-a-1", str(tmp_path)], check=True
+    )
     args = [
         shutil.which("python3"),
         str(root / "skills/hexide-bd/scripts/review.py"),
@@ -386,19 +391,21 @@ def test_branch_resolves_to_its_worktree_or_holds(tmp_path, monkeypatch):
     monkeypatch.setattr(
         worktrees.cron_collect,
         "worktrees_by_branch",
-        lambda repo, deadline=None: {"wave/1": "/wave"},
+        lambda repo, deadline=None: {"wave/phase-a-1": "/wave"},
     )
     launcher = load_launcher()
-    assert launcher.worktree_for("wave/1", repo="/r") == "/wave"
+    assert launcher.worktree_for("wave/phase-a-1", repo="/r") == "/wave"
     with pytest.raises(launcher.NoWorktree) as held:
-        launcher.worktree_for("wave/2")
+        launcher.worktree_for("wave/phase-a-2")
     assert (
         str(held.value)
-        == "no worktree for branch wave/2; create it with the sc-git-worktree skill"
+        == "no worktree for branch wave/phase-a-2; create it with the sc-git-worktree skill"
     )
-    with pytest.raises(launcher.ReviewFailure, match="no worktree for branch wave/2"):
+    with pytest.raises(
+        launcher.ReviewFailure, match="no worktree for branch wave/phase-a-2"
+    ):
         launcher.launch(
-            rendered_assignment(tmp_path, branch="wave/2"),
+            rendered_assignment(tmp_path, branch="wave/phase-a-2"),
             lookup=launcher.worktree_for,
             runner=lambda *a, **k: pytest.fail("held review launched"),
         )
@@ -436,10 +443,13 @@ def test_worktree_lookup_delegates_deadline_to_sdk(monkeypatch, deadline):
 
     def collect(repo, end):
         observed.append((repo, end))
-        return {"wave/1": "/wave"}
+        return {"wave/phase-a-1": "/wave"}
 
     monkeypatch.setattr(worktrees.cron_collect, "worktrees_by_branch", collect)
-    assert worktrees.worktree_for("wave/1", repo="/r", deadline=deadline) == "/wave"
+    assert (
+        worktrees.worktree_for("wave/phase-a-1", repo="/r", deadline=deadline)
+        == "/wave"
+    )
     assert observed == [(Path("/r"), deadline)]
 
 
