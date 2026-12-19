@@ -176,6 +176,13 @@ def test_wave_preview_requires_linked_pr_before_work(repo):
         in first["description"]
     )
     assert "linked, COHERENT and mergeable" in first["description"]
+    description = first["description"]
+    assert "git commit --allow-empty" in description
+    assert "wave 1 start" in description
+    assert "git push -u origin wave/1" in description
+    assert description.index("git push -u origin wave/1") < description.index(
+        "Open the PR"
+    )
     assert steps["one"]["assignee"] == "dev1"
     assert steps["one"]["labels"] == ["stage:dev", "phase-p9"]
     assert steps["one"]["metadata"]["template"] == "references/dev-assignment.xml.j2"

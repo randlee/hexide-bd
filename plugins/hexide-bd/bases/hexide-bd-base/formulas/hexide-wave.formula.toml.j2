@@ -29,6 +29,8 @@ type = "workflow"
 id = "wave_pr"
 title = "Open and link wave PR"
 description = """
+Before opening the PR, ensure {{ branch }} has a commit beyond {{ parent_branch }}: use the cut commit if it is ahead, otherwise run `git commit --allow-empty -m "wave {{ wave }} start"` on {{ branch }}.
+Run `git push -u origin {{ branch }}` first.
 Open the PR for wave branch {{ branch }}, based on parent layer {{ parent_branch }} at {{ base_commit }}.
 Link the PR into stack {{ stack }} on trunk {{ trunk }} with /sc-gh-stack.
 Close only when /sc-gh-stack-view --stack {{ stack }} --trunk {{ trunk }} shows this wave PR linked, COHERENT and mergeable.

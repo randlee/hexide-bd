@@ -278,3 +278,24 @@ def test_assign_not_ready_message_renders_status(route, state, reported):
     text = outcome(route(req, "task.assign", [bead(**state)]))
     assert "BEAD_NOT_READY" in text and reported in text
     assert "<" not in text
+
+
+@pytest.mark.parametrize("result", ["refused", "cancelled"])
+@pytest.mark.parametrize(
+    "status,expected",
+    [
+        ("open", "handled"),
+        ("in_progress", "BEAD_STILL_CLAIMED"),
+        ("hooked", "BEAD_STILL_CLAIMED"),
+        ("closed", "handled"),
+    ],
+)
+def test_certify_does_not_bypass_refused_close_claim(route, result, status, expected):
+    req = request(
+        "task.close",
+        "close",
+        result,
+        kind="task-refused",
+        values={"certify": f"I certify bead {TASK} is closed"},
+    )
+    assert expected in outcome(route(req, "task.close", [bead(status)]))
