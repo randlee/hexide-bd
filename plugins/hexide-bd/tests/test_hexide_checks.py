@@ -85,12 +85,46 @@ def test_close_refused_needs_bead_open(route, result, status, expected):
 
 
 @pytest.mark.parametrize(("beads", "expected"), [
-    ([bead("closed"), bead("open", ident=FINDING)], "pass-through"),
+    ([bead("closed"), {**bead("open", ident=FINDING), "labels": ["stage:finding"]}], "pass-through"),
     ([bead("closed")], "FINDINGS_NOT_POURED"),
+    ([bead("closed"), bead("open", ident=FINDING)], "FINDINGS_NOT_POURED"),
+    ([bead("closed"), {**bead("open", ident=FINDING), "labels": None}], "FINDINGS_NOT_POURED"),
 ])
 def test_qa_close_needs_findings_poured(route, beads, expected):
     req = request("task.close", "close", "completed", "qa-close", {"findings": [{"id": FINDING}]})
     assert expected in outcome(route(req, "task.close", beads))
+
+
+def test_qa_refusal_names_only_missing_or_mislabelled_findings(route):
+    wrong, absent = "hxd-phase-d.10", "hxd-phase-d.11"
+    ids = [FINDING, wrong, absent]
+    req = request("task.close", "close", "completed", "qa-close",
+                  {"findings": [{"id": ident} for ident in ids]})
+    reply = outcome(route(req, "task.close", [
+        bead("closed"),
+        {**bead("open", ident=FINDING), "labels": ["stage:finding"]},
+        bead("open", ident=wrong),
+    ]))
+    assert "FINDINGS_NOT_POURED" in reply
+    assert wrong in reply and absent in reply
+    assert FINDING not in reply
+    assert FakeBd.calls == [[TASK, *ids]]
+
+
+@pytest.mark.parametrize(("hook", "op", "kind", "result"), [
+    ("task.assign", None, "dev-assignment", None),
+    ("task.start", "start", "task-start", None),
+    ("task.close", "close", "dev-close", "completed"),
+])
+def test_read_failure_keeps_cache_refusal(route, monkeypatch, hook, op, kind, result):
+    def failed_read(self, ids):
+        FakeBd.calls.append(list(ids))
+        raise RuntimeError("controlled read failure")
+
+    monkeypatch.setattr(FakeBd, "show", failed_read)
+    reply = outcome(route(request(hook, op, result, kind, assignee="senary"), hook, []))
+    assert "CACHE_UNAVAILABLE" in reply and "controlled read failure" in reply
+    assert FakeBd.calls == [[TASK]]
 
 
 @pytest.mark.parametrize(("assignee", "expected"), [("senary", "pass-through"), ("hexad", "TASK_NOT_ASSIGNEE"), (None, "TASK_NOT_ASSIGNEE")])

@@ -29,7 +29,7 @@ def _read(req, ids=()):
     try:
         beads = Bd(Path.cwd(), timeout=TIMEOUT).show([req.task_id, *ids])
     except Exception as error:
-        return None, Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
+        return {}, Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
     beads = {bead["id"]: bead for bead in beads}
     return beads, None if req.task_id in beads else HookReply.not_applicable()
 
@@ -82,7 +82,7 @@ def close(req, vars):
     if status != "closed":
         return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id, fix=f"bd close {req.task_id}, then close again")
     root = req.task_id.split(".")[0]
-    missing = [i for i in ids if i not in beads or i.split(".")[0] != root]
+    missing = [i for i in ids if i not in beads or i.split(".")[0] != root or "stage:finding" not in (beads[i].get("labels") or [])]
     if missing:
         return Refusal(E.FINDINGS_NOT_POURED, ids=",".join(missing), sprint=req.task_id, fix="pour each finding under the phase root")
     return HookReply.pass_through()
