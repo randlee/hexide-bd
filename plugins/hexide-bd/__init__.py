@@ -7,6 +7,8 @@ import time
 class PhaseProfile(CoreProfile):
     """Use the framework defaults for install and phase lifecycle."""
 
+    container_stage = "wave"
+
     def queue_warnings(self, ctx):
         from .simple_cron import BUDGET_S, plan_assignments
 
