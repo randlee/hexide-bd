@@ -1,0 +1,91 @@
+{
+  "reviewer": "hexide-bd-architect arch-hex",
+  "mode": "triage",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "2f25e1c7f4a68f67ce9f84ff6120c7c23ca7dbd5",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd",
+      "lines": 1227,
+      "limit": 1227
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.115",
+      "severity": "blocking",
+      "location": "plugins/hexide-bd-lite/assets/resources/pour.md:14",
+      "summary": "pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.116",
+      "severity": "important",
+      "location": "plugins/hexide-bd/hexide_checks.py:74-93",
+      "summary": "hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.117",
+      "severity": "important",
+      "location": "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-wave.formula.toml.j2:28-57",
+      "summary": "wave_pr needs a commit on the wave branch before a PR can open; tonight's pour had to bypass it",
+      "net_line_delta": 0,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": 0,
+  "triage": [
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.115",
+      "reason": "pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail",
+      "fix_bead": "hxd-29b6"
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.116",
+      "reason": "hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred",
+      "fix_bead": "hxd-29b6"
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.117",
+      "reason": "wave_pr needs a commit on the wave branch before a PR can open; tonight's pour had to bypass it",
+      "fix_bead": "hxd-29b6"
+    }
+  ],
+  "overages": [
+    {
+      "crate": "plugins/hexide-bd",
+      "plan_followed": "yes",
+      "over_designed": "no",
+      "wrong_layer": "no",
+      "missed_in_plan": "yes: zca0 budget unmeasured; formatter reflow uncounted",
+      "action": "(a) plan gap: zca0 budget 60 vs +220 restore by copy; cuhq 0 vs +20 formatter. Budgets unchanged, reported as misses."
+    }
+  ],
+  "limit_changes": [
+    {
+      "crate": "plugins/hexide-bd",
+      "from": 1358,
+      "to": 1227,
+      "reason": "set to measured count at 2f25e1c by hxd-cuhq"
+    }
+  ],
+  "waves": [
+    {
+      "wave": 5,
+      "base": "9d14d47",
+      "head": "2f25e1c",
+      "net_production_delta": 238,
+      "line_budget_sum": 62,
+      "dev_design_questions": 3
+    }
+  ],
+  "summary": "Triage hxd-phase-d.wave5_end-hexide_wave_triage at 2f25e1c. Findings triaged: 3 (reviewer; QA found none new and verified .81/.82 fixed). Calls: fix 3 into 1 fix bead hxd-29b6 (wave 6, root hxd-zubm, branch scratch/phase-d-6 from 2f25e1c, wave_pr bead hxd-oknf for hex-lead). Phase totals: 46 findings triaged across waves 3-5; fix beads hxd-cuhq, hxd-ulk9, hxd-zca0, hxd-29b6.\n\nLine count reconciled: 1227 at 2f25e1c is CI's count (non-comment lines after the required ruff reflow) and equals the ceiling. senary's 1198 was the pre-format count. Logic delta for cuhq is -9; the formatter added +29. Wave 5 net: 989 -> 1227 (+238) against budgets 0+2+60+0 = 62, which is the zca0 restore (+220, plan gap: budget unmeasured) plus the formatter (+20, plan gap).\n\nCritical evaluation: wave 5 restored the hook checks the router rebuild had dropped (Rand 18 Dec), moved to atm-bd 0.25.48, and was walked live with every refusal correct. The three findings are small. .116 is a crash in a path the walk didn't cover (refused close carrying certify). .115 and .117 are gaps in the new wave-PR-first step (.64) itself: hex-lead's wave-5 pour had to bypass it. Wave 6 is beyond the plan; it holds only these three, and its PR step needs a first commit, which is exactly what .117 fixes.\n\nfinding|call|fix bead|reason\nhxd-phase-d.115|fix|hxd-29b6|pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail\nhxd-phase-d.116|fix|hxd-29b6|hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred\nhxd-phase-d.117|fix|hxd-29b6|wave_pr needs a commit on the wave branch before a PR can open; tonight's pour had to bypass it"
+}

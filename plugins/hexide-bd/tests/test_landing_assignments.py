@@ -59,7 +59,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
         assert "gh stack merge" in steps and "gh pr create --base" in steps
         assert "gh pr merge" in steps and "--match-head-commit" in steps
         assert "atm-bd stop --phase" in steps
-        assert "hexide-report-render.sh hexide-wave-<n>-report.html" in steps
+        assert "hexide-report-render.py hexide-wave-<n>-report.html" in steps
         assert "gh pr create --base develop" in steps and "pr_url=" in steps
     elif name == "findings-audit-assignment":
         assert "quality-mgr" in steps and "fast agents" in steps
@@ -80,7 +80,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
 
 
 def test_findings_audit_reference_requires_complete_landed_or_rejected_inventory():
-    reference = (ROOT / "resources/findings-audit.md").read_text()
+    reference = (ROOT / "bases/hexide-bd-base/resources/findings-audit.md").read_text()
     assert "bd list --all" in reference and "-n 0" in reference
     assert "git merge-base --is-ancestor" in reference
     assert "finding id | fix SHA | landed yes/no" in reference

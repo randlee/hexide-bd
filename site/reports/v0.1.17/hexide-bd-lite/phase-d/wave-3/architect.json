@@ -1,0 +1,502 @@
+{
+  "reviewer": "hexide-bd-architect arch-hex",
+  "mode": "triage",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "df3896d383c0d7d4603ac6b3682ade26f0196db0",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd",
+      "lines": 1222,
+      "limit": 1358
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.84",
+      "severity": "important",
+      "location": "No CI on the wave-4 head: feat/minimal-router-d at 9d14d47 has 0 check runs and no PR",
+      "summary": "No CI on the wave-4 head: feat/minimal-router-d at 9d14d47 has 0 check runs and no PR",
+      "net_line_delta": 0,
+      "outcome": "fixed 9d14d47e164e6f64d2c658d96f6bc3057e61444d"
+    },
+    {
+      "id": "hxd-phase-d.81",
+      "severity": "important",
+      "location": "hexide_checks.close: FINDINGS_NOT_POURED passes any bead whose id starts with the task's root prefix",
+      "summary": "hexide_checks.close: FINDINGS_NOT_POURED passes any bead whose id starts with the task's root prefix",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.80",
+      "severity": "minor",
+      "location": "B-1 minor hexide-bd/hexide_models.py:40-45: Start and Assign are empty subclasses of PhaseVars that add nothing.",
+      "summary": "B-1 minor hexide-bd/hexide_models.py:40-45: Start and Assign are empty subclasses of PhaseVars that add nothing.",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.78",
+      "severity": "blocking",
+      "location": "A-1 blocking hexide-bd/pyproject.toml:10: the declared atm-bd range admits releases whose router the hooks cannot run on",
+      "summary": "A-1 blocking hexide-bd/pyproject.toml:10: the declared atm-bd range admits releases whose router the hooks cannot run on; only the 0.25.46 prerelease works.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.79",
+      "severity": "important",
+      "location": "A-2 important hexide-bd/hexide_hook_io.py:12-20: a routed task.close can run past ATM's 2.5 s limit, because hexide star",
+      "summary": "A-2 important hexide-bd/hexide_hook_io.py:12-20: a routed task.close can run past ATM's 2.5 s limit, because hexide starts a new 2.5 s deadline after the router has spent up to 1.5 s reading beads.",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.77",
+      "severity": "important",
+      "location": "line-budget CEILING 1358 is 136 lines above the measured 1222 at wave-3 head",
+      "summary": "line-budget CEILING 1358 is 136 lines above the measured 1222 at wave-3 head",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.75",
+      "severity": "important",
+      "location": "preview (minimum) red: atm-bd floor >=0.25.44 is below what this head needs; TASK_NOT_ASSIGNEE remedy missing and typed ",
+      "summary": "preview (minimum) red: atm-bd floor >=0.25.44 is below what this head needs; TASK_NOT_ASSIGNEE remedy missing and typed Close.certify absent",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.76",
+      "severity": "important",
+      "location": "test_committed_profile_assets_match_fresh_install fails in preview (minimum): committed .claude/.codex/.cursor installs ",
+      "summary": "test_committed_profile_assets_match_fresh_install fails in preview (minimum): committed .claude/.codex/.cursor installs differ from a fresh install",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.74",
+      "severity": "important",
+      "location": "compile (lite) and compile (swarm) red at wave-3 head: .atm-bd/<profile>/resources/pour.md is not found for the swarm pr",
+      "summary": "compile (lite) and compile (swarm) red at wave-3 head: .atm-bd/<profile>/resources/pour.md is not found for the swarm profile",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.73",
+      "severity": "important",
+      "location": "No test asserts the FINDINGS_NOT_POURED message carries the ids; message text says 'do not block' but the check tests pa",
+      "summary": "No test asserts the FINDINGS_NOT_POURED message carries the ids; message text says 'do not block' but the check tests parent and label",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.68",
+      "severity": "important",
+      "location": "hook_runner logs 6 nonzero_exit warnings every minute at :01 with no phase, module or team",
+      "summary": "hook_runner logs 6 nonzero_exit warnings every minute at :01 with no phase, module or team",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.56",
+      "severity": "important",
+      "location": "REQ-HXB-0002 omits the self-certify exception: says a completed own open bead MUST refuse BEAD_NOT_CLOSED",
+      "summary": "REQ-HXB-0002 omits the self-certify exception: says a completed own open bead MUST refuse BEAD_NOT_CLOSED",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.55",
+      "severity": "minor",
+      "location": "B-4 minor plugins/hexide-bd/hexide_hook_io.py:27: the atm-bd#448 workaround comment is stale, since the issue closed on ",
+      "summary": "B-4 minor plugins/hexide-bd/hexide_hook_io.py:27: the atm-bd#448 workaround comment is stale, since the issue closed on 17 Dec.",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.53",
+      "severity": "minor",
+      "location": "B-2 minor plugins/hexide-bd/references/qa-close.md.j2:32-36: five close templates render four blank lines between the Ph",
+      "summary": "B-2 minor plugins/hexide-bd/references/qa-close.md.j2:32-36: five close templates render four blank lines between the Phase line and the body.",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.51",
+      "severity": "important",
+      "location": "A-2 important plugins/hexide-bd/diagrams/cron.yaml:1: ADR-HXB-0005 still embeds the cron diagram from before wave 2 lock",
+      "summary": "A-2 important plugins/hexide-bd/diagrams/cron.yaml:1: ADR-HXB-0005 still embeds the cron diagram from before wave 2 locked the stop, profile, template, roster and worktree gates.",
+      "net_line_delta": 0,
+      "outcome": "decision"
+    },
+    {
+      "id": "hxd-phase-d.52",
+      "severity": "important",
+      "location": "B-1 important plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py:56-63: the fallback that asks atm-bd'\\''s rec",
+      "summary": "B-1 important plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py:56-63: the fallback that asks atm-bd'\\''s recorded interpreter is dead, because the released atm-bd deletes .atm-bd/python and writes no replacement.",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.50",
+      "severity": "important",
+      "location": "A-1 important plugins/hexide-bd/hexide_close_common.py:55-65: a self-certified report close, as report-close.md.j2 docum",
+      "summary": "A-1 important plugins/hexide-bd/hexide_close_common.py:55-65: a self-certified report close, as report-close.md.j2 documents it, is always refused FIX_EVIDENCE.",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.49",
+      "severity": "important",
+      "location": "line-budget CEILING 1358 is 5 lines above measured 1353 at the wave-2 head; its comment still says measured 1358",
+      "summary": "line-budget CEILING 1358 is 5 lines above measured 1353 at the wave-2 head; its comment still says measured 1358",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.47",
+      "severity": "important",
+      "location": "[hxr-w1 F27] plugins/hexide-bd/review_impl.py:47: worktree_for without a deadline runs `git worktree list` with no timeo",
+      "summary": "[hxr-w1 F27] plugins/hexide-bd/review_impl.py:47: worktree_for without a deadline runs `git worktree list` with no timeout; the cron path pa",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.45",
+      "severity": "important",
+      "location": "[hxr-w1 F25] plugins/hexide-bd/task_close_hook_impl.py:23: `stage` is chosen from a four-item tuple or None, so the plan",
+      "summary": "[hxr-w1 F25] plugins/hexide-bd/task_close_hook_impl.py:23: `stage` is chosen from a four-item tuple or None, so the plan/review/triage/land patterns",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.46",
+      "severity": "important",
+      "location": "[hxr-w1 F26] plugins/hexide-bd/hexide_close_common.py:29: `name` is always req.phase here (phase_bead returns None other",
+      "summary": "[hxr-w1 F26] plugins/hexide-bd/hexide_close_common.py:29: `name` is always req.phase here (phase_bead returns None otherwise, and certified() alread",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.43",
+      "severity": "important",
+      "location": "[hxr-w1 F23] plugins/hexide-bd/hexide_hook_io.py:80: 'Is this a hexide phase' is decided twice per hook call: by the ENT",
+      "summary": "[hxr-w1 F23] plugins/hexide-bd/hexide_hook_io.py:80: 'Is this a hexide phase' is decided twice per hook call: by the ENTRY string in bootstrap.",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.44",
+      "severity": "important",
+      "location": "[hxr-w1 F24] plugins/hexide-bd/hexide_hook_io.py:60: run_hook only gets here after reading .atm-bd/phase-<envelope phase",
+      "summary": "[hxr-w1 F24] plugins/hexide-bd/hexide_hook_io.py:60: run_hook only gets here after reading .atm-bd/phase-<envelope phase>.toml, and req comes f",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.33",
+      "severity": "important",
+      "location": "[hxr-w1 F13] plugins/hexide-bd/references/hexide-phase-collect.py:196: docs/plans/phase-c/intent.md says atm-bd #429 shi",
+      "summary": "[hxr-w1 F13] plugins/hexide-bd/references/hexide-phase-collect.py:196: docs/plans/phase-c/intent.md says atm-bd #429 ships the Gantt and 'hexide adopts it' (hxd-",
+      "net_line_delta": 0,
+      "outcome": "decision"
+    },
+    {
+      "id": "hxd-phase-d.32",
+      "severity": "important",
+      "location": "[hxr-w1 F12] plugins/hexide-bd/references/hexide-report-render.py:75: A triage call 'fix' only means a fix is to be pour",
+      "summary": "[hxr-w1 F12] plugins/hexide-bd/references/hexide-report-render.py:75: A triage call 'fix' only means a fix is to be poured; the summary table counts it as Fixed",
+      "net_line_delta": 0,
+      "outcome": "decision"
+    },
+    {
+      "id": "hxd-phase-d.26",
+      "severity": "important",
+      "location": "[hxr-w1 F6] plugins/hexide-bd/review_impl.py:57: hexide-wave-end already pours each aggressive review step with `reduce ",
+      "summary": "[hxr-w1 F6] plugins/hexide-bd/review_impl.py:57: hexide-wave-end already pours each aggressive review step with `reduce = [scope]` and `sco",
+      "net_line_delta": 0,
+      "outcome": "decision"
+    },
+    {
+      "id": "hxd-phase-d.27",
+      "severity": "important",
+      "location": "[hxr-w1 F7] plugins/hexide-bd/simple_cron.py:56: Two copies of one expression choose by name, and any other profile name",
+      "summary": "[hxr-w1 F7] plugins/hexide-bd/simple_cron.py:56: Two copies of one expression choose by name, and any other profile name silently gets swar",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.28",
+      "severity": "important",
+      "location": "[hxr-w1 F8] plugins/hexide-bd/__init__.py:16: PhaseContext.profile is the selected profile name supplied by atm-bd; the ",
+      "summary": "[hxr-w1 F8] plugins/hexide-bd/__init__.py:16: PhaseContext.profile is the selected profile name supplied by atm-bd; the nested getattr w",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.24",
+      "severity": "important",
+      "location": "[hxr-w1 F4] plugins/hexide-bd/references/phase.toml.j2:36: The only phase-file template fixes the profile, although the ",
+      "summary": "[hxr-w1 F4] plugins/hexide-bd/references/phase.toml.j2:36: The only phase-file template fixes the profile, although the planning skill accepts --swar",
+      "net_line_delta": 0,
+      "outcome": "decision"
+    },
+    {
+      "id": "hxd-phase-d.25",
+      "severity": "important",
+      "location": "[hxr-w1 F5] plugins/hexide-bd/references/hexide-review-run-prompt.txt.j2:21: A shipped prompt asserts one repository's f",
+      "summary": "[hxr-w1 F5] plugins/hexide-bd/references/hexide-review-run-prompt.txt.j2:21: A shipped prompt asserts one repository's facts for every consumer: that it is a framework",
+      "net_line_delta": 0,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.22",
+      "severity": "important",
+      "location": "[hxr-w1 F2] plugins/hexide-bd/references/qa-plan-review-assignment.xml.j2:25: The done line says findings go under the r",
+      "summary": "[hxr-w1 F2] plugins/hexide-bd/references/qa-plan-review-assignment.xml.j2:25: The done line says findings go under the review bead; step b of the same template says `--",
+      "net_line_delta": 0,
+      "outcome": "decision"
+    },
+    {
+      "id": "hxd-phase-d.21",
+      "severity": "important",
+      "location": "[hxr-w1 F1] plugins/hexide-bd/references/findings-audit-assignment.xml.j2:27: Findings are filed under the phase root (q",
+      "summary": "[hxr-w1 F1] plugins/hexide-bd/references/findings-audit-assignment.xml.j2:27: Findings are filed under the phase root (qa-wave and plan-review templates say `--parent <",
+      "net_line_delta": 0,
+      "outcome": "decision"
+    },
+    {
+      "id": "hxd-phase-d.5",
+      "severity": "important",
+      "location": "Jev anchor gate cannot run for phase d: anchors.json kind invalid",
+      "summary": "Jev anchor gate cannot run for phase d: anchors.json kind invalid",
+      "net_line_delta": 0,
+      "outcome": "decision"
+    }
+  ],
+  "net_line_delta": 0,
+  "triage": [
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.84",
+      "reason": "fixed outside the wave: replacement PR #330 at 9d14d47 in stack #331 (#326 was marked merged by my fast-forward)",
+      "fix_bead": ""
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.81",
+      "reason": "hexide_checks.py close: prefix match passes non-finding beads; require stage:finding from the same bd show",
+      "fix_bead": "hxd-ulk9"
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.80",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.78",
+      "reason": "pyproject.toml:10 atm-bd>=0.25.44 admits routers 0.1.18 can't run on; floor to >=0.25.47",
+      "fix_bead": "hxd-cuhq"
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.79",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.77",
+      "reason": "line-budget.yml CEILING 1358 vs measured 1222 at df3896d; set to the measured count",
+      "fix_bead": "hxd-cuhq"
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.75",
+      "reason": "same root as .78: atm-bd floor below what the head needs (preview minimum red)",
+      "fix_bead": "hxd-cuhq"
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.76",
+      "reason": "landing blocker: committed install mirrors differ from a fresh install (test_committed_profile_assets_match_fresh_install)",
+      "fix_bead": "hxd-cuhq"
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.74",
+      "reason": "landing blocker: compile (swarm) red, resources/pour.md missing in the swarm install",
+      "fix_bead": "hxd-cuhq"
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.73",
+      "reason": "hexide_checks.py:87 refusal now carries ids (ff76935) but no test asserts it",
+      "fix_bead": "hxd-ulk9"
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.68",
+      "reason": "source is sc-compose cron schedule #92 phase z (hex-quality), not hexide-bd code; told sc-compose team-lead",
+      "fix_bead": ""
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.56",
+      "reason": "REQ-HXB-0002 contradicts the certify path hexide_checks implements; same close check",
+      "fix_bead": "hxd-ulk9"
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.55",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.53",
+      "reason": "blank lines in rendered close reports: cosmetic, no reader affected",
+      "fix_bead": ""
+    },
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.51",
+      "reason": "ADR-HXB-0005 embeds diagrams/cron.yaml; cron.yaml changed again at 9d14d47, sync the ADR with Jev in phase e",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.52",
+      "reason": "bootstrap.py at 9d14d47 no longer reads .atm-bd/python; fallback gone",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.50",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "fix",
+      "finding": "hxd-phase-d.49",
+      "reason": "same as .77 at the wave-2 head; one ceiling change",
+      "fix_bead": "hxd-cuhq"
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.47",
+      "reason": "review_impl.py:47 is the interactive review launcher, run under the caller's timeout; hook/cron paths pass deadline (simple_cron.py:33)",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.45",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.46",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.43",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.44",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.33",
+      "reason": "hexide-phase-collect.py:196 Gantt adoption waits on wave2-gantt_adopt (blocked on atm-bd #429)",
+      "fix_bead": ""
+    },
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.32",
+      "reason": "hexide-report-render.py:75 counts fix as Fixed; report wording improvement",
+      "fix_bead": ""
+    },
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.26",
+      "reason": "review_impl.py:57 duplicate scope handling; launcher improvement, not a defect",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.27",
+      "reason": "simple_cron.py at 9d14d47 has no profile-name copies; profile is a parameter (lines 29, 47)",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.28",
+      "reason": "__init__.py at 9d14d47 has no nested getattr; uses ctx.profile directly",
+      "fix_bead": ""
+    },
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.24",
+      "reason": "phase.toml.j2:36 swarm profile; swarm not exercised in phase d (wave3t1-profile_as_data closed), verify in phase e",
+      "fix_bead": ""
+    },
+    {
+      "call": "declined",
+      "finding": "hxd-phase-d.25",
+      "reason": "code deleted by the minimal router at 9d14d47 (file removed)",
+      "fix_bead": ""
+    },
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.22",
+      "reason": "qa-plan-review-assignment.xml.j2:25 done line vs step b; same template sweep as .21",
+      "fix_bead": ""
+    },
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.21",
+      "reason": "findings-audit-assignment.xml.j2:27 parent wording; wave3t1-findings_parent_docs closed, re-check against 9d14d47 in phase e",
+      "fix_bead": ""
+    },
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.5",
+      "reason": "Jev anchor gate: anchors.json kind invalid; plan-tooling fix, not this phase's code",
+      "fix_bead": ""
+    }
+  ],
+  "overages": [],
+  "limit_changes": [
+    {
+      "crate": "plugins/hexide-bd",
+      "from": 1358,
+      "to": 1222,
+      "reason": "set to measured count at the landing head by hxd-cuhq (.77, .49)"
+    }
+  ],
+  "waves": [
+    {
+      "wave": 3,
+      "base": "e3a0ff1",
+      "head": "df3896d",
+      "net_production_delta": -131,
+      "line_budget_sum": -192,
+      "dev_design_questions": 0
+    }
+  ],
+  "summary": "Triage hxd-phase-d.wave3_end-hexide_wave_triage at df3896d. Findings triaged: 33; calls {'fix': 10, 'declined': 15, 'decision': 8}; fix calls 9 into 2 distinct fix beads ({'hxd-ulk9': 3, 'hxd-cuhq': 6}); no 1:1 fix with more than two findings. Fix beads are poured as wave 5 (root hxd-qbe6, branch scratch/phase-d-5 from 9d14d47): release_ready hxd-cuhq, findings_check hxd-ulk9, wave_pr_first hxd-3owg (hxd-phase-d.64, which every other wave-5 bead depends on). Wave 5 is beyond the plan's three waves (wave 4 was the router per Rand); it holds only release blockers and is flagged for Rand's OK. Superseded: wave3-lower_ceiling and wave3-mirror_refresh fold into hxd-cuhq.\n\nCritical evaluation: wave 3 went from 1353 to 1222 production lines (-131) against a budget sum of -192; the shortfall is adopt_router's -170, which closed superseded when the minimal router (wave 4, 9d14d47, 989 lines) replaced it. Most wave-1/2 findings were made moot by the router deleting their files (12 declined as obsolete, removal_status obsolete). The real defects left are the atm-bd floor, red CI and stale mirrors on the landing head, and a too-loose findings check; all are in wave 5. Root cause of no wave PRs this phase: the wave formula has no PR step (hxd-phase-d.64, wave_pr_first). Removal accounting: reviewer removal estimate plugins/hexide-bd 8 lines at df3896d; obsolete findings counted once as obsolete; nothing landed or pending from them.\n\nfinding|call|fix bead|reason\nhxd-phase-d.84|fix|-|fixed outside the wave: replacement PR #330 at 9d14d47 in stack #331 (#326 was marked merged by my fast-forward)\nhxd-phase-d.81|fix|hxd-ulk9|hexide_checks.py close: prefix match passes non-finding beads; require stage:finding from the same bd show\nhxd-phase-d.80|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.78|fix|hxd-cuhq|pyproject.toml:10 atm-bd>=0.25.44 admits routers 0.1.18 can't run on; floor to >=0.25.47\nhxd-phase-d.79|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.77|fix|hxd-cuhq|line-budget.yml CEILING 1358 vs measured 1222 at df3896d; set to the measured count\nhxd-phase-d.75|fix|hxd-cuhq|same root as .78: atm-bd floor below what the head needs (preview minimum red)\nhxd-phase-d.76|fix|hxd-cuhq|landing blocker: committed install mirrors differ from a fresh install (test_committed_profile_assets_match_fresh_install)\nhxd-phase-d.74|fix|hxd-cuhq|landing blocker: compile (swarm) red, resources/pour.md missing in the swarm install\nhxd-phase-d.73|fix|hxd-ulk9|hexide_checks.py:87 refusal now carries ids (ff76935) but no test asserts it\nhxd-phase-d.68|declined|-|source is sc-compose cron schedule #92 phase z (hex-quality), not hexide-bd code; told sc-compose team-lead\nhxd-phase-d.56|fix|hxd-ulk9|REQ-HXB-0002 contradicts the certify path hexide_checks implements; same close check\nhxd-phase-d.55|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.53|declined|-|blank lines in rendered close reports: cosmetic, no reader affected\nhxd-phase-d.51|decision|-|ADR-HXB-0005 embeds diagrams/cron.yaml; cron.yaml changed again at 9d14d47, sync the ADR with Jev in phase e\nhxd-phase-d.52|declined|-|bootstrap.py at 9d14d47 no longer reads .atm-bd/python; fallback gone\nhxd-phase-d.50|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.49|fix|hxd-cuhq|same as .77 at the wave-2 head; one ceiling change\nhxd-phase-d.47|declined|-|review_impl.py:47 is the interactive review launcher, run under the caller's timeout; hook/cron paths pass deadline (simple_cron.py:33)\nhxd-phase-d.45|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.46|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.43|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.44|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.33|decision|-|hexide-phase-collect.py:196 Gantt adoption waits on wave2-gantt_adopt (blocked on atm-bd #429)\nhxd-phase-d.32|decision|-|hexide-report-render.py:75 counts fix as Fixed; report wording improvement\nhxd-phase-d.26|decision|-|review_impl.py:57 duplicate scope handling; launcher improvement, not a defect\nhxd-phase-d.27|declined|-|simple_cron.py at 9d14d47 has no profile-name copies; profile is a parameter (lines 29, 47)\nhxd-phase-d.28|declined|-|__init__.py at 9d14d47 has no nested getattr; uses ctx.profile directly\nhxd-phase-d.24|decision|-|phase.toml.j2:36 swarm profile; swarm not exercised in phase d (wave3t1-profile_as_data closed), verify in phase e\nhxd-phase-d.25|declined|-|code deleted by the minimal router at 9d14d47 (file removed)\nhxd-phase-d.22|decision|-|qa-plan-review-assignment.xml.j2:25 done line vs step b; same template sweep as .21\nhxd-phase-d.21|decision|-|findings-audit-assignment.xml.j2:27 parent wording; wave3t1-findings_parent_docs closed, re-check against 9d14d47 in phase e\nhxd-phase-d.5|decision|-|Jev anchor gate: anchors.json kind invalid; plan-tooling fix, not this phase's code"
+}

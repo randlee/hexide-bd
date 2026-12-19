@@ -1,0 +1,35 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd",
+    "scripts",
+    ".github"
+  ],
+  "frozen_head": "34062439b4475c5bb7b33e9b09c0b40aa550ff49",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-c.15",
+      "severity": "minor",
+      "location": ".github/workflows/line-budget.yml:13",
+      "summary": "CEILING 1316 is 53 above the real production count 1263; set it to the measured count",
+      "net_line_delta": 0
+    },
+    {
+      "id": "hxd-phase-c.16",
+      "severity": "minor",
+      "location": "plans/phase-c/phase-c.beads.jsonl:14",
+      "summary": "skills_python acceptance grep still matches the committed plan export; exclude plans/ in the bead",
+      "net_line_delta": 0
+    },
+    {
+      "id": "hxd-phase-c.17",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/references/hexide-report-render.py:1",
+      "summary": "wave production .py +178 against summed budgets +80 (skills_python +178 vs +80); for triage",
+      "net_line_delta": 0
+    }
+  ],
+  "net_line_delta": 0
+}

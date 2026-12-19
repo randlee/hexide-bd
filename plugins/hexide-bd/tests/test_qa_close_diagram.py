@@ -1,8 +1,8 @@
 """Exercise the draft QA close diagram with controlled hook inputs."""
 
 import json
-from pathlib import Path
 from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 from atm_bd_types import HookReply as Reply
@@ -26,6 +26,10 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
     finding = {"code": "RBP-003", "id": "p-1", "blocking": True}
     findings = [] if scenario["findings"] == "none" else [finding]
     original = harness.envelope
+    form = {"valid": harness.CERTIFIED, "malformed": "not the acknowledgement"}
+    certify = (
+        {"certify": form[scenario["certify"]]} if scenario["certify"] in form else {}
+    )
 
     def envelope(values):
         request = original(values)
@@ -35,39 +39,33 @@ def test_qa_diagram_edges(tmp_path, monkeypatch, edge):
                 "canonical_template_root": ".",
                 "raw_file_bytes": [],
                 "var_file_values": {},
-                "explicit_values": {"findings": [{"id": f["id"]} for f in findings]},
+                "explicit_values": {
+                    "findings": "x"
+                    if scenario["findings"] == "ill-typed"
+                    else [{"id": f["id"]} for f in findings],
+                    **certify,
+                },
                 "environment_values": {},
             }
         }
         return request
 
-    real_read = qa.read
+    record = json.loads(FINDING.read_text())[0]  # real bd show --json
+    record.update(id="p-1", parent="bo-root")
+    if (
+        scenario["findings"] == "misplaced"
+    ):  # filed under the QA bead, not the phase root
+        record["parent"] = "bo-root.task"
+    if scenario["findings"] != "closed":
+        record["status"] = "open"
+    if scenario["findings"] == "not-poured":
+        record["labels"].remove("stage:finding")
 
-    def read(*args, **kwargs):
-        if args[:3] == ("bd", "show", "p-1"):
-            record = json.loads(FINDING.read_text())[0]  # real bd show --json
-            record["id"] = "p-1"  # bd show returns the requested id
-            if scenario["findings"] != "closed":
-                record["status"] = "open"
-            if scenario["findings"] == "not-poured":
-                record["labels"].remove("stage:finding")
-            return [record]
-        result = real_read(*args, **kwargs)
-        if args[:2] == ("bd", "show"):
-            result[0]["metadata"]["wave"] = "1"
-        return result
-
-    monkeypatch.setattr(qa, "read", read)
     monkeypatch.setattr(harness, "envelope", envelope)
     stage = {"dev-fix": "dev", "findings-audit": "findings-audit"}.get(
         scenario["route"], "qa"
     )
-    if stage == "dev":  # the single match sends dev/fix beads to dev_fix_task_close
-        monkeypatch.setattr(qa, "handle", lambda *a: pytest.fail("QA close ran"))
-        monkeypatch.setattr(
-            harness.close.dev, "handle", lambda *a: Reply.not_applicable()
-        )
-    reply, _ = execute(tmp_path, scenario, stage=stage)
+    reply, _ = execute(tmp_path, scenario, stage=stage, finding_records=[record])
     target = edge["to"]
     nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
     while target in nodes:
@@ -98,88 +96,62 @@ def test_unpoured_findings_refused_before_bead_check(tmp_path, monkeypatch, stat
         }
         return payload
 
-    real_read = qa.read
-
-    def read(*args, **kwargs):
-        if args[:3] == ("bd", "show", "missing"):
-            raise qa.BeadNotFound()
-        result = real_read(*args, **kwargs)
-        result[0]["metadata"]["wave"] = "1"
-        return result
-
     monkeypatch.setattr(harness, "envelope", envelope)
-    monkeypatch.setattr(qa, "read", read)
-    reply, _ = execute(tmp_path, {"bead": status, "claim": "caller"}, stage="qa")
+    reply, _ = execute(
+        tmp_path, {"bead": status, "claim": "caller"}, stage="qa", finding_records=[]
+    )
     assert reply["message"].startswith("FINDINGS_NOT_POURED:")
 
 
 @pytest.mark.parametrize(
-    "source",
+    "values",
     [
-        {"Inline": "no template"},
-        {"Template": {"explicit_values": {"findings": "x"}}},
-        {"Template": {"explicit_values": {"findings": [{"id": ""}]}}},
-        {"Template": {"explicit_values": {"findings": [{"code": "RBP-1"}]}}},
+        {},
+        {"phase": "bo", "findings": "x"},
+        {"phase": "bo", "findings": [{"id": ""}]},
+        {"phase": "bo", "findings": [{"code": "RBP-1"}]},
     ],
 )
-def test_qa_close_rejects_invalid_findings_schema(source):
+def test_qa_model_rejects_invalid_findings_schema(values):
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        harness.MODELS.QaClose.model_validate(values)
+
+
+def test_findings_checked_from_the_one_bd_show():
+    """40 findings come from the hook's one Bd.ids read (hxd-bu7p; Rand 16 Dec)."""
     from atm_bd_types import Refusal
 
     class Req:
-        task_id = "bo-3"
-
-    refusal = qa.verify_qa_findings(Req(), {"request": {"message_source": source}}, ".")
-    assert isinstance(refusal, Refusal) and "REQUEST_INVALID" in repr(refusal)
-
-
-def test_findings_read_in_one_bd_show():
-    """40 findings are one bd show call (hxd-bu7p: 40 calls took 4.2 s > 2.5 s)."""
-    from atm_bd_types import Refusal
-
-    class Req:
-        task_id = "bo-3"
+        task_id = "bo-root.task"
 
     ids = [f"f-{n}" for n in range(40)]
     poured = set(ids[:38])  # f-38 never poured, f-39 not a finding
-    calls = []
-
-    def runner(args, **kwargs):
-        calls.append(tuple(args))
-        beads = [
-            {"id": i, "labels": ["stage:finding"] if i in poured else []}
-            for i in args[2:-1]
-            if i != "f-38"  # bd omits an id it cannot find
-        ]
-        return SimpleNamespace(returncode=0, stdout=json.dumps(beads), stderr="")
-
+    records = {
+        i: {
+            "id": i,
+            "parent": "bo-root",
+            "labels": ["stage:finding"] if i in poured else [],
+        }
+        for i in ids
+        if i != "f-38"
+    }
     values = {"findings": [{"id": i} for i in ids]}
-    source = {"Template": {"explicit_values": values}}
+    envelope = {
+        "request": {"message_source": {"Template": {"explicit_values": values}}}
+    }
+    variables = harness.MODELS.QaClose.model_validate({"phase": "bo", **values})
+    assert variables.ids() == ids
     refusal = qa.verify_qa_findings(
-        Req(), {"request": {"message_source": source}}, ".", runner
+        Req(),
+        variables,
+        {key: SimpleNamespace(**row) for key, row in records.items()},
+        "bo-root",
     )
-    assert calls == [("bd", "show", *ids, "--json")]
     assert isinstance(refusal, Refusal)
     assert (
         "f-38" in repr(refusal)
         and "f-39" in repr(refusal)
         and "f-37" not in repr(refusal)
     )
-
-
-def test_no_finding_exists_is_not_poured():
-    from atm_bd_types import Refusal
-
-    class Req:
-        task_id = "bo-3"
-
-    def runner(args, **kwargs):  # real bd: exit 1 when none of the ids exist
-        out = '{"error": "no issues found matching the provided IDs"}'
-        return SimpleNamespace(returncode=1, stdout=out, stderr="")
-
-    source = {
-        "Template": {"explicit_values": {"findings": [{"id": "x-1"}, {"id": "x-2"}]}}
-    }
-    refusal = qa.verify_qa_findings(
-        Req(), {"request": {"message_source": source}}, ".", runner
-    )
-    assert isinstance(refusal, Refusal) and "FINDINGS_NOT_POURED" in repr(refusal)

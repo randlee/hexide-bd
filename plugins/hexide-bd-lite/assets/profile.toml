@@ -1,0 +1,28 @@
+name = "hexide-bd-lite"
+version = "0.1.18"
+base = "hexide-bd-base"
+
+# atm-bd router (Rand 18 Dec): hooks only check bd state matches the task step.
+[[routes]]
+hook = "task.close"
+types = ["qa-close", "findings-audit-close"]
+model = "hexide_bd.hexide_checks:QaClose"
+script = "scripts/task.close.py"
+
+[[routes]]
+hook = "task.close"
+types = ["dev-close", "report-close", "task-refused"]
+model = "atm_bd.models.route_contract:PhaseVars"
+script = "scripts/task.close.py"
+
+[[routes]]
+hook = "task.start"
+types = ["task-start"]
+model = "atm_bd.models.route_contract:PhaseVars"
+script = "scripts/task.start.py"
+
+[[routes]]
+hook = "task.assign"
+types = ["dev-assignment", "final-review-assignment", "findings-audit-assignment", "hotfix-finalize-assignment", "hotfix-plan-assignment", "land-assignment", "qa-assignment", "retrospective-assignment", "review-assignment", "triage-assignment"]
+model = "atm_bd.models.route_contract:PhaseVars"
+script = "scripts/task.assign.py"

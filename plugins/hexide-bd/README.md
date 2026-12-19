@@ -8,7 +8,7 @@ Website: https://randlee.github.io/hexide-bd/ · Source: https://github.com/rand
 
 - **A defined architecture that spans repositories.** Hexide is hexagonal architecture (ports and adapters) with onion-style layering and four rules: flat layers, data over code, errors as values, one source of truth. hexide-bd extends the pattern across repositories. A module is an owned crate, package, repository, dependency or dependant, and the plan prescribes how work coordinates across all of them.
 - **Requirements-based design, strictly held.** Work traces to REQ, NFR and ADR records. The owner's statements are captured as numbered anchors in the owner's own words. Plans and delivered sprints are judged against anchors and records with [judge-jev](https://github.com/randlee/judge-jev), so the work cannot drift from what was asked.
-- **Highly parallel agent execution.** Independent work runs at the same time in separate worktrees on separate modules, each with its own owned paths and contracts. A wave is a review cycle, not a dependency step, so parallelism goes into agents, not extra waves.
+- **Highly parallel agent execution.** Independent work runs at the same time in the one wave worktree on separate modules, each with its own owned paths and contracts. A wave is a review cycle, not a dependency step, so parallelism goes into agents, not extra waves.
 - **Removal of unnecessary code.** After the MVP is done, simplify agents propose removals module by module. The architect carries a phase-wide removal table into the phase-end report.
 - **Independent review at every wave.** QA and wave review run once all of a wave's work is in. Then architect triage, a findings audit and an architect final review. Findings become beads and are fixed in later waves. Nothing merges without a closed QA bead that cites CI, review and anchor evidence.
 - **One source of truth.** Every orchestration decision is read from beads and ATM, never from separate state files, so every agent and person sees the same state.
@@ -27,13 +27,16 @@ The modes differ only in roster; both run the same wave flow, reviews and gates.
 
 ## Quick start
 
-```sh
-python -m pip install hexide-bd
-atm-bd install hexide-bd-lite
-atm-bd start --phase <x>
+```python
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "hexide-bd"], check=True)
+subprocess.run(["atm-bd", "install", "hexide-bd-lite"], check=True)
+subprocess.run(["atm-bd", "start", "--phase", "<x>"], check=True)
 ```
 
 To upgrade from `hexide-bd-lite`, first run `python -m pip uninstall hexide-bd-lite`, then `python -m pip install hexide-bd`.
+
+Hook rules: [hook-strategy.md](diagrams/hook-strategy.md).
 
 `atm-bd install` copies the profile's skills, roles and hooks into the repository. The phase file `.atm-bd/phase-<x>.toml` selects `hexide_bd:PhaseProfile`, the team and the phase root. `atm-bd stop --phase <x>` disables the phase hooks and schedule.
 

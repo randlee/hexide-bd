@@ -1,0 +1,73 @@
+{
+ "reviewer": "arch-hex",
+ "mode": "final-review",
+ "scope": "phase c, origin/develop..integrate/phase-c",
+ "frozen_head": "a13cfb64d066adf0652325f48f4d8b3687fff0ca",
+ "open_findings": [],
+ "fix_beads_poured": [],
+ "anchors": [
+  {
+   "id": "ANC-001",
+   "status": "delivered",
+   "evidence": "no .sh file or bash block in the installed plugin's skills, references or resources at the head; the remaining .github/scripts/release-preflight-docli.sh is CI, not installed"
+  },
+  {
+   "id": "ANC-002",
+   "status": "delivered",
+   "evidence": "release-preflight.yml runs check_release_reports.py, which fails on a missing or non-empty compiler.json or lint.txt"
+  },
+  {
+   "id": "ANC-003",
+   "status": "partial",
+   "evidence": "preflight requires every prior phase report; Rand's Gantt item (wave2-gantt_adopt) was carried to phase d by hex-lead on 16 Dec, waiting for the shared Gantt in atm-bd 0.25.37"
+  },
+  {
+   "id": "ANC-004",
+   "status": "partial",
+   "evidence": "the reference check is in hexide (scripts/hook_check.py, neutral since wave 3); atm-bd compiler stage: #447 content approved at f95aaebd; line budget awaiting Rand; 0.25.36 not published; hexide's adoption (wave2-hook_check_atm_bd) was carried to phase d"
+  },
+  {
+   "id": "ANC-005",
+   "status": "miss",
+   "evidence": "every finding got one outcome with a reason; but the wave-2 pulled-back findings were poured as 5 beads of 3-5 findings (by file), not groups of about ten. That was arch-hex's miss"
+  }
+ ],
+ "carried_to_phase_d": [
+  "hxd-phase-c.wave2-hook_check_atm_bd",
+  "hxd-phase-c.wave2-gantt_adopt",
+  "hxd-phase-c.wave2-hook_tests_delete (deletion awaits Rand's review; hook tests restored)",
+  "hxd-phase-c.22 remainder: hexide-wave-end.formula.toml.j2:39 still rewrites bare names to crates/",
+  "hxd-phase-c.31",
+  "hxd-opae"
+ ],
+ "removal_accounting": {
+  "plugins/hexide-bd": {
+   "estimated": 151,
+   "landed": 69,
+   "kept": 0,
+   "obsolete": 0,
+   "pending": 1
+  }
+ },
+ "budget": {
+  "waves": [
+   {
+    "wave": 1,
+    "net": 178,
+    "budget": 80
+   },
+   {
+    "wave": 2,
+    "net": 13,
+    "budget": -136
+   },
+   {
+    "wave": 3,
+    "net": 1,
+    "budget": -5
+   }
+  ],
+  "crate_limit_final": 1277
+ },
+ "summary": "Phase c landed ANC-001 and ANC-002 in full. ANC-003 and ANC-004 are partial: in each, the hexide adoption step waits on an atm-bd release and was carried to phase d. No findings are open at the head. Every wave missed its line budget; the cause is optimistic removal estimates and fix briefs that did not name existing APIs. ANC-005's grouping rule was missed in wave 2, by me. Recommendation: phase d opens with the three carried sprints once atm-bd 0.25.36 and 0.25.37 publish."
+}

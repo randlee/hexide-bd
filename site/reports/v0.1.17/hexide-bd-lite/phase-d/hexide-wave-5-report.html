@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase-d wave 5 hexide-review report</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase-d wave 5 hexide-review report</h1>
+  </header>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="#panel-001">wave-5 hexide-bd-architect arch-hex</a></th><td>3</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-002">wave-5 hexide-bd-reviewer arch-hex</a></th><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>3</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-003">wave-5 quality-mgr hex-quality</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>hexide-bd-architect arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-architect arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;2f25e1c7f4a68f67ce9f84ff6120c7c23ca7dbd5&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1227,&quot;limit&quot;:1227}],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-d.115&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;plugins/hexide-bd-lite/assets/resources/pour.md:14&quot;,&quot;summary&quot;:&quot;pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-d.116&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_checks.py:74-93&quot;,&quot;summary&quot;:&quot;hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-d.117&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-wave.formula.toml.j2:28-57&quot;,&quot;summary&quot;:&quot;wave_pr needs a commit on the wave branch before a PR can open; tonight&#x27;s pour had to bypass it&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[{&quot;call&quot;:&quot;fix&quot;,&quot;finding&quot;:&quot;hxd-phase-d.115&quot;,&quot;reason&quot;:&quot;pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail&quot;,&quot;fix_bead&quot;:&quot;hxd-29b6&quot;},{&quot;call&quot;:&quot;fix&quot;,&quot;finding&quot;:&quot;hxd-phase-d.116&quot;,&quot;reason&quot;:&quot;hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred&quot;,&quot;fix_bead&quot;:&quot;hxd-29b6&quot;},{&quot;call&quot;:&quot;fix&quot;,&quot;finding&quot;:&quot;hxd-phase-d.117&quot;,&quot;reason&quot;:&quot;wave_pr needs a commit on the wave branch before a PR can open; tonight&#x27;s pour had to bypass it&quot;,&quot;fix_bead&quot;:&quot;hxd-29b6&quot;}],&quot;overages&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;plan_followed&quot;:&quot;yes&quot;,&quot;over_designed&quot;:&quot;no&quot;,&quot;wrong_layer&quot;:&quot;no&quot;,&quot;missed_in_plan&quot;:&quot;yes: zca0 budget unmeasured; formatter reflow uncounted&quot;,&quot;action&quot;:&quot;(a) plan gap: zca0 budget 60 vs +220 restore by copy; cuhq 0 vs +20 formatter. Budgets unchanged, reported as misses.&quot;}],&quot;limit_changes&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;from&quot;:1358,&quot;to&quot;:1227,&quot;reason&quot;:&quot;set to measured count at 2f25e1c by hxd-cuhq&quot;}],&quot;waves&quot;:[{&quot;wave&quot;:5,&quot;base&quot;:&quot;9d14d47&quot;,&quot;head&quot;:&quot;2f25e1c&quot;,&quot;net_production_delta&quot;:238,&quot;line_budget_sum&quot;:62,&quot;dev_design_questions&quot;:3}],&quot;summary&quot;:&quot;Triage hxd-phase-d.wave5_end-hexide_wave_triage at 2f25e1c. Findings triaged: 3 (reviewer; QA found none new and verified .81/.82 fixed). Calls: fix 3 into 1 fix bead hxd-29b6 (wave 6, root hxd-zubm, branch scratch/phase-d-6 from 2f25e1c, wave_pr bead hxd-oknf for hex-lead). Phase totals: 46 findings triaged across waves 3-5; fix beads hxd-cuhq, hxd-ulk9, hxd-zca0, hxd-29b6.\n\nLine count reconciled: 1227 at 2f25e1c is CI&#x27;s count (non-comment lines after the required ruff reflow) and equals the ceiling. senary&#x27;s 1198 was the pre-format count. Logic delta for cuhq is -9; the formatter added +29. Wave 5 net: 989 -&gt; 1227 (+238) against budgets 0+2+60+0 = 62, which is the zca0 restore (+220, plan gap: budget unmeasured) plus the formatter (+20, plan gap).\n\nCritical evaluation: wave 5 restored the hook checks the router rebuild had dropped (Rand 18 Dec), moved to atm-bd 0.25.48, and was walked live with every refusal correct. The three findings are small. .116 is a crash in a path the walk didn&#x27;t cover (refused close carrying certify). .115 and .117 are gaps in the new wave-PR-first step (.64) itself: hex-lead&#x27;s wave-5 pour had to bypass it. Wave 6 is beyond the plan; it holds only these three, and its PR step needs a first commit, which is exactly what .117 fixes.\n\nfinding|call|fix bead|reason\nhxd-phase-d.115|fix|hxd-29b6|pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail\nhxd-phase-d.116|fix|hxd-29b6|hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred\nhxd-phase-d.117|fix|hxd-29b6|wave_pr needs a commit on the wave branch before a PR can open; tonight&#x27;s pour had to bypass it&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>2f25e1c7f4a68f67ce9f84ff6120c7c23ca7dbd5</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <p class="section-summary">Triage hxd-phase-d.wave5_end-hexide_wave_triage at 2f25e1c. Findings triaged: 3 (reviewer; QA found none new and verified .81/.82 fixed). Calls: fix 3 into 1 fix bead hxd-29b6 (wave 6, root hxd-zubm, branch scratch/phase-d-6 from 2f25e1c, wave_pr bead hxd-oknf for hex-lead). Phase totals: 46 findings triaged across waves 3-5; fix beads hxd-cuhq, hxd-ulk9, hxd-zca0, hxd-29b6.
+
+Line count reconciled: 1227 at 2f25e1c is CI&#x27;s count (non-comment lines after the required ruff reflow) and equals the ceiling. senary&#x27;s 1198 was the pre-format count. Logic delta for cuhq is -9; the formatter added +29. Wave 5 net: 989 -&gt; 1227 (+238) against budgets 0+2+60+0 = 62, which is the zca0 restore (+220, plan gap: budget unmeasured) plus the formatter (+20, plan gap).
+
+Critical evaluation: wave 5 restored the hook checks the router rebuild had dropped (Rand 18 Dec), moved to atm-bd 0.25.48, and was walked live with every refusal correct. The three findings are small. .116 is a crash in a path the walk didn&#x27;t cover (refused close carrying certify). .115 and .117 are gaps in the new wave-PR-first step (.64) itself: hex-lead&#x27;s wave-5 pour had to bypass it. Wave 6 is beyond the plan; it holds only these three, and its PR step needs a first commit, which is exactly what .117 fixes.
+
+finding|call|fix bead|reason
+hxd-phase-d.115|fix|hxd-29b6|pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail
+hxd-phase-d.116|fix|hxd-29b6|hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred
+hxd-phase-d.117|fix|hxd-29b6|wave_pr needs a commit on the wave branch before a PR can open; tonight&#x27;s pour had to bypass it</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd</th><td>1227</td><td>1227</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-d.115</th><td>blocking</td><td><code>plugins/hexide-bd-lite/assets/resources/pour.md:14</code></td><td>pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.116</th><td>important</td><td><code>plugins/hexide-bd/hexide_checks.py:74-93</code></td><td>hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.117</th><td>important</td><td><code>plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-wave.formula.toml.j2:28-57</code></td><td>wave_pr needs a commit on the wave branch before a PR can open; tonight&#x27;s pour had to bypass it</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-d.115</th><td>fix</td><td>hxd-29b6</td><td>pour.md:14 omits parent_branch/trunk/stack that hexide-wave.formula.toml.j2:6 requires; pours following the doc fail</td></tr>
+      <tr><th scope="row">hxd-phase-d.116</th><td>fix</td><td>hxd-29b6</td><td>hexide_checks.py:74-93 KeyError on refused/cancelled close with certify: a hook crash, never deferred</td></tr>
+      <tr><th scope="row">hxd-phase-d.117</th><td>fix</td><td>hxd-29b6</td><td>wave_pr needs a commit on the wave branch before a PR can open; tonight&#x27;s pour had to bypass it</td></tr>
+    </tbody>
+  </table>
+  <article class="finding">
+    <h4>Limit overage: plugins/hexide-bd</h4>
+    <dl>
+      <dt>Plan followed</dt><dd>yes</dd>
+      <dt>Over-designed</dt><dd>no</dd>
+      <dt>Wrong layer</dt><dd>no</dd>
+      <dt>Missed in plan</dt><dd>yes: zca0 budget unmeasured; formatter reflow uncounted</dd>
+      <dt>Action</dt><dd>(a) plan gap: zca0 budget 60 vs +220 restore by copy; cuhq 0 vs +20 formatter. Budgets unchanged, reported as misses.</dd>
+    </dl>
+  </article>
+  <p>Limit plugins/hexide-bd: 1358 → 1227 (set to measured count at 2f25e1c by hxd-cuhq)</p>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer arch-hex <span class="status status-info">conservative</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer arch-hex&quot;,&quot;mode&quot;:&quot;conservative&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;2f25e1c7f4a68f67ce9f84ff6120c7c23ca7dbd5&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1227,&quot;limit&quot;:1227}],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-d.115&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;plugins/hexide-bd-lite/assets/resources/pour.md:14&quot;,&quot;summary&quot;:&quot;the documented wave pour request omits parent_branch, trunk and stack, which hexide-wave now requires.&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-d.116&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_checks.py:74-93&quot;,&quot;summary&quot;:&quot;a refused or cancelled close that carries certify raises KeyError instead of returning a decision.&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;},{&quot;id&quot;:&quot;hxd-phase-d.117&quot;,&quot;severity&quot;:&quot;important&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-wave.formula.toml.j2:28-57&quot;,&quot;summary&quot;:&quot;every work bead waits on wave_pr, but no step puts a commit on the wave branch before its PR must be opened.&quot;,&quot;net_line_delta&quot;:0,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>2f25e1c7f4a68f67ce9f84ff6120c7c23ca7dbd5</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd</th><td>1227</td><td>1227</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-d.115</th><td>blocking</td><td><code>plugins/hexide-bd-lite/assets/resources/pour.md:14</code></td><td>the documented wave pour request omits parent_branch, trunk and stack, which hexide-wave now requires.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.116</th><td>important</td><td><code>plugins/hexide-bd/hexide_checks.py:74-93</code></td><td>a refused or cancelled close that carries certify raises KeyError instead of returning a decision.</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-d.117</th><td>important</td><td><code>plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-wave.formula.toml.j2:28-57</code></td><td>every work bead waits on wave_pr, but no step puts a commit on the wave branch before its PR must be opened.</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;origin/scratch/phase-d-5 vs 9d14d47: wave PR gate pour, finding-label check, restored hook checks and assign readiness diagram, atm-bd 0.25.48 release prep&quot;],&quot;frozen_head&quot;:&quot;2f25e1c7f4a68f67ce9f84ff6120c7c23ca7dbd5&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd (python code lines)&quot;,&quot;lines&quot;:1227,&quot;limit&quot;:1227}],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>2f25e1c7f4a68f67ce9f84ff6120c7c23ca7dbd5</code> · scope origin/scratch/phase-d-5 vs 9d14d47: wave PR gate pour, finding-label check, restored hook checks and assign readiness diagram, atm-bd 0.25.48 release prep · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd (python code lines)</th><td>1227</td><td>1227</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>

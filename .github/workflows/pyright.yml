@@ -7,9 +7,10 @@ jobs:
   pyright:
     runs-on: ubuntu-latest
     env:
-      ATM_BD_STUB: https://raw.githubusercontent.com/randlee/atm-bd/2e899e1/crates/atm-bd-types/stubs/atm_bd_types.pyi
+      # Wheel stub requested: https://github.com/randlee/atm-bd/issues/410
+      ATM_BD_STUB: https://raw.githubusercontent.com/randlee/atm-bd/5592a8c25f2963a42e966d4938ea8504e628cd8a/crates/atm-bd-types/stubs/atm_bd_types.pyi
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: mkdir -p typings && curl -sfL "$ATM_BD_STUB" -o typings/atm_bd_types.pyi
-      - run: uv run --no-project --python 3.12 --with . --with pyright==1.1.414 pyright
+      - run: uv run --no-project --python 3.12 --with . --with "https://files.pythonhosted.org/packages/cf/2f/0eaa94499c2dad2d3665ebbd843ef9d345bb45d6fe23dd461f94070a905a/atm_bd-0.25.50-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=c4eb38e6dfa19edd3cb2d6ecbdf74c55c187bd01b26c68039749c8c3b1ca5caa" --with pyright==1.1.414 pyright

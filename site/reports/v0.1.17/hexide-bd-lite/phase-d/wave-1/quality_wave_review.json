@@ -1,0 +1,5 @@
+{"reviewer":"quality-mgr hex-quality","mode":"quality","scope":["origin/scratch/phase-d-1 vs 71d39a70bcc11a4d288eaf25eab53e1383539182: #311 unfold, #313 close hooks/self-certify, #315, #317, #318, lite plugin folder, doc_fixes"],"frozen_head":"23a86a3a5ccfeed675f99862dd6cad45310190a7","crates":[{"crate":"plugins/hexide-bd (python code lines)","lines":1358,"limit":1358}],"findings":[
+{"id":"hxd-phase-d.18","severity":"minor","location":".github/workflows/compose-preview.yml:39","summary":"CI pytest has no -rs; the E2E skip reason is not stated in the log","net_line_delta":0,"outcome":"open"},
+{"id":"hxd-phase-d.19","severity":"important","location":"docs/hexide-bd/adr/ADR-HXB-0003.md:3","summary":"Frozen head lacks #319 (ADRs Status Draft); merge develop before landing","net_line_delta":0,"outcome":"open"},
+{"id":"hxd-phase-d.20","severity":"minor","location":".sc/judge-jev/review/pr313-request-invalid","summary":"Three superseded judge-jev review runs committed (about 18.3k lines)","net_line_delta":-18338,"outcome":"open"}],
+"net_line_delta":-18338}

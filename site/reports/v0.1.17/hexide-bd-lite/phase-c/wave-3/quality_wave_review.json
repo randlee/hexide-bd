@@ -1,0 +1,20 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "plugins/hexide-bd",
+    "scripts"
+  ],
+  "frozen_head": "1e2a07ac119572fb820f3501a9d95bd8811c4ab1",
+  "crates": [],
+  "findings": [
+    {
+      "id": "hxd-phase-c.51",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/hexide_hook_io.py:1",
+      "summary": "fix_wave2 production .py +1 against budget -5 (upstream-issue comment); ceiling 1277 equals measured; for triage",
+      "net_line_delta": 0
+    }
+  ],
+  "net_line_delta": 0
+}

@@ -1,0 +1,443 @@
+{
+ "reviewer": "hexide-bd-architect arch-hex",
+ "mode": "triage",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "286acec33a1f5bd1adaec44aa9df21cac0e10131",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1358,
+   "limit": 1358
+  }
+ ],
+ "findings": [
+  {
+   "id": "hxd-phase-d.21",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/findings-audit-assignment.xml.j2:27",
+   "summary": "Findings are filed under the phase root (qa-wave and plan-review templates say `--parent <phase root>`; qa_task_close.verify_qa_findings refuses any finding whose parent is not the root). This invento",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.22",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/qa-plan-review-assignment.xml.j2:25",
+   "summary": "The done line says findings go under the review bead; step b of the same template says `--parent <phase root>`, and the QA close hook refuses the first. modes/hot-fix.md step 4 ('findings are beads un",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.23",
+   "severity": "important",
+   "location": "plugins/hexide-bd/skills/hexide-bd-planning/SKILL.md:33",
+   "summary": "The script exists only in hexide-bd's .github; every consumer that installs the profile is told to run a file it does not have, as a mandatory planning step.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.41",
+   "severity": "important",
+   "location": "plugins/hexide-bd/resources/atm-bd-profile.md:37",
+   "summary": "The line says the difficulty/model table has one owner in atm-bd-orchestration, then copies the table immediately below. The same shipped resources carry undecided '(proposal)' and 'Proposals:' text (",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.42",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/skills/hexide-bd/SKILL.md:21",
+   "summary": "The CLI check script is written three times (this skill, hexide-bd-planning, installation-and-troubleshooting.md) with three different CLI lists (sc-compose is missing here).",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.24",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/phase.toml.j2:36",
+   "summary": "The only phase-file template fixes the profile, although the planning skill accepts --swarm and atm-bd-profile.md says to select lite or swarm. The same literal is repeated in skills/hexide-bd/scripts",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.28",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/__init__.py:16",
+   "summary": "PhaseContext.profile is the selected profile name supplied by atm-bd; the nested getattr with a lite fallback re-derives it and hides an absent config.",
+   "net_line_delta": -3
+  },
+  {
+   "id": "hxd-phase-d.25",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-review-run-prompt.txt.j2:21",
+   "summary": "A shipped prompt asserts one repository's facts for every consumer: that it is a framework with template/, that 'There are no per-crate budgets yet', and a Rust hunt list (tokio, rusqlite, sc-config).",
+   "net_line_delta": -16
+  },
+  {
+   "id": "hxd-phase-d.26",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/review_impl.py:57",
+   "summary": "hexide-wave-end already pours each aggressive review step with `reduce = [scope]` and `scope = [scope]` from the same value, so merging reduce crates into scope, and accepting a str or list, redo what",
+   "net_line_delta": -6
+  },
+  {
+   "id": "hxd-phase-d.47",
+   "severity": "important",
+   "location": "plugins/hexide-bd/review_impl.py:47",
+   "summary": "worktree_for without a deadline runs `git worktree list` with no timeout; the cron path passes one.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.43",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:80",
+   "summary": "'Is this a hexide phase' is decided twice per hook call: by the ENTRY string in bootstrap.py (atm_bd.phase.load) and again here (own tomllib read and path handling). atm_bd.phase.load also already ret",
+   "net_line_delta": -5
+  },
+  {
+   "id": "hxd-phase-d.44",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:60",
+   "summary": "run_hook only gets here after reading .atm-bd/phase-<envelope phase>.toml, and req comes from the same envelope; after name == req.phase the type check, path check and later is_file() add nothing.",
+   "net_line_delta": -2
+  },
+  {
+   "id": "hxd-phase-d.45",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/task_close_hook_impl.py:23",
+   "summary": "`stage` is chosen from a four-item tuple or None, so the plan/review/triage/land patterns can never match; the tuple and the match state the routing twice.",
+   "net_line_delta": -5
+  },
+  {
+   "id": "hxd-phase-d.46",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_close_common.py:29",
+   "summary": "`name` is always req.phase here (phase_bead returns None otherwise, and certified() already passes req.phase), yet it is threaded through handle and close as a second source of the phase.",
+   "net_line_delta": -1
+  },
+  {
+   "id": "hxd-phase-d.33",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:196",
+   "summary": "docs/plans/phase-c/intent.md says atm-bd #429 ships the Gantt and 'hexide adopts it' (hxd-du5c). atm-bd#429 is merged, but this hand-written pixel layout and tick code, plus its SVG in the HTML templa",
+   "net_line_delta": -33
+  },
+  {
+   "id": "hxd-phase-d.27",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/simple_cron.py:56",
+   "summary": "Two copies of one expression choose by name, and any other profile name silently gets swarm's profile.toml.",
+   "net_line_delta": -5
+  },
+  {
+   "id": "hxd-phase-d.32",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/hexide-report-render.py:75",
+   "summary": "A triage call 'fix' only means a fix is to be poured; the summary table counts it as Fixed, while each finding's own `outcome` (set from its bead) is the recorded result.",
+   "net_line_delta": -4
+  },
+  {
+   "id": "hxd-phase-d.29",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:352",
+   "summary": "Every finding bead records `metadata.reviewer` (the create command in the QA and architect templates). The collector instead guesses the reviewer from a code in the bead title and from the report file",
+   "net_line_delta": -5
+  },
+  {
+   "id": "hxd-phase-d.30",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:138",
+   "summary": "The wave-end formula labels review, QA and triage beads stage:review, stage:qa and stage:triage, and atm_bd.phase_report.stage already reads that label. The four id-substring rules duplicate it and wo",
+   "net_line_delta": -8
+  },
+  {
+   "id": "hxd-phase-d.31",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:77",
+   "summary": "The phase root is found four ways (two plan keys, the phase file, then a guess over epic ids). The phase file's `root` is what the close hook and every template use.",
+   "net_line_delta": -10
+  },
+  {
+   "id": "hxd-phase-d.34",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:25",
+   "summary": "The docstring says --points is for 'reports written before frozen_head was required' and --pr 'for phases that predate it'. They are one-time back-fill paths shipped to every consumer; tests use --poi",
+   "net_line_delta": -7
+  },
+  {
+   "id": "hxd-phase-d.35",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:305",
+   "summary": "Sizes and growth require Cargo.toml, sc-lint.toml and a crates/ directory, so for a Python or multi-module consumer (hexide-bd itself) the report silently has no size section. A 'module' is defined by",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.36",
+   "severity": "important",
+   "location": "plugins/hexide-bd/references/hexide-retrospective-assignment.xml.j2:29",
+   "summary": "Wave discovery and ordering is written twice: a shell pipeline in a prompt here and `sorted(... glob('wave-*'))` in the collector. The prompt holds logic the renderer should own.",
+   "net_line_delta": 3
+  },
+  {
+   "id": "hxd-phase-d.37",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/architect-final-review-assignment.xml.j2:33",
+   "summary": "The whole removal_accounting step (about 2,000 characters) is byte-identical in architect-triage-assignment.xml.j2, and most of the triage paragraph (RBP/adversarial rule, finding-bead create command,",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.38",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-hotfix.formula.toml.j2:26",
+   "summary": "This dev-bead step block, its line_budget guard and its metadata are a second copy of hexide-wave's work loop; the two can drift (hotfix already lacks `needs` and `stage`).",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.39",
+   "severity": "important",
+   "location": "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-wave-end.formula.toml.j2:39",
+   "summary": "A shared formula assumes the Rust crates/ layout and parses a 'crate:number-or-module' string mini-language in Jinja (digit rejection filter); the numeric reduction target is then dropped, so the revi",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.40",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/agents/hexide-bd-reviewer.md:31",
+   "summary": "review_impl sends every aggressive review to hexide-bd-reviewer-aggressive.md, so this agent's aggressive mode (mode text, refusal on empty reduce) is not reached through the pipeline, and the two fil",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.48",
+   "severity": "minor",
+   "location": ".github/workflows/line-budget.yml:16",
+   "summary": "Outside the scope but governing it: there is no sc-lint.toml budget; the only ceiling (1358, target 1000) lives in the workflow and counts blank lines and docstrings, so removing blank lines buys head",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.18",
+   "severity": "minor",
+   "location": ".github/workflows/compose-preview.yml",
+   "summary": "CI pytest without -rs hides the E2E skip reason",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.20",
+   "severity": "minor",
+   "location": ".sc/judge-jev",
+   "summary": "Three superseded judge-jev run dirs (about 18.3k JSON lines)",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.19",
+   "severity": "minor",
+   "location": "scratch/phase-d-1",
+   "summary": "Frozen head lacked #319",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.5",
+   "severity": "important",
+   "location": "docs/plans/phase-d/anchors.json",
+   "summary": "Anchor kinds invalid; Jev gate cannot run",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": -107,
+ "triage": [
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-findings_parent_docs",
+   "reason": "accepted: defect",
+   "finding": "hxd-phase-d.21"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-findings_parent_docs",
+   "reason": "accepted: defect",
+   "finding": "hxd-phase-d.22"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-shipped_docs_decided_only",
+   "reason": "accepted: defect",
+   "finding": "hxd-phase-d.23"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-shipped_docs_decided_only",
+   "reason": "accepted: defect",
+   "finding": "hxd-phase-d.41"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-shipped_docs_decided_only",
+   "reason": "accepted: removal with no behaviour change",
+   "finding": "hxd-phase-d.42"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-profile_as_data",
+   "reason": "accepted: defect",
+   "finding": "hxd-phase-d.24"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-profile_as_data",
+   "reason": "accepted: removal with no behaviour change",
+   "finding": "hxd-phase-d.28"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-review_launcher_trim",
+   "reason": "accepted: removal with no behaviour change",
+   "finding": "hxd-phase-d.25"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-review_launcher_trim",
+   "reason": "accepted: removal with no behaviour change",
+   "finding": "hxd-phase-d.26"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3t1-review_launcher_trim",
+   "reason": "accepted: defect",
+   "finding": "hxd-phase-d.47"
+  },
+  {
+   "call": "duplicate",
+   "fix_bead": "hxd-phase-d.wave3-adopt_router",
+   "reason": "adopt_router deletes the hexide phase gate and phase_file/phase_config (router design 8a/8b)",
+   "finding": "hxd-phase-d.43"
+  },
+  {
+   "call": "duplicate",
+   "fix_bead": "hxd-phase-d.wave3-adopt_router",
+   "reason": "adopt_router moves the bead read and phase_bead guards into atm-bd's router (design 8b)",
+   "finding": "hxd-phase-d.44"
+  },
+  {
+   "call": "duplicate",
+   "fix_bead": "hxd-phase-d.wave3-adopt_router",
+   "reason": "adopt_router deletes task_close_hook_impl.py whole (design 8a)",
+   "finding": "hxd-phase-d.45"
+  },
+  {
+   "call": "duplicate",
+   "fix_bead": "hxd-phase-d.wave3-adopt_router",
+   "reason": "adopt_router moves close parameters into models (design 8a)",
+   "finding": "hxd-phase-d.46"
+  },
+  {
+   "call": "duplicate",
+   "fix_bead": "hxd-phase-d.wave2-gantt_adopt",
+   "reason": "gantt_adopt adopts atm-bd's Gantt and deletes the local geometry",
+   "finding": "hxd-phase-d.33"
+  },
+  {
+   "call": "decision",
+   "reason": "simple_cron.py is a CODEOWNERS path; sent to Rand as a decision",
+   "finding": "hxd-phase-d.27"
+  },
+  {
+   "call": "decision",
+   "reason": "the report counts a poured fix as Fixed (wrong output) but the report is owner-frozen; sent to Rand as a decision",
+   "finding": "hxd-phase-d.32"
+  },
+  {
+   "call": "declined",
+   "reason": "declined: the phase report is owner-frozen except the 11 Dec Gantt list (Rand 15 Dec, hxd-du5c); a collector rewrite that is not a defect is not in scope",
+   "finding": "hxd-phase-d.29"
+  },
+  {
+   "call": "declined",
+   "reason": "declined: the phase report is owner-frozen except the 11 Dec Gantt list (Rand 15 Dec, hxd-du5c); a collector rewrite that is not a defect is not in scope",
+   "finding": "hxd-phase-d.30"
+  },
+  {
+   "call": "declined",
+   "reason": "declined: the phase report is owner-frozen except the 11 Dec Gantt list (Rand 15 Dec, hxd-du5c); a collector rewrite that is not a defect is not in scope",
+   "finding": "hxd-phase-d.31"
+  },
+  {
+   "call": "declined",
+   "reason": "declined: the phase report is owner-frozen except the 11 Dec Gantt list (Rand 15 Dec, hxd-du5c); a collector rewrite that is not a defect is not in scope",
+   "finding": "hxd-phase-d.34"
+  },
+  {
+   "call": "declined",
+   "reason": "declined: the phase report is owner-frozen except the 11 Dec Gantt list (Rand 15 Dec, hxd-du5c); a collector rewrite that is not a defect is not in scope",
+   "finding": "hxd-phase-d.35"
+  },
+  {
+   "call": "declined",
+   "reason": "declined: the phase report is owner-frozen except the 11 Dec Gantt list (Rand 15 Dec, hxd-du5c); a collector rewrite that is not a defect is not in scope",
+   "finding": "hxd-phase-d.36"
+  },
+  {
+   "call": "declined",
+   "reason": "improvement; one shared include is blocked by sc-compose#1228 (sibling include fails to render); revisit when it ships",
+   "finding": "hxd-phase-d.37"
+  },
+  {
+   "call": "declined",
+   "reason": "improvement; the shared step include is blocked by sc-compose#1228",
+   "finding": "hxd-phase-d.38"
+  },
+  {
+   "call": "declined",
+   "reason": "improvement; every current scope is a path with a slash and renders correctly; no record requires the reduction target in the reviewer input",
+   "finding": "hxd-phase-d.39"
+  },
+  {
+   "call": "declined",
+   "reason": "low confidence; the aggressive agent is deliberately hexide's own copy and the normal agent's mode is reachable by direct /hexide-bd use",
+   "finding": "hxd-phase-d.40"
+  },
+  {
+   "call": "declined",
+   "reason": "the counter and ceiling are set by #317 and Rand's 17 Dec rulings, and budgets are frozen; lower_ceiling (wave 3) re-measures the ceiling",
+   "finding": "hxd-phase-d.48"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3-preview_ci_rs",
+   "reason": "defect against the E2E brief",
+   "finding": "hxd-phase-d.18"
+  },
+  {
+   "call": "fix",
+   "fix_bead": "hxd-phase-d.wave3-superseded_pr313_runs",
+   "reason": "delete them plus their superseded accepted.jsonl rows",
+   "finding": "hxd-phase-d.20"
+  },
+  {
+   "call": "fix",
+   "reason": "fixed by the lead: develop merged at 286acec",
+   "finding": "hxd-phase-d.19"
+  },
+  {
+   "call": "decision",
+   "reason": "locked anchors; Rand sets the kind",
+   "finding": "hxd-phase-d.5"
+  }
+ ],
+ "overages": [
+  {
+   "crate": "plugins/hexide-bd",
+   "plan_followed": "no: merge beads carried budget 0",
+   "over_designed": "no",
+   "wrong_layer": "no",
+   "missed_in_plan": "yes: #311/#313 branch growth (about +90) not budgeted",
+   "action": "(a) planning gap, approved by the architect: the plan carried #311 and #313 as merge beads with line_budget 0 although their branches already held about +90 lines (task.assign module, self-certify, REQUEST_INVALID, E2E launcher), each approved by Rand at review. Wave delta +103 against a budget sum of +15; the ceiling is 1358 and the count is 1358, so no limit change. Future phases budget carried PRs at their branch delta."
+  }
+ ],
+ "limit_changes": [],
+ "waves": [
+  {
+   "wave": 1,
+   "base": "71d39a7",
+   "head": "286acec",
+   "net_production_delta": 103,
+   "line_budget_sum": 15,
+   "dev_design_questions": 1
+  }
+ ],
+ "summary": "Wave 1 landed #311, #313, #317, #318 and #319 with every hook change approved by Rand, but it ran on rework: #311 and #313 were each rewritten after QA (folded hooks, stale fixtures, wrong certify form), and the E2E self-certify proof took three template attempts before Rand cut it to one field. Lines: +103 net against +15 budgeted, a planning gap (merge beads for #311/#313 carried budget 0); the code sits exactly at its 1358 ceiling. The aggressive review found 28 items; 10 are accepted as 4 wave-3 fix beads (about -21 lines plus doc cuts), 5 are already owned by adopt_router and gantt_adopt, 11 are declined (mostly the owner-frozen report collector), and 2 go to Rand. The biggest risk found is process, not code: CODEOWNERS was unenforceable (#320 fixes it), and the phase-d anchors cannot be judged by Jev until Rand sets their kinds (hxd-phase-d.5)."
+}

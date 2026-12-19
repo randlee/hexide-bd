@@ -1,0 +1,60 @@
+{
+ "reviewer": "hexide-bd-reviewer arch-hex",
+ "mode": "normal",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "e3a0ff1d28681a7d20abd33b2a3554b5b22c7856",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1353,
+   "limit": 1358
+  }
+ ],
+ "findings": [
+  {
+   "id": "hxd-phase-d.50",
+   "severity": "important",
+   "location": "plugins/hexide-bd/hexide_close_common.py:55-65",
+   "summary": "a self-certified report close, as report-close.md.j2 documents it, is always refused FIX_EVIDENCE.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.51",
+   "severity": "important",
+   "location": "plugins/hexide-bd/diagrams/cron.yaml:1",
+   "summary": "ADR-HXB-0005 still embeds the cron diagram from before wave 2 locked the stop, profile, template, roster and worktree gates.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.52",
+   "severity": "important",
+   "location": "plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py:56-63",
+   "summary": "the fallback that asks atm-bd'\\''s recorded interpreter is dead, because the released atm-bd deletes .atm-bd/python and writes no replacement.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.53",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/qa-close.md.j2:32-36",
+   "summary": "five close templates render four blank lines between the Phase line and the body.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.54",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/dev-assignment.xml.j2:67-71",
+   "summary": "the timeout and refused-close steps are copied verbatim across assignment templates.",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-d.55",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:27",
+   "summary": "the atm-bd#448 workaround comment is stale, since the issue closed on 17 Dec.",
+   "net_line_delta": -1
+  }
+ ],
+ "net_line_delta": -1
+}

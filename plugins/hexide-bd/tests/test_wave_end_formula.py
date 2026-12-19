@@ -50,9 +50,7 @@ def assert_compiles(steps):
         install_close_templates(Path(repo))
         for name, step in steps.items():
             values = {**step["metadata"], "task_id": name}
-            values |= cron.worktree_values(
-                step, lambda branch: f"/worktrees/{branch}", cwd=repo
-            )
+            values |= cron.worktree_values(step, lambda branch: f"/worktrees/{branch}")
             with tempfile.NamedTemporaryFile("w", suffix=".json") as var_file:
                 json.dump(values, var_file)
                 var_file.flush()
@@ -68,7 +66,7 @@ def assert_compiles(steps):
 
 
 def preview(
-    repo, name, variables, *, parent=None, extra_relations=None, ref="wave_end"
+    repo, name, variables, *, parent=None, extra_relations=None, ref="wave_end", omit=()
 ):
     from atm_bd import relations
 
@@ -81,9 +79,13 @@ def preview(
         "scope": ["crates/core"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
-        "repository_name": "example-repo",
+        "parent_branch": "integrate/phase-p9",
+        "trunk": "integrate/phase-p9",
+        "stack": 42,
         **variables,
     }
+    for key in omit:
+        variables.pop(key, None)
     stem = f"{parent}.{ref}.{name}" if parent else name
     rendered = root / f".atm-bd/pour/{stem}.formula.toml"
     rendered.parent.mkdir(parents=True, exist_ok=True)
@@ -130,7 +132,7 @@ def compose(root, request):
     return payload
 
 
-def test_wave_preview_has_independent_work(repo):
+def test_wave_preview_requires_linked_pr_before_work(repo):
     variables = {
         "phase": "p9",
         "wave": "1",
@@ -154,12 +156,56 @@ def test_wave_preview_has_independent_work(repo):
         ],
     }
     graph, steps = preview(repo, "hexide-wave", variables)
-    assert {n["step"] for n in graph["nodes"] if n["step"]} == {"one", "two"}
+    assert list(steps) == ["wave_pr", "one", "two"]
+    assert {n["step"] for n in graph["nodes"] if n["step"]} == {"wave_pr", "one", "two"}
+    first = steps["wave_pr"]
+    assert first["assignee"] == "lead"
+    assert first["labels"] == ["stage:land", "phase-p9"]
+    assert first["metadata"] == {
+        "phase": "p9",
+        "wave": "1",
+        "branch": "wave/1",
+        "parent_branch": "integrate/phase-p9",
+        "base_commit": "abc123",
+        "trunk": "integrate/phase-p9",
+        "stack": 42,
+        "template": "references/land-assignment.xml.j2",
+    }
+    assert (
+        "/sc-gh-stack-view --stack 42 --trunk integrate/phase-p9"
+        in first["description"]
+    )
+    assert "linked, COHERENT and mergeable" in first["description"]
+    description = first["description"]
+    assert "git commit --allow-empty" in description
+    assert "wave 1 start" in description
+    assert "git push -u origin wave/1" in description
+    assert description.index("git push -u origin wave/1") < description.index(
+        "Open the PR"
+    )
     assert steps["one"]["assignee"] == "dev1"
     assert steps["one"]["labels"] == ["stage:dev", "phase-p9"]
     assert steps["one"]["metadata"]["template"] == "references/dev-assignment.xml.j2"
     assert_compiles(steps)
-    assert not any(e["type"] == "blocks" for e in graph["edges"])
+    assert {(e["from"], e["to"]) for e in graph["edges"] if e["type"] == "blocks"} == {
+        ("step:one", "step:wave_pr"),
+        ("step:two", "step:wave_pr"),
+    }
+
+
+@pytest.mark.parametrize(
+    "field", ["branch", "base_commit", "parent_branch", "trunk", "stack"]
+)
+def test_wave_pr_stack_information_is_required(repo, field):
+    with pytest.raises(Refusal) as error:
+        preview(
+            repo,
+            "hexide-wave",
+            {"wave": "1", "base_commit": "base", "work": []},
+            omit=[field],
+        )
+    assert error.value.code == "BEADS_RENDER_FAILED"
+    assert field in str(error.value)
 
 
 @pytest.mark.parametrize("stage", ["dev", "fix", "clear"])
@@ -237,10 +283,28 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
         ],
     }
     graph, steps = preview(repo, "hexide-wave", variables)
-    assert steps["consumer"]["needs"] == ["contract"]
+    assert steps["contract"]["needs"] == ["wave_pr"]
+    assert steps["consumer"]["needs"] == ["wave_pr", "contract"]
     assert ("step:consumer", "step:contract", "blocks") in {
         (edge["from"], edge["to"], edge["type"]) for edge in graph["edges"]
     }
+
+
+@pytest.mark.parametrize("target", ["plugins/hexide-bd", "hexide-bd"])
+def test_aggressive_reduce_scope_preserves_repository_relative_path(repo, target):
+    variables = {
+        "mode": "aggressive",
+        "wave": "1",
+        "qa": "quality-mgr",
+        "reduce": [target],
+        "base_commit": "base",
+        "frozen_commit": "frozen",
+        "architect": "architect",
+        "report_bead": "findings",
+    }
+    _, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
+    metadata = steps["hexide_wave_review_1"]["metadata"]
+    assert metadata["scope"] == metadata["reduce"] == [target]
 
 
 def test_wave_end_preview_contains_every_mandatory_review(repo):
@@ -248,7 +312,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
         "mode": "aggressive",
         "wave": "1",
         "qa": "quality-mgr",
-        "reduce": "core:20",
+        "reduce": "crates/core:20",
         "base_commit": "abc123",
         "frozen_commit": "def456",
         "architect": "arch",
@@ -434,7 +498,13 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
     rendered = root / ".atm-bd/pour/hexide-wave.formula.toml"
     rendered.parent.mkdir(parents=True)
     variables = {"phase": "p9", "wave": "1", "branch": "wave/1", "phase_lead": "lead"}
-    variables.update(base_commit="abc123", work=revised_work)
+    variables.update(
+        base_commit="abc123",
+        parent_branch="integrate/phase-p9",
+        trunk="integrate/phase-p9",
+        stack=42,
+        work=revised_work,
+    )
     payload = compose(
         root,
         {
@@ -457,7 +527,6 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
 
 
 def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
-    import importlib.util
     import subprocess
     import xml.etree.ElementTree as ET
 
@@ -465,7 +534,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         "mode": "aggressive",
         "wave": "2",
         "qa": "quality-mgr",
-        "reduce": ["core", "store:cache", "store:ports"],
+        "reduce": ["crates/core", "crates/store:cache", "crates/store:ports"],
         "base_commit": "base",
         "frozen_commit": "frozen",
         "architect": "architect",
@@ -484,17 +553,15 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             "phase-1.wave_end-hexide_wave_triage",
             f"phase-1.wave_end-{step_id}",
         ) in edges
-    spec = importlib.util.spec_from_file_location(
-        "scope_launcher", ROOT / "review_impl.py"
-    )
-    launcher = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(launcher)
+    from hexide_test_support import load
+
+    launcher = load("review_impl")
     for step_id, scope in zip(
         review_ids, ["crates/core", "crates/store/cache", "crates/store/ports"]
     ):
         metadata = steps[step_id]["metadata"]
         assert metadata["scope"] == metadata["reduce"] == [scope]
-        assert metadata["repository_name"] == "example-repo"
+        assert "repository_name" not in metadata
         assert metadata["hexide_root"] == "/hexide"
         assert metadata["records_root"] == "/hexide/docs"
         assert metadata["frozen_commit"] == "frozen"
@@ -505,7 +572,6 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
             "worktree_path": "/source",
             "phase_lead": "lead",
             "hexide_root": "/hexide",
-            "repository_name": "project",
             "templates": str(ROOT / "references"),
         }
         var_file = repo[0] / f"{step_id}.json"
@@ -546,16 +612,19 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
         launcher.launch(
             assignment, runner=capture, lookup={"wave/1": "/source"}.__getitem__
         )
-        prompt = json.JSONDecoder().raw_decode(calls[0][-1].split("verbatim: ", 1)[1])[
-            0
-        ]
-        assert f"revision=frozen, scope={scope}, consumers=[none]" in prompt
-        if scope.startswith("crates/store/"):
-            assert "scope=crates/store," not in prompt
+        prompt = calls[0][-1]
+        assert json.loads(prompt) == {
+            **inputs,
+            "worktree_path": "/source",
+            "repo_root": "/source",
+            "output_path": "/source/.atm-bd/reviews/" + step_id + ".json",
+        }
+        assert json.loads(prompt)["scope"] == [scope]
+        assert "repository_name" not in inputs and "consumer_name" not in inputs
 
 
 @pytest.mark.parametrize("mode", ["aggressive", "normal", "conservative"])
-@pytest.mark.parametrize("reduce", ["", [], ["core", "core:20"]])
+@pytest.mark.parametrize("reduce", ["", [], ["crates/core", "crates/core:20"]])
 def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
     repo, mode, reduce
 ):
@@ -747,9 +816,7 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
     assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)
 
 
-@pytest.mark.parametrize(
-    "missing", ["scope", "hexide_root", "records_root", "repository_name"]
-)
+@pytest.mark.parametrize("missing", ["scope", "hexide_root", "records_root"])
 def test_wave_end_requires_review_inputs(repo, missing):
     root, _ = repo
     variables = {
@@ -766,7 +833,6 @@ def test_wave_end_requires_review_inputs(repo, missing):
         "scope": ["src"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
-        "repository_name": "example-repo",
     }
     del variables[missing]
     path = root / "vars.json"

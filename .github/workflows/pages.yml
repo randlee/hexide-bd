@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install site builder
+        run: python -m pip install 'atm-bd>=0.25.35'
       # Derived pages are build artifacts: generated here from the committed
       # sources, never committed, so the deployed site cannot go stale.
       - name: Build site indexes

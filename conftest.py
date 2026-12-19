@@ -1,6 +1,7 @@
 """Shared isolated source staging and wheel build for package tests."""
 
 import shutil
+import sys
 import subprocess
 import json
 import os
@@ -69,7 +70,7 @@ def staged_source(tmp_path):
     source.mkdir()
     for name in ("pyproject.toml", "setup.py", "LICENSE"):
         shutil.copy2(ROOT / name, source / name)
-    for package in ("hexide-bd", "hexide-bd-swarm"):
+    for package in ("hexide-bd", "hexide-bd-lite", "hexide-bd-swarm"):
         shutil.copytree(
             ROOT / "plugins" / package,
             source / "plugins" / package,

@@ -1,0 +1,17 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "plugins/hexide-bd"
+ ],
+ "frozen_head": "1e2a07ac119572fb820f3501a9d95bd8811c4ab1",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd",
+   "lines": 1277,
+   "limit": 1277
+  }
+ ],
+ "findings": [],
+ "net_line_delta": 0
+}

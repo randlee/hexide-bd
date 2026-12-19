@@ -19,12 +19,14 @@ See the [installation and upgrade instructions](plugins/hexide-bd/README.md#quic
 
 [atm-bd](https://github.com/randlee/atm-bd) installs the assets and registers Hexide’s own hook and cron. The phase file `.atm-bd/phase-<x>.toml` selects `hexide_bd:PhaseProfile`, the team and module entry points.
 
+Hook rules: [hook-strategy.md](plugins/hexide-bd/diagrams/hook-strategy.md).
+
 | Command | Purpose |
 |---|---|
 | `atm-bd start --phase <x>` | Register the phase hooks and dispatch schedule |
 | `atm-bd stop --phase <x>` | Disable the phase hooks and schedules |
 
-Phase layout: `plugins/hexide-bd/references/atm-bd-profile.md`.
+Phase layout: `plugins/hexide-bd/resources/atm-bd-profile.md`.
 
 ## Skills
 
@@ -42,7 +44,11 @@ Architecture guidelines and any skill that depends on neither ATM nor beads, for
 
 ## Status
 
-Skills, agents, the close hook and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete. See `plugins/hexide-bd/references/scripts-needed.md`.
+Skills, agents, the task start, assign and close hooks and dev/fix + QA/review cron ship. LAND and swarm lifecycle remain incomplete.
+
+## Contributor maintenance
+
+Refresh vendored Hexide references with `python3 .github/scripts/hexide_refs.py --update`.
 
 ## License
 

@@ -1,0 +1,8 @@
+{
+  "one_exact_substitution": true,
+  "metadata_unchanged": true,
+  "statement_unchanged": true,
+  "100_limit_unchanged": true,
+  "old": "the entry point `task_close_hook_impl.py`",
+  "new": "the shared close policy `hexide_close_common.py`"
+}

@@ -1,32 +1,42 @@
-"""Read hook inputs and distinguish a missing bead from an I/O failure."""
+"""Profile-owned child commands and task ownership."""
 
 import json
+import os
+from pathlib import Path
 import subprocess
-import sys
+import tomllib
+from time import monotonic
+
+from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
+
+TIMEOUT = 2.5
 
 
-class BeadNotFound(Exception):
-    """The bd show command reported that the requested issue does not exist."""
+def phase_config(cwd, name):
+    return tomllib.loads((Path(cwd) / ".atm-bd" / f"phase-{name}.toml").read_text())
 
 
-def warn(stdin, refusal, hook):
-    """Warn on stderr: ATM refuses a self-addressed send and rolls the command back."""
-    return stderr(refusal.message(hook))
+def commands(req):
+    deadline = monotonic() + TIMEOUT
 
+    def run(args, **kwargs):
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(args, TIMEOUT)
+        return subprocess.run(
+            args,
+            **{
+                **kwargs,
+                "timeout": remaining,
+                "env": {**os.environ, "ATM_IDENTITY": req.caller},
+            },
+        )
 
-def stderr(message):
-    """Warn on stderr only and let the original command run."""
-    print(message, file=sys.stderr)
-    return json.dumps({"result": "pass-through"})
+    return run
 
 
 def read(*args, cwd=None, runner=subprocess.run):
-    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=2.5)
+    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
     if result.returncode:
-        if (
-            args[:2] == ("bd", "show")
-            and "no issue" in (result.stderr + result.stdout).lower()
-        ):
-            raise BeadNotFound(args[-2])
         raise RuntimeError(result.stderr or result.stdout)
     return json.loads(result.stdout)

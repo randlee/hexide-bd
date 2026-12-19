@@ -1,0 +1,246 @@
+{
+  "complete": true,
+  "candidate": "REQ-HXB-0002",
+  "candidate_statement_count": 1,
+  "index": ".sc/judge-jev/author/REQ-HXB-0002/final-index.json",
+  "index_sha256": "c2fb31cbb9dba56f04b5a18793e79dc3d6fe202405e5e0b2062aa21af9479c60",
+  "compared_records": [
+    "ADR-HXB-0001",
+    "ADR-HXB-0002",
+    "ADR-HXB-0003",
+    "ADR-HXB-0004",
+    "ADR-HXB-0005",
+    "ADR-HXB-0006",
+    "ADR-HXB-0007",
+    "NFR-HXB-0001",
+    "REQ-HXB-0001",
+    "REQ-HXB-0003",
+    "REQ-HXB-0005",
+    "REQ-HXB-0006",
+    "REQ-HXB-0007",
+    "REQ-HXB-0008",
+    "REQ-HXB-0009",
+    "REQ-HXB-0010",
+    "REQ-HXB-0011",
+    "REQ-HXB-0012",
+    "REQ-HXB-0013",
+    "REQ-HXB-0014",
+    "REQ-HXB-0015",
+    "REQ-HXB-0016",
+    "REQ-HXB-0017"
+  ],
+  "comparison_mode": "against-all --split",
+  "pairs": 45,
+  "requests": 6,
+  "skipped": [],
+  "crosscheck_evidence": ".sc/judge-jev/author/REQ-HXB-0002/ulk9-final-crosscheck.json",
+  "definitions_reviewed": [
+    ".sc/judge-jev/definitions.ttl",
+    ".sc/judge-jev/diagram-adrs.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0009.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0010.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0012.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0013.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0014.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0017.definitions.ttl"
+  ],
+  "findings": [],
+  "table": [
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "ADR-HXB-0001",
+      "shared_concern": "QA close/findings workflow",
+      "finding": "none",
+      "evidence": "QA still files findings before closing and fix/phase-end accounting duties remain; exemption from a particular hook refusal does not remove the actor filing duty.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "ADR-HXB-0002",
+      "shared_concern": "QA/triage workflow",
+      "finding": "none",
+      "evidence": "Pinned-hot-path warning/triage risk decisions do not change completed-close certification conditions.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "ADR-HXB-0003",
+      "shared_concern": "task hooks",
+      "finding": "none",
+      "evidence": "task.start assignee diagram concerns a different hook operation; no close policy overlap.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "ADR-HXB-0004",
+      "shared_concern": "dev/fix task.close and certification",
+      "finding": "none",
+      "evidence": "Diagram certify valid -> inbox bypasses closed-bead decision; absent -> closed and own open -> BEAD_NOT_CLOSED. Candidate matches that refinement and leaves evidence/inbox checks untouched.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "ADR-HXB-0005",
+      "shared_concern": "phase cron",
+      "finding": "none",
+      "evidence": "Parent closure and ready assignment decisions do not prescribe task-close certification outcomes.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "ADR-HXB-0006",
+      "shared_concern": "QA task.close and certification",
+      "finding": "none",
+      "evidence": "Diagram certify valid;shape validated -> inbox skips finding records/bead state; absent goes through finding/closed checks. Candidate exempts BEAD_NOT_CLOSED only and leaves all other checks available.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "ADR-HXB-0007",
+      "shared_concern": "typed task hooks",
+      "finding": "none",
+      "evidence": "task.assign mismatch/typed-phase gating is a different operation; the candidate does not change assignments or untyped routing.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "NFR-HXB-0001",
+      "shared_concern": "task-close hooks",
+      "finding": "none",
+      "evidence": "Per-script 100-line limit constrains implementation size, not whether valid certification is exempt from BEAD_NOT_CLOSED.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0001",
+      "shared_concern": "Assignee and profile",
+      "finding": "none",
+      "evidence": "s1 assigns only to the recorded assignee; s2 prevents concurrent same-file assignments. Neither changes a close result. Original candidate assignee condition remains intact.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0003",
+      "shared_concern": "task-close refusal and inbox",
+      "finding": "none",
+      "evidence": "s1 requires INBOX_NOT_CLEAR while unread/pending ack exists. Candidate exempts only BEAD_NOT_CLOSED for valid certification, so inbox refusal remains compatible; no global pass-through claim remains.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0005",
+      "shared_concern": "close-hook outputs",
+      "finding": "none",
+      "evidence": "s1 forbids returned agent launch/stop commands; the candidate only qualifies one refusal condition and adds no returned command.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0006",
+      "shared_concern": "wave case-study context",
+      "finding": "none",
+      "evidence": "Collector file locations, field sources, baseline immutability and wave table regeneration are separate duties; no close-hook outcome constraint.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0007",
+      "shared_concern": "implementation process",
+      "finding": "none",
+      "evidence": "Copy/source/proof/architecture-review obligations govern change process rather than which completed task-close refusal is required.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0008",
+      "shared_concern": "profile",
+      "finding": "none",
+      "evidence": "Separate/co-installed lite and swarm support imposes no conflicting close condition.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0009",
+      "shared_concern": "profile-base files",
+      "finding": "none",
+      "evidence": "Base formula/template path and deduplication duties are separate from completed-close refusal.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0010",
+      "shared_concern": "profile-base upgrade",
+      "finding": "none",
+      "evidence": "Upgrade path and coordinated profile upgrades do not change close evidence policy.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0011",
+      "shared_concern": "profile files",
+      "finding": "none",
+      "evidence": "Installed-path collision reporting is independent of a task-close certification condition.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0012",
+      "shared_concern": "roles and formulas",
+      "finding": "none",
+      "evidence": "Role/formula location and one-copy duties do not prescribe close-hook outcomes.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0013",
+      "shared_concern": "phase configuration",
+      "finding": "none",
+      "evidence": "Provider configuration location/absence constraints do not prescribe close-hook outcomes.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0014",
+      "shared_concern": "profile declaration",
+      "finding": "none",
+      "evidence": "Base declaration syntax is independent of task-close certification.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0015",
+      "shared_concern": "role instructions",
+      "finding": "none",
+      "evidence": "Profile-naming, override inclusion and harness equivalence do not prescribe task-close refusal.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0016",
+      "shared_concern": "profile settings",
+      "finding": "none",
+      "evidence": "Package defaults/repository override paths do not prescribe the candidate refusal condition.",
+      "resolution_status": "compatible; no change to compared record"
+    },
+    {
+      "candidate": "REQ-HXB-0002",
+      "compared_record": "REQ-HXB-0017",
+      "shared_concern": "lite/swarm profile layout",
+      "finding": "none",
+      "evidence": "Distribution/profile-base registry duties do not prescribe task-close refusal.",
+      "resolution_status": "compatible; no change to compared record"
+    }
+  ],
+  "out_of_scope_implementation_lag": [
+    {
+      "records": [
+        "REQ-HXB-0003",
+        "ADR-HXB-0004",
+        "ADR-HXB-0006"
+      ],
+      "source": "plugins/hexide-bd/hexide_checks.py:close early certify return",
+      "observation": "The current implementation returns pass-through on valid certification before any inbox read. This broad implementation bypass pre-exists this narrow record change; the final candidate claims only an exception to BEAD_NOT_CLOSED, does not mandate global pass-through, and leaves inbox/evidence obligations unchanged. Parent requester explicitly restricted this task to the one named refusal exception."
+    }
+  ],
+  "superseded_draft_note": "The initial two-statement draft globally required pass-through and conflicted with the inbox rules. It was rejected during review and replaced, by requester direction, with the one conditional refusal statement. Old draft judge runs are not deciding evidence for acceptance."
+}

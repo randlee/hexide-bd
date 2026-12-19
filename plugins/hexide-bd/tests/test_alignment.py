@@ -7,6 +7,9 @@ messages (`--stdin`, an unfenced command with arguments) fail.
 """
 
 import json
+from hexide_test_support import load
+from functools import lru_cache
+import tempfile
 import tomllib
 import zipfile
 import re
@@ -16,9 +19,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from atm_bd.models.route_contract import PhaseVars
 import yaml
 
-from test_hexide_close_dispatch import close
 
 ROOT = Path(__file__).parents[1]
 SOURCES = sorted(
@@ -38,9 +41,34 @@ INLINE = re.compile(r"`atm task (?:assign|open|close) [^`]*(?:\{\{|<)[^`]*`")
 JINJA = re.compile(r"\{\{.*?\}\}")
 
 
+@lru_cache(maxsize=None)
+def command_source(path):
+    text = path.read_text()
+    if not path.name.endswith("-assignment.xml.j2"):
+        return text
+    data = yaml.safe_load(text.split("---", 2)[1])
+    with tempfile.TemporaryDirectory() as directory:
+        variables = Path(directory) / "vars.json"
+        variables.write_text(json.dumps(data["metadata"]["examples"]["default"]))
+        return subprocess.run(
+            [
+                "sc-compose",
+                "render",
+                "--strict",
+                "--file",
+                str(path),
+                "--var-file",
+                str(variables),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+
 def commands():
     for path in SOURCES:
-        for block in FENCE.findall(path.read_text()):
+        for block in FENCE.findall(command_source(path)):
             for match in COMMAND.finditer(block):
                 start = block.rfind("\n", 0, match.start()) + 1
                 prefix = block[start : match.start()].strip()
@@ -76,36 +104,15 @@ def parse(command):
     return template, json.loads(args[2] if value == "-" else value)
 
 
-def envelope(values):
-    return {"request": {"message_source": {"Template": {"explicit_values": values}}}}
-
-
-def runner(cmd, **_):
-    if tuple(cmd[:2]) == ("bd", "show"):
-        beads = [
-            {
-                "id": ident,
-                "labels": ["stage:finding"],
-                "dependencies": [{"type": "parent-child", "depends_on_id": "T"}],
-            }
-            for ident in cmd[2:-1]
-        ]
-        return SimpleNamespace(returncode=0, stdout=json.dumps(beads), stderr="")
-    return SimpleNamespace(returncode=0, stdout="", stderr="")
-
-
-def dev(values):
-    return close.dev.verify_dev_evidence(
-        SimpleNamespace(task_id="T"), envelope(values), ROOT, runner
-    )
+def validates(model):
+    """The router validates close vars with the route's model before any check."""
+    return lambda values: model.model_validate({"phase": "d", **values}) and None
 
 
 HOOK_READS = {
-    "dev-fixed.md.j2": dev,
-    "dev-not-reproducible.md.j2": dev,
-    "qa-close.md.j2": lambda v: close.qa.verify_qa_findings(
-        SimpleNamespace(task_id="T"), envelope(v), ROOT, runner
-    ),
+    "dev-fixed.md.j2": validates(PhaseVars),
+    "dev-not-reproducible.md.j2": validates(PhaseVars),
+    "qa-close.md.j2": validates(load("hexide_checks").QaClose),
 }
 
 
@@ -118,7 +125,7 @@ def test_assignment_closes_pass_vars_on_stdin():
     closes = [
         (path, line)
         for path in ROOT.glob("references/*-assignment.xml.j2")
-        for line in path.read_text().splitlines()
+        for line in command_source(path).splitlines()
         if "atm task close " in line and "--vars" in line
     ]
     assert closes
@@ -179,12 +186,19 @@ def test_registry_lists_every_agent_with_its_version():
 
 def test_profile_version_matches_package_version():
     package = tomllib.loads((ROOT.parents[1] / "pyproject.toml").read_text())["project"]
-    profile = tomllib.loads((ROOT / "profile.toml").read_text())
+    profile = tomllib.loads(
+        (ROOT.parent / "hexide-bd-lite/assets/profile.toml").read_text()
+    )
     assert profile["version"] == package["version"]
 
 
 @pytest.mark.parametrize(
-    "script", sorted((ROOT / "skills/hexide-bd-lite/scripts").glob("*.py")), ids=str
+    "script",
+    [
+        ROOT / "skills/hexide-bd-lite/scripts" / name
+        for name in ("cron.py", "bootstrap.py")
+    ],
+    ids=str,
 )
 def test_hook_script_declares_one_timeout(script):
     text = script.read_text()

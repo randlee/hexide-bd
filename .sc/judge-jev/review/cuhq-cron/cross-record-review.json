@@ -1,0 +1,261 @@
+{
+  "candidate": "ADR-HXB-0005",
+  "candidate_sha256": "2316e72ce5f890775ec629448c770fb4600c2451d0ddb615c1ee695c16ca9a24",
+  "index_sha256": "448831be989c6d0805376b4ac2ef810fbd4cfaf8de41763d85e5c82d9470d509",
+  "index_metadata": {
+    "repository": "urn:raptor:repo:hexide-bd",
+    "generated": "2026-12-19T01:24:15.933156+00:00",
+    "files": 24,
+    "records": 24
+  },
+  "scope": [
+    "REQ-HXB-0001",
+    "REQ-HXB-0007",
+    "REQ-HXB-0008",
+    "REQ-HXB-0009",
+    "REQ-HXB-0010",
+    "REQ-HXB-0011",
+    "REQ-HXB-0012",
+    "REQ-HXB-0013",
+    "REQ-HXB-0014",
+    "REQ-HXB-0015",
+    "REQ-HXB-0016",
+    "REQ-HXB-0017",
+    "NFR-HXB-0001",
+    "REQ-HXB-0002",
+    "REQ-HXB-0003",
+    "REQ-HXB-0005",
+    "REQ-HXB-0006",
+    "ADR-HXB-0003",
+    "ADR-HXB-0004",
+    "ADR-HXB-0006",
+    "ADR-HXB-0007",
+    "ADR-HXB-0001",
+    "ADR-HXB-0002"
+  ],
+  "definitions_read": [
+    ".sc/judge-jev/definitions.ttl",
+    ".sc/judge-jev/diagram-adrs.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0009.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0010.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0012.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0013.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0014.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0017.definitions.ttl"
+  ],
+  "fresh_peer_identity_check": "All23 imported peer records equal the whole records read/reviewed in zca0-assign/index.json; definitions unchanged. Candidate full imported record read anew.",
+  "source_coverage": "Only renderer output refreshed from unchanged locked cron.yaml, approved hex-lead01MA5YBEAYBC7MWQZ56G47B6ZG. No authored ADR text/spec edit. Current bd-ready-only assignment flow, stop, unavailable-read skip, roster, cap, missing-worktree skip all appear in generated decision.",
+  "comparison": "45pairs,6requests,skipped[]; probabilities reviewed as leads only",
+  "rows": [
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0001",
+      "finding": "none",
+      "imported_peer_evidence": "A profile MUST assign a bead only to the assignee recorded on that bead.; In hexide-lite, the lead MUST NOT assign a bead that changes a file which an open ATM task also changes.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Cron assigns only the recorded assignee, with roster/cap/readiness gates; lead concurrency policy remains independent.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0007",
+      "finding": "none",
+      "imported_peer_evidence": "A plan bead whose deliverable a working implementation already provides MUST name the source location of that implementation.; The first commit of a plan bead that names a working implementation MUST copy that implementation.; A plan bead MUST NOT copy queues, cron or console code from atm-bd-orchestration before an architecture review of that code.; A reviewer MUST NOT approve a change to copied code that cites no proof of improvement.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Generator-only parity refresh does not change copied implementation obligations; SDK consolidation reuses upstream map.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0008",
+      "finding": "none",
+      "imported_peer_evidence": "hexide-bd MUST allow a repository to install hexide-bd-lite alone.; hexide-bd MUST allow a repository to install hexide-bd-swarm alone.; hexide-bd MUST allow a repository to install hexide-bd-lite and hexide-bd-swarm together.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0009",
+      "finding": "none",
+      "imported_peer_evidence": "When `atm-bd install` installs a profile that declares a profile-base, it MUST install that profile-base's formula and template files under `.atm-bd/<profile-base>/`, not `.atm-bd/<profile>/`.; After `atm-bd install` has installed two profiles that declare the same profile-base, the repository MUST contain exactly one copy of each formula and template file that the profile-base provides.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0010",
+      "finding": "none",
+      "imported_peer_evidence": "On every profile upgrade, the profile-base MUST be written to `.atm-bd/<base>/`. (ANC-117); When a profile sharing a profile-base is requested to upgrade, the upgrade MUST be refused if every profile sharing that profile-base is not upgraded together. (ANC-118)",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0011",
+      "finding": "none",
+      "imported_peer_evidence": "`atm-bd lint` MUST report a conflict when two profiles, or a profile and its base, provide a file at the same installed path. (ANC-055)",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0012",
+      "finding": "none",
+      "imported_peer_evidence": "A repository MUST contain exactly one copy of each role file: at `.atm-bd/<profile>/roles/<file>` for a role file one profile provides, or at `.atm-bd/<profile-base>/roles/<file>` for a role file shared through a profile-base.; Every formula or role file installed or read by `atm-bd` MUST be under a directory path containing the name of the profile, or of the profile-base, that owns it. (ANC-025 v2)",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0013",
+      "finding": "none",
+      "imported_peer_evidence": "The system MUST read the repository\u2019s `[provider]` settings from `.atm-bd/shared.toml`.; The system MUST work with a phase file that does not contain `[provider]` settings.; Phase files MUST NOT contain `[provider]` settings.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0014",
+      "finding": "none",
+      "imported_peer_evidence": "A profile that has a profile-base MUST declare it with `base = \"<profile-base>\"` in its `profile.toml`. (ANC-116)",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0015",
+      "finding": "none",
+      "imported_peer_evidence": "Every role line returned by `atm-bd instructions` MUST name its profile.; When `.atm/roles/<role>.md` exists for the agent role, `atm-bd instructions` MUST include its text.; The role text returned by `atm-bd instructions` MUST be the same for every harness.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0016",
+      "finding": "none",
+      "imported_peer_evidence": "Profile definition settings MUST default to the settings supplied by the package.; Repository overrides of profile definition settings MUST be read only from `.atm-bd/<profile>/<profile>.toml`.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0017",
+      "finding": "none",
+      "imported_peer_evidence": "The hexide-bd distribution MUST provide hexide-bd-lite in `plugins/hexide-bd-lite/`. (ANC-142); The hexide-bd distribution MUST provide hexide-bd-swarm in `plugins/hexide-bd-swarm/`. (ANC-142); Each profile folder MUST hold its profile\u2019s registry information. (ANC-142); The hexide-bd-lite and hexide-bd-swarm profiles MUST share the `hexide-bd` profile-base. (ANC-142)",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "NFR-HXB-0001",
+      "finding": "none",
+      "imported_peer_evidence": "The line count of each hexide-lite task-close hook script MUST NOT exceed 100.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "The bound names common/dev/QA close modules; this cron output changes none of them.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0002",
+      "finding": "none",
+      "imported_peer_evidence": "For a completed task close whose bead is not closed and whose caller is the bead's assignee by the name rule in `plugins/hexide-bd/diagrams/hook-strategy.md` rule 2, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`, unless the task-close request's `certify` value, after removing surrounding whitespace, equals `I certify bead <task-id> is closed` with `<task-id>` replaced by the current task's ID.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Completed task-close state/certification remains a separate hook decision; cron only emits task.assign.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0003",
+      "finding": "none",
+      "imported_peer_evidence": "The hexide-lite task-close hook MUST refuse a task close with the error identifier `INBOX_NOT_CLEAR` while the closing agent has at least one unread message or at least one pending ack.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Inbox refusal remains a task-close condition and is not bypassed by cron assignment.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0005",
+      "finding": "none",
+      "imported_peer_evidence": "The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent.; The commands the hexide-lite cron returns MUST NOT include a command that launches or stops an agent.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Cron emits task.assign or none; no launch/stop-agent command appears.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "REQ-HXB-0006",
+      "finding": "none",
+      "imported_peer_evidence": "The collector MUST write the wave file of wave n to `case-studies/sc-runtime/waves/wave-<n>.json`.; The collector MUST write `case-studies/sc-runtime/waves/baseline.json` when that file does not exist.; The collector MUST set each wave file field from the source that the Field sources table in `case-studies/sc-runtime/README.md` names for that field.; The collector MUST regenerate the wave table from every file in `case-studies/sc-runtime/waves/`.; The collector MUST NOT rewrite `case-studies/sc-runtime/waves/baseline.json` once that file exists.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Installation, configuration or case-study data obligations remain unchanged; the cron diagram specifies no replacement file layout, configuration source or collector behaviour.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "ADR-HXB-0003",
+      "finding": "none",
+      "imported_peer_evidence": "```mermaid\nflowchart TD\n  start[\"task.start, hexide-bd hook\"]\n  start --> assignee\n  assignee[\"bead assignee is the authenticated caller?\"]\n  accept[\"pass-through\"]\n  refused_owner[\"refused: TASK_NOT_ASSIGNEE\"]\n  assignee -->|\"different\"| refused_owner\n  assignee -->|\"unassigned\"| refused_owner\n  assignee -->|\"yes\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style refused_owner fill:#fde2e1,stroke:#b42318\n```",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "task.start caller ownership remains a separate event after assignment.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "ADR-HXB-0004",
+      "finding": "none",
+      "imported_peer_evidence": "```mermaid\nflowchart TD\n  start[\"task.close (dev/fix)\"]\n  start --> verify\n  verify[\"profile verify_dev_evidence passes?\"]\n  certify[\"Certified close skips bead state?\"]\n  closed[\"bead closed? (only the assignee is rejected; Rand 5 Dec)\"]\n  inbox[\"caller's inbox clear?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_plugin[\"refused: FIX_EVIDENCE\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  verify -->|\"refusal\"| refused_plugin\n  verify -->|\"git cannot be read\"| refused_read\n  verify -->|\"none\"| certify\n  verify -->|\"certified git cannot be read\"| refused_read\n  certify -->|\"valid\"| inbox\n  certify -->|\"absent\"| closed\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"not closed, caller is not assignee\"| inbox\n  closed -->|\"closed\"| inbox\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_plugin fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n```",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Dev/fix evidence, state and inbox close checks remain unchanged. Removing parent-close nodes from cron output matches the existing locked source, not a replacement task-close policy.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "ADR-HXB-0006",
+      "finding": "none",
+      "imported_peer_evidence": "```mermaid\nflowchart TD\n  start[\"task.close (qa)\"]\n  start --> certify\n  certify[\"Certified close skips finding records and bead state?\"]\n  findings[\"profile verify_qa_findings passes?\"]\n  closed[\"bead closed? (only the assignee is rejected)\"]\n  inbox[\"caller's inbox clear?\"]\n  accept[\"handled<br/>task.close + cron.trigger\"]\n  refused_findings[\"refused: FINDINGS_NOT_POURED\"]\n  refused_inbox[\"refused: INBOX_NOT_CLEAR\"]\n  refused_not_closed[\"refused: BEAD_NOT_CLOSED\"]\n  refused_read[\"refused: CACHE_UNAVAILABLE\"]\n  certify -->|\"valid; shape already validated\"| inbox\n  certify -->|\"absent\"| findings\n  findings -->|\"a listed id is not a stage:finding bead\"| refused_findings\n  findings -->|\"a listed finding's parent is not the phase root\"| refused_findings\n  findings -->|\"every listed id is a stage:finding bead\"| closed\n  findings -->|\"no findings\"| closed\n  findings -->|\"findings audit: a listed finding is closed\"| refused_findings\n  findings -->|\"findings audit: every listed finding is open\"| closed\n  closed -->|\"open, caller is assignee\"| refused_not_closed\n  closed -->|\"in_progress, caller is assignee\"| refused_not_closed\n  closed -->|\"hooked, caller is assignee\"| refused_not_closed\n  closed -->|\"blocked, caller is assignee\"| refused_not_closed\n  closed -->|\"deferred, caller is assignee\"| refused_not_closed\n  closed -->|\"pinned, caller is assignee\"| refused_not_closed\n  closed -->|\"closed, or caller is not assignee\"| inbox\n  inbox -->|\"read fails\"| refused_read\n  inbox -->|\"unread\"| refused_inbox\n  inbox -->|\"pending ack\"| refused_inbox\n  inbox -->|\"clear\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style refused_findings fill:#fde2e1,stroke:#b42318\n  style refused_inbox fill:#fde2e1,stroke:#b42318\n  style refused_not_closed fill:#fde2e1,stroke:#b42318\n  style refused_read fill:#fde2e1,stroke:#b42318\n```",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "QA findings, state and inbox close checks remain unchanged; cron emits no QA completed close.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "ADR-HXB-0007",
+      "finding": "none",
+      "imported_peer_evidence": "The `task.assign` hook verifies that the bead's bd assignee matches the assign target, using `hexide_names.same_agent`, and refuses a mismatch with `TASK_NOT_ASSIGNEE`. A phase not running hexide-bd, an untyped request, a missing bead, a bead of another phase or a bead without a stage label is not-applicable. A failed `bd show` is refused with `CACHE_UNAVAILABLE`. The diagram below is generated from `plugins/hexide-bd/diagrams/task-assign.yaml` by `scripts/render_diagrams.py` and is the spec.\n\n```mermaid\nflowchart TD\n  start[\"task.assign, hexide-bd hook\"]\n  start --> ready\n  ready[\"bead open and all blockers closed?\"]\n  assignee[\"bead assignee is the assign target?\"]\n  accept[\"pass-through\"]\n  refused_owner[\"refused: TASK_NOT_ASSIGNEE\"]\n  refused_ready[\"refused: BEAD_NOT_READY\"]\n  ready -->|\"bead not open\"| refused_ready\n  ready -->|\"a blocker not closed\"| refused_ready\n  ready -->|\"open with all blockers closed\"| assignee\n  assignee -->|\"different\"| refused_owner\n  assignee -->|\"unassigned\"| refused_owner\n  assignee -->|\"yes\"| accept\n  style accept fill:#dcfae6,stroke:#067647\n  style refused_owner fill:#fde2e1,stroke:#b42318\n  style refused_ready fill:#fde2e1,stroke:#b42318\n```",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Cron readiness and target assignment refine the same dispatch flow at separate boundaries; both require open/unblocked bead and the recorded assignee. No conflicting owner of the assign diagram.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "ADR-HXB-0001",
+      "finding": "none",
+      "imported_peer_evidence": "Each wave executes and then freezes; its findings are fixed in the next wave.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Wave freeze, triage and findings lifecycle remain unchanged; cron dispatching ready beads does not change the dependency graph or convergence rule.",
+      "status": "compatible / resolved"
+    },
+    {
+      "candidate": "ADR-HXB-0005",
+      "compared_record": "ADR-HXB-0002",
+      "finding": "none",
+      "imported_peer_evidence": "A touch on a pinned hot path raises a warning, not a merge block. hexide-arch at triage, and QA, decide what happens to the change.",
+      "candidate_evidence": "cron.stop -> none; live bd ready -> phase/readiness/template/roster/cap/worktree -> task.assign or none; generated from unchanged cron.yaml",
+      "analysis": "Hot-path triage warning/cost policy is a distinct concern; no merge block or benchmark policy is introduced.",
+      "status": "compatible / resolved"
+    }
+  ],
+  "findings": [],
+  "unresolved": [],
+  "result": "complete; no conflict, unclear overlap or source coverage gap"
+}

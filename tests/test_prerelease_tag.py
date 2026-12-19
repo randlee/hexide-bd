@@ -44,11 +44,11 @@ def test_version_bump_updates_all_three_metadata_files(tmp_path, monkeypatch):
     project.write_text(
         '[tool.example]\nversion = "9.0.0"\n[project]\nname = "example-project"\nversion = "1.2.3"\n'
     )
-    profile = tmp_path / "plugins/hexide-bd/profile.toml"
+    profile = tmp_path / "plugins/hexide-bd-lite/assets/profile.toml"
     profile.parent.mkdir(parents=True)
     profile.write_text('name = "example"\nversion = "1.2.3"\n')
-    plugin = profile.parent / ".claude-plugin/plugin.json"
-    plugin.parent.mkdir()
+    plugin = tmp_path / "plugins/hexide-bd/.claude-plugin/plugin.json"
+    plugin.parent.mkdir(parents=True)
     plugin.write_text(json.dumps({"name": "example", "version": "1.2.3"}))
     calls = []
 

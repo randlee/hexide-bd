@@ -8,7 +8,7 @@ class VersionedSkills(build_py):
     def run(self):
         super().run()
         for package, name in (
-            ("hexide_bd", "hexide-bd-lite"),
+            ("hexide_bd_lite", "hexide-bd-lite"),
             ("hexide_bd_swarm", "hexide-bd-swarm"),
         ):
             skill = Path(self.build_lib) / package / "assets/skills" / name / "SKILL.md"

@@ -7,35 +7,53 @@ def test_review_methods_preserve_their_sources():
     import hashlib
 
     root = Path(__file__).parents[1]
-    normal = (root / "agents/hexide-bd-reviewer.md").read_bytes()
+    normal = (
+        (root / "agents/hexide-bd-reviewer.md")
+        .read_bytes()
+        .replace(
+            b"- `output_path` (optional): when given, write review JSON there; your one permitted write.\n",
+            b"",
+            1,
+        )
+        .replace(
+            b"- No worktree edits except `output_path` when given; no git writes.",
+            b"- No worktree edits or git writes.",
+            1,
+        )
+    )
     assert (
         hashlib.sha256(
             normal.replace(b"<hexide_root>/docs/adrs/", b"docs/adrs/")
         ).hexdigest()
-        == "021baa4544d47f537b792c2b09cfa5707ae4bddd62b82c49b99b61d6d2bf9706"
+        == "8950d70cdea0369be5178b1bd6be8e1238cb3ed9168e0b2508c3dd89edd1ee22"
     )
     aggressive = (root / "agents/hexide-bd-reviewer-aggressive.md").read_text()
-    original = aggressive.replace(
-        "name: hexide-bd-reviewer\n", "name: hexide-review\n", 1
+    original = (
+        aggressive.replace(
+            "- `repo_root`, `hexide_root`: required paths; read Hexide's README defaults.",
+            "- `repo_root` (string, required): absolute path of the repository checkout.",
+            1,
+        )
+        .replace(
+            "- `revision`, `output_path`: required pinned commit and JSON destination.",
+            "- `revision` (string, required): the commit to review; read code at this revision only.",
+            1,
+        )
+        .replace(
+            "- Read-only except writing `output_path`; create no issues or other files.",
+            "- Read-only. Never edit files, create issues or render reports.",
+            1,
+        )
+        .replace("name: hexide-bd-reviewer-aggressive\n", "name: hexide-review\n", 1)
+        .replace(
+            "restricting code growth: `.atm-bd/hexide-bd-base/resources/hexide-sprint-plan-guidelines.md`",
+            "[restricting code growth](../../../docs/guidelines/code-growth.md)",
+            1,
+        )
     )
     assert (
         hashlib.sha256(original.encode()).hexdigest()
         == "ca2588edaf5f9d6c0d0d12d045e110f228e7c20ba86c3cc3b0a51df66d5873ed"
-    )
-    prompt = (root / "references/hexide-review-run-prompt.txt").read_text()
-    restored = (
-        prompt.replace("<agent-path>", "<path>/hexide-review-agent-0.2.0.md")
-        .replace("<repository-root>", "<sc-runtime worktree>")
-        .replace(
-            "<consumer-checkouts>",
-            "<sc-agent checkout>, <atm-core checkout if present>",
-        )
-        .replace("<repository-name>", "sc-runtime")
-        .replace("<consumer-name>", "sc-agent")
-    )
-    assert (
-        hashlib.sha256(restored.encode()).hexdigest()
-        == "a0123d0135edd543996b9b9dd9f7131ce7d2ff9b4afb194890b981aeef72ed82"
     )
 
 
@@ -74,6 +92,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
     template = Path(__file__).parents[1] / "references/review-assignment.xml.j2"
     values = {
         "templates": str(Path(__file__).parents[1] / "references"),
+        "phase": "p",
         "task_id": "review-1",
         "worktree_path": "/wave",
         "base_commit": "base",
@@ -108,7 +127,7 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
     task = ET.fromstring(rendered.stdout)
     inputs = json.loads(task.findtext("inputs"))
     assert task.findtext("agent") == "agents/hexide-bd-reviewer.md"
-    assert task.find("launcher").get("model") == "sonnet"
+    assert task.find("launcher").get("model") is None
     assert inputs["revision"] == "origin/wave/1" and inputs["base_commit"] == "base"
     assert "layer_record" not in inputs
     assert inputs["scope"] == ["crates/core"] and inputs["consumers"] == ["/consumer"]
@@ -136,12 +155,10 @@ def test_review_assignment_contains_pinned_inputs_and_output_only(
 
 def load_launcher():
     import functools
-    import importlib.util
 
-    path = Path(__file__).parents[1] / "review_impl.py"
-    spec = importlib.util.spec_from_file_location("review_launcher", path)
-    launcher = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(launcher)
+    from hexide_test_support import load
+
+    launcher = load("review_impl")
     worktrees = {"wave/1": "/source"}
     launcher.launch = functools.partial(launcher.launch, lookup=worktrees.__getitem__)
     return launcher
@@ -165,7 +182,7 @@ def rendered_assignment(tmp_path, **updates):
     }
     inputs.update(updates)
     task = ET.Element("atm-task")
-    ET.SubElement(task, "launcher", model="sonnet")
+    ET.SubElement(task, "launcher")
     ET.SubElement(task, "inputs").text = json.dumps(inputs)
     ET.SubElement(task, "output-path").text = "/reports/core.json"
     assignment = tmp_path / "assignment.xml"
@@ -177,6 +194,7 @@ def rendered_assignment(tmp_path, **updates):
 def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     import json
     import subprocess
+    import xml.etree.ElementTree as ET
 
     launcher = load_launcher()
     calls = []
@@ -191,9 +209,18 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     assert args[args.index("--model") + 1] == "sonnet"
     agent = json.loads(args[args.index("--agents") + 1])["hexide-review"]
     assert agent["model"] == "sonnet"
-    user_prompt = json.JSONDecoder().raw_decode(args[-1].split("verbatim: ", 1)[1])[0]
-    if mode != "aggressive":
-        assert "layer_record" not in json.loads(user_prompt)
+    assert agent["tools"] == args[args.index("--tools") + 1].split(",")
+    assert agent["tools"] == args[args.index("--allowedTools") + 1].split(",")
+    assert args[args.index("--agent") + 1] == "hexide-review"
+    assert "Agent" not in args[args.index("--tools") + 1].split(",")
+    user_prompt = args[-1]
+    payload = json.loads(user_prompt)
+    assert payload["repo_root"] == payload["worktree_path"] == "/source"
+    assert payload["output_path"] == "/reports/core.json"
+    if mode == "aggressive":
+        assert payload["scope"] == ["crates/core"]
+    else:
+        assert "layer_record" not in payload
         assert json.loads(user_prompt)["records_root"] == "/records"
         assert json.loads(user_prompt)["scope"] == {
             "kind": "slice",
@@ -206,10 +233,38 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     )
     assert agent["prompt"] == (launcher.ROOT / "agents" / filename).read_text()
     assert kwargs["cwd"] == "/source" and kwargs["timeout"] == 1800
-    with pytest.raises(launcher.ReviewFailure, match="model=sonnet"):
-        launcher.launch(
-            path, model="opus", runner=lambda *a, **k: pytest.fail("must refuse first")
-        )
+
+
+@pytest.mark.parametrize("case", ["xml", "json", "mode", "mode-invalid", "output-path"])
+def test_bad_review_input_is_a_typed_refusal(tmp_path, case):
+    import json
+    import xml.etree.ElementTree as ET
+    from atm_bd_types import ErrorId
+
+    launcher = load_launcher()
+    path = rendered_assignment(tmp_path)
+    if case == "xml":
+        path.write_text("<atm-task")
+    else:
+        task = ET.parse(path)
+        if case == "json":
+            task.find("inputs").text = "{"
+        elif case.startswith("mode"):
+            inputs = json.loads(task.findtext("inputs"))
+            inputs.pop("mode")
+            if case == "mode-invalid":
+                inputs["mode"] = "invalid"
+            task.find("inputs").text = json.dumps(inputs)
+        else:
+            task.getroot().remove(task.find("output-path"))
+        task.write(path)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("invalid review input reached lookup or launch")
+
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(path, runner=forbidden, lookup=forbidden)
+    assert failure.value.refusal.id == ErrorId.PHASE_CONFIG_INVALID
 
 
 @pytest.mark.parametrize("key", ["scope", "hexide_root"])
@@ -283,7 +338,8 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
     assert command[command.index("--model") + 1] == "sonnet"
 
 
-def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
+@pytest.mark.parametrize("consumers", [[], None])
+def test_launcher_preserves_consumers_and_explicit_scope(tmp_path, consumers):
     import json
     import subprocess
 
@@ -296,54 +352,163 @@ def test_empty_consumers_render_none_and_reduce_expands_scope(tmp_path):
 
     launcher.launch(
         rendered_assignment(
-            tmp_path, consumers=[], consumer_name="", reduce=["extra:20"]
+            tmp_path, consumers=consumers, consumer_name="", reduce=["extra:20"]
         ),
         runner=runner,
     )
     request = seen[0]
-    assert "consumers=[none]" in request
-    assert "scope=crates/core, crates/extra" in request
-    assert "used by none" in request
+    payload = json.loads(request)
+    assert payload["consumers"] == consumers
+    assert payload["scope"] == ["crates/core"]
+    assert payload["reduce"] == ["extra:20"]
+    assert payload["repo_root"] == "/source"
 
 
 @pytest.mark.parametrize("key", ["records_root"])
 @pytest.mark.parametrize("mode", ["normal", "conservative"])
 def test_normal_missing_records_refused_before_launch(tmp_path, key, mode):
     launcher = load_launcher()
-    with pytest.raises(launcher.RecordsMissing) as failure:
+    with pytest.raises(launcher.ReviewFailure) as failure:
         launcher.launch(
             rendered_assignment(tmp_path, mode=mode, **{key: ""}),
             runner=lambda *a, **k: pytest.fail("blank records launched"),
         )
-    assert failure.value.code == "RECORDS.MISSING"
-    assert str(failure.value) == f"RECORDS.MISSING: supply {key} and retry the review."
-
-
-def test_branch_resolves_to_its_worktree_or_holds(tmp_path):
-    import subprocess
-
-    listing = (
-        "worktree /main\nHEAD aaa\nbranch refs/heads/develop\n\n"
-        "worktree /wave\nHEAD bbb\nbranch refs/heads/wave/1\n\n"
-        "worktree /detached\nHEAD ccc\ndetached\n"
+    assert failure.value.refusal.id == launcher.ErrorId.PHASE_CONFIG_INVALID
+    assert f"review missing {key}; supply {key} and retry the review" in str(
+        failure.value
     )
-    calls = []
 
-    def git(args, **kwargs):
-        calls.append(args)
-        return subprocess.CompletedProcess(args, 0, listing, "")
 
+def test_branch_resolves_to_its_worktree_or_holds(tmp_path, monkeypatch):
+    from hexide_test_support import load
+
+    worktrees = load("hexide_worktree")
+    monkeypatch.setattr(
+        worktrees.cron_collect,
+        "worktrees_by_branch",
+        lambda repo, deadline=None: {"wave/1": "/wave"},
+    )
     launcher = load_launcher()
-    assert launcher.worktree_for("wave/1", repo="/r", runner=git) == "/wave"
-    assert calls[0] == ["git", "-C", "/r", "worktree", "list", "--porcelain"]
+    assert launcher.worktree_for("wave/1", repo="/r") == "/wave"
     with pytest.raises(launcher.NoWorktree) as held:
-        launcher.worktree_for("wave/2", runner=git)
-    assert str(held.value) == (
-        "no worktree for branch wave/2; create it with the sc-git-worktree skill"
+        launcher.worktree_for("wave/2")
+    assert (
+        str(held.value)
+        == "no worktree for branch wave/2; create it with the sc-git-worktree skill"
     )
     with pytest.raises(launcher.ReviewFailure, match="no worktree for branch wave/2"):
         launcher.launch(
             rendered_assignment(tmp_path, branch="wave/2"),
-            lookup=lambda b: launcher.worktree_for(b, runner=git),
+            lookup=launcher.worktree_for,
             runner=lambda *a, **k: pytest.fail("held review launched"),
         )
+
+
+@pytest.mark.parametrize("key", ["repository_name", "consumer_name", "reduce"])
+def test_launcher_does_not_require_deleted_prompt_inputs(tmp_path, key):
+    import json
+    import subprocess
+    import xml.etree.ElementTree as ET
+
+    launcher = load_launcher()
+    path = rendered_assignment(tmp_path)
+    task = ET.parse(path)
+    inputs = json.loads(task.findtext("inputs"))
+    inputs.pop(key)
+    task.find("inputs").text = json.dumps(inputs)
+    task.write(path)
+    seen = []
+
+    def runner(args, **kwargs):
+        seen.append(json.loads(args[-1]))
+        return subprocess.CompletedProcess(args, 0, "{}", "")
+
+    assert launcher.launch(path, runner=runner) == "{}"
+    assert key not in seen[0]
+
+
+@pytest.mark.parametrize("deadline", [None, 103.0, 100.0])
+def test_worktree_lookup_delegates_deadline_to_sdk(monkeypatch, deadline):
+    from hexide_test_support import load
+
+    worktrees = load("hexide_worktree")
+    observed = []
+
+    def collect(repo, end):
+        observed.append((repo, end))
+        return {"wave/1": "/wave"}
+
+    monkeypatch.setattr(worktrees.cron_collect, "worktrees_by_branch", collect)
+    assert worktrees.worktree_for("wave/1", repo="/r", deadline=deadline) == "/wave"
+    assert observed == [(Path("/r"), deadline)]
+
+
+@pytest.mark.parametrize(
+    "stderr,stdout,expected",
+    [
+        ("controlled stderr", "hidden stdout", "controlled stderr"),
+        ("", "controlled stdout", "controlled stdout"),
+        ("x" * 2100 + "tail", "", "x" * 1996 + "tail"),
+    ],
+)
+def test_claude_process_failure_is_a_typed_refusal(tmp_path, stderr, stdout, expected):
+    import subprocess
+
+    launcher = load_launcher()
+
+    def fail(args, **kwargs):
+        raise subprocess.CalledProcessError(7, args, output=stdout, stderr=stderr)
+
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(rendered_assignment(tmp_path), runner=fail)
+    assert failure.value.refusal.id == launcher.ErrorId.ATM_UNAVAILABLE
+    assert f"Claude review exited 7: {expected}" in str(failure.value)
+    if len(stderr) > 2000:
+        assert "x" * 2001 not in str(failure.value)
+
+
+@pytest.mark.parametrize("kind", ["timeout", "exit"])
+def test_worktree_process_failure_is_a_typed_refusal(tmp_path, kind):
+    import subprocess
+
+    launcher = load_launcher()
+
+    def fail(branch):
+        if kind == "timeout":
+            raise subprocess.TimeoutExpired(["git", "worktree", "list"], 8)
+        raise subprocess.CalledProcessError(128, ["git", "worktree", "list"])
+
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(
+            rendered_assignment(tmp_path),
+            lookup=fail,
+            runner=lambda *a, **k: pytest.fail("failed lookup launched review"),
+        )
+    assert failure.value.refusal.id == launcher.ErrorId.ATM_UNAVAILABLE
+    assert "Git worktree lookup failed" in str(failure.value)
+
+
+@pytest.mark.parametrize("point", ["parse", "lookup", "runner"])
+def test_review_os_errors_are_typed_refusals(tmp_path, point):
+    launcher = load_launcher()
+
+    def fail(*args, **kwargs):
+        raise OSError("controlled executable unavailable")
+
+    path = (
+        tmp_path / "missing.xml" if point == "parse" else rendered_assignment(tmp_path)
+    )
+    options = {"lookup": fail} if point == "lookup" else {"runner": fail}
+    with pytest.raises(launcher.ReviewFailure) as failure:
+        launcher.launch(path, **options)
+    expected = (
+        launcher.ErrorId.PHASE_CONFIG_INVALID
+        if point == "parse"
+        else launcher.ErrorId.ATM_UNAVAILABLE
+    )
+    assert failure.value.refusal.id == expected
+    assert (
+        "review input parse failed" in str(failure.value)
+        if point == "parse"
+        else "controlled executable unavailable" in str(failure.value)
+    )

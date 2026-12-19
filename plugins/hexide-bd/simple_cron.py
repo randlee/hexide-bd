@@ -1,68 +1,82 @@
 """Cron tick from diagrams/cron.yaml: close_parents -> bd ready -> assign_actions (Rand 09:35)."""
 
 import json
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 from atm_bd import cron_collect
+from atm_bd.bd import Bd
+from atm_bd.hook_protocol import answer_doctor
 
-if __package__:
-    from .hexide_worktree import worktree_for
-else:
-    from hexide_worktree import worktree_for
+from .hexide_worktree import ROOT, worktree_for
 
-ROOT = Path(__file__).parent / "assets"
-TEMPLATES = (ROOT / "references").resolve().parent  # real dir, in source or wheel
-AUDIT = "hexide-bd-lite.cron"
-BUDGET_S = 28  # one deadline for the whole tick, under CRON_TIMEOUT_MS = 30000
+REFERENCES = (ROOT / "references").resolve()
+TEMPLATES = REFERENCES.parent
+BUDGET_S = 28  # one deadline for the whole tick
 
 
-def command(*args, timeout):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
-    if result.returncode:
-        raise RuntimeError(f"{' '.join(args)}: {result.stderr.strip()}")
-    return json.loads(result.stdout)
-
-
-def worktree_values(bead, lookup=worktree_for, *, cwd):
+def worktree_values(bead, lookup=worktree_for):
     """Supply templates and resolve the bead's worktree when named."""
     branch = (bead.get("metadata") or {}).get("branch")
     return {
-        "templates": str((ROOT / "references").resolve()),
+        "templates": str(REFERENCES),
         **({"worktree_path": lookup(branch)} if branch else {}),
     }
 
 
-def run(envelope, read=None, values=None):
-    end = time.monotonic() + BUDGET_S
-    read = read or (lambda *a: command(*a, timeout=max(end - time.monotonic(), 0)))
-    cwd = Path.cwd()
-    values = values or (lambda bead: worktree_values(bead, cwd=cwd))
-    step = "close"
-    try:
-        phase = envelope["phase"]
-        cron_collect.close_parents(phase, ROOT, deadline=end)
-        step = "ready"
-        scope = ("-l", f"phase-{phase}", "--exclude-label", "anchor", "-n", "0")
-        ready = read("bd", "ready", *scope, "--json")
-        step = "assign"
-        actions, skips = cron_collect.assign_actions(
-            envelope, ready, TEMPLATES, AUDIT, values, deadline=end
+def plan_assignments(
+    envelope, repo, phase, deadline, profile="hexide-bd-lite", values=None
+):
+    if values is None:
+        worktrees = cron_collect.worktrees_by_branch(repo, deadline)
+        values = lambda bead: worktree_values(
+            bead, lookup=lambda branch: worktree_for(branch, worktrees=worktrees)
         )
-        for skip in skips:  # a skip, not a failure: the tick continues
-            print(f"cron {skip['body']}", file=sys.stderr)
-        if actions:
-            return {"result": "handled", "atm-action": actions}
+    ready = Bd(repo, deadline=deadline).ready(phase)
+    return cron_collect.assign_actions(
+        envelope,
+        ready,
+        TEMPLATES,
+        f"{profile}.cron",
+        extra_values=values,
+        deadline=deadline,
+    )
+
+
+def run(envelope, values=None, profile="hexide-bd-lite"):
+    """Cron's one job: assign bd ready beads to named agents with queue room (Rand 18 Dec)."""
+    if envelope.get("hook") == "cron.stop":
+        return {"stop": False}
+    if (reply := answer_doctor(envelope)) is not None:
+        return reply
+    try:
+        actions, _ = plan_assignments(
+            envelope,
+            Path.cwd(),
+            envelope["phase"],
+            time.monotonic() + BUDGET_S,
+            profile,
+            values,
+        )
+    except (
+        Exception
+    ) as error:  # skip this tick, never crash the team; the next tick retries
+        print(f"cron skipped tick: {error!r}", file=sys.stderr)
         return {"result": "pass-through"}
-    # a failure ends the tick; ATM logs the failed run and the next tick retries
-    except Exception as error:
-        print(f"CRON_FAILED step={step}: {error!r}", file=sys.stderr)
-        raise SystemExit(1) from error
+    return (
+        {"result": "handled", "atm-action": actions}
+        if actions
+        else {"result": "pass-through"}
+    )
 
 
 if __name__ == "__main__":
     envelope = json.load(sys.stdin)
-    stop = envelope.get("hook") == "cron.stop"
-    print(json.dumps({"stop": False} if stop else run(envelope)))
+    print(
+        json.dumps(
+            run(
+                envelope, profile=sys.argv[1] if len(sys.argv) > 1 else "hexide-bd-lite"
+            )
+        )
+    )

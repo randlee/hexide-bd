@@ -1,27 +1,89 @@
-"""Every terminal close-diagram edge is exercised using controlled CLI responses."""
+"""Profile close decisions through the released router, with controlled commands."""
 
 import ast
-import importlib.util
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 import yaml
+from atm_bd.bd import Bd
+from atm_bd.route_hook import worker
+from atm_bd_types import HookReply, HookRequest, Refusal
+from pydantic import ValidationError
+from hexide_test_support import ROOT, load
 
-SCRIPT = Path(__file__).parents[1] / "task_close_hook_impl.py"
-sys.path.insert(0, str(SCRIPT.parent))
-spec = importlib.util.spec_from_file_location("hexide_owned_close", SCRIPT)
-close = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(close)
-DIAGRAM = yaml.safe_load((SCRIPT.parent / "diagrams/dev-fix-close.yaml").read_text())
-SHA = "0123456789abcdef0123456789abcdef01234567"
+MODELS = load("hexide_models")
+SCRIPT = ROOT / "dev_fix_task_close.py"
+DIAGRAM = yaml.safe_load((ROOT / "diagrams/dev-fix-close.yaml").read_text())
 EDGE_BY_ID = {
     edge["id"]: edge for node in DIAGRAM["decisions"] for edge in node["edges"]
 }
-BASELINE = DIAGRAM["baseline"]
+BASELINE = {
+    "phase": "hexide",
+    "request": "completed",
+    "route": "dev-fix",
+    **DIAGRAM["baseline"],
+}
+SHA = "0123456789abcdef0123456789abcdef01234567"
+PHASE_TOML = (
+    'root = "bo-root"\nexternal_repo = "."\n[plugin]\nprofile = "hexide-bd-lite"\n'
+)
+PROFILES = {"hexide": PHASE_TOML, "other-profile": '[plugin]\nprofile="atm-bd-lite"\n'}
+CERTIFIED = "I certify bead bo-root.task is closed"
+
+
+def template(kind, values):
+    return {
+        "Template": {
+            "canonical_template_path": kind + ".j2",
+            "canonical_template_root": ".",
+            "raw_file_bytes": list(f"---\nmetadata:\n  type: {kind}\n---\n".encode()),
+            "var_file_values": {},
+            "explicit_values": values,
+            "environment_values": {},
+        }
+    }
+
+
+def routed(raw, cwd, runner):
+    """Invoke native routing, not a second implementation of its gates."""
+    with (
+        patch.dict(
+            sys.modules,
+            {
+                "hexide_bd": sys.modules["hexide_bd_tests"],
+                **{
+                    f"hexide_bd.{name}": load(name)
+                    for name in (
+                        "hexide_checks",
+                        "hexide_hook_io",
+                        "hexide_models",
+                        "dev_fix_task_close",
+                        "qa_task_close",
+                        "hexide_close_common",
+                    )
+                },
+            },
+        ),
+        patch(
+            "atm_bd.routes.plugins.profile_root",
+            side_effect=lambda name: ROOT.parent / name / "assets",
+        ),
+        patch.object(Path, "cwd", return_value=cwd),
+        patch("subprocess.run", runner),
+        patch.object(load("hexide_hook_io"), "monotonic", return_value=100.0),
+        patch.object(load("hexide_checks"), "Bd", return_value=Bd(cwd, runner=runner)),
+    ):
+        return worker(raw)
+
+
+close = SimpleNamespace(
+    dev=load("dev_fix_task_close"), qa=load("qa_task_close"), run=routed
+)
 
 
 def envelope(scenario):
@@ -37,6 +99,23 @@ def envelope(scenario):
         values = {"fixed": 7}
     if scenario.get("route") == "qa":
         values = {"findings": []}
+    certificates = {
+        "valid": CERTIFIED,
+        "missing-ack": "bead bo-root.task is closed",
+        "wrong-ack": "I certify bead bo-9 is closed",
+        "malformed": {"claim": CERTIFIED},
+    }
+    if scenario.get("certify") in certificates:
+        values["certify"] = certificates[scenario["certify"]]
+    values["phase"] = "bo"
+    source = template(
+        "task-refused"
+        if kind in ("refused", "cancelled")
+        else "qa-close"
+        if scenario.get("route") == "qa"
+        else "dev-close",
+        values,
+    )
     return {
         "schema_version": "1.0.0",
         "hook": "task.close",
@@ -50,18 +129,9 @@ def envelope(scenario):
             "caller_identity": "dev",
             "caller_team": "t",
             "to": None,
-            "message_source": {
-                "Template": {
-                    "canonical_template_path": "close.j2",
-                    "canonical_template_root": ".",
-                    "raw_file_bytes": [],
-                    "var_file_values": {},
-                    "explicit_values": values,
-                    "environment_values": {},
-                }
-            },
+            "message_source": source,
             "requires_ack": False,
-            "task_id": "bo-3",
+            "task_id": "bo-root.task",
             "task_op": {
                 "op": "close",
                 "outcome": kind if kind in ("refused", "cancelled") else "completed",
@@ -78,10 +148,11 @@ def execute(
     stage="dev",
     git_exit=0,
     phase_exists=True,
+    finding_records=None,
 ):
     scenario = {**BASELINE, **(overrides or {})}
     bead = {
-        "id": "bo-3",
+        "id": "bo-root.task",
         "status": scenario["bead"],
         "labels": [f"stage:{stage}"] if stage is not None else [],
         "assignee": {"caller": "dev", "other": "other", "none": None}[
@@ -91,7 +162,7 @@ def execute(
     }
     if scenario["route"] == "qa":
         bead["labels"] = ["stage:qa"]
-    if scenario["route"] == "other-stage":
+    if scenario["route"] in ("other-stage", "report"):
         bead["labels"] = ["stage:review"]
     if scenario["route"] == "other-phase":
         bead["metadata"]["phase"] = "other"
@@ -101,25 +172,25 @@ def execute(
         phase_exists = False
     phase = tmp_path / ".atm-bd/phase-bo.toml"
     phase.parent.mkdir(exist_ok=True)
+    if scenario.get("phase") == "missing":
+        phase_exists = False
     if phase_exists:
-        phase.write_text(
-            "[" if scenario["route"] == "bad-config" else 'external_repo = "."\n'
-        )
+        text = PROFILES[scenario.get("phase", "hexide")]
+        phase.write_text("[" if scenario["route"] == "bad-config" else text)
     calls = []
 
     def runner(args, **kwargs):
-        assert os.environ.get("ATM_IDENTITY") == "dev"
+        if args[0] != "bd":
+            assert kwargs["env"]["ATM_IDENTITY"] == "dev"
         calls.append(tuple(args))
         code, stdout, stderr = 0, "", ""
         if args[0] == "bd":
-            stdout = json.dumps([bead])
-            if scenario["bead"] in ("not-a-bead", "read-fails"):
-                code, stderr = (
-                    1,
-                    "no issue found matching"
-                    if scenario["bead"] == "not-a-bead"
-                    else "database unavailable",
-                )
+            found = [r for r in finding_records or [] if r["id"] in args[2:-1]]
+            stdout = json.dumps([bead, *found])
+            if scenario["bead"] == "not-a-bead":
+                stdout = "[]"
+            elif scenario["bead"] == "read-fails":
+                code, stderr = 1, "database unavailable"
         elif args[0] == "git":
             code = {"refuses": 1, "git-fails": 128}.get(scenario["plugin"], git_exit)
         else:
@@ -135,9 +206,24 @@ def execute(
                 code, stderr = 1, "mailbox unavailable"
         return subprocess.CompletedProcess(args, code, stdout, stderr)
 
-    stdin = (
-        "{}" if scenario["request"] == "malformed" else json.dumps(envelope(scenario))
-    )
+    payload = envelope(scenario)
+    if scenario["request"] == "malformed":
+        payload["request"]["dry_run"] = "invalid boolean"
+    if scenario["request"] == "untyped":
+        payload["request"].pop("task_op")
+    source = payload["request"]["message_source"].get("Template")
+    if source:
+        source["explicit_values"].setdefault("phase", "bo")
+        if not source.get("raw_file_bytes"):
+            kind = (
+                "findings-audit-close"
+                if stage == "findings-audit"
+                else "qa-close"
+                if stage == "qa"
+                else "dev-close"
+            )
+            source["raw_file_bytes"] = template(kind, {})["Template"]["raw_file_bytes"]
+    stdin = json.dumps(payload)
     return json.loads(close.run(stdin, tmp_path, runner)), calls
 
 
@@ -146,102 +232,176 @@ def test_diagram_edges(tmp_path, edge):
     scenario = {**BASELINE, **edge.get("given", {})}
     if edge["id"] == "claim.no":
         scenario["request"] = "refused"
+    reply, _ = execute(tmp_path, scenario)
     target = edge["to"]
     nodes = {node["id"]: node for node in DIAGRAM["decisions"]}
     while target in nodes:
-        next_edge = next(e for e in nodes[target]["edges"] if e.get("baseline"))
-        target = next_edge["to"]
+        target = next(e for e in nodes[target]["edges"] if e.get("baseline"))["to"]
     outcome = DIAGRAM["outcomes"][target]
-    reply, _ = execute(tmp_path, scenario)
     assert reply["result"] == outcome["result"]
-    if outcome["result"] == "refused" and outcome["error"] != "profile refusal":
+    if outcome["result"] == "refused":
         assert reply["message"].startswith(outcome["error"] + ":")
     if outcome["result"] == "handled":
-        assert [action["command"] for action in reply["atm-action"]] == outcome[
-            "actions"
-        ]
-
-
-def test_profile_may_accept_without_decoding_evidence(tmp_path, monkeypatch):
-    calls = []
-    monkeypatch.setattr(
-        close.dev,
-        "verify_dev_evidence",
-        lambda req, envelope, cwd, runner: calls.append(req.task_id),
-    )
-    reply, _ = execute(tmp_path, {"request": "completed-no-evidence"})
-    assert reply["result"] == "handled"
-    assert calls == ["bo-3"]
-
-
-@pytest.mark.parametrize("metadata_phase", [None, "other", "../bo", "/bo"])
-def test_missing_or_other_metadata_phase_never_falls_back_to_request_phase(
-    tmp_path, metadata_phase
-):
-    (tmp_path / ".atm-bd").mkdir()
-    (tmp_path / ".atm-bd/phase-other.toml").write_text('root = "other"')
-    reply, calls = execute(tmp_path, metadata_phase=metadata_phase)
-    assert reply["result"] == "not-applicable"
-    assert calls == [("bd", "show", "bo-3", "--json")]
-
-
-@pytest.mark.parametrize("stage", ["fix", "dev"])
-def test_completed_close_has_no_owner_gate_and_uses_only_the_typed_sha(tmp_path, stage):
-    reply, calls = execute(tmp_path, {"claim": "other"}, stage=stage)
-    assert reply["result"] == "handled"
-    assert ("git", "rev-parse", "--verify", "--quiet", f"{SHA}^{{commit}}") in calls
-    assert ("atm", "list", "dev@t", "--json", "--limit", "1") in calls
-    assert not any("ready" in call or "task.assign" in call for call in calls)
-
-
-def test_not_reproducible_never_reads_git(tmp_path):
-    reply, calls = execute(tmp_path, {"request": "completed-not-reproducible"})
-    assert reply["result"] == "handled"
-    assert all(call[0] != "git" for call in calls)
-
-
-def test_declined_evidence_accepts_ruling_without_git(tmp_path):
-    reply, calls = execute(tmp_path, {"request": "completed-declined"})
-    assert reply["result"] == "handled"
-    assert all(call[0] != "git" for call in calls)
+        assert [a["command"] for a in reply["atm-action"]] == outcome["actions"]
 
 
 @pytest.mark.parametrize(
     "values",
     [
-        {"declined": ""},
-        {"declined": 3},
-        {"declined": "ruling", "fixed": SHA},
-        {"declined": "ruling", "not_reproducible": "reason"},
+        {},
+        {"phase": "bo"},
+        {"phase": "bo", "fixed": 7},
+        {"phase": "bo", "fixed": ""},
+        {"phase": "bo", "fixed": SHA, "declined": "reason"},
     ],
 )
-def test_declined_evidence_must_be_nonempty_and_exclusive(tmp_path, values):
-    envelope = {
-        "request": {"message_source": {"Template": {"explicit_values": values}}}
-    }
-    assert close.dev.verify_dev_evidence(None, envelope, tmp_path) is not None
+def test_dev_model_rejects_invalid_evidence(values):
+    with pytest.raises(ValidationError):
+        MODELS.DevClose.model_validate(values)
 
 
-def test_git_read_error_refuses_as_unavailable_instead_of_missing_evidence(tmp_path):
-    reply, calls = execute(tmp_path, git_exit=128)
+@pytest.mark.parametrize("key", ["fixed", "declined", "not_reproducible"])
+def test_dev_model_accepts_each_evidence(key):
+    variables = MODELS.DevClose.model_validate({"phase": "bo", key: SHA})
+    assert getattr(variables, key) == SHA
+
+
+@pytest.mark.parametrize("stage", ["dev", "fix"])
+def test_completed_close_has_no_owner_gate_and_uses_only_typed_sha(tmp_path, stage):
+    reply, calls = execute(tmp_path, {"claim": "other"}, stage=stage)
+    assert reply["result"] == "handled"
+    assert ("git", "rev-parse", "--verify", "--quiet", f"{SHA}^{{commit}}") in calls
+    assert ("atm", "list", "dev@t", "--json", "--limit", "1") in calls
+    assert not any("ready" in c or "task.assign" in c for c in calls)
+
+
+@pytest.mark.parametrize(
+    "evidence_request", ["completed-not-reproducible", "completed-declined"]
+)
+def test_nonfixed_evidence_never_reads_git(tmp_path, evidence_request):
+    reply, calls = execute(tmp_path, {"request": evidence_request})
+    assert reply["result"] == "handled"
+    assert all(c[0] != "git" for c in calls)
+
+
+@pytest.mark.parametrize("inbox", ["unread", "pending-ack", "read-fails"])
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+def test_inbox_refusals(tmp_path, inbox, stage):
+    reply, _ = execute(tmp_path, {"route": stage, "inbox": inbox}, stage=stage)
     assert reply["result"] == "refused"
+    assert reply["message"].startswith(
+        ("CACHE_UNAVAILABLE" if inbox == "read-fails" else "INBOX_NOT_CLEAR") + ":"
+    )
+
+
+@pytest.mark.parametrize("status", ["open", "in_progress", "hooked", "closed"])
+@pytest.mark.parametrize("assignee", ["caller", "other", "none"])
+@pytest.mark.parametrize("outcome", ["refused", "cancelled"])
+def test_claim_warning(tmp_path, status, assignee, outcome):
+    reply, calls = execute(
+        tmp_path, {"request": outcome, "bead": status, "claim": assignee}
+    )
+    expected = assignee == "caller" and status in ("in_progress", "hooked")
+    assert reply["result"] == ("refused" if expected else "handled")
+    if expected:
+        assert reply["message"].startswith("BEAD_STILL_CLAIMED:")
+    assert [c[0] for c in calls] == ["bd"]
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        None,
+        False,
+        0,
+        True,
+        12,
+        "bead bo-root.task is closed",
+        "I certify bead bo-9 is closed",
+        CERTIFIED + " ",
+        {"claim": CERTIFIED},
+        [CERTIFIED],
+    ],
+)
+def test_invalid_certify_refused_before_commands(tmp_path, monkeypatch, invalid):
+    original = envelope
+
+    def altered(scenario):
+        payload = original(scenario)
+        payload["request"]["message_source"]["Template"]["explicit_values"][
+            "certify"
+        ] = invalid
+        return payload
+
+    monkeypatch.setattr(sys.modules[__name__], "envelope", altered)
+    reply, calls = execute(tmp_path)
+    assert reply["result"] == "refused"
+    assert reply["message"].startswith("REQUEST_INVALID:")
+    assert "certify" in reply["message"]
+    assert calls == []
+
+
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+@pytest.mark.parametrize("bead", ["read-fails", "open"])
+def test_certify_skips_bd_but_checks_evidence_and_inbox(tmp_path, stage, bead):
+    reply, calls = execute(
+        tmp_path, {"certify": "valid", "route": stage, "bead": bead}, stage=stage
+    )
+    assert reply["result"] == "handled"
+    assert not any(c[0] == "bd" for c in calls)
+    assert any(c[0] == "atm" for c in calls)
+    assert any(c[0] == "git" for c in calls) == (stage == "dev")
+
+
+@pytest.mark.parametrize("stage", ["dev", "qa"])
+def test_certify_keeps_inbox_refusal(tmp_path, stage):
+    reply, calls = execute(
+        tmp_path, {"certify": "valid", "route": stage, "inbox": "unread"}, stage=stage
+    )
+    assert reply["message"].startswith("INBOX_NOT_CLEAR:")
+    assert not any(c[0] == "bd" for c in calls)
+
+
+def test_git_read_error_is_cache_unavailable(tmp_path):
+    reply, _ = execute(tmp_path, git_exit=128)
     assert reply["message"].startswith("CACHE_UNAVAILABLE:")
+
+
+def test_self_certified_report_has_no_evidence_check(tmp_path):
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
+    payload = envelope(BASELINE)
+    payload["request"]["message_source"] = template(
+        "report-close",
+        {"phase": "bo", "report": "reports/review.json", "certify": CERTIFIED},
+    )
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("report close invoked evidence, bd or inbox checks")
+
+    assert json.loads(routed(json.dumps(payload), tmp_path, forbidden)) == {
+        "result": "not-applicable"
+    }
 
 
 @pytest.mark.parametrize(
     "name",
-    [SCRIPT.name, "dev_fix_task_close.py", "qa_task_close.py", "simple_cron.py"],
+    [
+        "dev_fix_task_close.py",
+        "qa_task_close.py",
+        "hexide_close_common.py",
+        "simple_cron.py",
+    ],
 )
-def test_hook_line_budget_and_import_surface(name):
-    source = (SCRIPT.parent / name).read_text()
-    assert len(source.splitlines()) <= 100
-    for node in ast.walk(ast.parse(source)):
+def test_profile_close_scripts_stay_within_line_limit(name):
+    assert len((ROOT / name).read_text().splitlines()) <= 100
+    for node in ast.walk(ast.parse((ROOT / name).read_text())):
         if isinstance(node, ast.ImportFrom):
-            module = node.module or ""
-            names = [alias.name for alias in node.names]
-            if name == "simple_cron.py" and (module, names) == (  # Rand 09:31/09:35
-                "atm_bd",
-                ["cron_collect"],
+            module, names = node.module or "", [alias.name for alias in node.names]
+            if name == "simple_cron.py" and (module, names) in (
+                ("atm_bd.hook_protocol", ["answer_doctor"]),
+                ("atm_bd", ["cron_collect"]),
+                ("atm_bd.bd", ["Bd"]),
             ):
                 continue
             assert module != "atm_bd" and not module.startswith("atm_bd.")
@@ -252,158 +412,45 @@ def test_hook_line_budget_and_import_surface(name):
             )
 
 
-@pytest.mark.parametrize("status", ["open", "in_progress", "hooked", "closed"])
-@pytest.mark.parametrize("assignee", ["caller", "other", "none"])
-def test_cancelled_claim_warning(tmp_path, status, assignee):
-    reply, calls = execute(
-        tmp_path, {"request": "cancelled", "bead": status, "claim": assignee}
-    )
-    claimed = status in ("in_progress", "hooked") and assignee == "caller"
-    assert reply["result"] == ("refused" if claimed else "handled")
-    if not claimed:
-        assert [action["command"] for action in reply["atm-action"]] == [
-            "task.close",
-            "cron.trigger",
-        ]
-    if claimed:
-        assert reply["message"].startswith("BEAD_STILL_CLAIMED:")
-
-
-@pytest.mark.parametrize(
-    "stage,phase_exists",
-    [(None, True), ("dev", False), ("review", False), ("subtask", True)],
-)
-def test_out_of_scope_is_not_applicable(tmp_path, stage, phase_exists):
-    reply, calls = execute(tmp_path, stage=stage, phase_exists=phase_exists)
-    assert reply["result"] == "not-applicable"
-    assert calls == [("bd", "show", "bo-3", "--json")]
-
-
+@pytest.mark.parametrize("kind", ["dev-close", "qa-close", "findings-audit-close"])
 @pytest.mark.parametrize("stage", ["plan", "review", "triage", "land"])
-def test_report_close_is_handled_and_wakes_cron(tmp_path, stage):
-    """Review and land closes carry reports for the user: close the task and trigger the cron, no other checks."""
-    reply, calls = execute(tmp_path, stage=stage, phase_exists=True)
-    assert reply["result"] == "handled"
-    assert [action["command"] for action in reply["atm-action"]] == [
-        "task.close",
-        "cron.trigger",
-    ]
-    assert calls == [("bd", "show", "bo-3", "--json")]
-
-
-def test_missing_bd_executable_is_cache_unavailable(tmp_path):
-    def runner(*args, **kwargs):
-        raise FileNotFoundError("bd executable missing")
-
-    reply = json.loads(close.run(json.dumps(envelope(BASELINE)), tmp_path, runner))
-    assert reply["result"] == "refused"
-
-
-def test_phase_read_failure_is_cache_unavailable(tmp_path, monkeypatch):
-    phase = tmp_path / ".atm-bd/phase-bo.toml"
-    phase.parent.mkdir()
-    phase.write_text('external_repo = "."\n')
-    bead = {"metadata": {"phase": "bo"}, "labels": ["stage:dev"]}
-
-    def runner(args, **kwargs):
-        return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
-
-    def missing_phase(_path, *args, **kwargs):
-        raise FileNotFoundError("phase read failed")
-
-    monkeypatch.setattr(Path, "read_text", missing_phase)
-    reply = json.loads(close.run(json.dumps(envelope(BASELINE)), tmp_path, runner))
-    assert reply["result"] == "refused"
-
-
-def test_malformed_close_refuses_with_remedy(tmp_path):
-    payload = {"caller": {"identity": "dev"}, "team": "t"}
-    result = json.loads(close.run(json.dumps(payload), tmp_path))
-    assert result["result"] == "refused"
-    assert result["message"].startswith("REQUEST_INVALID:")
-    assert "lead" in result["message"].lower()
-    assert EDGE_BY_ID["request.malformed"]["to"] == "refused-request"
-
-
-def test_malformed_json_is_refused(tmp_path):
-    result = json.loads(close.run("{", tmp_path))
-    assert result["result"] == "refused"
-    assert result["message"].startswith("REQUEST_INVALID:")
-
-
-@pytest.mark.parametrize(
-    ("overrides", "warning"),
-    [
-        ({"request": "completed-no-evidence"}, "FIX_EVIDENCE"),
-        ({"request": "completed-bad-evidence"}, "FIX_EVIDENCE"),
-        ({"plugin": "refuses"}, "FIX_EVIDENCE"),
-        ({"bead": "open", "claim": "caller"}, "BEAD_NOT_CLOSED"),
-        ({"inbox": "unread"}, "INBOX_NOT_CLEAR"),
-        ({"inbox": "pending-ack"}, "INBOX_NOT_CLEAR"),
-        (
-            {"request": "refused", "bead": "in_progress", "claim": "caller"},
-            "BEAD_STILL_CLAIMED",
-        ),
-    ],
-)
-def test_rejection_conditions_refuse_with_remedy(tmp_path, overrides, warning):
-    reply, _ = execute(tmp_path, overrides)
-    assert reply["result"] == "refused"
-    assert reply["message"].startswith(warning + ":")
-
-
-@pytest.mark.parametrize("poured", [False, True])
-def test_installed_close_routes_qa_and_reuses_bead_read(tmp_path, poured):
-    phase = tmp_path / ".atm-bd/phase-bo.toml"
-    phase.parent.mkdir()
-    phase.write_text('external_repo = "."\n')
+def test_close_routes_ignore_unlisted_stages(tmp_path, kind, stage):
+    (tmp_path / ".atm-bd").mkdir()
+    (tmp_path / ".atm-bd/phase-bo.toml").write_text(PHASE_TOML)
     payload = envelope(BASELINE)
-    payload["request"]["message_source"] = {
-        "Template": {
-            "canonical_template_path": "qa-close.j2",
-            "canonical_template_root": ".",
-            "raw_file_bytes": [],
-            "var_file_values": {},
-            "explicit_values": {"findings": [{"id": "finding-1"}]},
-            "environment_values": {},
-        }
+    values = {
+        "phase": "bo",
+        **({"fixed": SHA} if kind == "dev-close" else {"findings": []}),
     }
-    qa_bead = {
-        "id": "bo-3",
-        "status": "closed",
-        "assignee": "dev",
-        "labels": ["stage:qa"],
-        "metadata": {"phase": "bo"},
-    }
-    finding = {
-        "id": "finding-1",
-        "labels": ["stage:finding"],
-        "dependencies": [{"type": "parent-child", "depends_on_id": "bo-3"}],
-    }
+    payload["request"]["message_source"] = template(kind, values)
     calls = []
 
     def runner(args, **kwargs):
-        calls.append(args)
-        if args[:2] == ("bd", "show"):
-            bead = qa_bead if args[2] == "bo-3" else finding if poured else None
-            return subprocess.CompletedProcess(
-                args,
-                0 if bead else 1,
-                json.dumps([bead]) if bead else "",
-                "no issue found",
-            )
+        calls.append(tuple(args))
+        assert args[0] == "bd", "out-of-stage close performed profile commands"
         return subprocess.CompletedProcess(
-            args, 0, json.dumps({"bucket_counts": {"unread": 0, "pending_ack": 0}}), ""
+            args,
+            0,
+            json.dumps(
+                [
+                    {
+                        "id": "bo-root.task",
+                        "status": "closed",
+                        "labels": [f"stage:{stage}"],
+                        "metadata": {"phase": "bo"},
+                    }
+                ]
+            ),
+            "",
         )
 
-    reply = json.loads(close.run(json.dumps(payload), tmp_path, runner))
-    assert sum(args[:3] == ("bd", "show", "bo-3") for args in calls) == 1
-    if poured:
-        assert reply["result"] == "handled"
-        assert [a["command"] for a in reply["atm-action"]] == [
-            "task.close",
-            "cron.trigger",
-        ]
-    else:
-        assert reply["result"] == "refused"
-        assert reply["message"].startswith("FINDINGS_NOT_POURED:")
+    assert json.loads(routed(json.dumps(payload), tmp_path, runner)) == {
+        "result": "not-applicable"
+    }
+    assert calls == [("bd", "show", "bo-root.task", "--json")]
+
+
+def test_certify_retains_fixed_commit_refusal(tmp_path):
+    reply, calls = execute(tmp_path, {"certify": "valid", "plugin": "refuses"})
+    assert reply["message"].startswith("FIX_EVIDENCE:")
+    assert [call[0] for call in calls] == ["git"]

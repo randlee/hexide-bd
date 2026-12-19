@@ -1,64 +1,45 @@
-"""QA task.close (diagrams/qa-close.yaml, locked 7 Dec 2026)."""
+"""QA close: verify poured findings, then bead state and inbox."""
 
-import subprocess
+from atm_bd_types import ErrorId as E, Refusal
+from pydantic import ValidationError
 
-import atm_bd_types as types
-from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
+from .hexide_models import QaClose
 
-if __package__:
-    from .hexide_hook_io import BeadNotFound, read
-else:
-    from hexide_hook_io import BeadNotFound, read
+from .hexide_close_common import close
+from .hexide_hook_io import phase_config
 
 
-def verify_qa_findings(req, envelope, cwd, runner=subprocess.run, open_only=False):
-    source = envelope["request"]["message_source"].get("Template") or {}
-    values = {**source.get("var_file_values", {}), **source.get("explicit_values", {})}
-    findings = values.get("findings")
-    if not isinstance(findings, list) or not all(
-        isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"]
-        for f in findings
-    ):
-        return Refusal(E.REQUEST_INVALID, field="findings", cause="findings[] of {id}")
-    ids = [f["id"] for f in findings]
-    try:  # one batched read: bd omits ids it cannot find, and fails only if none exist
-        shown = (
-            read("bd", "show", *ids, "--json", cwd=cwd, runner=runner) if ids else []
-        )
-    except BeadNotFound:
-        shown = []
-    records = {r["id"]: r for r in shown}
+def verify_qa_findings(req, variables, records, root, open_only=False):
     missing = []
-    for finding_id in ids:
-        record = records.get(finding_id, {})
-        if open_only and record.get("status") == "closed":  # findings audit
-            record = {}
-        if "stage:finding" not in record.get("labels", []):
+    for finding_id in variables.ids():
+        record = records.get(finding_id)
+        if (
+            record is None
+            or (open_only and record.status == "closed")
+            or getattr(record, "parent", None) != root
+            or "stage:finding" not in (record.labels or [])
+        ):
             missing.append(finding_id)
     if missing:
         return Refusal(E.FINDINGS_NOT_POURED, ids=missing, sprint=req.task_id)
 
 
-def handle(req, envelope, cwd, io, bead, name):
-    actions = [types.HookAction.close_original(req)]
-    actions.append(types.HookAction.cron_trigger(name))
-    outcome = envelope["request"]["task_op"]["outcome"]
-    if outcome in ("refused", "cancelled"):
-        claimed = bead.get("status") in ("in_progress", "hooked")
-        if claimed and bead.get("assignee") == req.caller:
-            return Refusal(E.BEAD_STILL_CLAIMED, bead=req.task_id)
-        return Reply.handled(actions)
-    audit = "stage:findings-audit" in bead.get("labels", [])
-    refusal = verify_qa_findings(req, envelope, cwd, io, open_only=audit)
-    if refusal is not None:
-        return refusal
-    if bead.get("status") != "closed" and bead.get("assignee") == req.caller:
-        return Refusal(E.BEAD_NOT_CLOSED, bead=req.task_id)
-    caller = f"{req.caller}@{envelope['team']}"
-    counts = read("atm", "list", caller, "--json", "--limit", "1", cwd=cwd, runner=io)[
-        "bucket_counts"
-    ]
-    unread, pending = counts["unread"], counts["pending_ack"]
-    if unread != 0 or pending != 0:
-        return Refusal(E.INBOX_NOT_CLEAR, unread=str(unread), pending_ack=str(pending))
-    return Reply.handled(actions)
+def run(req, variables, beads):
+    def verify(cwd, io):
+        try:
+            values = QaClose.model_validate(variables.model_dump())
+        except ValidationError:
+            return Refusal(
+                E.REQUEST_INVALID, field="findings", cause="findings[] of {id}"
+            )
+        if not variables.certify:
+            audit = req.template_type() == "findings-audit-close"
+            return verify_qa_findings(
+                req,
+                values,
+                beads,
+                phase_config(cwd, variables.phase).get("root"),
+                open_only=audit,
+            )
+
+    return close(req, variables, beads, verify)

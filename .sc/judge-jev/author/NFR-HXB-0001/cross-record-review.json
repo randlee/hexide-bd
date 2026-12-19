@@ -1,0 +1,249 @@
+{
+  "complete": true,
+  "candidate": "NFR-HXB-0001",
+  "concern": "each profile-owned close script stays at most100 lines",
+  "index": ".sc/judge-jev/author/NFR-HXB-0001/index.json",
+  "index_sha256": "204f1850600ffbfb79139b36f5ea5417121ac9076dddfc609ff58fa40874da36",
+  "corpus_records": 24,
+  "compared_records": [
+    "REQ-HXB-0001",
+    "REQ-HXB-0007",
+    "REQ-HXB-0008",
+    "REQ-HXB-0009",
+    "REQ-HXB-0010",
+    "REQ-HXB-0011",
+    "REQ-HXB-0012",
+    "REQ-HXB-0013",
+    "REQ-HXB-0014",
+    "REQ-HXB-0015",
+    "REQ-HXB-0016",
+    "REQ-HXB-0017",
+    "REQ-HXB-0002",
+    "REQ-HXB-0003",
+    "REQ-HXB-0005",
+    "REQ-HXB-0006",
+    "ADR-HXB-0003",
+    "ADR-HXB-0004",
+    "ADR-HXB-0005",
+    "ADR-HXB-0006",
+    "ADR-HXB-0007",
+    "ADR-HXB-0001",
+    "ADR-HXB-0002"
+  ],
+  "compared_statement_pairs": 45,
+  "skipped": [],
+  "findings": [],
+  "review_rows": [
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0001",
+      "shared_concern": "Profile dispatch: assignee from pour, no concurrent same-file tasks",
+      "finding": "none",
+      "evidence": "Imported record concerns Profile dispatch: assignee from pour, no concurrent same-file tasks; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0007",
+      "shared_concern": "Copy working implementations first; deviate only with proof",
+      "finding": "none",
+      "evidence": "Imported record concerns Copy working implementations first; deviate only with proof; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0008",
+      "shared_concern": "Separately installable profiles",
+      "finding": "none",
+      "evidence": "Imported record concerns Separately installable profiles; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0009",
+      "shared_concern": "Profile-base installation location and copies",
+      "finding": "none",
+      "evidence": "Imported record concerns Profile-base installation location and copies; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0010",
+      "shared_concern": "Profile-base writes and coordinated upgrades",
+      "finding": "none",
+      "evidence": "Imported record concerns Profile-base writes and coordinated upgrades; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0011",
+      "shared_concern": "Profile installation path conflicts",
+      "finding": "none",
+      "evidence": "Imported record concerns Profile installation path conflicts; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0012",
+      "shared_concern": "Role and formula file locations",
+      "finding": "none",
+      "evidence": "Imported record concerns Role and formula file locations; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0013",
+      "shared_concern": "Repository-level provider and profile settings",
+      "finding": "none",
+      "evidence": "Imported record concerns Repository-level provider and profile settings; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0014",
+      "shared_concern": "Profile-base declaration",
+      "finding": "none",
+      "evidence": "Imported record concerns Profile-base declaration; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0015",
+      "shared_concern": "Role instruction content",
+      "finding": "none",
+      "evidence": "Imported record concerns Role instruction content; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0016",
+      "shared_concern": "Profile definition settings",
+      "finding": "none",
+      "evidence": "Imported record concerns Profile definition settings; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0017",
+      "shared_concern": "Profile layout and shared base",
+      "finding": "none",
+      "evidence": "Imported record concerns Profile layout and shared base; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0002",
+      "shared_concern": "close-bead refusal policy",
+      "finding": "none",
+      "evidence": "NFR bounds wc -l of shared policy/dev/QA scripts; REQ requires BEAD_NOT_CLOSED on the caller-owned open bead.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0003",
+      "shared_concern": "close-inbox refusal policy",
+      "finding": "none",
+      "evidence": "NFR bounds script size; REQ requires INBOX_NOT_CLEAR for unread/pending ack. The replacement only corrects where the common policy lives.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0005",
+      "shared_concern": "close action surface",
+      "finding": "none",
+      "evidence": "NFR script-size ceiling and REQ prohibition of launch/stop returned commands constrain different properties of the same scripts.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "REQ-HXB-0006",
+      "shared_concern": "sc-runtime case-study wave collector",
+      "finding": "none",
+      "evidence": "Imported record concerns sc-runtime case-study wave collector; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "ADR-HXB-0003",
+      "shared_concern": "task.start hook decision diagram",
+      "finding": "none",
+      "evidence": "Imported record concerns task.start hook decision diagram; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "ADR-HXB-0004",
+      "shared_concern": "dev/fix close script",
+      "finding": "none",
+      "evidence": "ADR diagram has evidence, closed-state and inbox decisions; NFR caps each listed script at100 lines and now correctly names their shared close policy.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "ADR-HXB-0005",
+      "shared_concern": "Phase cron decision diagram",
+      "finding": "none",
+      "evidence": "Imported record concerns Phase cron decision diagram; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "ADR-HXB-0006",
+      "shared_concern": "QA close script",
+      "finding": "none",
+      "evidence": "ADR diagram has findings, closed-state and inbox decisions; NFR cap is independent and compatible.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "ADR-HXB-0007",
+      "shared_concern": "distinct task.assign script",
+      "finding": "none",
+      "evidence": "ADR is Proposed and covers assignment ownership. Its legacy same_agent pointer is architect-authorized carry, unrelated to this close-script definition correction.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "ADR-HXB-0001",
+      "shared_concern": "hexide wave loop and its convergence criterion",
+      "finding": "none",
+      "evidence": "Imported record concerns hexide wave loop and its convergence criterion; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    },
+    {
+      "candidate": "NFR-HXB-0001",
+      "compared_record": "ADR-HXB-0002",
+      "shared_concern": "Hexide triage of changes that touch a hot path",
+      "finding": "none",
+      "evidence": "Imported record concerns Hexide triage of changes that touch a hot path; it imposes no competing close-script file list or line ceiling. NFR preserves its existing100-line bound and acceptance command.",
+      "status": "reviewed; no conflict, overlap or gap"
+    }
+  ],
+  "scope": "Full fresh Raptor corpus; record text read only from imported index. Crosscheck probabilities used as leads, no threshold used to exclude pairs.",
+  "source_authorization": "arch-hex01MA4WQYQYR5NRFPC31AVC37GQ approved exact label/path substitution; no other text changed.",
+  "change_guard": {
+    "one_exact_substitution": true,
+    "metadata_unchanged": true,
+    "statement_unchanged": true,
+    "100_limit_unchanged": true,
+    "old": "the entry point `task_close_hook_impl.py`",
+    "new": "the shared close policy `hexide_close_common.py`"
+  },
+  "measured_wc_l": {
+    "hexide_close_common.py": 59,
+    "dev_fix_task_close.py": 36,
+    "qa_task_close.py": 36
+  },
+  "quality": {
+    "run_names": [
+      "adopt-router-nfr-pointer-1",
+      "adopt-router-nfr-pointer-2",
+      "adopt-router-nfr-pointer-3"
+    ],
+    "gate": "gate.json",
+    "checkable_median": 0.96,
+    "passed": 1,
+    "failed": 0,
+    "borderline": false
+  }
+}

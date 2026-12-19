@@ -3,6 +3,7 @@
 The wheel fixture builds with --no-build-isolation, so the interpreter running
 pytest needs the dependencies in plugins/hexide-bd/tests/requirements.txt."""
 
+import configparser
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,32 @@ def expected_assets(root):
     }
 
 
+def assert_base_resources(repo, recorded, profile):
+    sources = ASSETS / "bases/hexide-bd-base/resources"
+    resources = [path for path in sources.rglob("*") if path.is_file()]
+    assert resources
+    for source in resources:
+        relative = source.relative_to(sources)
+        destination = Path(".atm-bd/hexide-bd-base/resources") / relative
+        assert destination.as_posix() in recorded
+        assert (repo / destination).read_bytes() == source.read_bytes()
+    lite_resources = repo / ".atm-bd/hexide-bd-lite/resources"
+    if profile == "hexide-bd-lite":
+        assert {path.name for path in lite_resources.iterdir()} == {"pour.md"}
+        assert (lite_resources / "pour.md").read_bytes() == (
+            ROOT / "plugins/hexide-bd-lite/assets/resources/pour.md"
+        ).read_bytes()
+    else:
+        assert not lite_resources.exists()
+    if profile == "hexide-bd-swarm":
+        assert (repo / ".atm-bd/hexide-bd-swarm/resources/pour.md").read_bytes() == (
+            ROOT / "plugins/hexide-bd-swarm/assets/resources/pour.md"
+        ).read_bytes()
+    else:
+        assert not (repo / ".atm-bd/hexide-bd-swarm/resources").exists()
+    assert not (sources / "pour.md").exists()
+
+
 @pytest.fixture(params=[False, True], ids=["clean", "render-log"])
 def package_source(staged_source, request):
     if request.param:
@@ -52,7 +79,7 @@ def asset_inventory(package_source, wheel):
     assets = expected_assets(package_source / "plugins/hexide-bd")
     with zipfile.ZipFile(wheel) as archive:
         assets[Path("skills/hexide-bd-lite/SKILL.md")] = archive.read(
-            "hexide_bd/assets/skills/hexide-bd-lite/SKILL.md"
+            "hexide_bd_lite/assets/skills/hexide-bd-lite/SKILL.md"
         )
     return assets
 
@@ -66,10 +93,17 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
     assert asset_inventory
     with zipfile.ZipFile(wheel) as archive:
         for relative, content in asset_inventory.items():
-            prefix = "hexide_bd" if relative.parts[0] == "bases" else "hexide_bd/assets"
+            prefix = (
+                "hexide_bd_lite/assets"
+                if relative == Path("skills/hexide-bd-lite/SKILL.md")
+                else "hexide_bd"
+                if relative.parts[0] == "bases"
+                else "hexide_bd/assets"
+            )
             assert archive.read(f"{prefix}/{relative.as_posix()}") == content
             if relative.parts[0] == "bases":
-                assert archive.read(f"hexide_bd_swarm/{relative.as_posix()}") == content
+                for package in ("hexide_bd_lite", "hexide_bd_swarm"):
+                    assert archive.read(f"{package}/{relative.as_posix()}") == content
             if relative.parts[:3] == ("skills", "hexide-bd-lite", "scripts"):
                 assert (
                     archive.read(
@@ -77,12 +111,15 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
                     )
                     == content
                 )
+                assert (
+                    archive.read(
+                        f"hexide_bd_lite/assets/skills/hexide-bd-lite/scripts/{relative.name}"
+                    )
+                    == content
+                )
+        assert "hexide_bd/hexide_identity.py" not in archive.namelist()
         for relative in (
-            "hexide_identity.py",
-            "task_start_hook_impl.py",
-            "task_close_hook_impl.py",
-            "dev_fix_task_close.py",
-            "qa_task_close.py",
+            "hexide_checks.py",
             "simple_cron.py",
             "review_impl.py",
         ):
@@ -91,6 +128,14 @@ def test_wheel_contains_all_assets(wheel, asset_inventory):
                 == (ASSETS / relative).read_bytes()
             )
         assert not any(".sc-compose" in name for name in archive.namelist())
+        assert not any(
+            "probe." in name or "/probe/" in name for name in archive.namelist()
+        )
+        assert not any(
+            b"/probe/" in archive.read(name)
+            for name in archive.namelist()
+            if name.endswith(".py")
+        )
 
 
 def test_wheel_does_not_bundle_sc_rust_qa_agents_or_templates(wheel):
@@ -158,6 +203,8 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
         "hexide-bd-lite",
         "--repo",
         str(repo),
+        "--wheel",
+        str(wheel),
     ]
     failed = subprocess.run(
         [
@@ -192,6 +239,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
     subprocess.run(install, env=env, check=True)
     manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
     recorded = manifest["atm-bd"]["plugins"]["hexide-bd-lite"]["sha256"]
+    assert_base_resources(repo, recorded, "hexide-bd-lite")
 
     def installed(relative):
         candidates = [
@@ -207,20 +255,24 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
                     )
         return repo / next(path for path in candidates if path in recorded)
 
-    for hook in ("close", "start"):
-        script = repo / ".claude/skills/hexide-bd-lite/scripts" / f"task.{hook}.py"
-        result = subprocess.run(
-            [str(python), str(script), f"task.{hook}"],
-            input="{}",
-            cwd=repo,
-            env=env,
-            text=True,
-            capture_output=True,
-            check=True,
-        )
-        assert json.loads(result.stdout)["result"] == (
-            "refused" if hook == "close" else "pass-through"
-        )
+    result = subprocess.run(
+        [
+            str(python),
+            "-c",
+            "import sys; from atm_bd.route_hook import worker; print(worker(sys.stdin.read()))",
+        ],
+        input='{"hook":"doctor"}',
+        cwd=repo,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert json.loads(result.stdout) == {
+        "success": True,
+        "message": "ok",
+        "findings": [],
+    }
     reviewer = repo / ".claude/agents/hexide-bd-reviewer.md"
     assert (
         reviewer.read_bytes() == (ASSETS / "agents/hexide-bd-reviewer.md").read_bytes()
@@ -239,6 +291,7 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
         variables.write_text(
             json.dumps(
                 {
+                    "phase": "p",
                     "task_id": "qa",
                     "worktree_path": "/wave",
                     "base_commit": "base",
@@ -287,7 +340,9 @@ except PackageNotFoundError:
 else:
     raise AssertionError("separate atm-bd-types distribution must not be installed")
 from atm_bd.profile import CoreProfile
-from hexide_bd import PhaseProfile
+import hexide_bd
+from hexide_bd_lite import PhaseProfile
+assert PhaseProfile is hexide_bd.PhaseProfile
 import hexide_bd.simple_cron
 root = Path(sys.argv[1])
 profile = PhaseProfile()
@@ -350,7 +405,7 @@ def test_runtime_asset_lookups_from_installed_wheel(tmp_path, installed_venv):
 from hexide_bd import review_impl
 assert (review_impl.ROOT / 'agents/hexide-bd-reviewer.md').is_file()
 assert (review_impl.ROOT / 'agents/hexide-bd-reviewer-aggressive.md').is_file()
-assert (review_impl.ROOT / 'references/hexide-review-run-prompt.txt').is_file()
+assert not (review_impl.ROOT / 'references/hexide-review-run-prompt.txt.j2').is_file()
 import json
 import subprocess
 import xml.etree.ElementTree as ET
@@ -370,3 +425,85 @@ for mode in ('normal', 'aggressive'):
         env={**os.environ, "PYTHONNOUSERSITE": "1"},
         check=True,
     )
+
+
+def test_fresh_swarm_install_shares_agents_and_references(
+    wheel, tmp_path, prepare_install
+):
+    unpacked = tmp_path / "unpacked"
+    with zipfile.ZipFile(wheel) as archive:
+        archive.extractall(unpacked)
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    env = prepare_install(repo, tmp_path)
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+            "from atm_bd import plugins; plugins.install('hexide-bd-swarm', Path(sys.argv[2]))",
+            str(unpacked),
+            str(repo),
+        ],
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    manifest = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())
+    recorded = manifest["atm-bd"]["plugins"]["hexide-bd-swarm"]["sha256"]
+    assert_base_resources(repo, recorded, "hexide-bd-swarm")
+    for harness in (".claude", ".codex", ".cursor"):
+        for agent in (ASSETS / "agents").glob("*.md"):
+            target = f"{harness}/agents/{agent.name}"
+            assert target in recorded
+            assert (repo / target).read_bytes() == agent.read_bytes()
+        for skill in ("hexide-bd", "hexide-bd-planning"):
+            target = f"{harness}/skills/{skill}/SKILL.md"
+            assert target in recorded
+            assert (repo / target).read_bytes() == (
+                ASSETS / "skills" / skill / "SKILL.md"
+            ).read_bytes()
+        for reference in (ASSETS / "references").iterdir():
+            if reference.is_file():
+                target = f"{harness}/skills/hexide-bd-swarm/references/{reference.name}"
+                assert target in recorded
+                assert (repo / target).read_bytes() == reference.read_bytes()
+
+
+def test_lite_profile_has_its_own_package(wheel):
+    with zipfile.ZipFile(wheel) as archive:
+        names = set(archive.namelist())
+        assert {
+            "hexide_bd_lite/__init__.py",
+            "hexide_bd_lite/assets/profile.toml",
+            "hexide_bd_lite/assets/skills/hexide-bd-lite/SKILL.md",
+        } <= names
+        assert "hexide_bd/assets/profile.toml" not in names
+        assert "hexide_bd/assets/skills/hexide-bd-lite/SKILL.md" not in names
+        assert "hexide_bd_swarm/assets/profile.toml" in names
+        lite = ROOT / "plugins/hexide-bd-lite"
+        assert (
+            archive.read("hexide_bd_lite/__init__.py")
+            == (lite / "__init__.py").read_bytes()
+        )
+        assert (
+            archive.read("hexide_bd_lite/assets/profile.toml")
+            == (lite / "assets/profile.toml").read_bytes()
+        )
+        for script in (ASSETS / "skills/hexide-bd-lite/scripts").glob("*.py"):
+            assert (
+                archive.read(
+                    f"hexide_bd_lite/assets/skills/hexide-bd-lite/scripts/{script.name}"
+                )
+                == script.read_bytes()
+            )
+        config = configparser.ConfigParser()
+        entry = next(
+            name for name in names if name.endswith(".dist-info/entry_points.txt")
+        )
+        config.read_string(archive.read(entry).decode())
+        assert dict(config["atm_bd.plugins"]) == {
+            "hexide-bd-lite": "hexide_bd_lite:PhaseProfile",
+            "hexide-bd-swarm": "hexide_bd_swarm:PhaseProfile",
+        }

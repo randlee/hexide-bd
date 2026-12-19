@@ -1,0 +1,287 @@
+{
+  "candidate": "ADR-HXB-0007",
+  "candidate_sha256": "0de0ba2524fb04bef80fa76eb2bda2b6e849a4fd27f270fcafaf897e2a1c373b",
+  "index_sha256": "1fd6ab35764d8fb06aa06fa66a9519216436d1384f1ab2e6ffbb01f93c3594e3",
+  "index_metadata": {
+    "repository": "urn:raptor:repo:hexide-bd",
+    "generated": "2026-12-19T00:50:34.154700+00:00",
+    "files": 24,
+    "records": 24
+  },
+  "scope": [
+    "REQ-HXB-0001",
+    "REQ-HXB-0007",
+    "REQ-HXB-0008",
+    "REQ-HXB-0009",
+    "REQ-HXB-0010",
+    "REQ-HXB-0011",
+    "REQ-HXB-0012",
+    "REQ-HXB-0013",
+    "REQ-HXB-0014",
+    "REQ-HXB-0015",
+    "REQ-HXB-0016",
+    "REQ-HXB-0017",
+    "NFR-HXB-0001",
+    "REQ-HXB-0002",
+    "REQ-HXB-0003",
+    "REQ-HXB-0005",
+    "REQ-HXB-0006",
+    "ADR-HXB-0003",
+    "ADR-HXB-0004",
+    "ADR-HXB-0005",
+    "ADR-HXB-0006",
+    "ADR-HXB-0001",
+    "ADR-HXB-0002"
+  ],
+  "selection": "all records, split requirements; 45 comparisons, 6 requests; skipped []",
+  "definitions_read": [
+    ".sc/judge-jev/definitions.ttl",
+    ".sc/judge-jev/diagram-adrs.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0009.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0010.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0012.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0013.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0014.definitions.ttl",
+    ".sc/judge-jev/req-hxb-0017.definitions.ttl"
+  ],
+  "source_coverage": {
+    "source": "Rand approval relayed by arch-hex 01MA5W0RJ2341Z7KM52FYZT3A0 and hex-lead hold release 01MA5WCYX9A8M08HQFQZZY2ZWF",
+    "quote": "it is fine to keep",
+    "coverage": "Generated task.assign decision adds readiness before assignee, with separate refusal paths for not-open and open blocker; no authored ADR prose changed. No root-ID gate, untyped guard or #497 adapter introduced."
+  },
+  "rows": [
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0001",
+      "shared_concern": "Assignment recipient",
+      "finding": "none",
+      "imported_peer_evidence": "A profile MUST assign a bead only to the assignee recorded on that bead.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "The same assignee check is refined by the assign-target diagram. The ready predicate adds an independent prerequisite with Rand approval, not another owner for the same obligation.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0007",
+      "shared_concern": "Copy-first process",
+      "finding": "none",
+      "imported_peer_evidence": "The first commit of a plan bead that names a working implementation MUST copy that implementation.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "Implementation restored from df3896d; typed API adaptations preserve decisions. Source and adaptation evidence recorded on hxd-zca0.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0008",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "hexide-bd MUST allow a repository to install hexide-bd-lite alone.; hexide-bd MUST allow a repository to install hexide-bd-swarm alone.; hexide-bd MUST allow a repository to install hexide-bd-lite and hexide-bd-swarm together.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0009",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "When `atm-bd install` installs a profile that declares a profile-base, it MUST install that profile-base's formula and template files under `.atm-bd/<profile-base>/`, not `.atm-bd/<profile>/`.; After `atm-bd install` has installed two profiles that declare the same profile-base, the repository MUST contain exactly one copy of each formula and template file that the profile-base provides.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0010",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "On every profile upgrade, the profile-base MUST be written to `.atm-bd/<base>/`. (ANC-117); When a profile sharing a profile-base is requested to upgrade, the upgrade MUST be refused if every profile sharing that profile-base is not upgraded together. (ANC-118)",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0011",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "`atm-bd lint` MUST report a conflict when two profiles, or a profile and its base, provide a file at the same installed path. (ANC-055)",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0012",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "A repository MUST contain exactly one copy of each role file: at `.atm-bd/<profile>/roles/<file>` for a role file one profile provides, or at `.atm-bd/<profile-base>/roles/<file>` for a role file shared through a profile-base.; Every formula or role file installed or read by `atm-bd` MUST be under a directory path containing the name of the profile, or of the profile-base, that owns it. (ANC-025 v2)",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0013",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "The system MUST read the repository\u2019s `[provider]` settings from `.atm-bd/shared.toml`.; The system MUST work with a phase file that does not contain `[provider]` settings.; Phase files MUST NOT contain `[provider]` settings.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0014",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "A profile that has a profile-base MUST declare it with `base = \"<profile-base>\"` in its `profile.toml`. (ANC-116)",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0015",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "Every role line returned by `atm-bd instructions` MUST name its profile.; When `.atm/roles/<role>.md` exists for the agent role, `atm-bd instructions` MUST include its text.; The role text returned by `atm-bd instructions` MUST be the same for every harness.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0016",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "Profile definition settings MUST default to the settings supplied by the package.; Repository overrides of profile definition settings MUST be read only from `.atm-bd/<profile>/<profile>.toml`.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0017",
+      "shared_concern": "Profile packaging, installation or configuration",
+      "finding": "none",
+      "imported_peer_evidence": "The hexide-bd distribution MUST provide hexide-bd-lite in `plugins/hexide-bd-lite/`. (ANC-142); The hexide-bd distribution MUST provide hexide-bd-swarm in `plugins/hexide-bd-swarm/`. (ANC-142); Each profile folder MUST hold its profile\u2019s registry information. (ANC-142); The hexide-bd-lite and hexide-bd-swarm profiles MUST share the `hexide-bd` profile-base. (ANC-142)",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "No assignment readiness, assignee or typed-request obligation: the existing installation/configuration obligation remains unchanged and the assign diagram neither replaces nor relaxes it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "NFR-HXB-0001",
+      "shared_concern": "Shared hook modules",
+      "finding": "none",
+      "imported_peer_evidence": "The line count of each hexide-lite task-close hook script MUST NOT exceed 100.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "The NFR names close scripts only. Restored common/dev/QA files are 59/41/45 lines; assignment readiness adds no line to them.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0002",
+      "shared_concern": "Distinct hook gates",
+      "finding": "none",
+      "imported_peer_evidence": "For a completed task close whose bead is not closed and whose caller is the bead's assignee by the name rule in `plugins/hexide-bd/diagrams/hook-strategy.md` rule 2, the hexide-lite task-close hook MUST refuse it with the error identifier `BEAD_NOT_CLOSED`, unless the task-close request's `certify` value, after removing surrounding whitespace, equals `I certify bead <task-id> is closed` with `<task-id>` replaced by the current task's ID.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "Completed close state and certification apply to task.close; assignment readiness applies to task.assign. Conditions differ.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0003",
+      "shared_concern": "Distinct hook gates",
+      "finding": "none",
+      "imported_peer_evidence": "The hexide-lite task-close hook MUST refuse a task close with the error identifier `INBOX_NOT_CLEAR` while the closing agent has at least one unread message or at least one pending ack.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "The close inbox obligation remains in the common close policy; task.assign does not replace it.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0005",
+      "shared_concern": "Hook action boundaries",
+      "finding": "none",
+      "imported_peer_evidence": "The commands the hexide-lite close hook returns MUST NOT include a command that launches or stops an agent.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "Assign passes or refuses; it returns no launch/stop action.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "REQ-HXB-0006",
+      "shared_concern": "Case-study collection",
+      "finding": "none",
+      "imported_peer_evidence": "The collector MUST write the wave file of wave n to `case-studies/sc-runtime/waves/wave-<n>.json`.; The collector MUST write `case-studies/sc-runtime/waves/baseline.json` when that file does not exist.; The collector MUST set each wave file field from the source that the Field sources table in `case-studies/sc-runtime/README.md` names for that field.; The collector MUST regenerate the wave table from every file in `case-studies/sc-runtime/waves/`.; The collector MUST NOT rewrite `case-studies/sc-runtime/waves/baseline.json` once that file exists.",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "The collector writes wave measurements; it does not define task.assign behaviour.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "ADR-HXB-0003",
+      "shared_concern": "Assignee identity",
+      "finding": "none",
+      "imported_peer_evidence": "bead assignee is the authenticated caller?",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "Start checks the caller, assign checks the target; neither supersedes the other. Shared identity semantics remain consistent.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "ADR-HXB-0004",
+      "shared_concern": "Hook diagrams",
+      "finding": "none",
+      "imported_peer_evidence": "task.close (dev/fix)",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "Different hook event; completed dev/fix evidence, state and inbox gates remain intact.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "ADR-HXB-0005",
+      "shared_concern": "Readiness",
+      "finding": "none",
+      "imported_peer_evidence": "ready: open, blockers closed, no open ATM task?",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "Cron performs dispatch filtering; assignment independently refuses not-open or blocked beads. Compatible layers, not competing sources for one diagram.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "ADR-HXB-0006",
+      "shared_concern": "Hook diagrams",
+      "finding": "none",
+      "imported_peer_evidence": "task.close (qa)",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "QA findings and completed close gates remain separate from assignment readiness.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "ADR-HXB-0001",
+      "shared_concern": "Wave lifecycle",
+      "finding": "none",
+      "imported_peer_evidence": "Each wave executes and then freezes",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "Assignment decisions operate within wave execution and do not change freeze, triage or findings accounting.",
+      "status": "resolved / compatible"
+    },
+    {
+      "candidate": "ADR-HXB-0007",
+      "compared_record": "ADR-HXB-0002",
+      "shared_concern": "Distinct change policy",
+      "finding": "none",
+      "imported_peer_evidence": "pinned hot path",
+      "candidate_evidence": "ready: bead open and all blockers closed; then assignee: bead assignee is the assign target; untyped request is not-applicable",
+      "analysis": "Assignment readiness is not hot-path triage and adds no merge block.",
+      "status": "resolved / compatible"
+    }
+  ],
+  "findings": [],
+  "unresolved": [],
+  "result": "complete; no conflict, unclear overlap or source coverage gap"
+}

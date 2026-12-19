@@ -1,6 +1,9 @@
 """A branch's worktree, found in `git worktree list --porcelain` (Rand 17:50 PT)."""
 
-import subprocess
+from atm_bd import cron_collect
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent / "assets"
 
 
 class NoWorktree(LookupError):
@@ -12,11 +15,13 @@ class NoWorktree(LookupError):
         )
 
 
-def worktree_for(branch, repo=".", runner=subprocess.run):
-    args = ["git", "-C", str(repo), "worktree", "list", "--porcelain"]
-    listing = runner(args, capture_output=True, text=True, check=True).stdout
-    for block in listing.split("\n\n"):
-        fields = dict(line.split(" ", 1) for line in block.splitlines() if " " in line)
-        if fields.get("branch") == f"refs/heads/{branch}":
-            return fields["worktree"]
-    raise NoWorktree(branch)
+def worktree_for(branch, repo=".", *, deadline=None, worktrees=None):
+    paths = (
+        worktrees
+        if worktrees is not None
+        else cron_collect.worktrees_by_branch(Path(repo), deadline)
+    )
+    try:
+        return paths[branch]
+    except KeyError:
+        raise NoWorktree(branch) from None

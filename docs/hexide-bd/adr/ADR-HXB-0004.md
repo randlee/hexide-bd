@@ -1,9 +1,9 @@
 # Decision: Dev/fix task.close decision diagram
 
-**Status:** Draft  
+**Status:** Approved  
 **Version:** 0.1.0  
 **Created:** 2026-12-05  
-**Last Updated:** 2026-12-05  
+**Last Updated:** 2026-12-17  
 **Owner:** Rand Lee  
 **Decision Date:** 2026-12-05  
 
@@ -11,54 +11,38 @@
 
 ## ADR-HXB-0004: Dev/fix task.close decision diagram
 
-**Status:** Draft  
+**Status:** Approved  
 
 ### Context
-How can ADR-HXB-0004 show the dev/fix task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/dev-fix-close.yaml` after `hxd-ajm.50`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `render.sh` produces from that YAML.
+Hook rules: [hook-strategy.md](../../../plugins/hexide-bd/diagrams/hook-strategy.md).
+
+How can ADR-HXB-0004 show the dev/fix task.close decision at the required revision? The diagram must reflect `plugins/hexide-bd/diagrams/dev-fix-close.yaml`, and CI must compare the embedded Mermaid byte for byte with the Mermaid that `scripts/render_diagrams.py` produces from that YAML.
 
 A completed dev/fix task close carries exactly one evidence form: `fixed`, `not_reproducible`, or `declined` (the architect’s ruling on a reproduced and measured fix).
 
-Use `plugins/hexide-bd/diagrams/dev-fix-close.yaml` as the single source for the dev/fix task.close diagram. From that source, `render.sh` regenerates the following embedded Mermaid in the Decision of ADR-HXB-0004. The embedded diagram and the renderer’s Mermaid output must match byte for byte.
+Use `plugins/hexide-bd/diagrams/dev-fix-close.yaml` as the single source for the dev/fix task.close diagram. From that source, `scripts/render_diagrams.py` regenerates the following embedded Mermaid in the Decision of ADR-HXB-0004. The embedded diagram and the renderer’s Mermaid output must match byte for byte.
 
 ### Decision
 
 ```mermaid
 flowchart TD
   start["task.close (dev/fix)"]
-  start --> request
-  request["stdin deserializes to a typed close request?"]
-  bead["read the bead"]
-  phase["bead belongs to this phase?"]
-  route["this phase's dev/fix bead?"]
-  outcome["task_op.outcome?"]
+  start --> verify
   verify["profile verify_dev_evidence passes?"]
+  certify["Certified close skips bead state?"]
   closed["bead closed? (only the assignee is rejected; Rand 5 Dec)"]
   inbox["caller's inbox clear?"]
-  claim["caller still holds the claim (in_progress or hooked, assignee = caller)?"]
   accept["handled<br/>task.close + cron.trigger"]
-  accept_give_back["handled<br/>task.close + cron.trigger"]
-  not_applicable["not-applicable"]
-  qa_delegated["handled<br/>task.close + cron.trigger"]
-  refused_claimed["refused: BEAD_STILL_CLAIMED"]
   refused_inbox["refused: INBOX_NOT_CLEAR"]
   refused_not_closed["refused: BEAD_NOT_CLOSED"]
-  refused_plugin["refused: profile refusal"]
+  refused_plugin["refused: FIX_EVIDENCE"]
   refused_read["refused: CACHE_UNAVAILABLE"]
-  refused_request["refused: REQUEST_INVALID"]
-  request -->|"no"| refused_request
-  request -->|"yes"| bead
-  bead -->|"not a bead in this repo's DB"| not_applicable
-  bead -->|"read fails"| refused_read
-  bead -->|"bead"| phase
-  phase -->|"no stage: label, or no phase file"| not_applicable
-  phase -->|"this phase"| route
-  route -->|"stage:qa"| qa_delegated
-  route -->|"stage:dev or stage:fix"| outcome
-  outcome -->|"completed"| verify
-  outcome -->|"refused"| claim
-  outcome -->|"cancelled"| claim
   verify -->|"refusal"| refused_plugin
-  verify -->|"none"| closed
+  verify -->|"git cannot be read"| refused_read
+  verify -->|"none"| certify
+  verify -->|"certified git cannot be read"| refused_read
+  certify -->|"valid"| inbox
+  certify -->|"absent"| closed
   closed -->|"open, caller is assignee"| refused_not_closed
   closed -->|"in_progress, caller is assignee"| refused_not_closed
   closed -->|"hooked, caller is assignee"| refused_not_closed
@@ -71,20 +55,11 @@ flowchart TD
   inbox -->|"unread"| refused_inbox
   inbox -->|"pending ack"| refused_inbox
   inbox -->|"clear"| accept
-  claim -->|"yes, in_progress"| refused_claimed
-  claim -->|"yes, hooked"| refused_claimed
-  claim -->|"no: someone else holds it"| accept_give_back
-  claim -->|"no"| accept_give_back
   style accept fill:#dcfae6,stroke:#067647
-  style accept_give_back fill:#dcfae6,stroke:#067647
-  style not_applicable fill:#eaecf0,stroke:#475467
-  style qa_delegated fill:#dcfae6,stroke:#067647
-  style refused_claimed fill:#fde2e1,stroke:#b42318
   style refused_inbox fill:#fde2e1,stroke:#b42318
   style refused_not_closed fill:#fde2e1,stroke:#b42318
   style refused_plugin fill:#fde2e1,stroke:#b42318
   style refused_read fill:#fde2e1,stroke:#b42318
-  style refused_request fill:#fde2e1,stroke:#b42318
 ```
 
 ### Rationale

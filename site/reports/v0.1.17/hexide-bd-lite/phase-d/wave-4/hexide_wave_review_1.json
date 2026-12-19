@@ -1,0 +1,50 @@
+{
+  "reviewer": "hexide-bd-reviewer arch-hex",
+  "mode": "conservative",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "9d14d47e164e6f64d2c658d96f6bc3057e61444d",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd",
+      "lines": 989,
+      "limit": 1358
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.87",
+      "severity": "blocking",
+      "location": "plugins/hexide-bd/hexide_checks.py:44-88",
+      "summary": "the router checks no longer match the hook diagrams they are specified by.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.88",
+      "severity": "important",
+      "location": "plugins/hexide-bd/bases/hexide-bd-base/resources/atm-bd-profile.md:56",
+      "summary": "documents and implementation pointers still name the hook files this change deleted.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.89",
+      "severity": "important",
+      "location": "plugins/hexide-bd/__init__.py:10-19",
+      "summary": "PhaseProfile.queue_warnings survives the ruling that cron only auto-assigns.",
+      "net_line_delta": -10,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.90",
+      "severity": "important",
+      "location": "plugins/hexide-bd/skills/hexide-bd-lite/scripts/bootstrap.py:35-39",
+      "summary": "a cron tick still exits 1 when the profile interpreter cannot be selected.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": -10
+}

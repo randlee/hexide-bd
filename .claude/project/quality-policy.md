@@ -16,8 +16,9 @@ exceptions in their own prompts. It is per repository, not per profile.
 
 ## Reviewer Policy
 
-- Wave review: `hexide-bd-reviewer` (normal; `--aggressive` when the wave
-  names a reduce target) and the quality-mgr wave review, both blocked by the
+- Wave review: `hexide-bd-reviewer`; aggressive on the first wave (first two
+  when three or more are planned), conservative on the last one or two, normal
+  between (Rand 15 Dec) and the quality-mgr wave review, both blocked by the
   wave's dev beads (ADR-HXB-0001)
 - Triage: `hexide-bd-architect` turns every finding into a next-wave fix bead,
   a decline with its reason, or a decision

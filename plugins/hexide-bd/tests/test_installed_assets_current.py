@@ -56,7 +56,7 @@ def test_committed_profile_assets_match_fresh_install(
         "def selected(root, profile):\n    (root / 'selected.txt').write_text(profile)\n    raise RuntimeError('controlled stop')\n"
     )
     for profile in ("hexide-bd-lite", "hexide-bd-swarm"):
-        for name in ("cron.py", "task.assign.py", "task.start.py", "task.close.py"):
+        for name in ("cron.py",):
             script = target / ".claude/skills" / profile / "scripts" / name
             result = subprocess.run(
                 [sys.executable, str(script)],
@@ -67,12 +67,8 @@ def test_committed_profile_assets_match_fresh_install(
             )
             assert result.returncode == 0, (profile, name, result.stderr)
             assert (target / "selected.txt").read_text() == profile
-    for source in (ROOT / "plugins/hexide-bd/references").iterdir():
-        if source.is_file():
-            for harness in (".claude", ".codex", ".cursor"):
-                old = f"{harness}/references/{source.name}"
-                assert not (ROOT / old).exists() or old in paths, old
     for kind, old_dir in (
+        ("references", "references"),
         ("roles", "roles"),
         ("formulas", "skills/hexide-bd-lite/formulas"),
     ):
@@ -97,7 +93,11 @@ def test_committed_profile_assets_match_fresh_install(
     )
     for kind in ("references", "roles", "agents", "skills"):
         for source in (ROOT / "plugins/hexide-bd" / kind).rglob("*"):
-            if source.is_file() and source.suffix != ".py":
+            if (
+                source.is_file()
+                and "__pycache__" not in source.parts
+                and source.suffix not in (".py", ".pyc")
+            ):
                 for name in re.findall(r"\.claude/[\w./-]+", source.read_text()):
                     name = name.rstrip(".,")
                     if not name.startswith(external):

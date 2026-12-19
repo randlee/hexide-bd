@@ -11,6 +11,8 @@ from types import SimpleNamespace
 import pytest
 from atm_bd_types import Refusal, load_phase_config
 
+import atm_bd.profile as atm_bd_profile
+
 ROOT = Path(__file__).parents[1]
 TEMPLATE = ROOT / "references/phase.toml.j2"
 spec = importlib.util.spec_from_file_location(
@@ -21,12 +23,13 @@ sys.modules[spec.name] = profile
 spec.loader.exec_module(profile)
 
 
+@pytest.mark.parametrize("selected_profile", [None, "hexide-bd-swarm", "named-profile"])
 @pytest.mark.parametrize("external_repo", [None, '../code "quoted"\\directory'])
 @pytest.mark.parametrize(
     "integration_branch", [None, "", "integrate/phase-template-test"]
 )
 def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
-    tmp_path, external_repo, integration_branch
+    tmp_path, monkeypatch, external_repo, integration_branch, selected_profile
 ):
     values = {
         "phase": "template-test",
@@ -34,6 +37,8 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         "root": "project-phase-template-test",
         "phase_lead": "phase-lead",
     }
+    if selected_profile is not None:
+        values["profile"] = selected_profile
     if integration_branch is not None:
         values["integration_branch"] = integration_branch
     if external_repo is not None:
@@ -70,6 +75,8 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
     assert data.get("integration_branch") == (integration_branch or None)
     assert "integration_branch" not in data["plugin"]
     assert config.phase_lead == values["phase_lead"]
+    assert data["root"] == values["root"]
+    assert data["plan"] == "plans/phase-template-test/phase-template-test.jsonl"
     assert data["phase-lead"] == values["phase_lead"]
     assert "lead" not in data["plugin"] and "phase-lead" not in data["plugin"]
     context = SimpleNamespace(
@@ -79,12 +86,24 @@ def test_rendered_phase_loads_and_validates_the_shipped_hook_and_cron(
         beads_repo=tmp_path,
         main_repo=tmp_path,
     )
-    assert profile.PhaseProfile().validate(context) == []
-    assert config.plugin.profile == "hexide-bd-lite"
+
+    # root at top level turns on atm-bd plan checks; a fake Bd proves they run.
+    class Reached(Exception):
+        pass
+
+    class FakeBd:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def phase(self, *args, **kwargs):
+            raise Reached
+
+    monkeypatch.setattr(atm_bd_profile, "Bd", FakeBd)
+    with pytest.raises(Reached):
+        profile.PhaseProfile().validate(context)
+    assert config.plugin.profile == (selected_profile or "hexide-bd-lite")
     assert "hooks" not in data and "cron" not in data
-    assert config.plugin.settings == {
-        "root": values["root"],
-    }
+    assert config.plugin.settings == {}
     assert ("external_repo" in data) == (external_repo is not None)
 
 
@@ -105,73 +124,43 @@ def test_profile_inherits_framework_defaults():
         assert getattr(profile.PhaseProfile, name) is getattr(CoreProfile, name)
 
 
-def test_queue_warnings_supply_wheel_template_directory(tmp_path, monkeypatch):
+@pytest.mark.parametrize("selected_profile", ["hexide-bd-lite", "hexide-bd-swarm"])
+def test_queue_warnings_supply_wheel_template_directory(
+    tmp_path, monkeypatch, selected_profile
+):
     monkeypatch.setattr(
-        profile, "Bd", lambda repo: SimpleNamespace(ready=lambda phase: [])
+        importlib.import_module(profile.__name__ + ".simple_cron"),
+        "Bd",
+        lambda repo, *, deadline: SimpleNamespace(ready=lambda phase: []),
+    )
+    monkeypatch.setattr(
+        importlib.import_module(profile.__name__ + ".simple_cron").cron_collect,
+        "worktrees_by_branch",
+        lambda repo, deadline: {},
     )
     observed = {}
 
-    def assign(envelope, beads, root, caller, *, extra_values):
-        observed.update(extra_values({}))
+    def assign(envelope, beads, root, caller, *, extra_values, deadline):
+        observed.update(extra_values({}), assigned_by=caller)
         return [], [{"body": "controlled warning"}]
 
-    monkeypatch.setattr(profile, "assign_actions", assign)
+    monkeypatch.setattr(
+        importlib.import_module(profile.__name__ + ".simple_cron").cron_collect,
+        "assign_actions",
+        assign,
+    )
     ctx = SimpleNamespace(
-        config=SimpleNamespace(phase="p"),
+        config=SimpleNamespace(
+            phase="p", plugin=SimpleNamespace(profile="wrong-profile")
+        ),
+        profile=selected_profile,
         beads_repo=tmp_path,
         team="t",
         identity="lead",
     )
     assert profile.PhaseProfile().queue_warnings(ctx) == ["controlled warning"]
-    assert observed["templates"] == str(profile.TEMPLATES / "references")
-
-
-@pytest.mark.parametrize("hook", ["close", "start", "assign"])
-def test_installed_hook_launcher_uses_selected_python_and_preserves_request(
-    tmp_path, hook
-):
-    import os
-    import sys
-
-    package = tmp_path / "hexide_bd"
-    package.mkdir()
-    (package / "__init__.py").write_text("")
-    (package / f"task_{'start' if hook == 'assign' else hook}_hook_impl.py").write_text(
-        "import sys\nprint(sys.stdin.read(), end='')\n"
-    )
-    from conftest import fake_selector
-
-    fake_selector(tmp_path, sys.executable)
-    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
-    result = subprocess.run(
-        [sys.executable, str(script), f"task.{hook}"],
-        cwd=tmp_path,
-        env={**os.environ, "PYTHONPATH": str(tmp_path)},
-        input='{"request":"controlled"}',
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert result.stdout == '{"request":"controlled"}'
-
-
-@pytest.mark.parametrize("hook", ["close", "start", "assign"])
-def test_installed_hook_launcher_reports_missing_interpreter(tmp_path, hook):
-    import sys
-
-    script = ROOT / "skills" / "hexide-bd-lite" / "scripts" / f"task.{hook}.py"
-    result = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=tmp_path,
-        input="{}",
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert json.loads(result.stdout) == {"result": "not-applicable"}
-    assert "PHASE_CONFIG_INVALID" in result.stderr
-    assert "atm-bd install" in result.stderr
-    assert "Traceback" not in result.stderr
+    assert observed["templates"] == str(ROOT / "references")
+    assert observed["assigned_by"] == f"{selected_profile}.cron"
 
 
 def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
@@ -216,6 +205,7 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         "id": "dev-1",
         "assignee": "dev",
         "metadata": {
+            "phase": "p",
             "template": "references/dev-assignment.xml.j2",
             "branch": "wave/1",
             "base_commit": "abc",
@@ -227,7 +217,9 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         },
     }
     monkeypatch.setattr(
-        module, "Bd", lambda repo: SimpleNamespace(ready=lambda phase: [bead])
+        importlib.import_module(module.__name__ + ".simple_cron"),
+        "Bd",
+        lambda repo, *, deadline: SimpleNamespace(ready=lambda phase: [bead]),
     )
     binary = tmp_path / "bin"
     binary.mkdir()
@@ -243,16 +235,18 @@ def test_queue_warnings_render_ready_dev_from_wheel(
         path.chmod(0o755)
     monkeypatch.setenv("PATH", f"{binary}:{os.environ['PATH']}")
     actions = []
-    assign = module.assign_actions
+    cron = importlib.import_module(module.__name__ + ".simple_cron")
+    assign = cron.cron_collect.assign_actions
 
     def capture(*args, **kwargs):
         result = assign(*args, **kwargs)
         actions.extend(result[0])
         return result
 
-    monkeypatch.setattr(module, "assign_actions", capture)
+    monkeypatch.setattr(cron.cron_collect, "assign_actions", capture)
     ctx = SimpleNamespace(
         config=SimpleNamespace(phase="p"),
+        profile="hexide-bd-lite",
         beads_repo=tmp_path,
         team="t",
         identity="lead",
