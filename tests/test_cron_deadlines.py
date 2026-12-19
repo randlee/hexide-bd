@@ -35,7 +35,14 @@ def test_tick_budget_is_inside_launcher_timeout():
 
 def test_shared_deadline_reaches_assignment_and_worktree(monkeypatch, tmp_path):
     seen = {}
-    monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", lambda repo, deadline: (seen.update(repo=repo, worktree_deadline=deadline) or {"wave": "/work", "other": "/wrong"}))
+    monkeypatch.setattr(
+        cron.cron_collect,
+        "worktrees_by_branch",
+        lambda repo, deadline: (
+            seen.update(repo=repo, worktree_deadline=deadline)
+            or {"wave": "/work", "other": "/wrong"}
+        ),
+    )
 
     class FakeBd:
         def __init__(self, repo, *, deadline):
@@ -73,7 +80,9 @@ def test_worktree_runner_uses_remaining_time(monkeypatch):
 
     def runner(args, **kwargs):
         calls.append(kwargs)
-        return SimpleNamespace(returncode=0, stdout="worktree /wave\nbranch refs/heads/wave\n")
+        return SimpleNamespace(
+            returncode=0, stdout="worktree /wave\nbranch refs/heads/wave\n"
+        )
 
     monkeypatch.setattr(subprocess, "run", runner)
     assert worktree.worktree_for("wave", deadline=100) == "/wave"

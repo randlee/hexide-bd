@@ -52,12 +52,23 @@ def run(envelope, values=None, profile="hexide-bd-lite"):
         return reply
     try:
         actions, _ = plan_assignments(
-            envelope, Path.cwd(), envelope["phase"], time.monotonic() + BUDGET_S, profile, values
+            envelope,
+            Path.cwd(),
+            envelope["phase"],
+            time.monotonic() + BUDGET_S,
+            profile,
+            values,
         )
-    except Exception as error:  # skip this tick, never crash the team; the next tick retries
+    except (
+        Exception
+    ) as error:  # skip this tick, never crash the team; the next tick retries
         print(f"cron skipped tick: {error!r}", file=sys.stderr)
         return {"result": "pass-through"}
-    return {"result": "handled", "atm-action": actions} if actions else {"result": "pass-through"}
+    return (
+        {"result": "handled", "atm-action": actions}
+        if actions
+        else {"result": "pass-through"}
+    )
 
 
 if __name__ == "__main__":

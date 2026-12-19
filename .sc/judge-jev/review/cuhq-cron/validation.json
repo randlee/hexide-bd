@@ -63,14 +63,18 @@
       "gate": "PASS",
       "lowest_median": 0.79
     },
-    "cross_record_review": "complete;23peers/45pairs/skipped[];no findings"
+    "cross_record_review": "complete;23peers/45pairs/skipped[];no findings",
+    "ruff": "ruff@0.17.6 format --check .:66 files already formatted"
   },
   "count": {
     "before": 1207,
-    "after": 1198,
-    "delta": -9,
+    "before_format": 1198,
+    "after": 1227,
+    "delta": 20,
     "budget": 0,
-    "ceiling": 1198
+    "ceiling": 1227,
+    "formatter_reflow": 29,
+    "ruling": "(a) plan gap; arch-hex01MA5YP61P7TBRQAMW88Z69NV3; budget unchanged"
   },
   "consolidation": {
     "removed": "copied git-worktree parser, now SDK cron_collect.worktrees_by_branch once/tick; stale #497 adapter doc statements removed by arch01MA5Y826DY2QFKZR7ZZA0W60H",

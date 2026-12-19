@@ -381,15 +381,27 @@ def test_normal_missing_records_refused_before_launch(tmp_path, key, mode):
 
 def test_branch_resolves_to_its_worktree_or_holds(tmp_path, monkeypatch):
     from hexide_test_support import load
+
     worktrees = load("hexide_worktree")
-    monkeypatch.setattr(worktrees.cron_collect, "worktrees_by_branch", lambda repo, deadline=None: {"wave/1": "/wave"})
+    monkeypatch.setattr(
+        worktrees.cron_collect,
+        "worktrees_by_branch",
+        lambda repo, deadline=None: {"wave/1": "/wave"},
+    )
     launcher = load_launcher()
     assert launcher.worktree_for("wave/1", repo="/r") == "/wave"
     with pytest.raises(launcher.NoWorktree) as held:
         launcher.worktree_for("wave/2")
-    assert str(held.value) == "no worktree for branch wave/2; create it with the sc-git-worktree skill"
+    assert (
+        str(held.value)
+        == "no worktree for branch wave/2; create it with the sc-git-worktree skill"
+    )
     with pytest.raises(launcher.ReviewFailure, match="no worktree for branch wave/2"):
-        launcher.launch(rendered_assignment(tmp_path, branch="wave/2"), lookup=launcher.worktree_for, runner=lambda *a, **k: pytest.fail("held review launched"))
+        launcher.launch(
+            rendered_assignment(tmp_path, branch="wave/2"),
+            lookup=launcher.worktree_for,
+            runner=lambda *a, **k: pytest.fail("held review launched"),
+        )
 
 
 @pytest.mark.parametrize("key", ["repository_name", "consumer_name", "reduce"])
@@ -418,11 +430,14 @@ def test_launcher_does_not_require_deleted_prompt_inputs(tmp_path, key):
 @pytest.mark.parametrize("deadline", [None, 103.0, 100.0])
 def test_worktree_lookup_delegates_deadline_to_sdk(monkeypatch, deadline):
     from hexide_test_support import load
+
     worktrees = load("hexide_worktree")
     observed = []
+
     def collect(repo, end):
         observed.append((repo, end))
         return {"wave/1": "/wave"}
+
     monkeypatch.setattr(worktrees.cron_collect, "worktrees_by_branch", collect)
     assert worktrees.worktree_for("wave/1", repo="/r", deadline=deadline) == "/wave"
     assert observed == [(Path("/r"), deadline)]

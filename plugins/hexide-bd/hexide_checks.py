@@ -9,6 +9,7 @@ from atm_bd_types import ErrorId as E, HookReply, Outcome, Refusal, same_agent
 from . import dev_fix_task_close as dev, qa_task_close as qa
 from .hexide_close_common import refused
 from .hexide_models import Finding, QaClose  # noqa: F401 - public route model
+
 TIMEOUT = 2.0  # under ATM's 2.5 s hook limit
 
 
@@ -48,7 +49,14 @@ def assign(req, vars):
         for dep in bead.get("dependencies") or []
     )
     if bead.get("status") != "open" or blocked:
-        return Refusal(E.BEAD_NOT_READY, bead=req.task_id, status="blocked" if bead.get("status") == "open" else str(bead.get("status", "")), fix="assign only a bd ready bead")
+        return Refusal(
+            E.BEAD_NOT_READY,
+            bead=req.task_id,
+            status="blocked"
+            if bead.get("status") == "open"
+            else str(bead.get("status", "")),
+            fix="assign only a bd ready bead",
+        )
     return _owner(req, bead, req.assignee, req.assignee_team or req.team)
 
 
@@ -65,18 +73,24 @@ def close(req, vars):
         return HookReply.not_applicable()
     if vars.certify:
         if vars.certify != f"I certify bead {req.task_id} is closed":
-            return Refusal(E.REQUEST_INVALID, field="certify", fix=f"I certify bead {req.task_id} is closed")
+            return Refusal(
+                E.REQUEST_INVALID,
+                field="certify",
+                fix=f"I certify bead {req.task_id} is closed",
+            )
         beads = {}
     else:
         ids = [finding.id for finding in getattr(vars, "findings", [])]
         records, stop = _read(req, ids)
         if stop:
             return stop
-        if req.outcome == Outcome.COMPLETED and not set(records[req.task_id].get("labels") or []).intersection(
-            ("stage:dev", "stage:fix", "stage:qa", "stage:findings-audit")
-        ):
+        if req.outcome == Outcome.COMPLETED and not set(
+            records[req.task_id].get("labels") or []
+        ).intersection(("stage:dev", "stage:fix", "stage:qa", "stage:findings-audit")):
             return HookReply.not_applicable()
         beads = {key: Bead.model_validate(record) for key, record in records.items()}
     if req.outcome != Outcome.COMPLETED:
         return refused(req, vars, beads)
-    return (qa if kind in ("qa-close", "findings-audit-close") else dev).run(req, vars, beads)
+    return (qa if kind in ("qa-close", "findings-audit-close") else dev).run(
+        req, vars, beads
+    )

@@ -16,7 +16,11 @@ class NoWorktree(LookupError):
 
 
 def worktree_for(branch, repo=".", *, deadline=None, worktrees=None):
-    paths = worktrees if worktrees is not None else cron_collect.worktrees_by_branch(Path(repo), deadline)
+    paths = (
+        worktrees
+        if worktrees is not None
+        else cron_collect.worktrees_by_branch(Path(repo), deadline)
+    )
     try:
         return paths[branch]
     except KeyError:

@@ -54,7 +54,9 @@ def assert_base_resources(repo, recorded, profile):
     else:
         assert not lite_resources.exists()
     if profile == "hexide-bd-swarm":
-        assert (repo / ".atm-bd/hexide-bd-swarm/resources/pour.md").read_bytes() == (ROOT / "plugins/hexide-bd-swarm/assets/resources/pour.md").read_bytes()
+        assert (repo / ".atm-bd/hexide-bd-swarm/resources/pour.md").read_bytes() == (
+            ROOT / "plugins/hexide-bd-swarm/assets/resources/pour.md"
+        ).read_bytes()
     else:
         assert not (repo / ".atm-bd/hexide-bd-swarm/resources").exists()
     assert not (sources / "pour.md").exists()

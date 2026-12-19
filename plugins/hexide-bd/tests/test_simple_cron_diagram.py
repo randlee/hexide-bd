@@ -124,7 +124,9 @@ class FakeCache:
 @pytest.fixture(autouse=True)
 def controlled_commands(monkeypatch):
     # Remove when atm-bd exposes a runner: https://github.com/randlee/atm-bd/issues/369
-    monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", lambda repo, deadline=None: {})
+    monkeypatch.setattr(
+        cron.cron_collect, "worktrees_by_branch", lambda repo, deadline=None: {}
+    )
     real_run = subprocess.run
     ACTIVE_READER[0] = None
 
@@ -199,7 +201,11 @@ def test_diagram_edges_match_cron(edge, capsys, monkeypatch):
 
     profile = f"hexide-bd-{scenario['profile']}"
     values = lambda bead: cron.worktree_values(
-        bead, lookup=lambda branch: cron.worktree_for(branch, worktrees={"wave/1": "/wave"} if scenario["worktree"] == "found" else {})
+        bead,
+        lookup=lambda branch: cron.worktree_for(
+            branch,
+            worktrees={"wave/1": "/wave"} if scenario["worktree"] == "found" else {},
+        ),
     )
     envelope = {
         "hook": f"cron.{scenario['event']}",
@@ -209,7 +215,9 @@ def test_diagram_edges_match_cron(edge, capsys, monkeypatch):
     }
     if edge["id"] == "cache.fails":  # skip the tick, never crash the team (Rand 18 Dec)
         cache.reader(read)
-        assert cron.run(envelope, values=values, profile=profile) == {"result": "pass-through"}
+        assert cron.run(envelope, values=values, profile=profile) == {
+            "result": "pass-through"
+        }
         err = capsys.readouterr().err
         assert err == "cron skipped tick: RuntimeError('controlled read failure')\n"
         return
@@ -466,7 +474,9 @@ def test_cron_holds_assign_when_branch_has_no_worktree(tmp_path, capsys, monkeyp
         )
 
     fake.reader(read)
-    monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", lambda repo, deadline=None: {})
+    monkeypatch.setattr(
+        cron.cron_collect, "worktrees_by_branch", lambda repo, deadline=None: {}
+    )
     result = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
     assert result == {"result": "pass-through"}
     ctx = SimpleNamespace(
@@ -505,24 +515,44 @@ def test_capacity_counts_existing_assigned_and_active_tasks(states, expected, ca
 
 
 def test_tick_collects_worktrees_once_for_all_assignments(monkeypatch):
-    rows = [replace(row(name), metadata={"branch": "wave/1"}) for name in ("one", "two")]
+    rows = [
+        replace(row(name), metadata={"branch": "wave/1"}) for name in ("one", "two")
+    ]
     fake = FakeCache(rows)
-    fake.reader(lambda *args: {"members": [{"name": "dev", "extra": {}}]} if args[1] == "members" else [])
+    fake.reader(
+        lambda *args: (
+            {"members": [{"name": "dev", "extra": {}}]} if args[1] == "members" else []
+        )
+    )
     calls = []
+
     def collect(repo, deadline):
         calls.append((repo, deadline))
         return {"wave/1": "/wave"}
+
     monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", collect)
     reply = cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}})
     assert len(calls) == 1
     assert len(reply["atm-action"]) == 2
-    assert all(a["request"]["message_source"]["Template"]["explicit_values"]["worktree_path"] == "/wave" for a in reply["atm-action"])
+    assert all(
+        a["request"]["message_source"]["Template"]["explicit_values"]["worktree_path"]
+        == "/wave"
+        for a in reply["atm-action"]
+    )
 
 
 def test_worktree_collection_failure_skips_tick(monkeypatch, capsys):
     def fail(repo, deadline):
         raise ValueError("controlled git failure")
+
     monkeypatch.setattr(cron.cron_collect, "worktrees_by_branch", fail)
-    monkeypatch.setattr(cron, "Bd", lambda *a, **k: pytest.fail("failed lookup reached bd"))
-    assert cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}}) == {"result": "pass-through"}
-    assert capsys.readouterr().err == "cron skipped tick: ValueError('controlled git failure')\n"
+    monkeypatch.setattr(
+        cron, "Bd", lambda *a, **k: pytest.fail("failed lookup reached bd")
+    )
+    assert cron.run({"phase": "p", "team": "t", "caller": {"identity": "lead"}}) == {
+        "result": "pass-through"
+    }
+    assert (
+        capsys.readouterr().err
+        == "cron skipped tick: ValueError('controlled git failure')\n"
+    )

@@ -68,7 +68,8 @@ def call(name, root, case, party="dev@sc-compose", assignee="dev", task="bo-root
         "id": task,
         "status": case.get("bead", "open"),
         "dependencies": [{"dependency_type": "blocks", "status": "open"}]
-        if case.get("blockers") == "open" else [],
+        if case.get("blockers") == "open"
+        else [],
         "labels": ["stage:dev"],
         "metadata": {"phase": "bo"},
         "assignee": assignee,
@@ -184,6 +185,6 @@ def test_untemplated_operations_are_not_applicable(tmp_path, name):
     def forbidden(*args, **kwargs):
         pytest.fail("untemplated operation performed a profile command")
 
-    assert json.loads(close_harness.routed(json.dumps(payload), tmp_path, forbidden)) == {
-        "result": "not-applicable"
-    }
+    assert json.loads(
+        close_harness.routed(json.dumps(payload), tmp_path, forbidden)
+    ) == {"result": "not-applicable"}
