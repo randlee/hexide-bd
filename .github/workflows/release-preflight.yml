@@ -242,6 +242,10 @@ jobs:
         continue-on-error: true
         run: python -m pip install .
 
+      - name: Set up uv for report wheel builds
+        if: ${{ always() && steps.meta.outcome == 'success' && steps.report_tools.outcome == 'success' }}
+        uses: astral-sh/setup-uv@v6
+
       - id: generate_reports
         name: Generate compile and lint reports
         if: ${{ always() && steps.meta.outcome == 'success' && steps.report_tools.outcome == 'success' }}
@@ -251,9 +255,11 @@ jobs:
           RELEASE_VERSION: ${{ steps.meta.outputs.release_version }}
         run: |
           set -euo pipefail
+          uv build --wheel --out-dir dist
+          wheel="dist/hexide_bd-${RELEASE_VERSION}-py3-none-any.whl"
           status=0
           for profile in hexide-bd-lite hexide-bd-swarm; do
-            atm-bd install "$profile" --repo . || status=1
+            atm-bd install "$profile" --repo . --wheel "$wheel" || status=1
           done
           for profile in hexide-bd-lite hexide-bd-swarm; do
             directory="site/reports/v${RELEASE_VERSION}/${profile}"
