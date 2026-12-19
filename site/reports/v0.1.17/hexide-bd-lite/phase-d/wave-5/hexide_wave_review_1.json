@@ -1,0 +1,42 @@
+{
+  "reviewer": "hexide-bd-reviewer arch-hex",
+  "mode": "conservative",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "2f25e1c7f4a68f67ce9f84ff6120c7c23ca7dbd5",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd",
+      "lines": 1227,
+      "limit": 1227
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.115",
+      "severity": "blocking",
+      "location": "plugins/hexide-bd-lite/assets/resources/pour.md:14",
+      "summary": "the documented wave pour request omits parent_branch, trunk and stack, which hexide-wave now requires.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.116",
+      "severity": "important",
+      "location": "plugins/hexide-bd/hexide_checks.py:74-93",
+      "summary": "a refused or cancelled close that carries certify raises KeyError instead of returning a decision.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.117",
+      "severity": "important",
+      "location": "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-wave.formula.toml.j2:28-57",
+      "summary": "every work bead waits on wave_pr, but no step puts a commit on the wave branch before its PR must be opened.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": 0
+}
