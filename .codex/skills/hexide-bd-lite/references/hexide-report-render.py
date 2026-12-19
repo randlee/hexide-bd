@@ -65,17 +65,15 @@ def main(argv: list[str] | None = None) -> int:
             rendered = work / f"{panel_id}.xhtml"
             render("hexide-wave-report.xhtml.j2", variables, rendered)
             sections.append(rendered.read_text())
-            wave = (
-                str(Path(filename).parent.name)
-                if len(Path(filename).parts) > 1
-                else "phase"
-            )
+            path = Path(filename)
+            wave = path.parent.name if len(path.parts) > 1 else "phase"
             triage = report.get("triage") or []
-            outcomes = (
-                ["fixed" if item["call"] == "fix" else item["call"] for item in triage]
-                if triage
-                else [outcome(item.get("outcome")) for item in report["findings"]]
-            )
+            by_id = {item["id"]: item for item in report["findings"] if "id" in item}
+            items = [by_id.get(t["finding"], {}) for t in triage] or report["findings"]
+            fallback = "not recorded" if triage else "open"
+            outcomes = [
+                outcome(x["outcome"]) if x.get("outcome") else fallback for x in items
+            ]
             rows.append(
                 {
                     "label": f"{wave} {report['reviewer']}",

@@ -71,7 +71,7 @@ def close(req, vars):
     kind = req.template_type()
     if kind == "report-close":
         return HookReply.not_applicable()
-    if vars.certify:
+    if vars.certify and req.outcome == Outcome.COMPLETED:
         if vars.certify != f"I certify bead {req.task_id} is closed":
             return Refusal(
                 E.REQUEST_INVALID,
