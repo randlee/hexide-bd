@@ -31,7 +31,7 @@ def test_phase_landing_prompts_render(name, tmp_path):
         "worktree_path": "/work",
         "base_commit": "base",
         "frozen_commit": "frozen",
-        "branch": "wave/1",
+        "branch": "wave/phase-a-1",
         "report_bead": "qa-1",
         "hexide_bd_repo": "/src/hexide-bd",
         "templates": str(ROOT / "references"),

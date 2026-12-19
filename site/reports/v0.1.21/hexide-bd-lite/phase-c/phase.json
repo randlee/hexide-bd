@@ -1,0 +1,157 @@
+{
+ "phase": "c",
+ "pr": {
+  "url": "https://github.com/randlee/hexide-bd/pull/309",
+  "number": "309"
+ },
+ "base": "f5c45662aea495f33fe3586b328ad0b970d5f46c",
+ "final": "a13cfb64d066adf0652325f48f4d8b3687fff0ca",
+ "start": "2026-12-16 01:52 UTC",
+ "end": "2026-12-17 15:29 UTC",
+ "wall_h": 37.6,
+ "headline": {
+  "dev_hours": 101.9,
+  "findings": 33,
+  "fixed": 0,
+  "fix_beads": 8
+ },
+ "deliverables": [
+  {
+   "id": "1",
+   "what": "\"Skills use Python, not bash.\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "2",
+   "what": "\"compile and lint reports are preflight requirements\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "3",
+   "what": "\"Hexide phase report is preflight requirement\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "4",
+   "what": "\"I would like a deterministic hook test integrated into the compiler so all atm-bd profiles can benefit form documented tested hooks\" (ANC-004). Also Rand: \"why don't you test it first, then provide it to atm-bd. not sure atm-bd has diagram protection of their hooks now.\" Hooks, their diagrams and their tests change only with Rand's permission: \"I literally don't want it touched w/out my permission. if I allow changes, it will end up 1k lines\".",
+   "wave": "",
+   "status": ""
+  }
+ ],
+ "notes": {
+  "H1": "delivered: no .sh file or bash block in the installed skills, templates or hooks (ANC-001)",
+  "H2": "delivered: release preflight fails without 0-issue compile and lint reports (ANC-002)",
+  "H3": "partly: preflight requires every phase report; the Gantt adoption (hxd-du5c) was carried to phase d, waiting for atm-bd 0.25.37",
+  "H4": "partly: hook check built and tested in hexide; hexide's adoption carried to phase d; the Bd.ids migration (hxd-phase-c.31) did not land and is carried to phase d as hxd-opae; atm-bd #448 moved to atm-bd's phase d; #447 pulled for budget",
+  "hxd-kobh": "delivered: wave-1 triage template",
+  "hxd-du5c": "not delivered: carried to phase d with gantt_adopt",
+  "hxd-phase-c.22": "partly: review_impl fixed; the rest carried to phase d: bases/hexide-bd-base/formulas/hexide-wave-end.formula.toml.j2:39 still rewrites bare names to crates/"
+ },
+ "agents": [
+  {
+   "agent": "senary",
+   "dev_h": 65.8
+  },
+  {
+   "agent": "hexad",
+   "dev_h": 36.1
+  },
+  {
+   "agent": "hex-quality",
+   "dev_h": 0.0
+  }
+ ],
+ "waves": [],
+ "points": [
+  "base",
+  "w1",
+  "w2",
+  "w3",
+  "final"
+ ],
+ "crates": [],
+ "totals": [],
+ "growth": [],
+ "reviewers": [
+  {
+   "reviewer": "hexide-bd-reviewer",
+   "findings": 28,
+   "fixed": 0,
+   "declined": 0,
+   "duplicate": 0,
+   "decline_rate": "0%"
+  },
+  {
+   "reviewer": "quality-mgr",
+   "findings": 5,
+   "fixed": 0,
+   "declined": 0,
+   "duplicate": 0,
+   "decline_rate": "0%"
+  }
+ ],
+ "repeats": [
+  {
+   "file": "plugins/hexide-bd/hexide_hook_io.py",
+   "first": "wave 1 hxd-phase-c.31",
+   "again": "wave 2 hxd-phase-c.49"
+  }
+ ],
+ "verify": {},
+ "caused": [
+  {
+   "bead": "pre-phase or unlabelled",
+   "findings": 12,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-b.wave2-fix_hook_dedupe",
+   "findings": 6,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-c.wave1-skills_python",
+   "findings": 4,
+   "title": "Skills use Python, not bash: replace the two shipped .sh scripts and the bash"
+  },
+  {
+   "bead": "hxd-phase-b.wave1-fix_dead_code",
+   "findings": 2,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-b.wave2-fix_review_input",
+   "findings": 2,
+   "title": ""
+  },
+  {
+   "bead": "hxd-zyiw",
+   "findings": 2,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-rpt.wave15-fix_installed_reference_paths",
+   "findings": 2,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-b.wave2-fix_entry_points",
+   "findings": 1,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-b.wave2-fix_phase_report",
+   "findings": 1,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-rpt.wave14-fix_atm_bd_0_25_24",
+   "findings": 1,
+   "title": ""
+  }
+ ],
+ "phase_report": "phase-report.html"
+}
