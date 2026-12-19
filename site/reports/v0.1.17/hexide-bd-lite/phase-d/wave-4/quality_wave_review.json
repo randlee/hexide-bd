@@ -27,7 +27,7 @@
       "location": "hexide_checks.py close()",
       "summary": "inbox and dev-evidence checks dropped; spec and code disagree (decision)",
       "net_line_delta": 0,
-      "outcome": "declined"
+      "outcome": "open"
     },
     {
       "id": "hxd-phase-d.83",

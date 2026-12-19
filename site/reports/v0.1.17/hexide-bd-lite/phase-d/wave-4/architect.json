@@ -83,7 +83,7 @@
       "location": "Self-certified and normal completed closes no longer run the inbox check or dev evidence check (fixed sha / not_reproduc",
       "summary": "Self-certified and normal completed closes no longer run the inbox check or dev evidence check (fixed sha / not_reproducible / declined)",
       "net_line_delta": 0,
-      "outcome": "declined"
+      "outcome": "open"
     },
     {
       "id": "hxd-phase-d.81",
@@ -117,8 +117,8 @@
     {
       "call": "fix",
       "finding": "hxd-phase-d.87",
-      "reason": "hexide_checks.py:44-88 must equal the hook diagrams exactly (jev gate = exact code); same module as .81",
-      "fix_bead": "hxd-ulk9"
+      "reason": "checks inadvertently dropped by the router rebuild on reverted work (Rand 18 Dec); restore code to the locked diagrams",
+      "fix_bead": "hxd-zca0"
     },
     {
       "call": "duplicate",
@@ -145,10 +145,10 @@
       "fix_bead": ""
     },
     {
-      "call": "declined",
+      "call": "fix",
       "finding": "hxd-phase-d.82",
-      "reason": "Rand 18 Dec: hooks check bd state only; inbox/evidence checks were rejected additions",
-      "fix_bead": ""
+      "reason": "checks inadvertently dropped by the router rebuild on reverted work (Rand 18 Dec); restore code to the locked diagrams",
+      "fix_bead": "hxd-zca0"
     },
     {
       "call": "fix",
@@ -176,5 +176,5 @@
       "dev_design_questions": 0
     }
   ],
-  "summary": "Triage hxd-phase-d.wave4_end-hexide_wave_triage at 9d14d47 (minimal router). Findings triaged: 10 (reviewer .87-.90, quality-mgr .81-.86); calls {'declined': 4, 'fix': 5, 'duplicate': 1}; fixes go into the wave-5 beads already poured by the wave-3 triage: {'hxd-cuhq': 2, 'hxd-ulk9': 2}. Phase totals (waves 3+4): 43 findings triaged, 2 fix beads plus wave_pr_first.\n\nCritical evaluation: the router took plugins/hexide-bd from 1222 to 989 production lines (-233) and met Rand's spec in live use (hex-lead walk .59-.65: every refusal as expected, hooks 0.11-0.31 s). What is wrong is around it, not in the minimal design: the checks and the hook diagrams diverged (.87), the findings check is too loose (.81), docs still name the deleted hooks (.88), and the bootstrap still exits 1 (.90), which is the sc-compose failure mode seen tonight. The declined findings ask for the checks Rand removed. Discrepancy: wave 4 had no PR until #330 (.84); hxd-3owg fixes the cause.\n\nfinding|call|fix bead|reason\nhxd-phase-d.89|declined|-|__init__.py:10-19 queue_warnings feeds 'atm-bd queues' (wave2-cron_skips_queues), not cron; cron only assigns\nhxd-phase-d.90|fix|hxd-cuhq|bootstrap.py:35-39 exits 1 when the interpreter is missing; Rand 'never crash the team': skip-and-continue\nhxd-phase-d.88|fix|hxd-cuhq|atm-bd-profile.md:56 and pointers name deleted hook files; doc sweep with the release head\nhxd-phase-d.87|fix|hxd-ulk9|hexide_checks.py:44-88 must equal the hook diagrams exactly (jev gate = exact code); same module as .81\nhxd-phase-d.86|duplicate|hxd-cuhq|ceiling reset is hxd-cuhq item 4 (with .77, .49)\nhxd-phase-d.85|declined|-|doctor stays minimal; hook code never grows (Rand 18 Dec)\nhxd-phase-d.83|declined|-|Rand 18 Dec 'fail fast = crash the team': a failed tick skips and the next retries\nhxd-phase-d.84|fix|-|fixed: PR #330 at 9d14d47, stack #331\nhxd-phase-d.82|declined|-|Rand 18 Dec: hooks check bd state only; inbox/evidence checks were rejected additions\nhxd-phase-d.81|fix|hxd-ulk9|hexide_checks.py close: prefix match; require stage:finding from the same bd show"
+  "summary": "Triage hxd-phase-d.wave4_end-hexide_wave_triage at 9d14d47 (minimal router). Findings triaged: 10 (reviewer .87-.90, quality-mgr .81-.86); calls {'declined': 4, 'fix': 5, 'duplicate': 1}; fixes go into the wave-5 beads already poured by the wave-3 triage: {'hxd-cuhq': 2, 'hxd-ulk9': 2}. Phase totals (waves 3+4): 43 findings triaged, 2 fix beads plus wave_pr_first.\n\nCritical evaluation: the router took plugins/hexide-bd from 1222 to 989 production lines (-233) and met Rand's spec in live use (hex-lead walk .59-.65: every refusal as expected, hooks 0.11-0.31 s). What is wrong is around it, not in the minimal design: the checks and the hook diagrams diverged (.87), the findings check is too loose (.81), docs still name the deleted hooks (.88), and the bootstrap still exits 1 (.90), which is the sc-compose failure mode seen tonight. Correction (Rand 18 Dec): .82 and .87 are not rulings. The router rebuild dropped the inbox and dev-evidence checks by accident, and they weren't listed as removals; hxd-zca0 restores the code to the locked diagrams. Discrepancy: wave 4 had no PR until #330 (.84); hxd-3owg fixes the cause.\n\nfinding|call|fix bead|reason\nhxd-phase-d.89|declined|-|__init__.py:10-19 queue_warnings feeds 'atm-bd queues' (wave2-cron_skips_queues), not cron; cron only assigns\nhxd-phase-d.90|fix|hxd-cuhq|bootstrap.py:35-39 exits 1 when the interpreter is missing; Rand 'never crash the team': skip-and-continue\nhxd-phase-d.88|fix|hxd-cuhq|atm-bd-profile.md:56 and pointers name deleted hook files; doc sweep with the release head\nhxd-phase-d.87|fix|hxd-zca0|checks inadvertently dropped by the router rebuild on reverted work (Rand 18 Dec); restore code to the locked diagrams\nhxd-phase-d.86|duplicate|hxd-cuhq|ceiling reset is hxd-cuhq item 4 (with .77, .49)\nhxd-phase-d.85|declined|-|doctor stays minimal; hook code never grows (Rand 18 Dec)\nhxd-phase-d.83|declined|-|Rand 18 Dec 'fail fast = crash the team': a failed tick skips and the next retries\nhxd-phase-d.84|fix|-|fixed: PR #330 at 9d14d47, stack #331\nhxd-phase-d.82|fix|hxd-zca0|checks inadvertently dropped by the router rebuild on reverted work (Rand 18 Dec); restore code to the locked diagrams\nhxd-phase-d.81|fix|hxd-ulk9|hexide_checks.py close: prefix match; require stage:finding from the same bd show"
 }
