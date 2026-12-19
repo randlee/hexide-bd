@@ -1,0 +1,50 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "origin/scratch/phase-d-3 wave 3: adopt_router, profile_as_data, review_launcher_trim, shared_assets_base_paths"
+  ],
+  "frozen_head": "df3896d383c0d7d4603ac6b3682ade26f0196db0",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd (python code lines)",
+      "lines": 1222,
+      "limit": 1358
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.74",
+      "severity": "blocking",
+      "location": ".atm-bd/<profile>/resources/pour.md",
+      "summary": "compile lite+swarm red: swarm profile ships no resources/pour.md",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.75",
+      "severity": "blocking",
+      "location": "pyproject.toml:10",
+      "summary": "preview (minimum) red: atm-bd floor 0.25.44 lacks remedy text and typed Close.certify",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.76",
+      "severity": "blocking",
+      "location": "tests/test_installed_assets_current.py",
+      "summary": "committed installed assets differ from a fresh install",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.77",
+      "severity": "minor",
+      "location": ".github/workflows/line-budget.yml:13",
+      "summary": "CEILING 1358 is 136 above measured 1222",
+      "net_line_delta": 0,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": 0
+}
