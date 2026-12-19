@@ -1,0 +1,66 @@
+{
+  "reviewer": "quality-mgr hex-quality",
+  "mode": "quality",
+  "scope": [
+    "origin/feat/minimal-router-d vs df3896d: minimal router (hexide_checks, cron assign-only, route scripts)"
+  ],
+  "frozen_head": "9d14d47e164e6f64d2c658d96f6bc3057e61444d",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd (python code lines)",
+      "lines": 989,
+      "limit": 1358
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.81",
+      "severity": "blocking",
+      "location": "hexide_checks.py close()",
+      "summary": "FINDINGS_NOT_POURED passes any bead with the root id prefix",
+      "net_line_delta": 4,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.82",
+      "severity": "important",
+      "location": "hexide_checks.py close()",
+      "summary": "inbox and dev-evidence checks dropped; spec and code disagree (decision)",
+      "net_line_delta": 0,
+      "outcome": "open"
+    },
+    {
+      "id": "hxd-phase-d.83",
+      "severity": "important",
+      "location": "simple_cron.py run()",
+      "summary": "cron swallows exceptions; failures log outcome ok",
+      "net_line_delta": 1,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.84",
+      "severity": "blocking",
+      "location": "feat/minimal-router-d@9d14d47",
+      "summary": "no CI check runs and no PR at the frozen head",
+      "net_line_delta": 0,
+      "outcome": "fixed 9d14d47e164e6f64d2c658d96f6bc3057e61444d"
+    },
+    {
+      "id": "hxd-phase-d.85",
+      "severity": "minor",
+      "location": "hexide_checks.py doctor()",
+      "summary": "doctor always answers findings []",
+      "net_line_delta": 4,
+      "outcome": "declined"
+    },
+    {
+      "id": "hxd-phase-d.86",
+      "severity": "minor",
+      "location": ".github/workflows/line-budget.yml:13",
+      "summary": "CEILING 1358 is 369 above measured 989",
+      "net_line_delta": 0,
+      "outcome": "duplicate"
+    }
+  ],
+  "net_line_delta": 9
+}
