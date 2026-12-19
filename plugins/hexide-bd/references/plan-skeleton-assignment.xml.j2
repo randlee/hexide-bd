@@ -11,7 +11,7 @@ metadata:
 ---
 <atm-task id="{{ task_id | string | cdata_escape }}" mode="plan-skeleton">
   <worktree><![CDATA[{{ worktree_path | string | cdata_escape }} (branch {{ branch | string | cdata_escape }})]]></worktree>
-  <done><![CDATA[Done when plan.toml lists every wave and track with modules, owned paths and dependencies, and is pushed.]]></done>
+  <done><![CDATA[Done when plan.toml lists every wave and track with modules, owned paths and dependencies, every dependency names the item it uses, and it is pushed.]]></done>
   <phase><![CDATA[{{ phase | string | cdata_escape }}]]></phase>
   <steps>
     <step id="a"><![CDATA[`bd update {{ task_id | string | cdata_escape }} --claim`, then `printf '%s\n' '{"phase":{{ phase | tojson | cdata_escape }},"task_id":{{ task_id | tojson | cdata_escape }} }' | atm task start {{ task_id | string | cdata_escape }} --template "{{ templates | string | cdata_escape }}/task-start.md.j2" --vars -`. Read the phase intent, anchors and plan in `docs/plans/phase-{{ phase | string | cdata_escape }}/` and every closed plan bead before this one.]]></step>
@@ -20,6 +20,7 @@ metadata:
     <step id="d"><![CDATA[Write each work item with its evidence: file:line of what exists, what is missing, what was removed.]]></step>
     <step id="e"><![CDATA[Read `.atm-bd/hexide-bd-base/resources/parallel-work.md`.]]></step>
     <step id="f"><![CDATA[Write docs/plans/phase-{{ phase | string | cdata_escape }}/plan.toml: one track per module boundary; owned paths that never intersect; waves ordered by dependency, most tracks per wave.]]></step>
+    <step id="g"><![CDATA[Write a dependency only where a sprint uses another sprint's output, naming the item it uses. Put every other sprint in the earliest wave; split a sprint whose only dependency is part of another.]]></step>
     <step id="close"><![CDATA[Commit and push the plan branch. Read and acknowledge all inbox messages; close with the deliverable summary and commit:
 ```
 printf '%s\n' '{"phase":{{ phase | tojson | cdata_escape }},"report":"<deliverables, commit>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/report-close.md.j2 --vars -

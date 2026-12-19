@@ -19,6 +19,7 @@ metadata:
     <step id="c"><![CDATA[Read `.claude/skills/hexide-bd-planning/references/start-and-transition.md` and `plan-checks.md`.]]></step>
     <step id="d"><![CDATA[Write one sprint bead per sprint: its design section, prototype commits, owned paths, line budget measured from the prototype, and every record id plan.toml lists for it.]]></step>
     <step id="e"><![CDATA[Pour the waves per start-and-transition.md. Run the plan checks; fix each line.]]></step>
+    <step id="f"><![CDATA[Read each edge between sprints. Delete any edge that names no item the later sprint uses; move that sprint to the earliest wave its real edges allow.]]></step>
     <step id="close"><![CDATA[Commit and push the plan branch. Read and acknowledge all inbox messages; close with the deliverable summary and commit:
 ```
 printf '%s\n' '{"phase":{{ phase | tojson | cdata_escape }},"report":"<deliverables, commit>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template {{ templates | string | cdata_escape }}/report-close.md.j2 --vars -
