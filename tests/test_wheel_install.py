@@ -203,6 +203,8 @@ def test_wheel_installs_all_skills_and_agents_from_cached_language(
         "hexide-bd-lite",
         "--repo",
         str(repo),
+        "--wheel",
+        str(wheel),
     ]
     failed = subprocess.run(
         [

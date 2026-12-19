@@ -4,12 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hexide-bd"
-version = "0.1.17"
+version = "0.1.18"
 description = "Hexide BD skills and agents"
 requires-python = ">=3.11"
-dependencies = ["atm-bd>=0.25.48", "sc-compose>=1.9.0"]
+dependencies = ["atm-bd>=0.25.50", "sc-compose>=1.9.0"]
 license = {text = "MIT"}
 readme = "plugins/hexide-bd/README.md"
+
+[project.urls]
+Homepage = "https://github.com/randlee/hexide-bd"
 
 [project.entry-points."atm_bd.plugins"]
 hexide-bd-lite = "hexide_bd_lite:PhaseProfile"

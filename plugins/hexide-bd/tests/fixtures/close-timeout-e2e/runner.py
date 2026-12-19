@@ -52,7 +52,15 @@ def exercise(stage):
         "/opt/marketplace",
         ROOT / "home/.cache/atm-bd/marketplace" / marketplace_sha,
     )
-    command("atm-bd", "install", "hexide-bd-lite", "--ref", marketplace_sha)
+    command(
+        "atm-bd",
+        "install",
+        "hexide-bd-lite",
+        "--wheel",
+        str(next(Path("/opt/wheels").glob("hexide_bd-*.whl"))),
+        "--ref",
+        marketplace_sha,
+    )
     os.mkfifo(ROOT / "blocked-route", 0o600)
     errors = (ROOT / "daemon-stderr.log").open("w")
     # Supported test mode for an isolated, network-disabled OS account; peer transport
