@@ -46,7 +46,7 @@ Run the intake yourself; never delegate it. Screen each anchor for quality; only
 
 ## Step 4 — Pour and run the plan formula
 
-Pour `.atm-bd/hexide-bd-base/formulas/hexide-plan.formula.toml.j2` (`waves` from the intake) per `references/start-and-transition.md`. Run each bead as its prompt directs: skeleton, records, records passes, one design per wave, wave cut. Plan checks (`references/plan-checks.md`) are fixed in the bead that finds them; planning never fails a gate. After the wave cut, run `/plan-hardening` until its plan gate passes.
+Pour `.atm-bd/hexide-bd-base/formulas/hexide-plan.formula.toml.j2` (`waves` from the intake) per `references/start-and-transition.md`. Run each bead as its prompt directs: skeleton, records, records passes, one design per wave, wave cut. Plan checks (`references/plan-checks.md`) are fixed in the bead that finds them; planning never fails a gate. After the wave cut, run `/plan-hardening` once, at its default caps (2 cycles per reviewer).
 
 The beads write:
 
