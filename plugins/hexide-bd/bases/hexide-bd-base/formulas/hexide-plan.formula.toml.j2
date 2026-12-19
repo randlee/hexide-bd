@@ -3,7 +3,7 @@ name: hexide-plan
 version: 1.0.0
 description: "phase planning walk-through — skeleton, records, records loop, one design per wave, wave cut"
 format: toml
-required_variables: [phase, branch, base_commit, phase_lead, architect, qa, waves]
+required_variables: [phase, branch, base_commit, phase_lead, architect, waves]
 defaults:
   record_passes: [1, 2, 3]
 metadata:
@@ -14,7 +14,6 @@ metadata:
       base_commit: "abc"
       phase_lead: "lead"
       architect: "arch"
-      qa: "qa"
       waves: [1, 2]
 ---
 formula = "hexide-plan"
@@ -71,23 +70,13 @@ wave = "{{ w }}"
 {% endfor %}
 
 [[steps]]
-id = "plan_review"
-title = "plan-review"
-description = "Assignee: {{ qa }}. Review the plan: skeleton, records, records passes and wave designs."
-assignee = "{{ qa }}"
-labels = ["stage:qa", "phase-{{ phase }}"]
-needs = [{% for w in waves %}"plan_wave_{{ w }}_design"{{ ", " if not loop.last }}{% endfor %}]
-{{ meta }}template = "references/qa-plan-review-assignment.xml.j2"
-
-[[steps]]
-id = "plan_finalize"
-title = "plan-finalize"
-description = "Assignee: {{ architect }}. Settle plan-review findings in the plan."
+id = "plan_hardening"
+title = "plan-hardening"
+description = "Assignee: {{ architect }}. Harden the plan with /plan-hardening until the plan gate passes."
 assignee = "{{ architect }}"
-labels = ["stage:triage", "phase-{{ phase }}"]
-needs = ["plan_review"]
-{{ meta }}template = "references/architect-hotfix-finalize-assignment.xml.j2"
-report_bead = "plan_review"
+labels = ["stage:plan", "phase-{{ phase }}"]
+needs = [{% for w in waves %}"plan_wave_{{ w }}_design"{{ ", " if not loop.last }}{% endfor %}]
+{{ meta }}template = "references/plan-hardening-assignment.xml.j2"
 
 [[steps]]
 id = "plan_wave_cut"
@@ -95,5 +84,5 @@ title = "plan-wave-cut"
 description = "Assignee: {{ architect }}. Cut the waves into sprints from the wave designs."
 assignee = "{{ architect }}"
 labels = ["stage:plan", "phase-{{ phase }}"]
-needs = ["plan_finalize"]
+needs = ["plan_hardening"]
 {{ meta }}template = "references/plan-wave-cut-assignment.xml.j2"
