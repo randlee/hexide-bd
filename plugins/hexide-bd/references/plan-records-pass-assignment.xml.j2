@@ -7,7 +7,7 @@ required_variables: [templates, task_id, worktree_path, branch, phase_lead, phas
 metadata:
   examples:
     default: {templates: /wheel/references, task_id: hxd-123, worktree_path: /repo-worktrees/plan/phase-e, branch: plan/phase-e, phase_lead: hex-lead, phase: e, pass: '1'}
-  type: plan-records-pass-assignment
+  type: plan-assignment
 ---
 <atm-task id="{{ task_id | string | cdata_escape }}" mode="plan-records-pass">
   <worktree><![CDATA[{{ worktree_path | string | cdata_escape }} (branch {{ branch | string | cdata_escape }})]]></worktree>

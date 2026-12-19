@@ -1,5 +1,5 @@
 name = "hexide-bd-swarm"
-version = "0.1.21"
+version = "0.1.22"
 base = "hexide-bd-base"
 
 
@@ -27,6 +27,6 @@ script = "scripts/task.start.py"
 
 [[routes]]
 hook = "task.assign"
-types = ["dev-assignment", "final-review-assignment", "findings-audit-assignment", "hotfix-finalize-assignment", "hotfix-plan-assignment", "land-assignment", "qa-assignment", "retrospective-assignment", "review-assignment", "triage-assignment"]
+types = ["dev-assignment", "final-review-assignment", "findings-audit-assignment", "hotfix-finalize-assignment", "hotfix-plan-assignment", "land-assignment", "plan-assignment", "qa-assignment", "retrospective-assignment", "review-assignment", "triage-assignment"]
 model = "atm_bd.models.route_contract:PhaseVars"
 script = "scripts/task.assign.py"
