@@ -2,6 +2,16 @@ adr: ADR-HXB-0007
 hook: task.assign, hexide-bd hook
 records: []
 inputs:
+  bead:
+    values:
+    - open
+    - closed
+    read: status from the same bd show used for the assignee check
+  blockers:
+    values:
+    - closed
+    - open
+    read: status of every blocks dependency from that same bd show
   assignee:
     values:
     - target
@@ -10,9 +20,28 @@ inputs:
     read: bd list --id assignee matched to the assign target by atm_bd_types.same_agent (bare name = request
       team)
 baseline:
+  bead: open
+  blockers: closed
   assignee: target
-start: assignee
+start: ready
 decisions:
+- id: ready
+  ask: bead open and all blockers closed?
+  edges:
+  - id: ready.closed
+    when: bead not open
+    given:
+      bead: closed
+    to: refused-ready
+  - id: ready.blocked
+    when: a blocker not closed
+    given:
+      blockers: open
+    to: refused-ready
+  - id: ready.yes
+    when: open with all blockers closed
+    baseline: true
+    to: assignee
 - id: assignee
   ask: bead assignee is the assign target?
   edges:
@@ -31,6 +60,10 @@ decisions:
     baseline: true
     to: accept
 outcomes:
+  refused-ready:
+    result: refused
+    error: BEAD_NOT_READY
+    remedy: Close the blockers first.
   refused-owner:
     result: refused
     error: TASK_NOT_ASSIGNEE

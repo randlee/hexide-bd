@@ -1,6 +1,7 @@
 """The hook checks, through atm-bd's real router with a controlled bd (Rand 18 Dec)."""
 
 import json
+import subprocess
 import sys
 
 import pytest
@@ -10,6 +11,7 @@ from hexide_test_support import ROOT, load
 
 checks = load("hexide_checks")
 TASK, FINDING = "hxd-phase-d.7", "hxd-phase-d.9"
+SHA = "a" * 40
 
 
 class FakeBd:
@@ -26,7 +28,7 @@ class FakeBd:
 def bead(status="open", assignee="senary", blocker=None, ident=TASK):
     deps = [{"id": "b", "dependency_type": "blocks", "status": blocker}] if blocker else []
     return {"id": ident, "status": status, "assignee": assignee, "labels": ["stage:dev"],
-            "metadata": {"phase": "d"}, "dependencies": deps}
+            "metadata": {"phase": "d"}, "parent": "hxd-phase-d", "dependencies": deps}
 
 
 def request(hook, op, outcome=None, kind="dev-close", values=None, assignee=None):
@@ -42,7 +44,7 @@ def request(hook, op, outcome=None, kind="dev-close", values=None, assignee=None
                     "message_source": {"Template": {
                         "canonical_template_path": "t.j2", "canonical_template_root": ".",
                         "raw_file_bytes": raw, "var_file_values": {},
-                        "explicit_values": {"phase": "d", **(values or {})}, "environment_values": {}}},
+                        "explicit_values": {"phase": "d", **({"fixed": SHA} if kind == "dev-close" else {}), **(values or {})}, "environment_values": {}}},
                     "requires_ack": False, "task_id": TASK, **task_op, "dry_run": False}}))
 
 
@@ -56,6 +58,9 @@ def route(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "hexide_bd.hexide_checks", checks)
 
     monkeypatch.setattr(checks, "Bd", FakeBd)
+    monkeypatch.setattr(subprocess, "run", lambda args, **kw: subprocess.CompletedProcess(
+        args, 0, json.dumps({"bucket_counts": {"unread": 0, "pending_ack": 0}}), ""
+    ))
     monkeypatch.chdir(tmp_path)
 
     def run(req, hook, beads):
@@ -73,19 +78,19 @@ def outcome(reply):
     return text
 
 
-@pytest.mark.parametrize(("status", "expected"), [("closed", "pass-through"), ("in_progress", "BEAD_NOT_CLOSED")])
+@pytest.mark.parametrize(("status", "expected"), [("closed", "handled"), ("in_progress", "BEAD_NOT_CLOSED")])
 def test_close_completed_needs_bead_closed(route, status, expected):
     assert expected in outcome(route(request("task.close", "close", "completed"), "task.close", [bead(status)]))
 
 
 @pytest.mark.parametrize("result", ["refused", "cancelled"])
-@pytest.mark.parametrize(("status", "expected"), [("open", "pass-through"), ("in_progress", "BEAD_STILL_CLAIMED")])
+@pytest.mark.parametrize(("status", "expected"), [("open", "handled"), ("in_progress", "BEAD_STILL_CLAIMED")])
 def test_close_refused_needs_bead_open(route, result, status, expected):
     assert expected in outcome(route(request("task.close", "close", result), "task.close", [bead(status)]))
 
 
 @pytest.mark.parametrize(("beads", "expected"), [
-    ([bead("closed"), {**bead("open", ident=FINDING), "labels": ["stage:finding"]}], "pass-through"),
+    ([bead("closed"), {**bead("open", ident=FINDING), "labels": ["stage:finding"]}], "handled"),
     ([bead("closed")], "FINDINGS_NOT_POURED"),
     ([bead("closed"), bead("open", ident=FINDING)], "FINDINGS_NOT_POURED"),
     ([bead("closed"), {**bead("open", ident=FINDING), "labels": None}], "FINDINGS_NOT_POURED"),
@@ -145,7 +150,7 @@ def test_assign_needs_ready_bead_for_target(route, state, expected):
 
 
 @pytest.mark.parametrize(("text", "expected", "reads"), [
-    (f"I certify bead {TASK} is closed", "pass-through", 0),
+    (f"I certify bead {TASK} is closed", "handled", 0),
     ("I certify bead hxd-phase-d.1 is closed", "REQUEST_INVALID", 0),
     ("", "BEAD_NOT_CLOSED", 1),
 ])
