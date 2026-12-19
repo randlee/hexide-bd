@@ -70,19 +70,10 @@ wave = "{{ w }}"
 {% endfor %}
 
 [[steps]]
-id = "plan_hardening"
-title = "plan-hardening"
-description = "Assignee: {{ architect }}. Harden the plan with /plan-hardening until the plan gate passes."
-assignee = "{{ architect }}"
-labels = ["stage:plan", "phase-{{ phase }}"]
-needs = [{% for w in waves %}"plan_wave_{{ w }}_design"{{ ", " if not loop.last }}{% endfor %}]
-{{ meta }}template = "references/plan-hardening-assignment.xml.j2"
-
-[[steps]]
 id = "plan_wave_cut"
 title = "plan-wave-cut"
 description = "Assignee: {{ architect }}. Cut the waves into sprints from the wave designs."
 assignee = "{{ architect }}"
 labels = ["stage:plan", "phase-{{ phase }}"]
-needs = ["plan_hardening"]
+needs = [{% for w in waves %}"plan_wave_{{ w }}_design"{{ ", " if not loop.last }}{% endfor %}]
 {{ meta }}template = "references/plan-wave-cut-assignment.xml.j2"
