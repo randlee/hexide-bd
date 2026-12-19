@@ -1,0 +1,47 @@
+{
+  "reviewer": "hexide-bd-architect arch-hex",
+  "mode": "triage",
+  "scope": [
+    "plugins/hexide-bd"
+  ],
+  "frozen_head": "dd9515da81daa28ffb7fbc1fd9c62a3c4ed45c40",
+  "crates": [
+    {
+      "crate": "plugins/hexide-bd",
+      "lines": 1227,
+      "limit": 1227
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-d.118",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/diagrams/hook-strategy.md:5",
+      "summary": "gate order says any non-empty certify on task.close skips the bead read, but refused and cancelled closes now read the bead.",
+      "net_line_delta": 0,
+      "outcome": "open"
+    }
+  ],
+  "net_line_delta": 0,
+  "triage": [
+    {
+      "call": "decision",
+      "finding": "hxd-phase-d.118",
+      "reason": "decision (defer, phase-e-carry): code matches the locked diagrams. task-refused.yaml (lines 6, 13, 28) has no certify input and always reads the bead status; certify skips the read only on a completed close (dev-fix-close.yaml:86-93, qa-close.yaml:59-65). Only hook-strategy.md:5's prose overstates it ('any non-empty certify'). Changing that sentence to 'a completed task.close' is a wording change to Rand's spec doc, so it needs his OK; not done quietly, and code not changed. Not a defect; release not held.",
+      "fix_bead": ""
+    }
+  ],
+  "overages": [],
+  "limit_changes": [],
+  "waves": [
+    {
+      "wave": 6,
+      "base": "2f25e1c",
+      "head": "dd9515d",
+      "net_production_delta": 0,
+      "line_budget_sum": 6,
+      "dev_design_questions": 0
+    }
+  ],
+  "summary": "Triage hxd-phase-d.wave6_end-hexide_wave_triage at dd9515d. Findings triaged: 1 (reviewer .118 minor; QA clean PASS). Calls: decision 1 (deferred, phase-e-carry); fix 0. Phase totals: 47 findings triaged across waves 3-6.\n\nCritical evaluation: wave 6 fixed .115-.117 (certify crash on a refused close, pour doc vars, wave PR first commit) in budget at 1227 lines = ceiling. The only finding is a prose line in hook-strategy.md that overstates the certify skip; the locked YAML diagrams and the code agree. Its wording fix waits for Rand's OK because it's his spec doc. Wave 6 is clean, and phase d is ready to land.\n\nfinding|call|fix bead|reason\nhxd-phase-d.118|decision|-|decision (defer, phase-e-carry): code matches the locked diagrams. task-refused.yaml (lines 6, 13, 28) has no certify input and always reads the bead status; certify skips the read only on a completed close (dev-fix-close.yaml:86-93, qa-close.yaml:59-65). Only hook-strategy.md:5's prose overstates it ('any non-empty certify'). Changing that sentence to 'a completed task.close' is a wording change to Rand's spec doc, so it needs his OK; not done quietly, and code not changed. Not a defect; release not held."
+}
