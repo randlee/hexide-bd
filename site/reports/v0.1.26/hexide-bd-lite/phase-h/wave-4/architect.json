@@ -1,0 +1,13 @@
+{
+  "reviewer": "arch-hex",
+  "mode": "triage",
+  "scope": ["phase-h wave 4 (hotfix hxd-su3b, dev hxd-l16y: stamp version 0.1.27)"],
+  "frozen_head": "88618695fd3a57206205ab420e89ae1be4ba4219",
+  "crates": [{"name": "plugins/hexide-bd", "lines": 1271, "limit": 1273}],
+  "findings": [],
+  "net_line_delta": 0,
+  "triage": [],
+  "overages": [],
+  "limit_changes": [],
+  "summary": "Wave 4: 0 findings (review_1 PASS, quality PASS; the stamp touches 11 files and 18 lines, the same set as e9777e1; mirror hashes match installed.toml). Nothing to pour. Wave row: net production delta 0 vs line_budget sum 0; dev design questions 0. Phase: 3 wave findings triaged (.11 and .12 fixed, .16 deferred to phase-i-carry), plus 10 plan findings fixed in plan. Removal accounting: no removal findings (estimated 0 | landed 0 | kept 0 | obsolete 0 | pending 0). Discrepancy: by design, the hotfix dev bead started before plan finalize (the clear path runs in parallel with the plan). Budget 1271/1273, unchanged by a version stamp."
+}
