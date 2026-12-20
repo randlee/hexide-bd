@@ -82,8 +82,11 @@ def preview(
         "parent_branch": "integrate/phase-p9",
         "trunk": "integrate/phase-p9",
         "stack": 42,
+        "dev_beads": ["dev-1", "dev-2"],
         **variables,
     }
+    if name == "hexide-wave-end" and extra_relations is None:
+        extra_relations = []
     for key in omit:
         variables.pop(key, None)
     stem = f"{parent}.{ref}.{name}" if parent else name
@@ -889,7 +892,9 @@ def test_phase_end_is_poured_at_plan_with_named_owners_and_order(repo):
     assert len([node for node in graph["nodes"] if node.get("step")]) == len(owners)
 
 
-@pytest.mark.parametrize("missing", ["scope", "hexide_root", "records_root"])
+@pytest.mark.parametrize(
+    "missing", ["scope", "hexide_root", "records_root", "dev_beads"]
+)
 def test_wave_end_requires_review_inputs(repo, missing):
     root, _ = repo
     variables = {
@@ -906,6 +911,7 @@ def test_wave_end_requires_review_inputs(repo, missing):
         "scope": ["src"],
         "hexide_root": "/hexide",
         "records_root": "/hexide/docs",
+        "dev_beads": ["dev-1"],
     }
     del variables[missing]
     path = root / "vars.json"
@@ -929,6 +935,96 @@ def test_wave_end_requires_review_inputs(repo, missing):
     )
     assert result.returncode != 0
     assert missing in result.stderr
+
+
+def test_wave_end_refuses_empty_dev_beads(repo):
+    with pytest.raises(Refusal) as error:
+        preview(
+            repo,
+            "hexide-wave-end",
+            {
+                "wave": "1",
+                "mode": "normal",
+                "qa": "qa",
+                "reduce": [],
+                "base_commit": "base",
+                "architect": "arch",
+                "report_bead": "findings",
+                "dev_beads": [],
+            },
+        )
+    assert error.value.code == "BEADS_RENDER_FAILED"
+    assert "dev_beads" in str(error.value)
+
+
+def test_review_and_land_assignments_guard_the_poured_blockers(repo):
+    variables = {
+        "wave": "1",
+        "mode": "normal",
+        "qa": "qa",
+        "reduce": [],
+        "base_commit": "base",
+        "architect": "arch",
+        "report_bead": "findings",
+    }
+    _, reviews = preview(repo, "hexide-wave-end", variables)
+
+    def render(name, metadata):
+        values = {
+            "templates": str(ROOT / "references"),
+            "task_id": name,
+            "worktree_path": "/wave",
+            **metadata,
+        }
+        path = repo[0] / "assignment-vars.json"
+        path.write_text(json.dumps(values))
+        return subprocess.run(
+            [
+                "sc-compose",
+                "render",
+                "--strict",
+                "--file",
+                str(ROOT / metadata["template"]),
+                "--var-file",
+                str(path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+
+    for name in ("hexide_wave_review_1", "quality_wave_review", "hexide_wave_triage"):
+        metadata = reviews[name]["metadata"]
+        assert metadata["dev_beads"] == ["dev-1", "dev-2"]
+        text = render(name, metadata)
+        assert "If any id in metadata.dev_beads is not closed" in text
+        assert "bd dep add <this> <id> --type blocks" in text
+        assert "tell the phase lead, and stop" in text
+
+    _, phase = preview(
+        repo,
+        "hexide-phase-end",
+        {
+            "waves": ["1"],
+            "phase_lead": "lead",
+            "qa": "qa",
+            "architect": "arch",
+            "integration_branch": "phase-h",
+            "final_wave_beads": ["dev-1"],
+        },
+        parent="phase-1",
+        ref="phase_end",
+    )
+    for name in ("land_stack", "create_pr", "complete_pr", "stop_phase"):
+        metadata = phase[name]["metadata"]
+        text = render(name, metadata)
+        if name == "land_stack":
+            assert metadata["final_wave_beads"] == ["dev-1"]
+            assert "If any id in metadata.final_wave_beads is not closed" in text
+            assert "bd dep add <this> <id> --type blocks" in text
+        else:
+            assert "final_wave_beads" not in metadata
+            assert "pour lost its edges" not in text
 
 
 def test_two_attached_waves_export_plan_index(repo):

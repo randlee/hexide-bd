@@ -35,6 +35,7 @@ labels = ["stage:land", "phase-{{ phase }}"]
 phase = "{{ phase }}"
 template = "references/land-assignment.xml.j2"
 branch = "{{ integration_branch }}"
+final_wave_beads = [{% for bead in final_wave_beads %}"{{ bead }}"{% if not loop.last %}, {% endif %}{% endfor %}]
 
 [[steps]]
 id = "create_pr"
