@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase-c wave-2 hexide-review report</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase-c wave-2 hexide-review report</h1>
+  </header>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="#panel-001">wave-2 hexide-bd-reviewer hex-lead</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td>1</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-002">wave-2 quality-mgr hex-quality</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-003">wave-2 arch-hex</a></th><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer hex-lead <span class="status status-info">conservative</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer hex-lead&quot;,&quot;mode&quot;:&quot;conservative&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;5ff53500860563bbe00f7d6c3468c14798113442&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1276,&quot;limit&quot;:1276}],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-c.49&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_hook_io.py:33&quot;,&quot;summary&quot;:&quot;Wave 2 removed the atm-bd#414 issue link from the &#x27;no issue&#x27; string-parsing workaround, which is still present, leaving it unlinked (CLAUDE.md upstream-gap rule). Fix: restore the one-line comment.&quot;,&quot;net_line_delta&quot;:1,&quot;outcome&quot;:&quot;open&quot;}],&quot;net_line_delta&quot;:1}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>5ff53500860563bbe00f7d6c3468c14798113442</code> · scope plugins/hexide-bd · net line delta 1</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd</th><td>1276</td><td>1276</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-c.49</th><td>blocking</td><td><code>plugins/hexide-bd/hexide_hook_io.py:33</code></td><td>Wave 2 removed the atm-bd#414 issue link from the &#x27;no issue&#x27; string-parsing workaround, which is still present, leaving it unlinked (CLAUDE.md upstream-gap rule). Fix: restore the one-line comment.</td><td>1</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;,&quot;scripts&quot;,&quot;tests&quot;],&quot;frozen_head&quot;:&quot;5ff53500860563bbe00f7d6c3468c14798113442&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-c.48&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/simple_cron.py:1&quot;,&quot;summary&quot;:&quot;wave production .py +13 against fix budgets -136; cron +38 vs -6, collect_dedupe +3 vs -39, hook_io +20 vs -15, review_impl -10 vs -26; for triage&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>5ff53500860563bbe00f7d6c3468c14798113442</code> · scope plugins/hexide-bd, scripts, tests · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-c.48</th><td>minor</td><td><code>plugins/hexide-bd/simple_cron.py:1</code></td><td>wave production .py +13 against fix budgets -136; cron +38 vs -6, collect_dedupe +3 vs -39, hook_io +20 vs -15, review_impl -10 vs -26; for triage</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;phase-c wave 2 (3406243..5ff5350)&quot;,&quot;frozen_head&quot;:&quot;5ff53500860563bbe00f7d6c3468c14798113442&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1276,&quot;limit&quot;:1276}],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-c.48&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/simple_cron.py:1&quot;,&quot;summary&quot;:&quot;wave production .py +13 against fix budgets -136; cron +38 vs -6, collect_dedupe +3 vs -39, hook_io +20 vs -15, review_impl -10 vs -26; for triage&quot;,&quot;net_line_delta&quot;:0},{&quot;id&quot;:&quot;hxd-phase-c.49&quot;,&quot;severity&quot;:&quot;blocking&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_hook_io.py:33&quot;,&quot;summary&quot;:&quot;Wave 2 removed the atm-bd#414 issue link from the &#x27;no issue&#x27; string-parsing workaround, which is still present, leaving it unlinked (CLAUDE.md upstream-gap rule). Fix: restore the one-line comment.&quot;,&quot;net_line_delta&quot;:1}],&quot;net_line_delta&quot;:1,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-c.48&quot;,&quot;call&quot;:&quot;declined&quot;,&quot;fix_bead&quot;:null,&quot;reason&quot;:&quot;budgets frozen; the misses are reported at phase end&quot;},{&quot;finding&quot;:&quot;hxd-phase-c.49&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;fix_bead&quot;:&quot;hxd-phase-c.wave3fix-fix_wave2&quot;,&quot;reason&quot;:&quot;real CLAUDE.md upstream-gap violation; wave 3, blocks land_stack&quot;}],&quot;overages&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;plan_followed&quot;:true,&quot;over_designed&quot;:true,&quot;wrong_layer&quot;:false,&quot;missed_in_plan&quot;:false,&quot;action&quot;:&quot;fix_cron +38 vs -6: hand-rolled deadline plumbing even though Bd already takes deadline= (arch-hex flagged it at the alert); hook_io +20 vs -15. The misses are reported; no budget edits.&quot;}],&quot;limit_changes&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;from&quot;:1316,&quot;to&quot;:1276,&quot;reason&quot;:&quot;ceiling set to the measured count (hxd-phase-c.15)&quot;}],&quot;wave&quot;:{&quot;net_production_lines&quot;:13,&quot;line_budget_sum&quot;:-136,&quot;miss&quot;:149,&quot;dev_design_questions&quot;:0},&quot;removal_accounting&quot;:{&quot;plugins/hexide-bd&quot;:{&quot;estimated&quot;:151,&quot;landed&quot;:69,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:0}},&quot;summary&quot;:&quot;Wave 2 was a pure fix wave: 7 fix beads (wave1_port, phase_collect and 5 pulled back from phase d at Rand&#x27;s request) all closed, but it grew the plugin by 13 lines against a budget of -136. The removal estimates were largely not realised: 69 of 151 estimated lines were saved, almost all from moving render.py out of the plugin (-59) and from review_impl (-10). The cron, hook_io and collector fixes each grew code that was meant to shrink. For cron, the developer built timeout plumbing that atm-bd&#x27;s Bd already provides. That is the main lesson: aggressive-review removal estimates are optimistic, and fix briefs should name the existing API to call. One blocking regression: an upstream-workaround link was dropped (#49). The fix is in wave 3 together with hxd-phase-c.47, the hook_check reply normalisation that matches atm-bd 0.25.36. The reviewer&#x27;s signal was precise, with one finding and no nits.&quot;,&quot;retrospective&quot;:null}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>5ff53500860563bbe00f7d6c3468c14798113442</code> · scope p, h, a, s, e, -, c,  , w, a, v, e,  , 2,  , (, 3, 4, 0, 6, 2, 4, 3, ., ., 5, f, f, 5, 3, 5, 0, ) · net line delta 1</p>
+  <p class="section-summary">Wave 2 was a pure fix wave: 7 fix beads (wave1_port, phase_collect and 5 pulled back from phase d at Rand&#x27;s request) all closed, but it grew the plugin by 13 lines against a budget of -136. The removal estimates were largely not realised: 69 of 151 estimated lines were saved, almost all from moving render.py out of the plugin (-59) and from review_impl (-10). The cron, hook_io and collector fixes each grew code that was meant to shrink. For cron, the developer built timeout plumbing that atm-bd&#x27;s Bd already provides. That is the main lesson: aggressive-review removal estimates are optimistic, and fix briefs should name the existing API to call. One blocking regression: an upstream-workaround link was dropped (#49). The fix is in wave 3 together with hxd-phase-c.47, the hook_check reply normalisation that matches atm-bd 0.25.36. The reviewer&#x27;s signal was precise, with one finding and no nits.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd</th><td>1276</td><td>1276</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-c.48</th><td>minor</td><td><code>plugins/hexide-bd/simple_cron.py:1</code></td><td>wave production .py +13 against fix budgets -136; cron +38 vs -6, collect_dedupe +3 vs -39, hook_io +20 vs -15, review_impl -10 vs -26; for triage</td><td>0</td><td>open</td></tr>
+      <tr><th scope="row">hxd-phase-c.49</th><td>blocking</td><td><code>plugins/hexide-bd/hexide_hook_io.py:33</code></td><td>Wave 2 removed the atm-bd#414 issue link from the &#x27;no issue&#x27; string-parsing workaround, which is still present, leaving it unlinked (CLAUDE.md upstream-gap rule). Fix: restore the one-line comment.</td><td>1</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-c.48</th><td>declined</td><td></td><td>budgets frozen; the misses are reported at phase end</td></tr>
+      <tr><th scope="row">hxd-phase-c.49</th><td>fix</td><td>hxd-phase-c.wave3fix-fix_wave2</td><td>real CLAUDE.md upstream-gap violation; wave 3, blocks land_stack</td></tr>
+    </tbody>
+  </table>
+  <article class="finding">
+    <h4>Limit overage: plugins/hexide-bd</h4>
+    <dl>
+      <dt>Plan followed</dt><dd>true</dd>
+      <dt>Over-designed</dt><dd>true</dd>
+      <dt>Wrong layer</dt><dd>false</dd>
+      <dt>Missed in plan</dt><dd>false</dd>
+      <dt>Action</dt><dd>fix_cron +38 vs -6: hand-rolled deadline plumbing even though Bd already takes deadline= (arch-hex flagged it at the alert); hook_io +20 vs -15. The misses are reported; no budget edits.</dd>
+    </dl>
+  </article>
+  <p>Limit plugins/hexide-bd: 1316 → 1276 (ceiling set to the measured count (hxd-phase-c.15))</p>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>
