@@ -1,0 +1,17 @@
+{
+ "reviewer": "quality-mgr hex-quality",
+ "mode": "quality",
+ "scope": [
+  "phase-f wave 1 at ed4b7c366daba8b81d380f7104aff1e8a239f1ca vs base 59d0046: hxd-apty pour.md rendered_formula naming sentence, 0.1.23 stamp"
+ ],
+ "frozen_head": "ed4b7c366daba8b81d380f7104aff1e8a239f1ca",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd (python code lines)",
+   "lines": 0,
+   "limit": 1227
+  }
+ ],
+ "findings": [],
+ "net_line_delta": 0
+}
