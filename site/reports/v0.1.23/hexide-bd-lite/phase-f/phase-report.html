@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase f report — hexide-bd</title>
+<link rel="stylesheet" href="../../../assets/phase-report.css">
+<style>body.lin.z-1d .grid{--k:var(--kl-1d)}body.cmp.z-1d .grid{--k:var(--kc-1d)}body.lin.z-6h .grid{--k:var(--kl-6h)}body.cmp.z-6h .grid{--k:var(--kc-6h)}body.lin.z-1h .grid{--k:var(--kl-1h)}body.cmp.z-1h .grid{--k:var(--kc-1h)}.blk.c-phase-lead .ag.g-phase-lead{display:none}.blk.c-phase-lead .gh.g-phase-lead.lc::before{content:"▸"}.blk.c-phase-lead .gh.g-phase-lead .hid{display:inline}.blk.c-architect .ag.g-architect{display:none}.blk.c-architect .gh.g-architect.lc::before{content:"▸"}.blk.c-architect .gh.g-architect .hid{display:inline}.blk.c-dev .ag.g-dev{display:none}.blk.c-dev .gh.g-dev.lc::before{content:"▸"}.blk.c-dev .gh.g-dev .hid{display:inline}.blk.c-qa .ag.g-qa{display:none}.blk.c-qa .gh.g-qa.lc::before{content:"▸"}.blk.c-qa .gh.g-qa .hid{display:inline}.blk.c-sanity .ag.g-sanity{display:none}.blk.c-sanity .gh.g-sanity.lc::before{content:"▸"}.blk.c-sanity .gh.g-sanity .hid{display:inline}.blk.c-other .ag.g-other{display:none}.blk.c-other .gh.g-other.lc::before{content:"▸"}.blk.c-other .gh.g-other .hid{display:inline}body.lin.z-fit .l-fit-d{display:block}body.lin.z-fit .l-fit-p{display:block}body.lin.z-1d .l-1d-d{display:block}body.lin.z-1d .l-1d-p{display:block}body.lin.z-6h .l-6h-d{display:block}body.lin.z-6h .l-6h-p{display:block}body.lin.z-1h .l-1h-d{display:block}body.lin.z-1h .l-1h-p{display:block}body.cmp.z-fit .c-fit-d{display:block}body.cmp.z-fit .c-fit-p{display:block}body.cmp.z-1d .c-1d-d{display:block}body.cmp.z-1d .c-1d-p{display:block}body.cmp.z-6h .c-6h-d{display:block}body.cmp.z-6h .c-6h-p{display:block}body.cmp.z-1h .c-1h-d{display:block}body.cmp.z-1h .c-1h-p{display:block}@media (max-width:720px){body.lin.z-fit .l-fit-d{display:none}body.lin.z-1d .l-1d-d{display:none}body.lin.z-6h .l-6h-d{display:none}body.lin.z-1h .l-1h-d{display:none}body.cmp.z-fit .c-fit-d{display:none}body.cmp.z-1d .c-1d-d{display:none}body.cmp.z-6h .c-6h-d{display:none}body.cmp.z-1h .c-1h-d{display:none}body.lin.z-fit .l-fit-p{display:block}body.lin.z-1d .l-1d-p{display:block}body.lin.z-6h .l-6h-p{display:block}body.lin.z-1h .l-1h-p{display:block}body.cmp.z-fit .c-fit-p{display:block}body.cmp.z-1d .c-1d-p{display:block}body.cmp.z-6h .c-6h-p{display:block}body.cmp.z-1h .c-1h-p{display:block}.sov .s-fit-d{display:none}.sov .s-fit-p{display:block}
+}.t-review{--c:var(--t-review)}body.h-review .bar.t-review,body.h-review .seg-i.t-review{visibility:hidden}.t-qa{--c:var(--t-qa)}body.h-qa .bar.t-qa,body.h-qa .seg-i.t-qa{visibility:hidden}.t-other{--c:var(--t-other)}body.h-other .bar.t-other,body.h-other .seg-i.t-other{visibility:hidden}</style>
+</head>
+<body class="v-summary z-fit cmp">
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="crumb">Phase report · hexide-bd</div>
+    <h1>Phase f</h1>
+    <div class="meta"><span>Root <b class="mono">hxd-phase-f</b></span><span>Generated <b>Sat Dec 19 17:51</b></span><span>Times in <b>America/Los_Angeles</b> (PST, UTC−08:00)</span></div>
+  </div>
+  <nav class="tabs"><a href="#summary" data-v="summary">Summary</a><a href="#all" data-v="all">Sprint Gantts</a></nav>
+</header>
+<section id="summary" class="view">
+  <div class="kpis"><div class="kpi "><div class="n">1</div><div class="l">sprints</div></div><div class="kpi "><div class="n">1</div><div class="l">sprints open</div></div><div class="kpi "><div class="n">8</div><div class="l">tasks</div></div><div class="kpi "><div class="n">2</div><div class="l">QA rounds</div></div><div class="kpi "><div class="n">24m</div><div class="l">elapsed</div></div><div class="kpi bad"><div class="n">1</div><div class="l">task beads not closed</div></div><div class="kpi bad"><div class="n">6</div><div class="l">discrepancies</div></div><div class="kpi "><div class="n">0</div><div class="l">warnings</div></div></div>
+  <div class="sumhead">
+    <h2>Sprints</h2><span class="sub" style="color:var(--ink);font-size:14px">24m · one row per sprint, first assign → close · click a row for its Gantt</span>
+    <span style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)">
+      <label>Sort <select data-sort><option value="order">sprint order</option><option value="rounds">most rounds</option><option value="elapsed">longest</option><option value="disc">most flags</option><option value="tasks">most tasks</option></select></label>
+      <button type="button" class="chip fl" data-fo aria-pressed="false">⚠ flagged only</button>
+    </span>
+  </div>
+  <div class="legend"><span><i class="sw" style="background:var(--accent-bg);outline:1px solid #c9cbf6;outline-offset:-1px"></i>sprint span</span><span>strip inside = tasks by type</span><span><i class="sw" style="background:var(--t-review)"></i>review</span><span><i class="sw" style="background:var(--t-qa)"></i>qa</span><span><i class="sw" style="background:var(--t-other)"></i>other</span><span><i class="sw flg"></i>has discrepancies</span><span style="color:var(--amber)">▼ warning</span></div>
+  <section class="panel" style="overflow:hidden">
+    <div class="sumbox">
+      <div class="sr ax"><div class="lc">Sprint</div><div class="tc"></div><div class="st"><span>rounds</span><span>tasks</span><span>elapsed</span><span>flags</span></div></div>
+      <a class="sr row flag" href="#s/hxd-phase-f" style="color:inherit;text-decoration:none;--o-order:1;--o-rounds:1;--o-elapsed:1;--o-disc:1;--o-tasks:1">
+        <div class="lc"><span class="k">hxd-phase-f <span class="pill open">open</span><span class="pill bad">⚠ 6</span></span><span class="t">phase-f: hot-fix hxd-ayzh pour.md rendered_formula naming; release 0.1.23</span><span class="m">2 rounds · 8 tasks · 24m</span></div>
+        <div class="tc"><div class="sbar open flag" style="left:10.146%;width:79.708%" data-card data-id="hxd-phase-f" data-st="open" data-ti="phase-f: hot-fix hxd-ayzh pour.md rendered_formula naming; release 0.1.23" data-de="" data-m="First assign	Sat Dec 19 17:28
+Closed	open (drawn to generated_at)
+Elapsed	24m
+Active	0.1 h
+Rounds	2
+Tasks	8
+Mix	review 2 · qa 3 · other 3
+Discrepancies	6" data-fl="6 discrepancies">
+          <span class="cap">2 rounds · 24m · open</span><span class="segs"><i class="seg-i t-review" style="left:0.0%;width:0.376%"></i><i class="seg-i t-qa" style="left:0.0%;width:9.974%"></i><i class="seg-i t-other" style="left:10.042%;width:1.853%"></i><i class="seg-i t-other" style="left:84.865%;width:1.866%"></i><i class="seg-i t-other" style="left:84.887%;width:13.112%"></i><i class="seg-i t-qa" style="left:84.909%;width:13.132%"></i><i class="seg-i t-qa" style="left:97.595%;width:1.035%"></i></span></div></div>
+        <div class="st"><b>2</b><span>8</span><span>24m</span><span class="bad">⚠ 6</span></div>
+      </a>
+      <div class="sov"><div class="tk s-fit-d s-fit-p" style="left:16.199%"><span>17:30</span></div><div class="tk s-fit-d s-fit-p" style="left:66.931%"><span>17:45</span></div>        <div class="now" style="left:89.854%"></div>
+</div>
+    </div>
+  </section>
+  <section class="panel disc"><h3>⚠ Discrepancies — all sprints (6)</h3>
+<table class="tbl"><thead><tr><th>Kind</th><th>Bead</th><th class="ph">Task</th><th class="ph">Sprint</th><th>Detail</th><th class="ph"></th></tr></thead><tbody>
+<tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.wave1_end-hexide_wave_report</td><td class="mono ph">hxd-phase-f.wave1_end-hexide_wave_report</td><td class="mono ph">hxd-phase-f</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.3</td><td class="mono ph">hxd-phase-f.3</td><td class="mono ph">hxd-phase-f</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.phase_end-create_pr</td><td class="mono ph">hxd-phase-f.phase_end-create_pr</td><td class="mono ph">hxd-phase-f</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.phase_end-land_stack</td><td class="mono ph">hxd-phase-f.phase_end-land_stack</td><td class="mono ph">hxd-phase-f</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.2</td><td class="mono ph">hxd-phase-f.2</td><td class="mono ph">hxd-phase-f</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk derived" data-href="#s/hxd-phase-f/t-hxd-phase-f_phase_end-hexide_retrospective"><td><b>bead-not-closed</b> (derived)</td><td class="mono">hxd-phase-f.phase_end-hexide_retrospective</td><td class="mono ph">hxd-phase-f.phase_end-hexide_retrospective</td><td class="mono ph">hxd-phase-f</td><td>bead status in_progress</td><td class="ph"><a href="#s/hxd-phase-f/t-hxd-phase-f_phase_end-hexide_retrospective">show bar →</a></td></tr>  </tbody></table></section>
+  <section class="panel nc"><h3>Task beads not closed (1)</h3>
+<table class="tbl"><thead><tr><th>Bead</th><th>Title</th><th>Status</th><th class="ph">Claimed by</th><th class="ph">Sprint</th><th class="ph">Last task</th><th class="ph"></th></tr></thead><tbody>
+<tr class="lk" data-href="#s/hxd-phase-f/t-hxd-phase-f_phase_end-hexide_retrospective"><td class="mono"><b>hxd-phase-f.phase_end-hexide_retrospective</b></td><td>Hexide retrospective</td><td><span class="pill bad">in_progress</span></td><td class="ph">arch-hex</td><td class="mono ph">hxd-phase-f</td><td class="mono ph">hxd-phase-f.phase_end-hexide_retrospective · active</td><td class="ph"><a href="#s/hxd-phase-f/t-hxd-phase-f_phase_end-hexide_retrospective">show bar →</a></td></tr>  </tbody></table></section>
+  <section class="panel"><h3>Findings triage</h3>
+<h4>hxd-phase-f</h4><p>1/1 triaged · 1 fix calls · 0 fix beads · not recorded</p>
+  <table class="tbl"><thead><tr><th>Finding</th><th>Call</th><th>Fix bead</th><th>Reason</th><th>Decided by</th></tr></thead><tbody><tr><td class="mono">hxd-phase-f.1</td><td>fix</td><td class="mono"></td><td>real data error: wave-1/quality_wave_review.json crates[0].lines 0 vs measured 1226 at ed4b7c3 (limit 1227); fix in the open report PR (set 1226, re-render hexide-wave-1-report.html), no code change</td><td>hxd-phase-f.phase_end-architect_final_review</td></tr></tbody></table>  <p>Overall: 1/1 triaged · 1 fix calls · 0 fix beads · not recorded</p></section>
+  <section class="panel"><h3>Deferred</h3><div class="none">No deferred items.</div></section>
+</section>
+<section id="gantts" class="view">
+  <div class="jump">
+    <div class="row1">
+      <a class="onlys" href="#summary" style="font-weight:600;font-size:13px">← Summary</a>
+      <div class="tools" style="padding:0">
+        <span class="grp">Zoom <span class="seg"><button type="button" data-z="fit" aria-pressed="true">Fit</button><button type="button" data-z="1d" aria-pressed="false">1 day</button><button type="button" data-z="6h" aria-pressed="false">6 h</button><button type="button" data-z="1h" aria-pressed="false">1 h</button></span></span>
+        <label title="Collapse gaps longer than 60 min where no task of the sprint was running"><input type="checkbox" data-cmp checked> collapse idle gaps</label>
+        <span class="grp types"><button type="button" class="chip fl" data-fo aria-pressed="false">⚠ flagged only</button><button type="button" class="chip t-review" data-ft="review" aria-pressed="true"><i></i>review <span class="c">2</span></button><button type="button" class="chip t-qa" data-ft="qa" aria-pressed="true"><i></i>qa <span class="c">3</span></button><button type="button" class="chip t-other" data-ft="other" aria-pressed="true"><i></i>other <span class="c">3</span></button></span>
+      </div>
+    </div>
+    <nav aria-label="Jump to sprint"><a href="#all/hxd-phase-f" data-key="hxd-phase-f" class="flag">hxd-phase-f <span class="r">2r</span> ⚠</a></nav>
+  </div>
+  <div class="legend" style="margin-top:8px"><span><i class="sw wait"></i>assigned → <b>|</b> started → closed</span><span><i class="sw can"></i>cancelled</span><span><i class="sw ref"></i>refused</span><span><i class="sw opn"></i>open (to generated_at)</span><span><i class="sw flg"></i>bead not closed / discrepancy</span><span><i class="sw gap"></i>collapsed idle gap</span><span>Hover a bar: its QA round and bead light up · click a role header to collapse it</span></div>
+  <section class="panel blk flag" id="b-hxd-phase-f" data-key="hxd-phase-f">
+    <div class="nav2 onlys" style="padding:8px 12px 0;margin:0"><span></span><a href="#all/hxd-phase-f">all sprint Gantts</a><span></span></div>
+    <div class="bh">
+      <span class="id">hxd-phase-f</span><span class="ttl">phase-f: hot-fix hxd-ayzh pour.md rendered_formula naming; release 0.1.23</span>
+      <span class="pill open">open</span><span class="pill bad">⚠ 6 discrepancies</span>      <span class="facts"><span><b>2 rounds</b></span><span><b>8</b> tasks</span><span><b>24m</b> elapsed</span><span><b>0.1 h</b> active</span><span>Sat Dec 19 17:28 → open (drawn to generated_at)</span></span>
+      <a class="go onlyall" href="#s/hxd-phase-f">Open ↗</a>
+    </div>
+    <div class="mm" aria-hidden="true" title="Overview: click to jump"><i class="seg-i t-review" style="--xl:10.146%;--wl:0.3%;--xc:10.146%;--wc:0.3%"></i><i class="seg-i t-qa" style="--xl:10.147%;--wl:7.95%;--xc:10.147%;--wc:7.95%"></i><i class="seg-i t-other" style="--xl:18.15%;--wl:1.477%;--xc:18.15%;--wc:1.477%"></i><i class="seg-i t-other" style="--xl:77.79%;--wl:1.487%;--xc:77.79%;--wc:1.487%"></i><i class="seg-i t-other" style="--xl:77.807%;--wl:10.452%;--xc:77.807%;--wc:10.452%"></i><i class="seg-i t-qa" style="--xl:77.825%;--wl:10.467%;--xc:77.825%;--wc:10.467%"></i><i class="seg-i t-qa" style="--xl:87.936%;--wl:0.826%;--xc:87.936%;--wc:0.826%"></i><span class="vp"></span></div>
+    <div class="sc">
+      <div class="grid" style="--kl-1d:1.0;--kl-6h:1.0;--kl-1h:1.0;--kc-1d:1.0;--kc-6h:1.0;--kc-1h:1.0">
+        <div class="lc ax">Agent</div><div class="tc ax"></div>
+<div class="lc rr">Rounds</div><div class="tc rr"><span class="rc" data-r="1" style="--xl:10.147%;--wl:7.95%;--xc:10.147%;--wc:7.95%"><span>R1</span></span><span class="rc alt" data-r="2" style="--xl:77.825%;--wl:10.937%;--xc:77.825%;--wc:10.937%"><span>R2</span></span></div>        <div class="lc gh g-phase-lead" data-role="phase-lead" role="button" tabindex="0">Phase lead <span class="cnt">· 1</span></div><div class="tc gh g-phase-lead"><span class="hid">1 agent · 1 tasks hidden</span></div>
+        <div class="lc ag g-phase-lead" style="height:28px"><span class="nm" title="hex-lead">hex-lead</span><span class="n">1</span></div>
+        <div class="tc ag g-phase-lead" style="height:28px"><div class="bar t-review o-completed" id="t-hxd-phase-f_wave1_end-hexide_wave_review_1" tabindex="0" data-r="0" data-b="hxd-phase-f.wave1_end-hexide_wave_review_1" style="--xl:10.146%;--wl:0.3%;--xc:10.146%;--wc:0.3%;top:4px" data-card data-id="hxd-phase-f.wave1_end-hexide_wave_review_1" data-st="closed" data-ti="hexide-wave-review" data-de="Assignee: hex-lead (phase lead). Mode: conservative.
+Use scope and reduction targets from the pour; preserve the selected mode.Base commit: 59d00468eb6fc4d7024f95c6ed640d248ccd5c8e. Report bead: quality_wave_review.
+" data-lb="phase-f · stage:review" data-m="Task	hxd-phase-f.wave1_end-hexide_wave_review_1
+Type	review · bead task
+Agent	hex-lead (phase-lead)
+Outcome	completed
+Assigned	Sat Dec 19 17:28 by hex-lead
+Started	Sat Dec 19 17:28
+Closed	Sat Dec 19 17:28
+Duration	0m
+Round	before QA rounds
+Prev → next	— → hxd-phase-f.wave1_end-quality_wave_review" data-fl=""><span class="w" style="width:86.294%"></span><span class="s" style="left:86.294%"></span><span class="l">wave1_end-hexide_wave_review_1</span></div></div>
+        <div class="lc gh g-architect" data-role="architect" role="button" tabindex="0">Architect <span class="cnt">· 1</span></div><div class="tc gh g-architect"><span class="hid">1 agent · 3 tasks hidden</span></div>
+        <div class="lc ag g-architect" style="height:28px"><span class="nm" title="arch-hex">arch-hex</span><span class="n">3</span></div>
+        <div class="tc ag g-architect" style="height:28px"><div class="bar t-other o-completed" id="t-hxd-phase-f_wave1_end-hexide_wave_triage" tabindex="0" data-r="1" data-b="hxd-phase-f.wave1_end-hexide_wave_triage" style="--xl:18.15%;--wl:1.477%;--xc:18.15%;--wc:1.477%;top:4px" data-card data-id="hxd-phase-f.wave1_end-hexide_wave_triage" data-st="closed" data-ti="hexide-wave-triage" data-de="Assignee: arch-hex (hexide-bd-architect).
+Base commit: 59d00468eb6fc4d7024f95c6ed640d248ccd5c8e. Frozen commit: ed4b7c366daba8b81d380f7104aff1e8a239f1ca. Report bead: quality_wave_review.
+" data-lb="phase-f · stage:triage" data-m="Task	hxd-phase-f.wave1_end-hexide_wave_triage
+Type	other · bead task
+Agent	arch-hex (architect)
+Outcome	completed
+Assigned	Sat Dec 19 17:30 by hex-lead
+Started	Sat Dec 19 17:30
+Closed	Sat Dec 19 17:31
+Duration	0m
+Round	1 of 2
+Chain	hxd-phase-f.wave1_end-quality_wave_review
+Prev → next	hxd-phase-f.wave1_end-quality_wave_review → hxd-phase-f.phase_end-architect_final_review" data-fl=""><span class="w" style="width:38.678%"></span><span class="s" style="left:38.678%"></span><span class="l">wave1_end-hexide_wave_triage</span></div><div class="bar t-other o-completed" id="t-hxd-phase-f_phase_end-architect_final_review" tabindex="0" data-r="1" data-b="hxd-phase-f.phase_end-architect_final_review" style="--xl:77.79%;--wl:1.487%;--xc:77.79%;--wc:1.487%;top:4px" data-card data-id="hxd-phase-f.phase_end-architect_final_review" data-st="closed" data-ti="Architect final review" data-de="" data-lb="phase-f · stage:triage" data-m="Task	hxd-phase-f.phase_end-architect_final_review
+Type	other · bead task
+Agent	arch-hex (architect)
+Outcome	completed
+Assigned	Sat Dec 19 17:48 by hex-lead
+Started	Sat Dec 19 17:48
+Closed	Sat Dec 19 17:48
+Duration	0m
+Round	1 of 2
+Chain	hxd-phase-f.wave1_end-quality_wave_review
+Prev → next	hxd-phase-f.wave1_end-hexide_wave_triage → hxd-phase-f.phase_end-findings_audit" data-fl=""><span class="w" style="width:34.989%"></span><span class="s" style="left:34.989%"></span><span class="l">phase_end-architect_final_review</span></div><div class="bar t-review o-open flag" id="t-hxd-phase-f_phase_end-hexide_retrospective" tabindex="0" data-r="2" data-b="hxd-phase-f.phase_end-hexide_retrospective" style="--xl:87.954%;--wl:1.9%;--xc:87.954%;--wc:1.9%;top:4px" data-card data-id="hxd-phase-f.phase_end-hexide_retrospective" data-st="in_progress" data-ti="Hexide retrospective" data-de="" data-lb="phase-f · stage:review" data-m="Task	hxd-phase-f.phase_end-hexide_retrospective
+Type	review · bead task
+Agent	arch-hex (architect)
+Outcome	active
+Assigned	Sat Dec 19 17:51 by hex-lead
+Started	Sat Dec 19 17:51
+Closed	not closed
+Duration	1m (to generated_at)
+Round	2 of 2
+Chain	hxd-phase-f.phase_end-phase_review → hxd-phase-f.phase_end-fixes_re_review" data-fl="bead not closed (status in_progress)
+bead-not-closed: bead status in_progress"><span class="w" style="width:20.224%"></span><span class="s" style="left:20.224%"></span><span class="l">phase_end-hexide_retrospective</span></div></div>
+        <div class="lc gh g-qa" data-role="qa" role="button" tabindex="0">QA <span class="cnt">· 1</span></div><div class="tc gh g-qa"><span class="hid">1 agent · 4 tasks hidden</span></div>
+        <div class="lc ag g-qa" style="height:80px"><span class="nm" title="hex-quality">hex-quality</span><span class="n">4</span></div>
+        <div class="tc ag g-qa" style="height:80px"><div class="bar t-qa o-completed" id="t-hxd-phase-f_wave1_end-quality_wave_review" tabindex="0" data-r="1" data-b="hxd-phase-f.wave1_end-quality_wave_review" style="--xl:10.147%;--wl:7.95%;--xc:10.147%;--wc:7.95%;top:4px" data-card data-id="hxd-phase-f.wave1_end-quality_wave_review" data-st="closed" data-ti="quality-wave-review" data-de="Assignee: hex-quality. Wave: 1. Mode: conservative.
+Base commit: 59d00468eb6fc4d7024f95c6ed640d248ccd5c8e. Frozen commit: ed4b7c366daba8b81d380f7104aff1e8a239f1ca. Report bead: quality_wave_review.
+" data-lb="phase-f · stage:qa" data-m="Task	hxd-phase-f.wave1_end-quality_wave_review
+Type	qa · bead task
+Agent	hex-quality (qa)
+Outcome	completed
+Assigned	Sat Dec 19 17:28 by hex-lead
+Started	Sat Dec 19 17:28
+Closed	Sat Dec 19 17:30
+Duration	2m
+Round	1 of 2
+Chain	hxd-phase-f.wave1_end-quality_wave_review
+Prev → next	hxd-phase-f.wave1_end-hexide_wave_review_1 → hxd-phase-f.wave1_end-hexide_wave_triage" data-fl=""><span class="w" style="width:5.499%"></span><span class="s" style="left:5.499%"></span><span class="l">wave1_end-quality_wave_review</span></div><div class="bar t-other o-completed" id="t-hxd-phase-f_phase_end-findings_audit" tabindex="0" data-r="1" data-b="hxd-phase-f.phase_end-findings_audit" style="--xl:77.807%;--wl:10.452%;--xc:77.807%;--wc:10.452%;top:4px" data-card data-id="hxd-phase-f.phase_end-findings_audit" data-st="closed" data-ti="Findings audit" data-de="" data-lb="phase-f · stage:findings-audit" data-m="Task	hxd-phase-f.phase_end-findings_audit
+Type	other · bead task
+Agent	hex-quality (qa)
+Outcome	completed
+Assigned	Sat Dec 19 17:48 by hex-lead
+Started	Sat Dec 19 17:48
+Closed	Sat Dec 19 17:51
+Duration	3m
+Round	1 of 2
+Chain	hxd-phase-f.wave1_end-quality_wave_review
+Prev → next	hxd-phase-f.phase_end-architect_final_review → hxd-phase-f.phase_end-phase_review" data-fl=""><span class="w" style="width:7.352%"></span><span class="s" style="left:7.352%"></span><span class="l">phase_end-findings_audit</span></div><div class="bar t-qa o-completed" id="t-hxd-phase-f_phase_end-phase_review" tabindex="0" data-r="2" data-b="hxd-phase-f.phase_end-phase_review" style="--xl:77.825%;--wl:10.467%;--xc:77.825%;--wc:10.467%;top:30px" data-card data-id="hxd-phase-f.phase_end-phase_review" data-st="closed" data-ti="Phase-end review" data-de="" data-lb="phase-f · stage:qa" data-m="Task	hxd-phase-f.phase_end-phase_review
+Type	qa · bead task
+Agent	hex-quality (qa)
+Outcome	completed
+Assigned	Sat Dec 19 17:48 by hex-lead
+Started	Sat Dec 19 17:48
+Closed	Sat Dec 19 17:51
+Duration	3m
+Round	2 of 2
+Chain	hxd-phase-f.phase_end-phase_review → hxd-phase-f.phase_end-fixes_re_review
+Prev → next	hxd-phase-f.phase_end-findings_audit → hxd-phase-f.phase_end-fixes_re_review" data-fl=""><span class="w" style="width:11.131%"></span><span class="s" style="left:11.131%"></span><span class="l">phase_end-phase_review</span></div><div class="bar t-qa o-completed" id="t-hxd-phase-f_phase_end-fixes_re_review" tabindex="0" data-r="2" data-b="hxd-phase-f.phase_end-fixes_re_review" style="--xl:87.936%;--wl:0.826%;--xc:87.936%;--wc:0.826%;top:56px" data-card data-id="hxd-phase-f.phase_end-fixes_re_review" data-st="closed" data-ti="Re-review integration fixes" data-de="" data-lb="phase-f · stage:qa" data-m="Task	hxd-phase-f.phase_end-fixes_re_review
+Type	qa · bead task
+Agent	hex-quality (qa)
+Outcome	completed
+Assigned	Sat Dec 19 17:51 by hex-lead
+Started	Sat Dec 19 17:51
+Closed	Sat Dec 19 17:51
+Duration	0m
+Round	2 of 2
+Chain	hxd-phase-f.phase_end-phase_review → hxd-phase-f.phase_end-fixes_re_review
+Prev → next	hxd-phase-f.phase_end-phase_review → —" data-fl=""><span class="w" style="width:90.461%"></span><span class="s" style="left:90.461%"></span><span class="l">phase_end-fixes_re_review</span></div></div>
+        <div class="ov">
+<div class="rb" data-r="1" style="--xl:10.147%;--wl:7.95%;--xc:10.147%;--wc:7.95%"></div><div class="rb alt" data-r="2" style="--xl:77.825%;--wl:10.937%;--xc:77.825%;--wc:10.937%"></div><div class="tk l-fit-d l-fit-p l-1d-d l-1d-p l-6h-d l-6h-p l-1h-d l-1h-p" style="left:16.199%"><span>17:30</span></div><div class="tk l-fit-d l-fit-p l-1d-d l-1d-p l-6h-d l-6h-p l-1h-d l-1h-p" style="left:66.931%"><span>17:45</span></div><div class="dt m-l l-fit-d l-fit-p l-1d-d l-1d-p l-6h-d l-6h-p l-1h-d l-1h-p" style="left:10.146%">Sat Dec 19 17:28</div><div class="now m-l" style="left:89.854%"><span>generated</span></div><div class="tk c-fit-d c-fit-p c-1d-d c-1d-p c-6h-d c-6h-p c-1h-d c-1h-p" style="left:16.199%"><span>17:30</span></div><div class="tk c-fit-d c-fit-p c-1d-d c-1d-p c-6h-d c-6h-p c-1h-d c-1h-p" style="left:66.931%"><span>17:45</span></div><div class="dt m-c c-fit-d c-fit-p c-1d-d c-1d-p c-6h-d c-6h-p c-1h-d c-1h-p" style="left:10.146%">Sat Dec 19 17:28</div><div class="now m-c" style="left:89.854%"><span>generated</span></div>        </div>
+      </div>
+    </div>
+    <section class="disc"><h3>⚠ Discrepancies — hxd-phase-f (6)</h3>
+<table class="tbl"><thead><tr><th>Kind</th><th>Bead</th><th class="ph">Task</th><th>Detail</th><th class="ph"></th></tr></thead><tbody>
+<tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.wave1_end-hexide_wave_report</td><td class="mono ph">hxd-phase-f.wave1_end-hexide_wave_report</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.3</td><td class="mono ph">hxd-phase-f.3</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.phase_end-create_pr</td><td class="mono ph">hxd-phase-f.phase_end-create_pr</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.phase_end-land_stack</td><td class="mono ph">hxd-phase-f.phase_end-land_stack</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk" data-href="#s/hxd-phase-f/"><td><b>bead-closed-no-task-close</b></td><td class="mono">hxd-phase-f.2</td><td class="mono ph">hxd-phase-f.2</td><td>bead is closed without a task close</td><td class="ph"><a href="#s/hxd-phase-f/">show bar →</a></td></tr><tr class="lk derived" data-href="#s/hxd-phase-f/t-hxd-phase-f_phase_end-hexide_retrospective"><td><b>bead-not-closed</b> (derived)</td><td class="mono">hxd-phase-f.phase_end-hexide_retrospective</td><td class="mono ph">hxd-phase-f.phase_end-hexide_retrospective</td><td>bead status in_progress</td><td class="ph"><a href="#s/hxd-phase-f/t-hxd-phase-f_phase_end-hexide_retrospective">show bar →</a></td></tr>    </tbody></table></section>
+  </section>
+</section>
+<div class="foot">Built by <code>python -m atm_bd.phase_report_layout phase-report.json phase-report.html --tz America/Los_Angeles</code>. Source generated_at 2026-12-20T01:51:46.645840Z (UTC). Bars run assigned → closed; the dark tick marks started_at; open items run to generated_at. Collapsed gaps hide stretches of more than 60 min in which no task of that sprint was running.</div>
+</div>
+<div id="card" role="tooltip"></div>
+<script src="../../../assets/phase-report.js"></script>
+</body>
+</html>
