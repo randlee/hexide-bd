@@ -42,6 +42,8 @@ def _owner(req, bead, name, team):
 def assign(req, vars):
     """Assignee is the target; bead open with every blocker closed."""
     beads, stop = _read(req)
+    if isinstance(stop, Refusal) and stop.id == E.CACHE_UNAVAILABLE:
+        return HookReply.pass_through()
     if stop:
         return stop
     bead = beads[req.task_id]

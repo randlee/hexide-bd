@@ -214,7 +214,7 @@ def test_read_failure_matches_hook_policy(route, monkeypatch, hook, op, kind, re
 
     monkeypatch.setattr(FakeBd, "show", failed_read)
     reply = outcome(route(request(hook, op, result, kind, assignee="senary"), hook, []))
-    if hook == "task.start":
+    if hook in ("task.start", "task.assign"):
         assert "pass-through" in reply
     else:
         assert "CACHE_UNAVAILABLE" in reply and "controlled read failure" in reply
@@ -307,7 +307,13 @@ def test_certify_does_not_bypass_refused_close_claim(route, result, status, expe
     assert expected in outcome(route(req, "task.close", [bead(status)]))
 
 
-def test_start_accepts_valid_task_when_bd_show_exceeds_hook_budget(route, monkeypatch):
+@pytest.mark.parametrize(
+    "hook,op,kind",
+    [("task.start", "start", "task-start"), ("task.assign", None, "dev-assignment")],
+)
+def test_task_proceeds_when_bd_show_exceeds_hook_budget(
+    route, monkeypatch, hook, op, kind
+):
     io = load("hexide_hook_io")
     clock = [0.0]
     monkeypatch.setattr(io, "monotonic", lambda: clock[0])
@@ -318,5 +324,5 @@ def test_start_accepts_valid_task_when_bd_show_exceeds_hook_budget(route, monkey
             raise subprocess.TimeoutExpired(["bd", "show", *ids], checks.DEADLINE)
 
     monkeypatch.setattr(checks, "Bd", SlowBd)
-    req = request("task.start", "start", kind="task-start")
-    assert "pass-through" in outcome(routes.route(req, "task.start", route.repo))
+    req = request(hook, op, kind=kind, assignee="senary")
+    assert "pass-through" in outcome(routes.route(req, hook, route.repo))
