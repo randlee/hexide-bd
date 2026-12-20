@@ -1,0 +1,11 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "PR #372 (hxd-phase-g.wave3_fix4-fix4 / hxd-phase-g.4: one hook-process DEADLINE shared by bd read, commands() and read())"
+ ],
+ "frozen_head": "3de7a702c98208c844253af893b37adf2973066c",
+ "crates": [],
+ "findings": [],
+ "net_line_delta": 0
+}
