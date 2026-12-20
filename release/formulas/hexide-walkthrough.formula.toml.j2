@@ -3,12 +3,12 @@ name: hexide-walkthrough
 version: 1.0.0
 description: "probe walk of hexide-bd on atm-bd, shared by prerelease, publish and atm-bd dogfood"
 format: toml
-required_variables: [phase, version, atm_bd_version, branch, base_commit, phase_lead, approver]
+required_variables: [phase, version, atm_bd_version, branch, base_commit, phase_lead]
 defaults:
   retry_limit: "10 tries, 1 minute apart"
 metadata:
   examples:
-    default: {"phase": "i", "version": "0.1.28", "atm_bd_version": "0.26.3", "branch": "develop", "base_commit": "abc", "phase_lead": "hex-lead", "approver": "arch-hex"}
+    default: {"phase": "i", "version": "0.1.28", "atm_bd_version": "0.26.3", "branch": "develop", "base_commit": "abc", "phase_lead": "hex-lead"}
 ---
 formula = "hexide-walkthrough"
 description = "Walk hexide-bd {{ version }} on atm-bd {{ atm_bd_version }}."
@@ -62,7 +62,7 @@ id = "walkthrough_report"
 title = "Walk-through report hexide-bd {{ version }} on atm-bd {{ atm_bd_version }}"
 description = """
 Write the walk-through report from the walk record: versions, rc table against the previous walk, probe outcomes, findings (each a fix bead), verdict PASS or FAIL. Commit it with the walk record as release/walkthroughs/v{{ version }}.md via PR to develop. Close with PASS or FAIL and the PR."""
-assignee = "{{ approver }}"
+assignee = "{{ phase_lead }}"
 labels = ["stage:walkthrough", "phase-{{ phase }}"]
 needs = ["walk"]
 [steps.metadata]
@@ -76,4 +76,4 @@ phase_lead = "{{ phase_lead }}"
 retry_limit = "{{ retry_limit }}"
 module = "release"
 paths = "release/walkthroughs/v{{ version }}.md"
-commands = "gh api pulls/<pr> merged"
+commands = "release/walkthroughs/v{{ version }}.md on develop"
