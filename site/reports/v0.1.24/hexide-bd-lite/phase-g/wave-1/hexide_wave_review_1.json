@@ -1,0 +1,11 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "PR #366 (hxd-7kqt / hxd-zqx2: ruff check and format --check over plugins/; 0.1.24)"
+ ],
+ "frozen_head": "0b70b55d41cbd59ccdd4654ba5d2824611f47710",
+ "crates": [],
+ "findings": [],
+ "net_line_delta": 0
+}
