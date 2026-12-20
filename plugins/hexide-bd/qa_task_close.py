@@ -1,12 +1,12 @@
 """QA close: verify poured findings, then bead state and inbox."""
 
-from atm_bd_types import ErrorId as E, Refusal
+from atm_bd_types import ErrorId as E
+from atm_bd_types import Refusal
 from pydantic import ValidationError
-
-from .hexide_models import QaClose
 
 from .hexide_close_common import close
 from .hexide_hook_io import phase_config
+from .hexide_models import QaClose
 
 
 def verify_qa_findings(req, variables, records, root, open_only=False):

@@ -1,10 +1,10 @@
 """Committed profile assets match a fresh install of the current wheel."""
 
-import tomllib
-import zipfile
 import re
 import subprocess
 import sys
+import tomllib
+import zipfile
 from pathlib import Path
 
 import yaml
@@ -60,6 +60,7 @@ def test_committed_profile_assets_match_fresh_install(
             script = target / ".claude/skills" / profile / "scripts" / name
             result = subprocess.run(
                 [sys.executable, str(script)],
+                check=False,
                 input='{"hook":"cron.stop"}',
                 text=True,
                 capture_output=True,

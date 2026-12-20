@@ -12,9 +12,8 @@ import pytest
 import yaml
 from atm_bd.bd import Bd
 from atm_bd.route_hook import worker
-from atm_bd_types import HookReply, HookRequest, Refusal
-from pydantic import ValidationError
 from hexide_test_support import ROOT, load
+from pydantic import ValidationError
 
 MODELS = load("hexide_models")
 SCRIPT = ROOT / "dev_fix_task_close.py"
@@ -454,3 +453,24 @@ def test_certify_retains_fixed_commit_refusal(tmp_path):
     reply, calls = execute(tmp_path, {"certify": "valid", "plugin": "refuses"})
     assert reply["message"].startswith("FIX_EVIDENCE:")
     assert [call[0] for call in calls] == ["git"]
+
+
+@pytest.mark.parametrize(
+    "options, expected",
+    [({}, False), ({"check": False}, False), ({"check": True}, True)],
+)
+def test_child_commands_preserve_subprocess_check(monkeypatch, options, expected):
+    io = load("hexide_hook_io")
+    monkeypatch.setattr(io, "monotonic", lambda: 100)
+    seen = []
+
+    def runner(args, **kwargs):
+        seen.append(kwargs)
+        return subprocess.CompletedProcess(args, 7)
+
+    monkeypatch.setattr(io.subprocess, "run", runner)
+    result = io.commands(SimpleNamespace(caller="dev"))(["controlled"], **options)
+    assert result.returncode == 7
+    assert seen[0]["check"] is expected
+    assert seen[0]["timeout"] == io.TIMEOUT
+    assert seen[0]["env"]["ATM_IDENTITY"] == "dev"

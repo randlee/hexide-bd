@@ -326,7 +326,9 @@ def test_cron_assigns_through_pour_template(tmp_path, monkeypatch):
     check = ["sc-compose", "validate", "--file", str(template), "--var-file"]
     check += [str(var_file), "--check-render", "--strict"]
     assert (
-        subprocess.run(check, capture_output=True, cwd=ROOT.parent.parent).returncode
+        subprocess.run(
+            check, check=False, capture_output=True, cwd=ROOT.parent.parent
+        ).returncode
         == 0
     )
     rendered = subprocess.run(
@@ -372,6 +374,7 @@ def test_cron_stop_reply_is_boolean_stop():
             "-c",
             f"import sys, runpy; sys.path.insert(0, {str(ROOT / 'tests')!r}); import hexide_test_support; runpy.run_module('hexide_bd_tests.simple_cron', run_name='__main__')",
         ],
+        check=False,
         input=json.dumps({"hook": "cron.stop"}),
         capture_output=True,
         text=True,
@@ -387,6 +390,7 @@ def test_cron_script_fallback_reply_shape(tmp_path, hook, reply):
     script = ROOT / "skills/hexide-bd-lite/scripts/cron.py"
     out = subprocess.run(
         [sys.executable, str(script)],
+        check=False,
         cwd=tmp_path,
         input=json.dumps({"hook": hook}),
         capture_output=True,

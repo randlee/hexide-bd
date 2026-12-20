@@ -1,6 +1,8 @@
 """hxd-r0v6: the installed review.py reaches hexide_bd/review_impl.py with no repo bootstrap file."""
 
-import shutil, subprocess, sys
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 LAUNCHER = (
@@ -31,6 +33,7 @@ def test_installed_launcher_runs_package_review_impl(tmp_path):
     )
     r = subprocess.run(
         [sys.executable, str(scripts / "review.py"), "a.xml"],
+        check=False,
         cwd=repo,
         capture_output=True,
         text=True,
@@ -43,6 +46,7 @@ def test_installed_launcher_runs_package_review_impl(tmp_path):
 def test_missing_recorded_interpreter_names_the_remedy(tmp_path):
     r = subprocess.run(
         [sys.executable, str(LAUNCHER), "a.xml"],
+        check=False,
         cwd=tmp_path,
         capture_output=True,
         text=True,

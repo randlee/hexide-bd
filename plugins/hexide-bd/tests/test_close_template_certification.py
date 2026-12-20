@@ -1,10 +1,10 @@
 """Render close bodies and timeout instructions with controlled sample values."""
 
-from pathlib import Path
+import json
 import re
 import subprocess
 import xml.etree.ElementTree as ET
-import json
+from pathlib import Path
 
 import pytest
 import yaml

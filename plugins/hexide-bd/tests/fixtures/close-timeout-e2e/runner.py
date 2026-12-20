@@ -2,12 +2,12 @@
 
 import json
 import os
-from pathlib import Path
 import pwd
 import selectors
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path("/probe")
 REPO = ROOT / "repo"
@@ -15,7 +15,9 @@ REPO = ROOT / "repo"
 
 def command(*args, check=True):
     print("COMMAND:", json.dumps(args), flush=True)
-    result = subprocess.run(args, cwd=REPO, capture_output=True, text=True, timeout=60)
+    result = subprocess.run(
+        args, check=False, cwd=REPO, capture_output=True, text=True, timeout=60
+    )
     print(result.stdout + result.stderr, end="", flush=True)
     print("EXIT:", result.returncode, flush=True)
     if check:

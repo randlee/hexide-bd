@@ -5,10 +5,14 @@ from subprocess import SubprocessError
 
 from atm_bd_types import (
     ErrorId as E,
+)
+from atm_bd_types import (
     HookAction,
-    HookReply as Reply,
     Refusal,
     same_agent,
+)
+from atm_bd_types import (
+    HookReply as Reply,
 )
 
 from .hexide_hook_io import commands, read
