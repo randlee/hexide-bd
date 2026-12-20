@@ -1,0 +1,11 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "PR #378 phase-h wave-2 fixes: hxd-phase-h.wave2_fix-fix11 (hxd-phase-h.11, 54558e8) and hxd-phase-h.wave2_fix-fix12 (hxd-phase-h.12, 4fbb2b3)"
+ ],
+ "frozen_head": "4fbb2b32d9d95eadfb514c2824b9749cf24c691c",
+ "crates": [],
+ "findings": [],
+ "net_line_delta": 0
+}

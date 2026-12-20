@@ -1,0 +1,13 @@
+{
+  "reviewer": "arch-hex",
+  "mode": "triage",
+  "scope": ["phase-h wave 2 (fix11: phase-end refuses empty final_wave_beads; fix12: CollectError comment links atm-core#2725), PR #378 stack"],
+  "frozen_head": "4fbb2b32d9d95eadfb514c2824b9749cf24c691c",
+  "crates": [{"name": "plugins/hexide-bd", "lines": 1271, "limit": 1273}],
+  "findings": [],
+  "net_line_delta": 0,
+  "triage": [],
+  "overages": [],
+  "limit_changes": [],
+  "summary": "Wave 2: 0 findings (review_1 PASS 0/0/0, quality PASS 0 new, CI 9/9). Nothing to pour. Wave row: net production delta 0 vs line_budget sum 0 (fix11 0, fix12 0); dev design questions 0. Phase so far: 2 findings triaged (hxd-phase-h.11, .12, by hxd-phase-h.wave1_end-hexide_wave_triage), 2 fix calls, 2 fix beads, 1 finding per fix bead (not flagged: 2 findings). Table: finding|call|fix bead|reason — hxd-phase-h.11|fix|hxd-phase-h.wave2_fix-fix11|phase-end formula:23 refusal from plan hxd-qy3d (2) undelivered; hxd-phase-h.12|fix|hxd-phase-h.wave2_fix-fix12|collect.py:533 CollectError is atm-core#2725, comment named only #589. Removal accounting: no removal findings this phase (estimated 0, landed 0, kept 0, obsolete 0, pending 0). Discrepancies: the wave-1 finding beads carry stage:fix, not stage:finding, so the finding list missed them and triage metadata was set late (this task); the hexide-report/phase-h worktree is missing, so this panel sits in the scratchpad for the phase lead. Critical evaluation: both fixes are minimal and delivered as triaged; budget 1271/1273, held after five plan-gap ceiling moves (retrospective item)."
+}
