@@ -680,6 +680,112 @@ def test_cancelled_phase_without_timed_beads_has_empty_gantt(tmp_path, monkeypat
     assert not {"start", "end", "wall_h"} & report.keys()
 
 
+def test_finding_without_json_outcome_uses_closed_bead_reason(tmp_path, monkeypatch):
+    collect, _ = controlled_collector(
+        tmp_path,
+        monkeypatch,
+        beads=[
+            {"id": "w1", "history": []},
+            {
+                "id": "finding-4",
+                "parent": "w1",
+                "labels": ["stage:fix"],
+                "status": "closed",
+                "close_reason": "fixed 3de7a70",
+                "history": [],
+            },
+        ],
+    )
+    wave = tmp_path / "wave-1"
+    wave.mkdir()
+    (wave / "quality_wave_review.json").write_text(
+        json.dumps(
+            {
+                "frozen_head": "a" * 40,
+                "findings": [{"id": "finding-4", "location": "module.rs:1"}],
+            }
+        )
+    )
+    collect()
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["headline"]["findings"] == report["headline"]["fixed"] == 1
+
+
+def test_unavailable_history_keeps_timestamp_bars_and_reports_gap(
+    tmp_path, monkeypatch
+):
+    from atm_bd import bd, phase_report
+
+    apply_history, native_collect = bd.apply_status_history, phase_report.collect
+    collect, _ = controlled_collector(
+        tmp_path,
+        monkeypatch,
+        beads=[
+            {
+                "id": "phase-h",
+                "issue_type": "epic",
+                "labels": ["stage:phase"],
+                "history": [],
+            },
+            {
+                "id": "w1",
+                "parent": "phase-h",
+                "labels": ["stage:dev"],
+                "assignee": "dev",
+                "started_at": "2026-01-01T00:00:00Z",
+                "closed_at": "2026-01-01T01:00:00Z",
+                "history": [],
+            },
+        ],
+    )
+    monkeypatch.setattr(phase_report, "collect", native_collect)
+    history_calls = []
+
+    def unavailable(self, ids):
+        assert ids == ["phase-h", "w1"]
+        history_calls.append(ids)
+        raise bd.BdError("controlled history failure")
+
+    monkeypatch.setattr(bd.Bd, "history", unavailable)
+    monkeypatch.setattr(bd, "apply_status_history", apply_history)
+    collect()
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["headline"]["history"] == "unavailable: controlled history failure"
+    assert report["phase_report"] == "unavailable: controlled history failure"
+    assert len(history_calls) == 2
+    assert report["headline"]["dev_hours"] == 1.0
+    assert report["agents"] == [{"agent": "dev", "dev_h": 1.0}]
+    assert "2026-01-01 00:00 UTC" == report["start"]
+    values = tmp_path / "render-vars.json"
+    values.write_text(
+        json.dumps({"title": "Phase", "rows": [], "sections": [], "phase": report})
+    )
+    monkeypatch.undo()
+    result = subprocess.run(
+        [
+            "sc-compose",
+            "render",
+            "--strict",
+            "--file",
+            str(SCRIPT.parent / "hexide-wave-report.html.j2"),
+            "--var-file",
+            str(values),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "history unavailable: blocked hours omitted" in result.stdout
+    assert "Phase report unavailable: controlled history failure" in result.stdout
+    assert 'href="unavailable:' not in result.stdout
+    report["phase_report"] = "phase-report.html"
+    values.write_text(
+        json.dumps({"title": "Phase", "rows": [], "sections": [], "phase": report})
+    )
+    normal = subprocess.run(result.args, check=True, capture_output=True, text=True)
+    assert '<a href="phase-report.html">Phase timeline and report</a>' in normal.stdout
+
+
 def test_wave_reports_and_repeats_follow_numeric_wave_order(tmp_path, monkeypatch):
     collect, _ = controlled_collector(tmp_path, monkeypatch)
     for number in (10, 2, 9):
