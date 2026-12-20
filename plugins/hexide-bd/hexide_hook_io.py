@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 from time import monotonic
 
-TIMEOUT = 2.5
+TIMEOUT = 1.2  # startup ~0.5 s + 1.2 s replies inside ATM's ~2.15 s request deadline (hxd-25dy)
 
 
 def phase_config(cwd, name):

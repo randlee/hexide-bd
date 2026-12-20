@@ -461,7 +461,7 @@ def test_certify_retains_fixed_commit_refusal(tmp_path):
 )
 def test_child_commands_preserve_subprocess_check(monkeypatch, options, expected):
     io = load("hexide_hook_io")
-    monkeypatch.setattr(io, "monotonic", lambda: 100)
+    monkeypatch.setattr(io, "monotonic", lambda: 0)
     seen = []
 
     def runner(args, **kwargs):
