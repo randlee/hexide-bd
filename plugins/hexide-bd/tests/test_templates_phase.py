@@ -1,11 +1,11 @@
 """Phase and type contracts for the router's rendered task messages."""
 
 import json
-from pathlib import Path
 import re
 import shlex
 import subprocess
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pytest
 import yaml
@@ -69,6 +69,7 @@ def render(name, values, tmp_path):
             "--var-file",
             str(variables),
         ],
+        check=False,
         capture_output=True,
         text=True,
         cwd=tmp_path,

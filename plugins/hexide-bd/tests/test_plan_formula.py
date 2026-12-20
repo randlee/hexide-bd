@@ -1,9 +1,9 @@
 """The hexide-plan formula renders the planning walk-through (hexide-bd#349)."""
 
 import json
-from pathlib import Path
 import subprocess
 import tomllib
+from pathlib import Path
 
 import pytest
 

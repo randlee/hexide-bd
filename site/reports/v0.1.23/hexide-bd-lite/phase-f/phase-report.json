@@ -1,0 +1,779 @@
+{
+ "phase": "f",
+ "team": "hexide-bd",
+ "root": "hxd-phase-f",
+ "generated_at": "2026-12-20T01:51:46.645840Z",
+ "sprints": [
+  {
+   "id": "hxd-phase-f",
+   "title": "phase-f: hot-fix hxd-ayzh pour.md rendered_formula naming; release 0.1.23",
+   "description": "",
+   "status": "open",
+   "created_at": "2026-12-20T01:20:19Z",
+   "closed_at": null,
+   "children": [
+    "hxd-phase-f.1",
+    "hxd-phase-f.2",
+    "hxd-phase-f.3",
+    "hxd-phase-f.phase_end-architect_final_review",
+    "hxd-phase-f.phase_end-complete_pr",
+    "hxd-phase-f.phase_end-create_pr",
+    "hxd-phase-f.phase_end-findings_audit",
+    "hxd-phase-f.phase_end-fixes_re_review",
+    "hxd-phase-f.phase_end-hexide_retrospective",
+    "hxd-phase-f.phase_end-land_stack",
+    "hxd-phase-f.phase_end-phase_review",
+    "hxd-phase-f.phase_end-stop_phase",
+    "hxd-phase-f.stack",
+    "hxd-phase-f.wave1_end-hexide_wave_report",
+    "hxd-phase-f.wave1_end-hexide_wave_review_1",
+    "hxd-phase-f.wave1_end-hexide_wave_triage",
+    "hxd-phase-f.wave1_end-quality_wave_review"
+   ],
+   "blocked_hours": 0.0
+  }
+ ],
+ "tasks": [
+  {
+   "task_id": "hxd-phase-f.wave1_end-hexide_wave_review_1",
+   "bead_id": "hxd-phase-f.wave1_end-hexide_wave_review_1",
+   "sprint_id": "hxd-phase-f",
+   "type": "review",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T01:28:12.619319+00:00",
+   "started_at": "2026-12-20T01:28:17.210968+00:00",
+   "closed_at": "2026-12-20T01:28:17.940235+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-f.wave1_end-quality_wave_review",
+   "bead_id": "hxd-phase-f.wave1_end-quality_wave_review",
+   "sprint_id": "hxd-phase-f",
+   "type": "qa",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T01:28:12.623002+00:00",
+   "started_at": "2026-12-20T01:28:20.378301+00:00",
+   "closed_at": "2026-12-20T01:30:33.659963+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-f.wave1_end-hexide_wave_triage",
+   "bead_id": "hxd-phase-f.wave1_end-hexide_wave_triage",
+   "sprint_id": "hxd-phase-f",
+   "type": "triage",
+   "agent": "arch-hex",
+   "role": "architect",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T01:30:34.611905+00:00",
+   "started_at": "2026-12-20T01:30:44.746716+00:00",
+   "closed_at": "2026-12-20T01:31:00.815124+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-f.phase_end-architect_final_review",
+   "bead_id": "hxd-phase-f.phase_end-architect_final_review",
+   "sprint_id": "hxd-phase-f",
+   "type": "triage",
+   "agent": "arch-hex",
+   "role": "architect",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T01:48:12.635703+00:00",
+   "started_at": "2026-12-20T01:48:21.866173+00:00",
+   "closed_at": "2026-12-20T01:48:39.016834+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-f.phase_end-findings_audit",
+   "bead_id": "hxd-phase-f.phase_end-findings_audit",
+   "sprint_id": "hxd-phase-f",
+   "type": "findings-audit",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T01:48:12.943913+00:00",
+   "started_at": "2026-12-20T01:48:26.575344+00:00",
+   "closed_at": "2026-12-20T01:51:18.353149+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-f.phase_end-phase_review",
+   "bead_id": "hxd-phase-f.phase_end-phase_review",
+   "sprint_id": "hxd-phase-f",
+   "type": "qa",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T01:48:13.252311+00:00",
+   "started_at": "2026-12-20T01:48:33.921878+00:00",
+   "closed_at": "2026-12-20T01:51:18.946178+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-f.phase_end-fixes_re_review",
+   "bead_id": "hxd-phase-f.phase_end-fixes_re_review",
+   "sprint_id": "hxd-phase-f",
+   "type": "qa",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T01:51:12.633754+00:00",
+   "started_at": "2026-12-20T01:51:25.877953+00:00",
+   "closed_at": "2026-12-20T01:51:27.274470+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-f.phase_end-hexide_retrospective",
+   "bead_id": "hxd-phase-f.phase_end-hexide_retrospective",
+   "sprint_id": "hxd-phase-f",
+   "type": "review",
+   "agent": "arch-hex",
+   "role": "architect",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T01:51:12.941746+00:00",
+   "started_at": "2026-12-20T01:51:19.758121+00:00",
+   "closed_at": null,
+   "outcome": "active"
+  }
+ ],
+ "beads": {
+  "hxd-phase-f": {
+   "title": "phase-f: hot-fix hxd-ayzh pour.md rendered_formula naming; release 0.1.23",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "epic",
+   "labels": [
+    "phase-f",
+    "scope:epic"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T01:20:19.45Z",
+     "id": "hxd-phase-f",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.1": {
+   "title": "phase-f wave-1 report: quality panel crate lines 0 (limit 1227); measured 1226 at ed4b7c3 (PR hexide-report/phase-f-wave-1)",
+   "description": "",
+   "status": "closed",
+   "close_reason": "fixed 3eaa063b49135a2c2012f915c50b4541e8f4410b (PR #364): panel crate lines 1226, page re-rendered",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T01:51:08Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T01:51:08.155Z",
+     "id": "hxd-phase-f.1",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T01:48:19.072Z",
+     "id": "hxd-phase-f.1",
+     "l": "2026-12-20T01:48:38.865Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.2": {
+   "title": "QA phase-f wave-1 report PR at 2246fc8",
+   "description": "",
+   "status": "closed",
+   "close_reason": "FAIL at 2246fc8996b72e5e13430477d1652c13f93d7cdf: 1 finding hxd-phase-f.1 (quality panel crate lines 0, measured 1226); 4 added files under site/reports/v0.1.23/hexide-bd-lite/phase-f; architect and reviewer panels empty, frozen_head ed4b7c3 in all three; HTML re-renders from the three JSONs (panel order only differs); CI had not started when checked",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "scope:epic",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T01:48:20Z",
+   "closed_at": "2026-12-20T01:48:21Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:48:20.865Z",
+     "id": "hxd-phase-f.2",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:48:20.449Z",
+     "id": "hxd-phase-f.2",
+     "l": "2026-12-20T01:48:20.449Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T01:48:20.055Z",
+     "id": "hxd-phase-f.2",
+     "l": "2026-12-20T01:48:20.055Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.3": {
+   "title": "QA phase-f wave-1 report re-QA at 3eaa063",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS at 3eaa063b49135a2c2012f915c50b4541e8f4410b (PR #364): 0 findings; CI 9/9 green; hxd-phase-f.1 fixed (lines 1226 in panel and page); 2 files changed since 2246fc8",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "scope:epic",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T01:51:09Z",
+   "closed_at": "2026-12-20T01:51:10Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:51:09.547Z",
+     "id": "hxd-phase-f.3",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:51:09.109Z",
+     "id": "hxd-phase-f.3",
+     "l": "2026-12-20T01:51:09.109Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T01:51:08.687Z",
+     "id": "hxd-phase-f.3",
+     "l": "2026-12-20T01:51:08.687Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-architect_final_review": {
+   "title": "Architect final review",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS head=e24361ab877647db787dd992be8d01d6b1ce58e2 findings=1 fix=1(report data, hex-lead in report PR) new_fixes=0 removals=0",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:triage"
+   ],
+   "claimed_by": "arch-hex",
+   "started_at": "2026-12-20T01:48:22Z",
+   "closed_at": "2026-12-20T01:48:39Z",
+   "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T01:48:38.865Z",
+     "id": "hxd-phase-f.phase_end-architect_final_review",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T01:48:21.632Z",
+     "id": "hxd-phase-f.phase_end-architect_final_review",
+     "l": "2026-12-20T01:48:38.039Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-architect_final_review",
+     "l": "2026-12-20T01:48:20.865Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-complete_pr": {
+   "title": "Complete PR to base",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-complete_pr",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-create_pr": {
+   "title": "Open phase PR",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS: phase PRs exist per change; phase-f has 0 commits beyond develop; review scope develop 59d0046..85c70b0 (#361 #362)",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": null,
+   "closed_at": "2026-12-20T01:48:04Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:48:04.344Z",
+     "id": "hxd-phase-f.phase_end-create_pr",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-create_pr",
+     "l": "2026-12-20T01:48:03.717Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-findings_audit": {
+   "title": "Findings audit",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS: 1 finding audited at pinned origin/phase-f e24361ab877647db787dd992be8d01d6b1ce58e2; hxd-phase-f.1 fixed at 3eaa063b49135a2c2012f915c50b4541e8f4410b (QA hxd-phase-f.3 PASS, CI 9/9); 0 unresolved",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:findings-audit"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T01:48:26Z",
+   "closed_at": "2026-12-20T01:51:10Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:51:10.106Z",
+     "id": "hxd-phase-f.phase_end-findings_audit",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:48:26.336Z",
+     "id": "hxd-phase-f.phase_end-findings_audit",
+     "l": "2026-12-20T01:51:09.547Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-findings_audit",
+     "l": "2026-12-20T01:48:21.632Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-fixes_re_review": {
+   "title": "Re-review integration fixes",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS at e24361ab877647db787dd992be8d01d6b1ce58e2 (origin/phase-f): 0 new findings; only finding hxd-phase-f.1 (report panel lines) closed fixed at 3eaa063b49135a2c2012f915c50b4541e8f4410b, re-QA hxd-phase-f.3 PASS, CI 9/9; code head unchanged since the phase review; no agent reviewers",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T01:51:26Z",
+   "closed_at": "2026-12-20T01:51:27Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:51:26.951Z",
+     "id": "hxd-phase-f.phase_end-fixes_re_review",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:51:25.603Z",
+     "id": "hxd-phase-f.phase_end-fixes_re_review",
+     "l": "2026-12-20T01:51:25.603Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-fixes_re_review",
+     "l": "2026-12-20T01:51:19.53Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-hexide_retrospective": {
+   "title": "Hexide retrospective",
+   "description": "",
+   "status": "in_progress",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:review"
+   ],
+   "claimed_by": "arch-hex",
+   "started_at": "2026-12-20T01:51:20Z",
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T01:51:19.53Z",
+     "id": "hxd-phase-f.phase_end-hexide_retrospective",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-hexide_retrospective",
+     "l": "2026-12-20T01:51:10.992Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-land_stack": {
+   "title": "Land stack",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS: no stack to land: phase-f changes merged per QA'd PR (#361, #362) to develop and to main (#363 at 93bdb6a)",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": null,
+   "closed_at": "2026-12-20T01:48:04Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:48:03.717Z",
+     "id": "hxd-phase-f.phase_end-land_stack",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-land_stack",
+     "l": "2026-12-20T01:47:56.171Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-phase_review": {
+   "title": "Phase-end review",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS at e24361ab877647db787dd992be8d01d6b1ce58e2 (origin/phase-f): 0 new findings; CI 9/9 green; plugin Python lines 1226 vs CEILING 1227; wave 1 reviewed PASS at ed4b7c3; delta since is v0.1.23 phase-b/c reports; hxd-phase-f.1 report-panel finding fixed at 3eaa063b49135a2c2012f915c50b4541e8f4410b; no agent reviewers. Tests not run by me",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T01:48:34Z",
+   "closed_at": "2026-12-20T01:51:11Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:51:10.992Z",
+     "id": "hxd-phase-f.phase_end-phase_review",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:48:33.685Z",
+     "id": "hxd-phase-f.phase_end-phase_review",
+     "l": "2026-12-20T01:51:10.106Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-phase_review",
+     "l": "2026-12-20T01:48:26.336Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.phase_end-stop_phase": {
+   "title": "Stop phase",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:47:17.408Z",
+     "id": "hxd-phase-f.phase_end-stop_phase",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.stack": {
+   "title": "phase-f: stack",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:stack"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T01:20:26Z",
+     "id": "hxd-phase-f.stack",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.wave1_end-hexide_wave_report": {
+   "title": "hexide-wave-report",
+   "description": "Assignee: hex-lead (phase lead). Render, commit and PR the phase-f wave 1 hexide-review report per references/land-assignment.xml.j2.\n",
+   "status": "closed",
+   "close_reason": "PASS at 2246fc8996b72e5e13430477d1652c13f93d7cdf: wave-1 report rendered (PR #364 pending QA)",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": null,
+   "closed_at": "2026-12-20T01:47:56Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:47:56.171Z",
+     "id": "hxd-phase-f.wave1_end-hexide_wave_report",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:27:49.034Z",
+     "id": "hxd-phase-f.wave1_end-hexide_wave_report",
+     "l": "2026-12-20T01:47:29.59Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.wave1_end-hexide_wave_review_1": {
+   "title": "hexide-wave-review",
+   "description": "Assignee: hex-lead (phase lead). Mode: conservative.\nUse scope and reduction targets from the pour; preserve the selected mode.Base commit: 59d00468eb6fc4d7024f95c6ed640d248ccd5c8e. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "PASS at ed4b7c366daba8b81d380f7104aff1e8a239f1ca: conservative review 0/0/0",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:review"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": null,
+   "closed_at": "2026-12-20T01:28:18Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:28:17.735Z",
+     "id": "hxd-phase-f.wave1_end-hexide_wave_review_1",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T01:27:49.034Z",
+     "id": "hxd-phase-f.wave1_end-hexide_wave_review_1",
+     "l": "2026-12-20T01:27:49.034Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.wave1_end-hexide_wave_triage": {
+   "title": "hexide-wave-triage",
+   "description": "Assignee: arch-hex (hexide-bd-architect).\nBase commit: 59d00468eb6fc4d7024f95c6ed640d248ccd5c8e. Frozen commit: ed4b7c366daba8b81d380f7104aff1e8a239f1ca. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "PASS at ed4b7c3: arch-hex triage 0 findings (task complete 01MA8H5NTF)",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:triage"
+   ],
+   "claimed_by": "arch-hex",
+   "started_at": "2026-12-20T01:30:44Z",
+   "closed_at": "2026-12-20T01:47:23Z",
+   "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T01:47:23.35Z",
+     "id": "hxd-phase-f.wave1_end-hexide_wave_triage",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T01:30:44.505Z",
+     "id": "hxd-phase-f.wave1_end-hexide_wave_triage",
+     "l": "2026-12-20T01:47:22.739Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T01:27:49.034Z",
+     "id": "hxd-phase-f.wave1_end-hexide_wave_triage",
+     "l": "2026-12-20T01:30:33.36Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-f.wave1_end-quality_wave_review": {
+   "title": "quality-wave-review",
+   "description": "Assignee: hex-quality. Wave: 1. Mode: conservative.\nBase commit: 59d00468eb6fc4d7024f95c6ed640d248ccd5c8e. Frozen commit: ed4b7c366daba8b81d380f7104aff1e8a239f1ca. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "PASS at ed4b7c366daba8b81d380f7104aff1e8a239f1ca (origin/phase-f): 0 findings; CI 9/9 green; one commit hxd-apty, 16 files, pour.md rendered_formula naming sentence + 0.1.23 stamp, mirrors equal their plugin sources, installed.toml hashes match except 3 atm-bd-hotfix SKILL.md hashes already mismatched at base 59d0046; plugin Python lines     1226 vs CEILING 1227; no agent reviewers, ceremony-dropped 0. Panel: /private/tmp/claude-501/s/699400199346/scratchpad/phase-f/wave-1/quality_wave_review.json (no hexide-report/phase-f worktree). Tests not run by me",
+   "type": "task",
+   "labels": [
+    "phase-f",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T01:28:20Z",
+   "closed_at": "2026-12-20T01:30:33Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:30:33.36Z",
+     "id": "hxd-phase-f.wave1_end-quality_wave_review",
+     "l": "2026-12-20T01:51:43.597Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:28:20.104Z",
+     "id": "hxd-phase-f.wave1_end-quality_wave_review",
+     "l": "2026-12-20T01:30:04.353Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T01:27:49.034Z",
+     "id": "hxd-phase-f.wave1_end-quality_wave_review",
+     "l": "2026-12-20T01:28:17.735Z",
+     "status": "open"
+    }
+   ]
+  }
+ },
+ "discrepancies": [
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-f.wave1_end-hexide_wave_report",
+   "task_id": "hxd-phase-f.wave1_end-hexide_wave_report",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-f.3",
+   "task_id": "hxd-phase-f.3",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-f.phase_end-create_pr",
+   "task_id": "hxd-phase-f.phase_end-create_pr",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-f.phase_end-land_stack",
+   "task_id": "hxd-phase-f.phase_end-land_stack",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-f.2",
+   "task_id": "hxd-phase-f.2",
+   "detail": "bead is closed without a task close"
+  }
+ ],
+ "warnings": [],
+ "findings": {
+  "sections": [
+   {
+    "id": "hxd-phase-f",
+    "triage": [
+     {
+      "finding": "hxd-phase-f.1",
+      "call": "fix",
+      "fix_bead": null,
+      "reason": "real data error: wave-1/quality_wave_review.json crates[0].lines 0 vs measured 1226 at ed4b7c3 (limit 1227); fix in the open report PR (set 1226, re-render hexide-wave-1-report.html), no code change",
+      "decided_by": "hxd-phase-f.phase_end-architect_final_review"
+     }
+    ],
+    "ratio": {
+     "findings": 1,
+     "triaged": 1,
+     "fix_calls": 1,
+     "fix_beads": 0,
+     "per_fix": "not recorded"
+    }
+   }
+  ],
+  "ratio": {
+   "findings": 1,
+   "triaged": 1,
+   "fix_calls": 1,
+   "fix_beads": 0,
+   "per_fix": "not recorded"
+  }
+ },
+ "deferred": []
+}

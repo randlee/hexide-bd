@@ -7,21 +7,19 @@ messages (`--stdin`, an unfenced command with arguments) fail.
 """
 
 import json
-from hexide_test_support import load
-from functools import lru_cache
-import tempfile
-import tomllib
-import zipfile
 import re
 import shlex
 import subprocess
+import tempfile
+import tomllib
+import zipfile
+from functools import cache
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
-from atm_bd.models.route_contract import PhaseVars
 import yaml
-
+from atm_bd.models.route_contract import PhaseVars
+from hexide_test_support import load
 
 ROOT = Path(__file__).parents[1]
 SOURCES = sorted(
@@ -35,13 +33,13 @@ SOURCES = sorted(
     for path in ROOT.glob(pattern)
     if path.is_file() and path.suffix in (".md", ".j2", ".txt")
 )
-FENCE = re.compile(r"```[a-z]*\n(.*?)```", re.S)
+FENCE = re.compile(r"```[a-z]*\n(.*?)```", re.DOTALL)
 COMMAND = re.compile(r"atm task (assign|open|close)\b[^\n`]*")
 INLINE = re.compile(r"`atm task (?:assign|open|close) [^`]*(?:\{\{|<)[^`]*`")
 JINJA = re.compile(r"\{\{.*?\}\}")
 
 
-@lru_cache(maxsize=None)
+@cache
 def command_source(path):
     text = path.read_text()
     if not path.name.endswith("-assignment.xml.j2"):
@@ -91,7 +89,10 @@ def compose(template, values, tmp_path):
         str(var_file),
     ]
     out = subprocess.run(
-        cmd + ["--check-render", "--strict", "--json"], capture_output=True, text=True
+        cmd + ["--check-render", "--strict", "--json"],
+        check=False,
+        capture_output=True,
+        text=True,
     )
     return json.loads(out.stdout)
 
@@ -179,7 +180,9 @@ def test_registry_lists_every_agent_with_its_version():
     agents = yaml.safe_load((ROOT / "agents/registry.yaml").read_text())["agents"]
     listed = {entry["path"]: entry["version"] for entry in agents.values()}
     for path in sorted(ROOT.glob("agents/*.md")):
-        version = re.search(r"^version: (\S+)$", path.read_text(), re.M).group(1)
+        version = re.search(r"^version: (\S+)$", path.read_text(), re.MULTILINE).group(
+            1
+        )
         assert listed.get(f"agents/{path.name}") == version, path.name
     assert len(listed) == len(list(ROOT.glob("agents/*.md")))
 
@@ -202,4 +205,4 @@ def test_profile_version_matches_package_version():
 )
 def test_hook_script_declares_one_timeout(script):
     text = script.read_text()
-    assert len(re.findall(r"^TIMEOUT_MS = \d+$", text, re.M)) == 1, script.name
+    assert len(re.findall(r"^TIMEOUT_MS = \d+$", text, re.MULTILINE)) == 1, script.name

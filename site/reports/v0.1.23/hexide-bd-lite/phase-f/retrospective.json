@@ -1,0 +1,34 @@
+{
+  "reviewer": "arch-hex",
+  "mode": "retrospective",
+  "scope": [
+    "phase-f"
+  ],
+  "frozen_head": "e24361ab877647db787dd992be8d01d6b1ce58e2",
+  "crates": [
+    {
+      "name": "plugins/hexide-bd",
+      "lines": 1226,
+      "limit": 1227
+    }
+  ],
+  "findings": [],
+  "net_line_delta": 0,
+  "summary": "Phase f was a true hot-fix and stayed one: one docs sentence (pour.md rendered_formula naming, hxd-ayzh) plus a test adapted to atm-bd 0.25.56 dropping CoreProfile.queues, released as 0.1.23 on atm-bd 0.25.56 with a passing local walk. Code reviews found nothing (0/0/0, QA 0, CI 9/9). Everything that went wrong was release and report plumbing, not code: the 0.1.23 preflight failed on the same missing phase-b/c reports as 0.1.22, and a hand-filled report panel showed 0 crate lines instead of 1226. hexide-bd sits 1 line under its 1227 limit.",
+  "retrospective": {
+    "went_sideways": "(1) The 0.1.23 release preflight failed (run 50565539647) on missing v0.1.23 phase-b/c reports, the same failure as 0.1.22 (#357); a second hot-fix (hxd-rc60) was needed. (2) The wave-1 quality panel was hand-filled with crate lines 0 (limit 1227) instead of the measured 1226 (hxd-phase-f.1). (3) atm-bd 0.25.56 removed CoreProfile.queues, which broke one inheritance test mid-hotfix.",
+    "helped": "Root-causing the 0.25.56 session-start REQUEST_INVALID to hexide's own file naming before asking atm-bd, so the fix was one sentence. Probe walks on each atm-bd prerelease (0.25.55, 0.25.56) and on 0.1.23 caught nothing broken before release. A single version-agnostic test assertion instead of a branch on the atm-bd version. Narrow equality rulings (index.html + phase.json) that kept the report re-render small.",
+    "real_issues": "The release flow needs closed-phase reports re-rendered for every version (hxd-s1sh, owned by arch-hex) and runs its preflight only after merge (hxd-s03v); these two caused both failed releases. Report panel numbers are hand-entered (hxd-d92b). hexide-bd is at 1226/1227 lines: the next feature needs a removal first.",
+    "recommendations": "Fix hxd-s1sh and hxd-s03v before the next release so a release cannot fail on report plumbing. Fill report crate lines from sc-lint output. Plan the next phase with a removal budget, since hexide-bd has 1 line of headroom.",
+    "cancelled": [],
+    "beads": [
+      {
+        "repo": ".",
+        "ids": [
+          "hxd-d92b",
+          "hxd-s1sh"
+        ]
+      }
+    ]
+  }
+}

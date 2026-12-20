@@ -1,0 +1,39 @@
+{
+ "phase": "f",
+ "pr": null,
+ "base": "59d00468eb6fc4d7024f95c6ed640d248ccd5c8e",
+ "final": "e24361ab877647db787dd992be8d01d6b1ce58e2",
+ "start": "2026-12-20 01:28 UTC",
+ "end": "2026-12-20 01:51 UTC",
+ "wall_h": 0.4,
+ "headline": {
+  "dev_hours": 0.0,
+  "findings": 0,
+  "fixed": 0,
+  "fix_beads": 0
+ },
+ "deliverables": [],
+ "notes": {
+  "H1": "delivered: hxd-ayzh pour.md rendered_formula naming; released 0.1.23 on atm-bd 0.25.56 (plus hxd-rc60 v0.1.23 phase-b/c reports for preflight)"
+ },
+ "agents": [
+  {
+   "agent": "hex-quality",
+   "dev_h": 0.0
+  }
+ ],
+ "waves": [],
+ "points": [
+  "base",
+  "w1",
+  "final"
+ ],
+ "crates": [],
+ "totals": [],
+ "growth": [],
+ "reviewers": [],
+ "repeats": [],
+ "verify": {},
+ "caused": [],
+ "phase_report": "phase-report.html"
+}

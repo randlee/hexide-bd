@@ -8,10 +8,9 @@ import tomllib
 from pathlib import Path
 from types import SimpleNamespace
 
+import atm_bd.profile as atm_bd_profile
 import pytest
 from atm_bd_types import Refusal, load_phase_config
-
-import atm_bd.profile as atm_bd_profile
 
 ROOT = Path(__file__).parents[1]
 TEMPLATE = ROOT / "references/phase.toml.j2"
@@ -265,6 +264,7 @@ def test_queue_warnings_render_ready_dev_from_wheel(
             "--var-file",
             str(variables),
         ],
+        check=False,
         capture_output=True,
         text=True,
         cwd=unpacked,

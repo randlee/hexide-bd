@@ -2,12 +2,10 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import tomllib
+from pathlib import Path
 from time import monotonic
-
-from atm_bd_types import ErrorId as E, HookReply as Reply, Refusal
 
 TIMEOUT = 2.5
 
@@ -25,6 +23,7 @@ def commands(req):
             raise subprocess.TimeoutExpired(args, TIMEOUT)
         return subprocess.run(
             args,
+            check=kwargs.pop("check", False),
             **{
                 **kwargs,
                 "timeout": remaining,

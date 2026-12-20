@@ -1,6 +1,11 @@
 """ANC-143/145: hexide-phase-collect.py reads only the phase's beads from a large shared database."""
 
-import hashlib, json, os, subprocess, sys, textwrap
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -113,6 +118,7 @@ def test_reads_only_phase_beads(tmp_path):
             "--out",
             str(tmp_path / "p.json"),
         ],
+        check=False,
         cwd=tmp_path,
         env=env,
         capture_output=True,
@@ -259,11 +265,13 @@ def test_numbered_intent_items_are_deliverables(tmp_path):
 
 
 def test_git_failure_stops_collection(tmp_path):
-    repo, env, cmd = collector_fixture(tmp_path)
+    _repo, env, cmd = collector_fixture(tmp_path)
     git = tmp_path / "bin/git"
     git.write_text('#!/bin/sh\necho "controlled git failure" >&2\nexit 1\n')
     git.chmod(0o755)
-    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        cmd, check=False, cwd=tmp_path, env=env, capture_output=True, text=True
+    )
     assert result.returncode != 0
     assert "controlled git failure" in result.stderr
     assert not (tmp_path / "phase.json").exists()
@@ -313,7 +321,7 @@ def test_blocked_time_keeps_interval_rounding_and_excludes_findings(tmp_path):
 
 
 def test_report_without_sc_lint_has_no_crate_sizes(tmp_path):
-    repo, env, cmd = collector_fixture(tmp_path)
+    _repo, env, cmd = collector_fixture(tmp_path)
     subprocess.run(
         cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
     )
@@ -354,7 +362,9 @@ def test_report_without_sc_lint_has_no_crate_sizes(tmp_path):
 
 def test_sc_lint_failure_cleans_up_worktree(tmp_path):
     repo, env, cmd = collector_fixture(tmp_path, with_lint=True)
-    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        cmd, check=False, cwd=tmp_path, env=env, capture_output=True, text=True
+    )
     assert result.returncode != 0 and "controlled sc-lint failure" in result.stderr
     worktrees = subprocess.check_output(
         ["git", "worktree", "list", "--porcelain"], cwd=repo, text=True
@@ -388,7 +398,7 @@ def test_report_keeps_measured_sc_lint_sizes(tmp_path):
 
 
 def test_report_renderer_accepts_zero_panels(tmp_path):
-    repo, env, cmd = collector_fixture(tmp_path)
+    _repo, env, cmd = collector_fixture(tmp_path)
     subprocess.run(
         cmd, cwd=tmp_path, env=env, capture_output=True, text=True, check=True
     )
@@ -410,7 +420,7 @@ def test_report_renderer_accepts_zero_panels(tmp_path):
 
 
 def test_non_row_notes_are_rendered(tmp_path):
-    repo, env, cmd = collector_fixture(tmp_path)
+    _repo, env, cmd = collector_fixture(tmp_path)
     notes = tmp_path / "notes.json"
     notes.write_text(
         json.dumps(
@@ -447,7 +457,7 @@ def test_non_row_notes_are_rendered(tmp_path):
 
 
 def test_headline_counts_match_reviewer_signal(tmp_path):
-    repo, env, cmd = collector_fixture(tmp_path)
+    _repo, env, cmd = collector_fixture(tmp_path)
     wave = tmp_path / "wave-1"
     wave.mkdir()
     (wave / "hexide_wave_review_1.json").write_text(
@@ -513,7 +523,9 @@ def test_collector_includes_non_run_phase_root(tmp_path):
 def test_missing_phase_root_fails(tmp_path):
     repo, env, cmd = collector_fixture(tmp_path)
     (repo / ".atm-bd/phase-h.toml").unlink()
-    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        cmd, check=False, cwd=tmp_path, env=env, capture_output=True, text=True
+    )
     assert result.returncode != 0
     assert "cannot determine phase root" in result.stderr
 
@@ -527,7 +539,9 @@ def test_ambiguous_phase_roots_fail(tmp_path):
         for root in ("run-phase-h", "hxd-phase-h")
     )
     (tmp_path / "db.json").write_text(json.dumps(db))
-    result = subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        cmd, check=False, cwd=tmp_path, env=env, capture_output=True, text=True
+    )
     assert result.returncode != 0
     assert "cannot determine phase root" in result.stderr
     assert "run-phase-h" in result.stderr and "hxd-phase-h" in result.stderr
@@ -538,6 +552,7 @@ def controlled_collector(
 ):
     """Run collection against fixed reads, including git failures and timeouts."""
     import runpy
+
     from atm_bd import bd, phase_report, phase_report_layout
 
     repo = tmp_path / "repo"

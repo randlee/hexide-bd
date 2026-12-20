@@ -6,7 +6,6 @@ import sys
 
 import pytest
 from atm_bd import plugins, routes
-
 from hexide_test_support import ROOT, load
 
 checks = load("hexide_checks")
@@ -236,11 +235,11 @@ def test_start_needs_caller_assignee(route, assignee, expected):
 @pytest.mark.parametrize(
     ("state", "expected"),
     [
-        (dict(), "pass-through"),
-        (dict(assignee="hexad"), "TASK_NOT_ASSIGNEE"),
-        (dict(status="closed"), "BEAD_NOT_READY"),
-        (dict(blocker="open"), "BEAD_NOT_READY"),
-        (dict(blocker="closed"), "pass-through"),
+        ({}, "pass-through"),
+        ({"assignee": "hexad"}, "TASK_NOT_ASSIGNEE"),
+        ({"status": "closed"}, "BEAD_NOT_READY"),
+        ({"blocker": "open"}, "BEAD_NOT_READY"),
+        ({"blocker": "closed"}, "pass-through"),
     ],
 )
 def test_assign_needs_ready_bead_for_target(route, state, expected):
