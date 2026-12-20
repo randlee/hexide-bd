@@ -1,7 +1,7 @@
 ---
 name: hexide-bd-swarm
 description: Install and run the Hexide swarm profile.
-version: 0.1.26
+version: 0.1.27
 ---
 
 ## Install
