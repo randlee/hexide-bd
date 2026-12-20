@@ -3,12 +3,12 @@ name: hexide-release
 version: 1.0.0
 description: "Publisher runs the sc-publish prerelease or publish workflow; then install via PR to develop and pour the walk-through"
 format: toml
-required_variables: [phase, channel, version, tag, workflow, branch, base_commit, phase_lead, publisher]
+required_variables: [phase, channel, version, tag, publish_command, branch, base_commit, phase_lead, publisher]
 defaults:
   retry_limit: "10 tries, 1 minute apart"
 metadata:
   examples:
-    default: {"phase": "i", "channel": "prerelease", "version": "0.1.28", "tag": "prerelease/v0.1.28", "workflow": "prerelease-archive.yml", "branch": "develop", "base_commit": "abc", "phase_lead": "hex-lead", "publisher": "hex-publisher"}
+    default: {"phase": "i", "channel": "prerelease", "version": "0.1.28", "tag": "prerelease/v0.1.28", "publish_command": "/sc-publish:prerelease --publish 0.1.28", "branch": "develop", "base_commit": "abc", "phase_lead": "hex-lead", "publisher": "hex-publisher"}
 ---
 formula = "hexide-release"
 description = "{{ channel }} hexide-bd {{ version }}."
@@ -19,7 +19,7 @@ type = "workflow"
 id = "release"
 title = "{{ channel }} hexide-bd {{ version }}"
 description = """
-Run the sc-publish {{ channel }} workflow ({{ workflow }}) for hexide-bd {{ version }}. Gate decisions go to {{ phase_lead }} or arch-hex, who answer at once and never hold the release. Close with the run ids and {{ tag }}."""
+{{ publish_command }}. Gate decisions go to {{ phase_lead }} or arch-hex, answered at once."""
 assignee = "{{ publisher }}"
 labels = ["stage:release", "phase-{{ phase }}"]
 [steps.metadata]
