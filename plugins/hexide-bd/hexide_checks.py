@@ -12,7 +12,7 @@ from . import qa_task_close as qa
 from .hexide_close_common import refused
 from .hexide_models import Finding, QaClose  # noqa: F401 - public route model
 
-TIMEOUT = 2.0  # under ATM's 2.5 s hook limit
+TIMEOUT = 1.2  # startup ~0.5 s + read 1.2 s replies inside ATM's ~2.15 s request deadline (hxd-25dy)
 
 
 def doctor():
