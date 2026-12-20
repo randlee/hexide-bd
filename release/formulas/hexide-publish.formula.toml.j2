@@ -19,7 +19,7 @@ type = "workflow"
 id = "walk_gate"
 title = "Confirm prerelease {{ version }} walk-through passed"
 description = """
-Confirm the hexide-walkthrough for prerelease {{ version }} closed PASS, on the bytes to be published. Close with that bead id, or refuse."""
+Confirm the walk-through report for prerelease {{ version }} closed PASS, on the bytes to be published. Close with that bead id, or refuse."""
 assignee = "{{ approver }}"
 labels = ["stage:release", "phase-{{ phase }}"]
 [steps.metadata]
@@ -139,3 +139,24 @@ retry_limit = "{{ retry_limit }}"
 module = "release"
 paths = "none"
 commands = "atm-bd install output; gh api pulls/{{ pr }} merged"
+
+[[steps]]
+id = "pour_walkthrough"
+title = "Pour the walk-through for {{ version }}"
+description = """
+With stable {{ version }} on develop, pour release/formulas/hexide-walkthrough.formula.toml.j2 with this formula's values plus atm_bd_version. Done when its beads exist; close with the walk-through root id."""
+assignee = "{{ phase_lead }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["install_land"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none"
+commands = "bd list -l phase-{{ phase }},stage:walkthrough"
