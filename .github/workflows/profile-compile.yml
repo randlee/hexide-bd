@@ -23,7 +23,7 @@ jobs:
         run: |
           uv build --wheel --out-dir "$RUNNER_TEMP/wheels" "$GITHUB_WORKSPACE"
           uv venv --python 3.12 "$RUNNER_TEMP/hexide-venv"
-          uv pip install --python "$RUNNER_TEMP/hexide-venv/bin/python" "$RUNNER_TEMP"/wheels/hexide_bd-*.whl "https://files.pythonhosted.org/packages/b3/2e/cdfa88603296e2ebf3d3745ebeb687edf86878deffc6c9fa790e6ba99792/atm_bd-0.26.0-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=4e9ab6b283d9edd1e614242a9f0ba3e04ffa5b176ebc0cc9031dd63c5fcd8ada"
+          uv pip install --python "$RUNNER_TEMP/hexide-venv/bin/python" "$RUNNER_TEMP"/wheels/hexide_bd-*.whl "https://files.pythonhosted.org/packages/89/be/e1c6d2c2df265924fc9d6bfd8744ab16934fefc675cd081aef85227c0aae/atm_bd-0.26.3-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=d377bbdb29784df328434c3a3539bda29cca7e814ff60787eb2ef3e1c52b8cc1"
           repo="$RUNNER_TEMP/$PROFILE"
           git clone --quiet --no-local "$GITHUB_WORKSPACE" "$repo"
           git -C "$repo" checkout --quiet --detach "$GITHUB_SHA"
