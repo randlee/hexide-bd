@@ -1,0 +1,26 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "PR #378 phase-h: hxd-qo51, hxd-bcva, hxd-6tlo, hxd-phase-h.wave1_fix2-fix2, hxd-phase-h.wave1_reports-reports, hxd-phase-h.wave1_fixplan-fixplan, hxd-phase-h.wave1_edges-edges"
+ ],
+ "frozen_head": "f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-h.11",
+   "severity": "important",
+   "location": "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2:23",
+   "summary": "phase-end accepts empty final_wave_beads; no refusal, no test",
+   "net_line_delta": 0
+  },
+  {
+   "id": "hxd-phase-h.12",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/references/hexide-phase-collect.py:533",
+   "summary": "CollectError caught under the atm-bd#589 history-fallback comment",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}

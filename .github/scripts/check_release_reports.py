@@ -38,9 +38,9 @@ def missing_reports(
             if findings.strip():
                 missing.append(f"{lint}: lint findings present")
     for phase in phases:
-        report = reports / "hexide-bd-lite" / f"phase-{phase}" / "index.html"
-        if not report.is_file():
-            missing.append(f"{report}: phase report missing")
+        report = Path("hexide-bd-lite") / f"phase-{phase}" / "index.html"
+        if not any(path.is_file() for path in reports.parent.glob(f"v*/{report}")):
+            missing.append(f"{reports / report}: phase report missing")
     return missing
 
 
