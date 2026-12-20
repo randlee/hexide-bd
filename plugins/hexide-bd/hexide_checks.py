@@ -10,9 +10,8 @@ from atm_bd_types import HookReply, Outcome, Refusal, same_agent
 from . import dev_fix_task_close as dev
 from . import qa_task_close as qa
 from .hexide_close_common import refused
+from .hexide_hook_io import DEADLINE
 from .hexide_models import Finding, QaClose  # noqa: F401 - public route model
-
-TIMEOUT = 2.0  # under ATM's 2.5 s hook limit
 
 
 def doctor():
@@ -22,7 +21,7 @@ def doctor():
 def _read(req, ids=()):
     """The one bd show: the task bead plus any finding ids."""
     try:
-        beads = Bd(Path.cwd(), timeout=TIMEOUT).show([req.task_id, *ids])
+        beads = Bd(Path.cwd(), deadline=DEADLINE).show([req.task_id, *ids])
     except Exception as error:
         return {}, Refusal(E.CACHE_UNAVAILABLE, phase=req.phase, reason=str(error))
     beads = {bead["id"]: bead for bead in beads}

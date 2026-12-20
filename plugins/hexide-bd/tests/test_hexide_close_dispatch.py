@@ -74,7 +74,9 @@ def routed(raw, cwd, runner):
         ),
         patch.object(Path, "cwd", return_value=cwd),
         patch("subprocess.run", runner),
-        patch.object(load("hexide_hook_io"), "monotonic", return_value=100.0),
+        patch.object(load("hexide_hook_io"), "monotonic", return_value=0.0),
+        patch.object(load("hexide_hook_io"), "DEADLINE", 1.4),
+        patch.object(load("hexide_checks"), "DEADLINE", 1.4),
         patch.object(load("hexide_checks"), "Bd", return_value=Bd(cwd, runner=runner)),
     ):
         return worker(raw)
@@ -461,7 +463,8 @@ def test_certify_retains_fixed_commit_refusal(tmp_path):
 )
 def test_child_commands_preserve_subprocess_check(monkeypatch, options, expected):
     io = load("hexide_hook_io")
-    monkeypatch.setattr(io, "monotonic", lambda: 100)
+    monkeypatch.setattr(io, "monotonic", lambda: 0)
+    monkeypatch.setattr(io, "DEADLINE", 1.4)
     seen = []
 
     def runner(args, **kwargs):
@@ -472,5 +475,5 @@ def test_child_commands_preserve_subprocess_check(monkeypatch, options, expected
     result = io.commands(SimpleNamespace(caller="dev"))(["controlled"], **options)
     assert result.returncode == 7
     assert seen[0]["check"] is expected
-    assert seen[0]["timeout"] == io.TIMEOUT
+    assert seen[0]["timeout"] == io.DEADLINE
     assert seen[0]["env"]["ATM_IDENTITY"] == "dev"
