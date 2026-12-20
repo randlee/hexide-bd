@@ -2,8 +2,8 @@
 
 import importlib
 import importlib.util
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if "hexide_bd_tests" not in sys.modules:

@@ -4,9 +4,11 @@ from pathlib import Path
 
 from atm_bd.bd import Bd
 from atm_bd.models.beads import Bead
-from atm_bd_types import ErrorId as E, HookReply, Outcome, Refusal, same_agent
+from atm_bd_types import ErrorId as E
+from atm_bd_types import HookReply, Outcome, Refusal, same_agent
 
-from . import dev_fix_task_close as dev, qa_task_close as qa
+from . import dev_fix_task_close as dev
+from . import qa_task_close as qa
 from .hexide_close_common import refused
 from .hexide_models import Finding, QaClose  # noqa: F401 - public route model
 

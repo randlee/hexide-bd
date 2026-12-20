@@ -197,7 +197,6 @@ def rendered_assignment(tmp_path, **updates):
 def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
     import json
     import subprocess
-    import xml.etree.ElementTree as ET
 
     launcher = load_launcher()
     calls = []
@@ -242,6 +241,7 @@ def test_launcher_routes_mode_and_enforces_sonnet(tmp_path, mode):
 def test_bad_review_input_is_a_typed_refusal(tmp_path, case):
     import json
     import xml.etree.ElementTree as ET
+
     from atm_bd_types import ErrorId
 
     launcher = load_launcher()
@@ -286,6 +286,7 @@ def test_empty_review_inputs_refused_before_launch(tmp_path, key):
 
 def test_timeout_is_a_typed_refusal_without_waiting(tmp_path):
     import subprocess
+
     from atm_bd_types import ErrorId
 
     launcher = load_launcher()
@@ -337,7 +338,9 @@ def test_assignment_launcher_uses_recorded_interpreter_from_plain_python(tmp_pat
     site.mkdir()
     (site / "hexide_bd").symlink_to(root, target_is_directory=True)
     env["PYTHONPATH"] = str(site)
-    result = subprocess.run(args, cwd=tmp_path, env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        args, check=False, cwd=tmp_path, env=env, capture_output=True, text=True
+    )
     assert result.returncode == 0, result.stderr
     command = json.loads(capture.read_text())
     assert command[command.index("--model") + 1] == "sonnet"

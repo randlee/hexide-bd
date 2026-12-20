@@ -1,7 +1,8 @@
 """Hexide phase profile."""
 
-from atm_bd.profile import CoreProfile
 import time
+
+from atm_bd.profile import CoreProfile
 
 
 class PhaseProfile(CoreProfile):

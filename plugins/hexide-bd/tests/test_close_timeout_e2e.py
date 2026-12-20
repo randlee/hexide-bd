@@ -1,9 +1,9 @@
 """Real CLI timeout recovery. Run with DOCKER_CONTEXT=colima on this Mac."""
 
 import hashlib
-from pathlib import Path
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +15,7 @@ def test_real_close_timeout_then_self_certify(stage, staged_source, tmp_path):
             pytest.skip(f"real close E2E requires the {binary} binary")
     info = subprocess.run(
         ["docker", "info", "--format", "{{.Architecture}}"],
+        check=False,
         capture_output=True,
         text=True,
         timeout=30,
@@ -62,11 +63,13 @@ def test_real_close_timeout_then_self_certify(stage, staged_source, tmp_path):
             ),
         ):
             result = subprocess.run(
-                command, capture_output=True, text=True, timeout=600
+                command, check=False, capture_output=True, text=True, timeout=600
             )
             output = result.stdout + result.stderr
             (tmp_path / f"{name}.log").write_text(output)
             print(output, flush=True)
             assert result.returncode == 0, output
     finally:
-        subprocess.run(["docker", "image", "rm", tag], capture_output=True, timeout=30)
+        subprocess.run(
+            ["docker", "image", "rm", tag], check=False, capture_output=True, timeout=30
+        )

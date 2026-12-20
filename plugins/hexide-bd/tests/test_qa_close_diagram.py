@@ -1,15 +1,13 @@
 """Exercise the draft QA close diagram with controlled hook inputs."""
 
 import json
-from types import SimpleNamespace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-from atm_bd_types import HookReply as Reply
-import yaml
-
-from test_hexide_close_dispatch import execute
 import test_hexide_close_dispatch as harness
+import yaml
+from test_hexide_close_dispatch import execute
 
 ROOT = Path(__file__).parents[1]
 qa = harness.close.qa
@@ -138,9 +136,6 @@ def test_findings_checked_from_the_one_bd_show():
         if i != "f-38"
     }
     values = {"findings": [{"id": i} for i in ids]}
-    envelope = {
-        "request": {"message_source": {"Template": {"explicit_values": values}}}
-    }
     variables = harness.MODELS.QaClose.model_validate({"phase": "bo", **values})
     assert variables.ids() == ids
     refusal = qa.verify_qa_findings(

@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from test_simple_cron_diagram import cron, install_close_templates, controlled_commands  # noqa: F401 - autouse fixture controls external commands
+from test_simple_cron_diagram import controlled_commands, cron, install_close_templates  # noqa: F401 - autouse fixture controls external commands
 
 ROOT = Path(__file__).parents[1]
 
@@ -854,6 +854,7 @@ def test_wave_end_requires_review_inputs(repo, missing):
             "--output",
             str(root / "render.toml"),
         ],
+        check=False,
         cwd=root,
         capture_output=True,
         text=True,

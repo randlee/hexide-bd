@@ -2,15 +2,13 @@
 
 import json
 import subprocess
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import test_hexide_close_dispatch as close_harness
 import yaml
 from atm_bd_types import same_agent
-from hexide_test_support import ROOT, load
-
-import test_hexide_close_dispatch as close_harness
+from hexide_test_support import ROOT
 from test_task_start_hook import request
 
 HOOKS = {

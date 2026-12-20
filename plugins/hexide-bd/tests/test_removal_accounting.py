@@ -4,7 +4,6 @@ import json
 import subprocess
 from pathlib import Path
 
-
 REFERENCES = Path(__file__).parents[1] / "references"
 
 
