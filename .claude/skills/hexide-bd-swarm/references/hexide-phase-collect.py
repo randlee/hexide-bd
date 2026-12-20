@@ -532,7 +532,7 @@ if bars:
         report_path.write_text(json.dumps(phase_report, indent=1, default=str) + "\n")
         render_phase(report_path, report_path.with_suffix(".html"))
         out["phase_report"] = "phase-report.html"
-    # atm-bd phase_report.collect has no history fallback: https://github.com/randlee/atm-bd/issues/589; drop when fixed
+    # atm-bd phase_report.collect has no history fallback (BdError): https://github.com/randlee/atm-bd/issues/589; atm task history fails at >=1550 rows (CollectError): https://github.com/randlee/atm-core/issues/2725; drop when both are fixed
     except (BdError, CollectError) as error:
         out["phase_report"] = f"unavailable: {error}"
 Path(A.out).write_text(json.dumps(out, indent=1, default=str) + "\n")
