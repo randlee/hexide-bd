@@ -1,0 +1,17 @@
+{
+ "reviewer": "quality-mgr hex-quality",
+ "mode": "quality",
+ "scope": [
+  "wave 3 hxd-phase-h.wave3_collect-collect at df326a8fc9db9b8cd7980c5e06ef5d5b4183b033 vs 58efb91: collector outcome reads live bead close_reason first; wave_of returns 0 for unknown wave; 2 tests; mirrors and installed.toml hashes"
+ ],
+ "frozen_head": "df326a8fc9db9b8cd7980c5e06ef5d5b4183b033",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd (python code lines)",
+   "lines": 1271,
+   "limit": 1273
+  }
+ ],
+ "findings": [],
+ "net_line_delta": 0
+}
