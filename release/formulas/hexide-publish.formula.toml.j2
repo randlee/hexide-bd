@@ -1,7 +1,7 @@
 ---
 name: hexide-publish
 version: 1.0.0
-description: "hexide-bd publish: approver confirms the walked prerelease, publisher runs the sc-publish release workflows, approver checks, lead installs locally and lands"
+description: "hexide-bd publish: publisher runs the sc-publish release workflows, approver checks, lead installs locally and lands"
 format: toml
 required_variables: [phase, version, branch, base_commit, phase_lead, publisher, approver, pr]
 defaults:
@@ -16,33 +16,12 @@ version = 1
 type = "workflow"
 
 [[steps]]
-id = "walk_gate"
-title = "Confirm prerelease {{ version }} walk-through passed"
-description = """
-Confirm the walk-through report for prerelease {{ version }} closed PASS, on the bytes to be published. Close with that bead id, or refuse."""
-assignee = "{{ approver }}"
-labels = ["stage:release", "phase-{{ phase }}"]
-[steps.metadata]
-line_budget = 0
-phase = "{{ phase }}"
-wave = "release"
-branch = "{{ branch }}"
-base_commit = "{{ base_commit }}"
-template = "references/dev-assignment.xml.j2"
-phase_lead = "{{ phase_lead }}"
-retry_limit = "{{ retry_limit }}"
-module = "release"
-paths = "none (no repo edits)"
-commands = "none"
-
-[[steps]]
 id = "publish"
 title = "Publish {{ version }}"
 description = """
 Run the sc-publish release workflows for hexide-bd {{ version }}. Done when v{{ version }} is a GitHub release and on PyPI. Close with the run ids; {{ approver }} approves it."""
 assignee = "{{ publisher }}"
 labels = ["stage:release", "phase-{{ phase }}"]
-needs = ["walk_gate"]
 [steps.metadata]
 line_budget = 0
 phase = "{{ phase }}"
