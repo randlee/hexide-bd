@@ -1,4 +1,4 @@
-"""A stalled bead read leaves room for hook startup and the refusal reply."""
+"""A stalled bead read leaves room for hook startup and its reply."""
 
 import subprocess
 from types import SimpleNamespace
@@ -8,7 +8,7 @@ from atm_bd_types import Outcome
 from hexide_test_support import load
 
 
-def test_stalled_read_returns_cache_refusal_within_request_budget(monkeypatch):
+def test_stalled_start_read_passes_through_within_request_budget(monkeypatch):
     checks = load("hexide_checks")
     monkeypatch.setattr(checks, "DEADLINE", 1.4)
     observed = []
@@ -24,7 +24,7 @@ def test_stalled_read_returns_cache_refusal_within_request_budget(monkeypatch):
     monkeypatch.setattr(checks, "Bd", StalledBd)
     reply = checks.start(SimpleNamespace(task_id="hxd-probe", phase="g"), None)
 
-    assert "CACHE_UNAVAILABLE" in str(reply)
+    assert "pass-through" in reply.to_json(None)
     assert len(observed) == 1
     assert observed[0] + 0.6 < 2.15
 

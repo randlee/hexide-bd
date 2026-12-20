@@ -64,6 +64,8 @@ def assign(req, vars):
 def start(req, vars):
     """Assignee is the caller."""
     beads, stop = _read(req)
+    if isinstance(stop, Refusal) and stop.id == E.CACHE_UNAVAILABLE:
+        return HookReply.pass_through()
     return stop or _owner(req, beads[req.task_id], req.caller, req.caller_team)
 
 
