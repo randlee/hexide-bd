@@ -35,6 +35,33 @@ def test_all_required_reports_pass(tmp_path):
     assert check.missing_reports("v1.2.3", PROFILES, tmp_path, ["b"]) == []
 
 
+def test_phase_original_render_passes_for_new_release(tmp_path):
+    reports = clean_reports(tmp_path)
+    original = tmp_path / "site/reports/v0.1.21/hexide-bd-lite/phase-b"
+    original.parent.mkdir(parents=True)
+    (reports / "hexide-bd-lite/phase-b").rename(original)
+    assert check.missing_reports("1.2.3", PROFILES, tmp_path, ["b"]) == []
+    (reports / "hexide-bd-lite/compiler.json").unlink()
+    errors = check.missing_reports("1.2.3", PROFILES, tmp_path, ["b"])
+    assert len(errors) == 1 and "compile report missing" in errors[0]
+
+
+def test_missing_original_report_names_the_phase(tmp_path):
+    clean_reports(tmp_path)
+    errors = check.missing_reports("1.2.3", PROFILES, tmp_path, ["b", "c"])
+    assert len(errors) == 1
+    assert "phase-c/index.html: phase report missing" in errors[0]
+
+
+def test_phase_report_directory_is_not_a_render(tmp_path):
+    reports = clean_reports(tmp_path)
+    report = reports / "hexide-bd-lite/phase-b/index.html"
+    report.unlink()
+    report.mkdir()
+    errors = check.missing_reports("1.2.3", PROFILES, tmp_path, ["b"])
+    assert len(errors) == 1 and "phase-b/index.html" in errors[0]
+
+
 @pytest.mark.parametrize(
     "relative, content, expected",
     [
