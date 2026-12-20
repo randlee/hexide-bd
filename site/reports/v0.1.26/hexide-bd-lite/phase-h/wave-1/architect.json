@@ -18,16 +18,14 @@
       "severity": "important",
       "location": "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2:23",
       "summary": "phase-end accepts empty final_wave_beads, dropping land_stack edges",
-      "net_line_delta": 0,
-      "outcome": "fixed 54558e85fb8e5cd1c32f5cabb2cc221be7f5de5e"
+      "net_line_delta": 0
     },
     {
       "id": "hxd-phase-h.12",
       "severity": "minor",
       "location": "plugins/hexide-bd/references/hexide-phase-collect.py:533",
       "summary": "CollectError catch commented only with atm-bd#589",
-      "net_line_delta": 0,
-      "outcome": "fixed 4fbb2b32d9d95eadfb514c2824b9749cf24c691c"
+      "net_line_delta": 0
     }
   ],
   "net_line_delta": 0,
