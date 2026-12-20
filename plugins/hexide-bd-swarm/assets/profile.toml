@@ -1,5 +1,5 @@
 name = "hexide-bd-swarm"
-version = "0.1.26"
+version = "0.1.27"
 base = "hexide-bd-base"
 
 

@@ -680,7 +680,8 @@ def test_cancelled_phase_without_timed_beads_has_empty_gantt(tmp_path, monkeypat
     assert not {"start", "end", "wall_h"} & report.keys()
 
 
-def test_finding_without_json_outcome_uses_closed_bead_reason(tmp_path, monkeypatch):
+@pytest.mark.parametrize("panel_outcome", [{}, {"outcome": "open"}])
+def test_finding_uses_live_bead_outcome(tmp_path, monkeypatch, panel_outcome):
     collect, _ = controlled_collector(
         tmp_path,
         monkeypatch,
@@ -702,13 +703,45 @@ def test_finding_without_json_outcome_uses_closed_bead_reason(tmp_path, monkeypa
         json.dumps(
             {
                 "frozen_head": "a" * 40,
-                "findings": [{"id": "finding-4", "location": "module.rs:1"}],
+                "findings": [
+                    {"id": "finding-4", "location": "module.rs:1", **panel_outcome}
+                ],
             }
         )
     )
     collect()
     report = json.loads((tmp_path / "phase.json").read_text())
     assert report["headline"]["findings"] == report["headline"]["fixed"] == 1
+
+
+@pytest.mark.parametrize("parent", ["unlabelled-molecule", None])
+def test_phase_fix_with_unknown_wave_keeps_time_and_count(
+    tmp_path, monkeypatch, parent
+):
+    collect, _ = controlled_collector(
+        tmp_path,
+        monkeypatch,
+        beads=[
+            {
+                "id": "phase-h.fix",
+                "parent": parent,
+                "labels": ["phase-h", "stage:fix"],
+                "status": "closed",
+                "assignee": "dev",
+                "started_at": "2026-01-01T00:00:00Z",
+                "closed_at": "2026-01-01T01:00:00Z",
+                "history": [],
+            }
+        ],
+    )
+    namespace = collect()
+    report = json.loads((tmp_path / "phase.json").read_text())
+    assert report["headline"]["fix_beads"] == 1
+    assert report["headline"]["dev_hours"] == 1.0
+    assert [(bar["bead"], bar["wave"]) for bar in namespace["bars"]] == [
+        ("phase-h.fix", 0)
+    ]
+    assert report["agents"] == [{"agent": "dev", "dev_h": 1.0}]
 
 
 def test_unavailable_history_keeps_timestamp_bars_and_reports_gap(
