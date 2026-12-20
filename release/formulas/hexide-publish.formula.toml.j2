@@ -36,55 +36,13 @@ paths = "none (no repo edits)"
 commands = "none"
 
 [[steps]]
-id = "candidate"
-title = "Release candidate {{ version }}"
-description = """
-Run the sc-publish candidate workflows for hexide-bd {{ version }} on develop (release-preflight.yml, then release-candidate.yml). Done when tag release-candidate-v{{ version }} exists. Close with the run ids."""
-assignee = "{{ publisher }}"
-labels = ["stage:release", "phase-{{ phase }}"]
-needs = ["walk_gate"]
-[steps.metadata]
-line_budget = 0
-phase = "{{ phase }}"
-wave = "release"
-branch = "{{ branch }}"
-base_commit = "{{ base_commit }}"
-template = "references/dev-assignment.xml.j2"
-phase_lead = "{{ phase_lead }}"
-retry_limit = "{{ retry_limit }}"
-module = "release"
-paths = "none (no repo edits)"
-commands = "gh run list --workflow release-candidate.yml"
-
-[[steps]]
-id = "merge_main"
-title = "Merge develop to main for {{ version }}"
-description = """
-Complete the release PR from develop to main as a merge commit, so release-candidate-v{{ version }} stays an ancestor. Done when main contains it."""
-assignee = "{{ phase_lead }}"
-labels = ["stage:release", "phase-{{ phase }}"]
-needs = ["candidate"]
-[steps.metadata]
-line_budget = 0
-phase = "{{ phase }}"
-wave = "release"
-branch = "{{ branch }}"
-base_commit = "{{ base_commit }}"
-template = "references/dev-assignment.xml.j2"
-phase_lead = "{{ phase_lead }}"
-retry_limit = "{{ retry_limit }}"
-module = "release"
-paths = "none (no repo edits)"
-commands = "git merge-base --is-ancestor release-candidate-v{{ version }} origin/main"
-
-[[steps]]
 id = "publish"
 title = "Publish {{ version }}"
 description = """
-Run the sc-publish release workflows for hexide-bd {{ version }} on main (release-preflight.yml, release.yml, pypi-publish.yml). Done when v{{ version }} is a GitHub release and on PyPI. Close with the run ids; {{ approver }} approves it."""
+Run the sc-publish release workflows for hexide-bd {{ version }}. Done when v{{ version }} is a GitHub release and on PyPI. Close with the run ids; {{ approver }} approves it."""
 assignee = "{{ publisher }}"
 labels = ["stage:release", "phase-{{ phase }}"]
-needs = ["merge_main"]
+needs = ["walk_gate"]
 [steps.metadata]
 line_budget = 0
 phase = "{{ phase }}"
