@@ -91,6 +91,7 @@ def test_committed_profile_assets_match_fresh_install(
         ".claude/assets/sc-rust/",
         ".claude/skills/atm-bd-orchestration/",
         ".claude/skills/atm-beads/",
+        ".atm-bd/atm-beads/",
     )
     for kind in ("references", "roles", "agents", "skills"):
         for source in (ROOT / "plugins/hexide-bd" / kind).rglob("*"):

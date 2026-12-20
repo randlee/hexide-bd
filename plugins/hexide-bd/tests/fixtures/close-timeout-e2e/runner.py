@@ -120,7 +120,7 @@ def run_closes(stage, sha):
         "register",
         "task.close",
         "--module",
-        str(__import__("atm_bd.route_hook", fromlist=["__file__"]).__file__),
+        str(__import__("atm_bd.profile", fromlist=["launcher"]).launcher()),
         "--phase",
         "e2e",
         "--cwd",
