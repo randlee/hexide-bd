@@ -1,0 +1,13 @@
+{
+  "reviewer": "arch-hex",
+  "mode": "triage",
+  "scope": ["phase-g wave 3 (hxd-phase-g.4 fix4: one hook-process DEADLINE shared by bd read, commands() and read()), PR #372"],
+  "frozen_head": "3de7a702c98208c844253af893b37adf2973066c",
+  "crates": [{"name": "plugins/hexide-bd", "lines": 1263, "limit": 1265}],
+  "findings": [],
+  "net_line_delta": 0,
+  "triage": [],
+  "overages": [],
+  "limit_changes": [],
+  "summary": "0 findings (review_1 0). Nothing to pour. Budget met: fix4 measured -2 (1265 ->     1263) against budget 0; ceiling unchanged. The arch-hex plan correction (case c) kept it in budget; test fixtures control the clock and deadline, no flaky tests. No removal findings."
+}
