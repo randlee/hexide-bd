@@ -7,7 +7,8 @@ import tomllib
 from pathlib import Path
 from time import monotonic
 
-TIMEOUT = 1.2  # startup ~0.5 s + 1.2 s replies inside ATM's ~2.15 s request deadline (hxd-25dy)
+# one budget per hook process: startup ~0.5 s + 1.4 s < ATM ~2.15 s (hxd-25dy)
+DEADLINE = monotonic() + 1.4
 
 
 def phase_config(cwd, name):
@@ -15,12 +16,10 @@ def phase_config(cwd, name):
 
 
 def commands(req):
-    deadline = monotonic() + TIMEOUT
-
     def run(args, **kwargs):
-        remaining = deadline - monotonic()
+        remaining = DEADLINE - monotonic()
         if remaining <= 0:
-            raise subprocess.TimeoutExpired(args, TIMEOUT)
+            raise subprocess.TimeoutExpired(args, 0)
         return subprocess.run(
             args,
             check=kwargs.pop("check", False),
@@ -35,7 +34,8 @@ def commands(req):
 
 
 def read(*args, cwd=None, runner=subprocess.run):
-    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
+    timeout = max(DEADLINE - monotonic(), 0.01)
+    result = runner(args, cwd=cwd, capture_output=True, text=True, timeout=timeout)
     if result.returncode:
         raise RuntimeError(result.stderr or result.stdout)
     return json.loads(result.stdout)

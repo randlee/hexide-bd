@@ -16,8 +16,8 @@ SHA = "a" * 40
 class FakeBd:
     beads, calls = {}, []
 
-    def __init__(self, cwd, timeout):
-        assert timeout < 2.5
+    def __init__(self, cwd, deadline):
+        assert deadline == checks.DEADLINE
 
     def show(self, ids):
         FakeBd.calls.append(list(ids))
@@ -89,6 +89,10 @@ def request(hook, op, outcome=None, kind="dev-close", values=None, assignee=None
 
 @pytest.fixture
 def route(tmp_path, monkeypatch):
+    io = load("hexide_hook_io")
+    monkeypatch.setattr(io, "monotonic", lambda: 0.0)
+    monkeypatch.setattr(io, "DEADLINE", 1.4)
+    monkeypatch.setattr(checks, "DEADLINE", io.DEADLINE)
     (tmp_path / ".atm-bd").mkdir()
     (tmp_path / ".atm-bd/phase-d.toml").write_text(
         'phase = "d"\nroot = "hxd-phase-d"\n[plugin]\nprofile = "hexide-bd-lite"\n'
