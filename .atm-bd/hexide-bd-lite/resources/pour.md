@@ -15,7 +15,7 @@ First attach `hexide-waves` under the phase root with ref `waves`, using the sam
   "template": ".atm-bd/hexide-bd-base/formulas/hexide-wave.formula.toml.j2",
   "rendered_formula": "<absolute repository root>/.atm-bd/hexide-wave-<phase>-<wave>.formula.toml",
   "formula_name": "hexide-wave",
-  "compose_variables": {"phase": "<x>", "wave": "<n>", "branch": "<branch>", "base_commit": "<sha>", "parent_branch": "<parent branch>", "trunk": "<trunk>", "stack": 42, "phase_lead": "<lead>", "work": [{"id": "fix_1", "title": "<title>", "description": "<what>", "dev": "<member>", "stage": "fix", "line_budget": -12}]},
+  "compose_variables": {"phase": "<x>", "wave": "<n>", "branch": "<branch>", "base_commit": "<sha>", "parent_branch": "<parent branch>", "trunk": "<trunk>", "stack": 42, "phase_lead": "<lead>", "work": [{"id": "fix_1", "title": "<title>", "description": "<what>", "dev": "<member>", "stage": "fix", "line_budget": -12, "paths": "<paths>", "commands": "<commands>"}]},
   "bead_variables": {},
   "pour_authorization": "CreatePersistentBeads"
 }

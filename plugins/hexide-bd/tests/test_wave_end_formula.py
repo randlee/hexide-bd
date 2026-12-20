@@ -144,6 +144,8 @@ def test_wave_preview_requires_linked_pr_before_work(repo):
                 "title": "First",
                 "description": "First work",
                 "dev": "dev1",
+                "paths": "src/module.py",
+                "commands": "pytest tests/module",
                 "line_budget": 12,
             },
             {
@@ -151,6 +153,8 @@ def test_wave_preview_requires_linked_pr_before_work(repo):
                 "title": "Second",
                 "description": "Second work",
                 "dev": "dev2",
+                "paths": "src/module.py",
+                "commands": "pytest tests/module",
                 "line_budget": 12,
             },
         ],
@@ -226,6 +230,8 @@ def test_missing_line_budget_refuses_before_pour(repo, stage, budget_fields):
         "title": "Budget",
         "description": "Budget",
         "dev": "dev",
+        "paths": "src/module.py",
+        "commands": "pytest tests/module",
     }
     item.update({"path": "clear"} if stage == "clear" else {"stage": stage})
     item.update(budget_fields)
@@ -247,6 +253,8 @@ def test_line_budget_is_numeric_metadata(repo, stage, budget):
         "title": "Budget",
         "description": "Budget",
         "dev": "dev",
+        "paths": "src/module.py",
+        "commands": "pytest tests/module",
         "line_budget": budget,
     }
     item.update({"path": "clear"} if stage == "clear" else {"stage": stage})
@@ -256,6 +264,54 @@ def test_line_budget_is_numeric_metadata(repo, stage, budget):
     actual = steps["budget_check"]["metadata"]["line_budget"]
     assert type(actual) is int
     assert actual == budget
+
+
+@pytest.mark.parametrize("stage", ["clear", "dev", "fix"])
+@pytest.mark.parametrize("field", ["paths", "commands"])
+@pytest.mark.parametrize("value", [None, "", "missing"])
+def test_missing_work_scope_refuses_before_pour(repo, stage, field, value):
+    name = "hexide-hotfix" if stage == "clear" else "hexide-wave"
+    item = {
+        "id": "scope_check",
+        "title": "Scope",
+        "description": "Scope",
+        "dev": "dev",
+        "line_budget": 0,
+        "paths": "src/module.py",
+        "commands": "pytest tests/module",
+    }
+    item.update({"path": "clear"} if stage == "clear" else {"stage": stage})
+    if value == "missing":
+        item.pop(field)
+    else:
+        item[field] = value
+    variables = {"wave": "1", "base_commit": "base", "architect": "arch", "qa": "qa"}
+    variables["issues" if stage == "clear" else "work"] = [item]
+    with pytest.raises(Refusal) as error:
+        preview(repo, name, variables, extra_relations=[])
+    assert error.value.code == "BEADS_RENDER_FAILED"
+    assert "scope_check" in str(error.value)
+    assert "paths and commands" in str(error.value)
+
+
+@pytest.mark.parametrize("stage", ["clear", "dev", "fix"])
+def test_work_scope_is_preserved_in_metadata(repo, stage):
+    name = "hexide-hotfix" if stage == "clear" else "hexide-wave"
+    item = {
+        "id": "scope_check",
+        "title": "Scope",
+        "description": "Scope",
+        "dev": "dev",
+        "line_budget": 0,
+        "paths": "src/module.py",
+        "commands": "pytest tests/module",
+    }
+    item.update({"path": "clear"} if stage == "clear" else {"stage": stage})
+    variables = {"wave": "1", "base_commit": "base", "architect": "arch", "qa": "qa"}
+    variables["issues" if stage == "clear" else "work"] = [item]
+    _, steps = preview(repo, name, variables, extra_relations=[])
+    assert steps["scope_check"]["metadata"]["paths"] == item["paths"]
+    assert steps["scope_check"]["metadata"]["commands"] == item["commands"]
 
 
 def test_wave_preview_preserves_explicit_work_dependencies(repo):
@@ -270,6 +326,8 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
                 "title": "Contract",
                 "description": "Contract",
                 "dev": "dev1",
+                "paths": "src/module.py",
+                "commands": "pytest tests/module",
                 "line_budget": 12,
             },
             {
@@ -277,6 +335,8 @@ def test_wave_preview_preserves_explicit_work_dependencies(repo):
                 "title": "Consumer",
                 "description": "Consumer",
                 "dev": "dev2",
+                "paths": "src/module.py",
+                "commands": "pytest tests/module",
                 "line_budget": 12,
                 "needs": ["contract"],
             },
@@ -485,6 +545,8 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
             "title": "Revised",
             "description": "Updated",
             "dev": "dev1",
+            "paths": "src/module.py",
+            "commands": "pytest tests/module",
             "line_budget": 12,
         },
         {
@@ -492,6 +554,8 @@ def test_changed_wave_repour_request_renders_revised_work(repo):
             "title": "Added",
             "description": "New",
             "dev": "dev2",
+            "paths": "src/module.py",
+            "commands": "pytest tests/module",
             "line_budget": 12,
         },
     ]
@@ -743,6 +807,8 @@ def test_wave_formula_preserves_fix_stage(repo):
                 "title": "fix",
                 "description": "fix",
                 "dev": "dev",
+                "paths": "src/module.py",
+                "commands": "pytest tests/module",
                 "line_budget": 12,
                 "stage": "fix",
             },
@@ -751,6 +817,8 @@ def test_wave_formula_preserves_fix_stage(repo):
                 "title": "dev",
                 "description": "dev",
                 "dev": "dev",
+                "paths": "src/module.py",
+                "commands": "pytest tests/module",
                 "line_budget": 12,
             },
         ],
@@ -921,6 +989,8 @@ def test_two_attached_waves_export_plan_index(repo):
                         "title": "Work",
                         "description": "Work",
                         "dev": "dev",
+                        "paths": "src/module.py",
+                        "commands": "pytest tests/module",
                         "line_budget": 0,
                     }
                 ],
