@@ -1,7 +1,7 @@
 {
   "name": "hexide-bd",
   "description": "Plan and build Hexide bead-based waves with hexide-bd-planning and hexide-bd lite or swarm staffing.",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "author": {
     "name": "randlee"
   },

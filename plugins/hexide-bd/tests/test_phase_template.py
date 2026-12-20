@@ -117,11 +117,11 @@ def test_profile_inherits_framework_defaults():
         "stop",
         "validate",
         "cron",
-        "queues",
         "console",
         "session_context",
     ):
         assert getattr(profile.PhaseProfile, name) is getattr(CoreProfile, name)
+    assert "queues" not in vars(profile.PhaseProfile)
 
 
 @pytest.mark.parametrize("selected_profile", ["hexide-bd-lite", "hexide-bd-swarm"])
