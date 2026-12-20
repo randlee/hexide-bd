@@ -1,0 +1,17 @@
+{
+ "reviewer": "quality-mgr hex-quality",
+ "mode": "quality",
+ "scope": [
+  "wave 4 hxd-l16y stamp 0.1.27 at 88618695fd3a57206205ab420e89ae1be4ba4219 vs e2a3c64: 11 files, 18 lines, version strings, 6 SKILL.md hashes in installed.toml"
+ ],
+ "frozen_head": "88618695fd3a57206205ab420e89ae1be4ba4219",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd (python code lines)",
+   "lines": 1271,
+   "limit": 1273
+  }
+ ],
+ "findings": [],
+ "net_line_delta": 0
+}

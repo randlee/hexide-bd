@@ -1,0 +1,9 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": ["PR #385 phase-h wave-4: hotfix hxd-su3b stamp 0.1.27, dev hxd-l16y (88618695), e2a3c64..88618695"],
+ "frozen_head": "88618695fd3a57206205ab420e89ae1be4ba4219",
+ "crates": [],
+ "findings": [],
+ "net_line_delta": 0
+}
