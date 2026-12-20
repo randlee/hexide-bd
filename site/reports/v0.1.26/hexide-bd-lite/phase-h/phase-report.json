@@ -2,7 +2,7 @@
  "phase": "h",
  "team": "hexide-bd",
  "root": "hxd-phase-h",
- "generated_at": "2026-12-20T09:36:33.291817Z",
+ "generated_at": "2026-12-20T09:44:54.467514Z",
  "sprints": [
   {
    "id": "hxd-phase-h",
@@ -18,6 +18,8 @@
     "hxd-phase-h.12",
     "hxd-phase-h.13",
     "hxd-phase-h.14",
+    "hxd-phase-h.15",
+    "hxd-phase-h.16",
     "hxd-phase-h.2",
     "hxd-phase-h.3",
     "hxd-phase-h.4",
@@ -56,7 +58,11 @@
     "hxd-phase-h.wave2_fix-fix12",
     "hxd-phase-h.wave2_fix-wave_pr",
     "hxd-phase-h.wave3_collect-collect",
-    "hxd-phase-h.wave3_collect-wave_pr"
+    "hxd-phase-h.wave3_collect-wave_pr",
+    "hxd-phase-h.wave3_end-hexide_wave_report",
+    "hxd-phase-h.wave3_end-hexide_wave_review_1",
+    "hxd-phase-h.wave3_end-hexide_wave_triage",
+    "hxd-phase-h.wave3_end-quality_wave_review"
    ],
    "blocked_hours": 0.0
   }
@@ -397,8 +403,8 @@
    "assigner": "hex-lead",
    "assigned_at": "2026-12-20T09:32:53.346753+00:00",
    "started_at": "2026-12-20T09:33:25.050692+00:00",
-   "closed_at": null,
-   "outcome": "active"
+   "closed_at": "2026-12-20T09:37:30.978217+00:00",
+   "outcome": "completed"
   },
   {
    "task_id": "hxd-phase-h.wave3_collect-wave_pr",
@@ -410,8 +416,86 @@
    "assigner": "hex-lead",
    "assigned_at": "2026-12-20T09:36:04.023987+00:00",
    "started_at": "2026-12-20T09:36:30.686400+00:00",
+   "closed_at": "2026-12-20T09:37:32.282659+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.phase_end-complete_pr",
+   "bead_id": "hxd-phase-h.phase_end-complete_pr",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:38:03.779383+00:00",
+   "started_at": "2026-12-20T09:31:27Z",
    "closed_at": null,
-   "outcome": "active"
+   "outcome": "assigned"
+  },
+  {
+   "task_id": "hxd-phase-h.wave3_collect-collect",
+   "bead_id": "hxd-phase-h.wave3_collect-collect",
+   "sprint_id": "hxd-phase-h",
+   "type": "fix",
+   "agent": "senary",
+   "role": "dev",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:38:03.783539+00:00",
+   "started_at": "2026-12-20T09:38:24.402915+00:00",
+   "closed_at": "2026-12-20T09:40:36.680712+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave3_end-hexide_wave_review_1",
+   "bead_id": "hxd-phase-h.wave3_end-hexide_wave_review_1",
+   "sprint_id": "hxd-phase-h",
+   "type": "review",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:41:03.651110+00:00",
+   "started_at": "2026-12-20T09:41:16.947384+00:00",
+   "closed_at": "2026-12-20T09:41:43.062353+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave3_end-quality_wave_review",
+   "bead_id": "hxd-phase-h.wave3_end-quality_wave_review",
+   "sprint_id": "hxd-phase-h",
+   "type": "qa",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:41:03.655154+00:00",
+   "started_at": "2026-12-20T09:41:08.291407+00:00",
+   "closed_at": "2026-12-20T09:42:13.789175+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave3_end-hexide_wave_triage",
+   "bead_id": "hxd-phase-h.wave3_end-hexide_wave_triage",
+   "sprint_id": "hxd-phase-h",
+   "type": "triage",
+   "agent": "arch-hex",
+   "role": "architect",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:42:14.714746+00:00",
+   "started_at": "2026-12-20T09:42:38.525569+00:00",
+   "closed_at": "2026-12-20T09:42:55.807228+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave3_end-hexide_wave_report",
+   "bead_id": "hxd-phase-h.wave3_end-hexide_wave_report",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:43:03.633646+00:00",
+   "started_at": null,
+   "closed_at": null,
+   "outcome": "assigned"
   }
  ],
  "beads": {
@@ -433,7 +517,7 @@
      "assignee": null,
      "f": "2026-12-20T08:15:02.835Z",
      "id": "hxd-phase-h",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "open"
     }
    ]
@@ -457,7 +541,7 @@
      "assignee": null,
      "f": "2026-12-20T08:21:10.732Z",
      "id": "hxd-phase-h.1",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -488,7 +572,7 @@
      "assignee": null,
      "f": "2026-12-20T08:29:59.651Z",
      "id": "hxd-phase-h.10",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -519,7 +603,7 @@
      "assignee": null,
      "f": "2026-12-20T09:06:30.671Z",
      "id": "hxd-phase-h.11",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -550,7 +634,7 @@
      "assignee": null,
      "f": "2026-12-20T09:06:31.206Z",
      "id": "hxd-phase-h.12",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -581,7 +665,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-20T09:01:34.354Z",
      "id": "hxd-phase-h.13",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -619,7 +703,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-20T09:11:14.739Z",
      "id": "hxd-phase-h.14",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -634,6 +718,69 @@
      "f": "2026-12-20T09:11:13.78Z",
      "id": "hxd-phase-h.14",
      "l": "2026-12-20T09:11:13.78Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.15": {
+   "title": "QA PR #383 phase-h retrospective at f7770d6",
+   "description": "",
+   "status": "closed",
+   "close_reason": "FAIL at f7770d63c2730c02e49075430a9253d8daf743d7 (PR #383): 1 blocking finding, 2 notes; CI not yet complete (compile/preview in progress, others green). Blocking: written before wave 3 (hxd-phase-h.wave3_collect-collect, PR #382 open at 58efb91), the report carries no wave-3 panels and retrospective.json frozen_head 4fbb2b3 predates it; re-render and re-QA after #382 merges. Notes: (2) headline 2 findings/2 fixed/4 fix beads is wave-panel findings only and matches the retrospective text (2 wave + 10 plan findings); the audit counts 12 and phase-report.json lists all 12 with 10 'not recorded' triage calls and 12 discrepancies, so the report shows both, but the headline is not the audit count; wave3 is the very collector bug. (3) wave-1/architect.json: ids, triage, limit_changes, crates, scope, summary identical, shape only changed, but it ADDS finding detail (severity, location, summary, net_line_delta, outcome with the wave-2 fix shas) not in the merged panel; outcomes postdate the frozen_head f57c2dd",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T09:38:41Z",
+   "closed_at": "2026-12-20T09:38:42Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:38:41.583Z",
+     "id": "hxd-phase-h.15",
+     "l": "2026-12-20T09:42:55.617Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:38:41.09Z",
+     "id": "hxd-phase-h.15",
+     "l": "2026-12-20T09:38:41.09Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T09:38:40.463Z",
+     "id": "hxd-phase-h.15",
+     "l": "2026-12-20T09:38:40.463Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.16": {
+   "title": "phase-h wave-3: dead 'is not None' filter in hexide-phase-collect.py:147 now that wave_of returns 0",
+   "description": "Filed by arch-hex from hexide_wave_review_1 at df326a8 (minor, from the reviewer's panel, which had no bead). Since wave3_collect, wave_of() returns 0 for an unknown wave and never None, so 'phase_beads = {i: wave_of(i) for i in beads if wave_of(i) is not None}' (collect.py:147) has a dead filter and calls wave_of twice per bead. The cleanup is the same line without the filter (0 counted lines).",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "phase-i-carry",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T09:42:39.393Z",
+     "id": "hxd-phase-h.16",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "open"
     }
    ]
@@ -657,7 +804,7 @@
      "assignee": null,
      "f": "2026-12-20T08:21:11.419Z",
      "id": "hxd-phase-h.2",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -688,7 +835,7 @@
      "assignee": null,
      "f": "2026-12-20T08:22:44.258Z",
      "id": "hxd-phase-h.3",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -719,7 +866,7 @@
      "assignee": null,
      "f": "2026-12-20T08:22:44.709Z",
      "id": "hxd-phase-h.4",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -750,7 +897,7 @@
      "assignee": null,
      "f": "2026-12-20T08:56:23.695Z",
      "id": "hxd-phase-h.5",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -781,7 +928,7 @@
      "assignee": null,
      "f": "2026-12-20T08:28:37.753Z",
      "id": "hxd-phase-h.6",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -812,7 +959,7 @@
      "assignee": null,
      "f": "2026-12-20T08:28:38.173Z",
      "id": "hxd-phase-h.7",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -843,7 +990,7 @@
      "assignee": null,
      "f": "2026-12-20T08:28:38.737Z",
      "id": "hxd-phase-h.8",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -874,7 +1021,7 @@
      "assignee": null,
      "f": "2026-12-20T08:29:59.229Z",
      "id": "hxd-phase-h.9",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -904,7 +1051,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-20T09:32:43.877Z",
      "id": "hxd-phase-h.phase_end-architect_final_review",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -941,7 +1088,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T09:30:03.449Z",
      "id": "hxd-phase-h.phase_end-complete_pr",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "open"
     },
     {
@@ -971,7 +1118,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T09:31:16.889Z",
      "id": "hxd-phase-h.phase_end-create_pr",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1008,7 +1155,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-20T09:32:28.285Z",
      "id": "hxd-phase-h.phase_end-findings_audit",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1045,7 +1192,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-20T09:33:11.474Z",
      "id": "hxd-phase-h.phase_end-fixes_re_review",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1067,8 +1214,8 @@
   "hxd-phase-h.phase_end-hexide_retrospective": {
    "title": "Hexide retrospective",
    "description": "",
-   "status": "in_progress",
-   "close_reason": "",
+   "status": "closed",
+   "close_reason": "retrospective PR https://github.com/randlee/hexide-bd/pull/383",
    "type": "task",
    "labels": [
     "phase-h",
@@ -1076,13 +1223,20 @@
    ],
    "claimed_by": "arch-hex",
    "started_at": "2026-12-20T09:33:08Z",
-   "closed_at": null,
+   "closed_at": "2026-12-20T09:37:31Z",
    "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:37:30.722Z",
+     "id": "hxd-phase-h.phase_end-hexide_retrospective",
+     "l": "2026-12-20T09:42:55.617Z",
+     "status": "closed"
+    },
     {
      "assignee": "arch-hex",
      "f": "2026-12-20T09:33:08.159Z",
      "id": "hxd-phase-h.phase_end-hexide_retrospective",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:37:30.223Z",
      "status": "in_progress"
     },
     {
@@ -1112,7 +1266,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T09:30:38.781Z",
      "id": "hxd-phase-h.phase_end-land_stack",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1149,7 +1303,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-20T09:32:50.801Z",
      "id": "hxd-phase-h.phase_end-phase_review",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1186,7 +1340,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T09:30:03.449Z",
      "id": "hxd-phase-h.phase_end-stop_phase",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "open"
     }
    ]
@@ -1209,7 +1363,7 @@
      "assignee": null,
      "f": "2026-12-20T08:15:04.117Z",
      "id": "hxd-phase-h.stack",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "open"
     }
    ]
@@ -1232,7 +1386,7 @@
      "assignee": "senary",
      "f": "2026-12-20T08:53:40.213Z",
      "id": "hxd-phase-h.wave1_edges-edges",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1269,7 +1423,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T08:31:26.555Z",
      "id": "hxd-phase-h.wave1_edges-wave_pr",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1306,7 +1460,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T08:59:05.751Z",
      "id": "hxd-phase-h.wave1_end-hexide_wave_report",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1343,7 +1497,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T08:56:19.558Z",
      "id": "hxd-phase-h.wave1_end-hexide_wave_review_1",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1380,7 +1534,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-20T08:57:35.761Z",
      "id": "hxd-phase-h.wave1_end-hexide_wave_triage",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1417,7 +1571,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-20T08:56:24.365Z",
      "id": "hxd-phase-h.wave1_end-quality_wave_review",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1454,7 +1608,7 @@
      "assignee": "senary",
      "f": "2026-12-20T08:38:32.712Z",
      "id": "hxd-phase-h.wave1_fix2-fix2",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1491,7 +1645,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T08:23:39.529Z",
      "id": "hxd-phase-h.wave1_fix2-wave_pr",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1528,7 +1682,7 @@
      "assignee": "senary",
      "f": "2026-12-20T08:47:04.511Z",
      "id": "hxd-phase-h.wave1_fixplan-fixplan",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1565,7 +1719,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T08:25:54.487Z",
      "id": "hxd-phase-h.wave1_fixplan-wave_pr",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1602,7 +1756,7 @@
      "assignee": "senary",
      "f": "2026-12-20T08:42:35.376Z",
      "id": "hxd-phase-h.wave1_reports-reports",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1639,7 +1793,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T08:24:58.268Z",
      "id": "hxd-phase-h.wave1_reports-wave_pr",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1676,7 +1830,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T09:08:27.704Z",
      "id": "hxd-phase-h.wave2_end-hexide_wave_report",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1713,7 +1867,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T09:04:46.098Z",
      "id": "hxd-phase-h.wave2_end-hexide_wave_review_1",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1750,7 +1904,7 @@
      "assignee": "arch-hex",
      "f": "2026-12-20T09:07:14.403Z",
      "id": "hxd-phase-h.wave2_end-hexide_wave_triage",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1787,7 +1941,7 @@
      "assignee": "hex-quality",
      "f": "2026-12-20T09:06:31.722Z",
      "id": "hxd-phase-h.wave2_end-quality_wave_review",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1824,7 +1978,7 @@
      "assignee": "senary",
      "f": "2026-12-20T09:01:48.612Z",
      "id": "hxd-phase-h.wave2_fix-fix11",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1861,7 +2015,7 @@
      "assignee": "senary",
      "f": "2026-12-20T09:03:41.172Z",
      "id": "hxd-phase-h.wave2_fix-fix12",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1898,7 +2052,7 @@
      "assignee": "hex-lead",
      "f": "2026-12-20T08:58:22.017Z",
      "id": "hxd-phase-h.wave2_fix-wave_pr",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:42:55.617Z",
      "status": "closed"
     },
     {
@@ -1920,22 +2074,36 @@
   "hxd-phase-h.wave3_collect-collect": {
    "title": "Collector counts fixed findings and fix beads on consumer data (sc-compose phase-aa: fixed=0, fix_beads=0)",
    "description": "Defect in 0.1.26, reproduced read-only on sc-compose phase-aa beads (arch-hex). Two root causes, both in plugins/hexide-bd/references/hexide-phase-collect.py, both line-neutral edits:\n(1) Outcome: their review panels write an explicit 'outcome': 'open' at review time (wave-4 hexide_wave_review_1.json: comp-phase-aa.129/.130 'open'), and 'open' is truthy, so src = f.get('outcome') or close_reason never falls back. The bead is the live truth, so read it first: src = beads.get(f['id'], {}).get('close_reason') or f.get('outcome') or ''. Same line count.\n(2) Fix beads: their stage:fix beads are poured under unlabelled hexide-wave molecule roots (comp-ueb4m, comp-44w6l with parent comp-phase-aa; comp-opvkc with no parent). wave_of() walks parents through 'beads', which holds only phase-labelled beads, so the chain breaks at the molecule and returns None, and every such bead drops out of bars (fix_beads=0, dev hours undercounted). Every bead in 'beads' is already phase-labelled, so the final 'return None' becomes 'return 0' (wave unknown, still counted). Same line count.\nTests, deterministic (fixture beads + tmp panel JSON, fake Bd as in test_phase_collect_scope.py): a panel finding with outcome 'open' whose bead close_reason is 'fixed <sha>' counts as fixed; a stage:fix bead whose parent is an unlabelled id outside beads appears in bars and counts in fix_beads. Byte-copy mirrors and installed.toml hashes as before.",
-   "status": "open",
-   "close_reason": "",
+   "status": "closed",
+   "close_reason": "fixed at df326a8fc9db9b8cd7980c5e06ef5d5b4183b033; live finding outcomes and unknown-wave fix counts/hours; 647 tests and Ruff pass; production delta 0",
    "type": "task",
    "labels": [
     "phase-h",
     "stage:fix"
    ],
    "claimed_by": "senary",
-   "started_at": null,
-   "closed_at": null,
+   "started_at": "2026-12-20T09:38:24Z",
+   "closed_at": "2026-12-20T09:40:36Z",
    "history": [
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T09:40:36.415Z",
+     "id": "hxd-phase-h.wave3_collect-collect",
+     "l": "2026-12-20T09:42:55.617Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T09:38:24.159Z",
+     "id": "hxd-phase-h.wave3_collect-collect",
+     "l": "2026-12-20T09:40:35.437Z",
+     "status": "in_progress"
+    },
     {
      "assignee": "senary",
      "f": "2026-12-20T09:36:03.106Z",
      "id": "hxd-phase-h.wave3_collect-collect",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:37:30.722Z",
      "status": "open"
     }
    ]
@@ -1943,8 +2111,8 @@
   "hxd-phase-h.wave3_collect-wave_pr": {
    "title": "Open and link wave PR",
    "description": "Before opening the PR, ensure phase-h has a commit beyond develop: use the cut commit if it is ahead, otherwise run `git commit --allow-empty -m \"wave 3 start\"` on phase-h.\nRun `git push -u origin phase-h` first.\nOpen the PR for wave branch phase-h, based on parent layer develop at 8e79dfb2d0a57a6d00aa7e74e0fb174f40003907.\nLink the PR into stack 1 on trunk develop with /sc-gh-stack.\nClose only when /sc-gh-stack-view --stack 1 --trunk develop shows this wave PR linked, COHERENT and mergeable.\n",
-   "status": "in_progress",
-   "close_reason": "",
+   "status": "closed",
+   "close_reason": "PASS: wave PR #382 opened at 58efb91, base develop 8e79dfb",
    "type": "task",
    "labels": [
     "phase-h",
@@ -1952,13 +2120,20 @@
    ],
    "claimed_by": "hex-lead",
    "started_at": "2026-12-20T09:36:30Z",
-   "closed_at": null,
+   "closed_at": "2026-12-20T09:37:27Z",
    "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:37:27.312Z",
+     "id": "hxd-phase-h.wave3_collect-wave_pr",
+     "l": "2026-12-20T09:42:55.617Z",
+     "status": "closed"
+    },
     {
      "assignee": "hex-lead",
      "f": "2026-12-20T09:36:30.384Z",
      "id": "hxd-phase-h.wave3_collect-wave_pr",
-     "l": "2026-12-20T09:36:30.384Z",
+     "l": "2026-12-20T09:37:26.823Z",
      "status": "in_progress"
     },
     {
@@ -1969,19 +2144,165 @@
      "status": "open"
     }
    ]
+  },
+  "hxd-phase-h.wave3_end-hexide_wave_report": {
+   "title": "hexide-wave-report",
+   "description": "Assignee: hex-lead (phase lead). Render, commit and PR the phase-h wave 3 hexide-review report per references/land-assignment.xml.j2.\n",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:41:00.016Z",
+     "id": "hxd-phase-h.wave3_end-hexide_wave_report",
+     "l": "2026-12-20T09:42:55.617Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave3_end-hexide_wave_review_1": {
+   "title": "hexide-wave-review",
+   "description": "Assignee: hex-lead (phase lead). Mode: conservative.\nUse scope and reduction targets from the pour; preserve the selected mode.Base commit: 58efb91f720a6b8d1f8b0e579397c3ca19d06ce1. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "PASS at df326a8: 0 blocking, 1 minor finding",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:review"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T09:41:17Z",
+   "closed_at": "2026-12-20T09:41:43Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:41:42.903Z",
+     "id": "hxd-phase-h.wave3_end-hexide_wave_review_1",
+     "l": "2026-12-20T09:42:55.617Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:41:16.71Z",
+     "id": "hxd-phase-h.wave3_end-hexide_wave_review_1",
+     "l": "2026-12-20T09:41:42.32Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:41:00.016Z",
+     "id": "hxd-phase-h.wave3_end-hexide_wave_review_1",
+     "l": "2026-12-20T09:41:08.126Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave3_end-hexide_wave_triage": {
+   "title": "hexide-wave-triage",
+   "description": "Assignee: arch-hex (hexide-bd-architect).\nBase commit: 58efb91f720a6b8d1f8b0e579397c3ca19d06ce1. Frozen commit: df326a8fc9db9b8cd7980c5e06ef5d5b4183b033. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "triage: 1 finding (hxd-phase-h.16, minor) -> decision defer phase-i-carry; nothing poured; budget 1271/1273; panel /private/tmp/claude-501/-Users-randlee-github-hexide-bd/fa2fdbb9-6753-43ba-9dd7-f8033d0980fa/scratchpad/phase-h-report/wave-3/architect.json",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:triage"
+   ],
+   "claimed_by": "arch-hex",
+   "started_at": "2026-12-20T09:42:38Z",
+   "closed_at": "2026-12-20T09:42:55Z",
+   "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:42:55.617Z",
+     "id": "hxd-phase-h.wave3_end-hexide_wave_triage",
+     "l": "2026-12-20T09:42:55.617Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:42:38.25Z",
+     "id": "hxd-phase-h.wave3_end-hexide_wave_triage",
+     "l": "2026-12-20T09:42:39.82Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:41:00.016Z",
+     "id": "hxd-phase-h.wave3_end-hexide_wave_triage",
+     "l": "2026-12-20T09:42:13.474Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave3_end-quality_wave_review": {
+   "title": "quality-wave-review",
+   "description": "Assignee: hex-quality. Wave: 3. Mode: conservative.\nBase commit: 58efb91f720a6b8d1f8b0e579397c3ca19d06ce1. Frozen commit: df326a8fc9db9b8cd7980c5e06ef5d5b4183b033. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "PASS at df326a8fc9db9b8cd7980c5e06ef5d5b4183b033 (wave 3, base 58efb91): 0 findings; 2 code edits both line-neutral (outcome reads bead close_reason first then panel outcome; wave_of returns 0 for unknown wave) match the bead; wave 0 is the existing root value, downstream bars/phase_beads handle it; 3 new test cases (open outcome, unlabelled-molecule parent, no parent) pass; collector tests 585 passed locally on atm-bd 0.26.0, the same 5 wheel-build tests (offline uv build) fail identically at base 58efb91 so not caused; 6 mirrors byte-identical and installed.toml hashes match sha256 5d9d995c; python-lines 1271/1273 success; CI at the time: format pyright parse-less python-lines preflight success, compile and preview still running; no agent reviewers. Panel /private/tmp/claude-501/s/699400199346/scratchpad/phase-h/wave-3/quality_wave_review.json",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T09:41:08Z",
+   "closed_at": "2026-12-20T09:42:13Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:42:13.474Z",
+     "id": "hxd-phase-h.wave3_end-quality_wave_review",
+     "l": "2026-12-20T09:42:55.617Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:41:08.022Z",
+     "id": "hxd-phase-h.wave3_end-quality_wave_review",
+     "l": "2026-12-20T09:42:12.946Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:41:00.016Z",
+     "id": "hxd-phase-h.wave3_end-quality_wave_review",
+     "l": "2026-12-20T09:41:07.667Z",
+     "status": "open"
+    }
+   ]
   }
  },
  "discrepancies": [
   {
-   "kind": "bead-closed-no-task-close",
-   "bead_id": "hxd-phase-h.13",
-   "task_id": "hxd-phase-h.13",
-   "detail": "bead is closed without a task close"
+   "kind": "task-never-started",
+   "bead_id": "hxd-phase-h.wave3_end-hexide_wave_report",
+   "task_id": "hxd-phase-h.wave3_end-hexide_wave_report",
+   "detail": "task has no start event"
   },
   {
    "kind": "bead-closed-no-task-close",
    "bead_id": "hxd-phase-h.14",
    "task_id": "hxd-phase-h.14",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-h.15",
+   "task_id": "hxd-phase-h.15",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-h.13",
+   "task_id": "hxd-phase-h.13",
    "detail": "bead is closed without a task close"
   },
   {
@@ -2080,6 +2401,13 @@
       "decided_by": "hxd-phase-h.wave1_end-hexide_wave_triage"
      },
      {
+      "finding": "hxd-phase-h.16",
+      "call": "decision",
+      "fix_bead": null,
+      "reason": "collect.py:147 dead filter, no behaviour change; improvement, not a defect, so deferred to phase-i-carry rather than a fourth wave",
+      "decided_by": "hxd-phase-h.wave3_end-hexide_wave_triage"
+     },
+     {
       "finding": "hxd-phase-h.2",
       "call": "not recorded",
       "fix_bead": null,
@@ -2137,20 +2465,20 @@
      }
     ],
     "ratio": {
-     "findings": 12,
-     "triaged": 2,
+     "findings": 13,
+     "triaged": 3,
      "fix_calls": 2,
      "fix_beads": 2,
-     "per_fix": 6.0
+     "per_fix": 6.5
     }
    }
   ],
   "ratio": {
-   "findings": 12,
-   "triaged": 2,
+   "findings": 13,
+   "triaged": 3,
    "fix_calls": 2,
    "fix_beads": 2,
-   "per_fix": 6.0
+   "per_fix": 6.5
   }
  },
  "deferred": []

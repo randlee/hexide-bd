@@ -2,15 +2,15 @@
  "phase": "h",
  "pr": null,
  "base": "a984e3832f5d7f704be96238722f1ee8b0f6eb5e",
- "final": "4fbb2b32d9d95eadfb514c2824b9749cf24c691c",
- "start": "2026-12-20 08:23 UTC",
- "end": "2026-12-20 09:33 UTC",
- "wall_h": 1.2,
+ "final": "df326a8fc9db9b8cd7980c5e06ef5d5b4183b033",
+ "start": "2026-12-20 08:17 UTC",
+ "end": "2026-12-20 09:42 UTC",
+ "wall_h": 1.4,
  "headline": {
-  "dev_hours": 0.3,
-  "findings": 2,
+  "dev_hours": 0.6,
+  "findings": 3,
   "fixed": 2,
-  "fix_beads": 4
+  "fix_beads": 5
  },
  "deliverables": [],
  "notes": {
@@ -18,17 +18,21 @@
   "H2": "delivered: hxd-s1sh, release-reports check reuses each phase's original report; per-version copies deleted",
   "H3": "delivered: atm-bd#585, no hexide workaround (hxd-edcn); mirrors byte-copied with installed.toml hashes",
   "H4": "delivered: CI on atm-bd 0.26.0 (hxd-bcva); E2E runs launcher() copy, #590 withdrawn as hexide test defect",
-  "H5": "delivered (added mid-phase): collector survives history timeouts and counts stage:fix outcomes (hxd-dw8c, hxd-phase-g.11)",
+  "H5": "delivered (added mid-phase): collector survives history timeouts and counts stage:fix outcomes (hxd-dw8c, hxd-phase-g.11); consumer counts (explicit 'open' outcomes, molecule-rooted fix beads) fixed in wave 3",
   "H6": "delivered (added mid-phase): wave-end/phase-end pour-edge guards (hxd-e8m9, hxd-7pox)",
   "H7": "delivered: release 0.1.26 (main 94cef4b)"
  },
  "agents": [
   {
    "agent": "senary",
-   "dev_h": 0.3
+   "dev_h": 0.6
   },
   {
    "agent": "hex-quality",
+   "dev_h": 0.0
+  },
+  {
+   "agent": "arch-hex",
    "dev_h": 0.0
   }
  ],
@@ -36,6 +40,7 @@
  "points": [
   "base",
   "w1",
+  "w2",
   "final"
  ],
  "crates": [],
@@ -44,7 +49,7 @@
  "reviewers": [
   {
    "reviewer": "hexide-bd-reviewer",
-   "findings": 2,
+   "findings": 3,
    "fixed": 2,
    "declined": 0,
    "duplicate": 0,
@@ -58,7 +63,7 @@
  "caused": [
   {
    "bead": "pre-phase or unlabelled",
-   "findings": 1,
+   "findings": 2,
    "title": ""
   },
   {

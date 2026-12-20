@@ -1,0 +1,11 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": ["PR #382 phase-h wave-3: hxd-phase-h.wave3_collect-collect (df326a8), 58efb91..df326a8"],
+ "frozen_head": "df326a8fc9db9b8cd7980c5e06ef5d5b4183b033",
+ "crates": [],
+ "findings": [
+  {"id": "w3-r1", "severity": "minor", "location": "plugins/hexide-bd/references/hexide-phase-collect.py:147", "summary": "wave_of() now returns 0 instead of None, so the 'if wave_of(i) is not None' filter can never drop a bead and only calls wave_of twice per bead; drop the filter", "net_line_delta": 0}
+ ],
+ "net_line_delta": 0
+}
