@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase-c wave-3 hexide-review report</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase-c wave-3 hexide-review report</h1>
+  </header>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="#panel-001">wave-3 hexide-bd-reviewer hex-lead</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-002">wave-3 quality-mgr hex-quality</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-003">wave-3 arch-hex</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>hexide-bd-reviewer hex-lead <span class="status status-info">conservative</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;hexide-bd-reviewer hex-lead&quot;,&quot;mode&quot;:&quot;conservative&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;],&quot;frozen_head&quot;:&quot;1e2a07ac119572fb820f3501a9d95bd8811c4ab1&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1277,&quot;limit&quot;:1277}],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>1e2a07ac119572fb820f3501a9d95bd8811c4ab1</code> · scope plugins/hexide-bd · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd</th><td>1277</td><td>1277</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>quality-mgr hex-quality <span class="status status-info">quality</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;quality-mgr hex-quality&quot;,&quot;mode&quot;:&quot;quality&quot;,&quot;scope&quot;:[&quot;plugins/hexide-bd&quot;,&quot;scripts&quot;],&quot;frozen_head&quot;:&quot;1e2a07ac119572fb820f3501a9d95bd8811c4ab1&quot;,&quot;crates&quot;:[],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-c.51&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_hook_io.py:1&quot;,&quot;summary&quot;:&quot;fix_wave2 production .py +1 against budget -5 (upstream-issue comment); ceiling 1277 equals measured; for triage&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>1e2a07ac119572fb820f3501a9d95bd8811c4ab1</code> · scope plugins/hexide-bd, scripts · net line delta 0</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-c.51</th><td>minor</td><td><code>plugins/hexide-bd/hexide_hook_io.py:1</code></td><td>fix_wave2 production .py +1 against budget -5 (upstream-issue comment); ceiling 1277 equals measured; for triage</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:&quot;phase-c wave 3 (5ff5350..1e2a07a)&quot;,&quot;frozen_head&quot;:&quot;1e2a07ac119572fb820f3501a9d95bd8811c4ab1&quot;,&quot;crates&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1277,&quot;limit&quot;:1277}],&quot;findings&quot;:[{&quot;id&quot;:&quot;hxd-phase-c.51&quot;,&quot;severity&quot;:&quot;minor&quot;,&quot;location&quot;:&quot;plugins/hexide-bd/hexide_hook_io.py:1&quot;,&quot;summary&quot;:&quot;fix_wave2 production .py +1 against budget -5 (upstream-issue comment); ceiling 1277 equals measured; for triage&quot;,&quot;net_line_delta&quot;:0}],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-c.51&quot;,&quot;call&quot;:&quot;declined&quot;,&quot;fix_bead&quot;:null,&quot;reason&quot;:&quot;budgets frozen; +1 is the upstream-issue link #49 required&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;from&quot;:1276,&quot;to&quot;:1277,&quot;reason&quot;:&quot;ceiling = measured count after the #414 link comment&quot;}],&quot;wave&quot;:{&quot;net_production_lines&quot;:1,&quot;line_budget_sum&quot;:-5,&quot;miss&quot;:6,&quot;dev_design_questions&quot;:0},&quot;removal_accounting&quot;:{&quot;plugins/hexide-bd&quot;:{&quot;estimated&quot;:151,&quot;landed&quot;:69,&quot;kept&quot;:0,&quot;obsolete&quot;:0,&quot;pending&quot;:0}},&quot;summary&quot;:&quot;Wave 3 closed both carried items cleanly. #49: the atm-bd#414 link is restored at hexide_hook_io.py:33. hxd-phase-c.47: the 3 hexide-only reply fallbacks are gone from scripts/hook_check.py check(), so it now matches atm-bd 0.25.36&#x27;s copy (#447 at f95aaebd). The only finding is the +1-line budget miss, which is the required comment itself. No new findings, so no further wave is needed. Phase-wide removal stands at 69 of 151 estimated lines landed.&quot;,&quot;retrospective&quot;:null}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>1e2a07ac119572fb820f3501a9d95bd8811c4ab1</code> · scope p, h, a, s, e, -, c,  , w, a, v, e,  , 3,  , (, 5, f, f, 5, 3, 5, 0, ., ., 1, e, 2, a, 0, 7, a, ) · net line delta 0</p>
+  <p class="section-summary">Wave 3 closed both carried items cleanly. #49: the atm-bd#414 link is restored at hexide_hook_io.py:33. hxd-phase-c.47: the 3 hexide-only reply fallbacks are gone from scripts/hook_check.py check(), so it now matches atm-bd 0.25.36&#x27;s copy (#447 at f95aaebd). The only finding is the +1-line budget miss, which is the required comment itself. No new findings, so no further wave is needed. Phase-wide removal stands at 69 of 151 estimated lines landed.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">plugins/hexide-bd</th><td>1277</td><td>1277</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-c.51</th><td>minor</td><td><code>plugins/hexide-bd/hexide_hook_io.py:1</code></td><td>fix_wave2 production .py +1 against budget -5 (upstream-issue comment); ceiling 1277 equals measured; for triage</td><td>0</td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-c.51</th><td>declined</td><td></td><td>budgets frozen; +1 is the upstream-issue link #49 required</td></tr>
+    </tbody>
+  </table>
+  <p>Limit plugins/hexide-bd: 1276 → 1277 (ceiling = measured count after the #414 link comment)</p>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>

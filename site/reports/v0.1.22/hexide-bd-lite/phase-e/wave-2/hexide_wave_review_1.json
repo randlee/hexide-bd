@@ -1,0 +1,28 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "PR #354 fa91250..276adff (hexide-bd#351)"
+ ],
+ "frozen_head": "276adfff434bfdb0e4156ec293bc5c65495a2072",
+ "crates": [],
+ "findings": [
+  {
+   "id": "wave2-minor-1",
+   "severity": "minor",
+   "location": "plugins/hexide-bd/tests/test_wave_end_formula.py:900",
+   "summary": "inter-wave edge test-injected via extra_relations",
+   "net_line_delta": 0,
+   "outcome": "declined"
+  },
+  {
+   "id": "hxd-phase-e.58",
+   "severity": "minor",
+   "location": "plugins/hexide-bd-lite/assets/resources/pour.md:24",
+   "summary": "wave-end/phase-end parent and ref not named",
+   "net_line_delta": 0,
+   "outcome": "open"
+  }
+ ],
+ "net_line_delta": 0
+}
