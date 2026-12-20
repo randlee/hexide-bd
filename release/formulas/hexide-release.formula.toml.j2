@@ -1,0 +1,78 @@
+---
+name: hexide-release
+version: 1.0.0
+description: "Publisher runs the sc-publish prerelease or publish workflow; then install via PR to develop and pour the walk-through"
+format: toml
+required_variables: [phase, channel, version, tag, publish_command, branch, base_commit, phase_lead, publisher]
+defaults:
+  retry_limit: "10 tries, 1 minute apart"
+metadata:
+  examples:
+    default: {"phase": "i", "channel": "prerelease", "version": "0.1.28", "tag": "prerelease/v0.1.28", "publish_command": "/sc-publish:prerelease --publish 0.1.28", "branch": "develop", "base_commit": "abc", "phase_lead": "hex-lead", "publisher": "hex-publisher"}
+---
+formula = "hexide-release"
+description = "{{ channel }} hexide-bd {{ version }}."
+version = 1
+type = "workflow"
+
+[[steps]]
+id = "release"
+title = "{{ channel }} hexide-bd {{ version }}"
+description = """
+{{ publish_command }}. Gate decisions go to {{ phase_lead }} or arch-hex, answered at once."""
+assignee = "{{ publisher }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none"
+commands = "gh release view {{ tag }}"
+
+[[steps]]
+id = "install_land"
+title = "Install {{ channel }} {{ version }} via PR, pull develop"
+description = """
+In a worktree off origin/develop, install the {{ channel }} hexide-bd {{ version }} wheel per .claude/skills/hexide-bd-lite/SKILL.md (Install), commit the install output, and complete a PR to develop with it. Then pull develop from remote in ~/github/hexide-bd. Done when that PR is merged and ~/github/hexide-bd is clean at develop with SKILL.md showing {{ version }}."""
+assignee = "{{ phase_lead }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["release"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none"
+commands = "atm-bd install output; gh api pulls/<number> merged (close with the PR number)"
+
+[[steps]]
+id = "pour_walkthrough"
+title = "Pour the walk-through for {{ version }}"
+description = """
+With {{ channel }} {{ version }} on develop, pour release/formulas/hexide-walkthrough.formula.toml.j2 with this formula's values plus atm_bd_version. Done when its beads exist; close with the walk-through root id."""
+assignee = "{{ phase_lead }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["install_land"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none"
+commands = "bd list -l phase-{{ phase }},stage:walkthrough"
