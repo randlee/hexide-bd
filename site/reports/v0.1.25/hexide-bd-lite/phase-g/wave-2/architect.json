@@ -1,0 +1,15 @@
+{
+  "reviewer": "arch-hex",
+  "mode": "triage",
+  "scope": ["phase-g wave 2 (hxd-gw10: hook bd read and child-command timeouts inside ATM's request deadline, hxd-25dy, 0.1.25), #370"],
+  "frozen_head": "354a695105f5aa572d87221e685b5e09d6a8b1e3",
+  "crates": [{"name": "plugins/hexide-bd", "lines": 1265, "limit": 1265}],
+  "findings": ["hxd-phase-g.4"],
+  "net_line_delta": 0,
+  "triage": [
+    {"finding": "hxd-phase-g.4", "call": "fix", "reason": "Valid timeout defect: the read and commands() each get a fresh 1.2 s budget, so the close path can reach ~2.9 s, over ATM's ~2.15 s. The architect's plan hxd-lzpe missed their sum. Fix: one DEADLINE per hook process in hexide_hook_io, shared by the Bd(deadline=) read, commands() and read(); hexide_checks.TIMEOUT removed; net 0 lines; controlled-clock test of read+commands together. Owner senary, fix layer above #370, 0.1.25."}
+  ],
+  "overages": [],
+  "limit_changes": [],
+  "summary": "1 finding (review_1: 1 important). 1 fix: hxd-phase-g.4, a shared per-hook deadline (net 0 lines). Budget met: 1265/1265, hxd-gw10 production delta 0. No removal findings."
+}

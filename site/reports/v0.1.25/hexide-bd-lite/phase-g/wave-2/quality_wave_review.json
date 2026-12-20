@@ -1,0 +1,25 @@
+{
+ "reviewer": "quality-mgr hex-quality",
+ "mode": "quality",
+ "scope": [
+  "phase g wave 2 at origin/phase-g 354a695105f5aa572d87221e685b5e09d6a8b1e3 vs base 471746e: hxd-gw10 hook TIMEOUT 1.2 in hexide_checks.py and hexide_hook_io.py, test_hook_read_budget.py, 0.1.25 stamp, regenerated mirrors"
+ ],
+ "frozen_head": "354a695105f5aa572d87221e685b5e09d6a8b1e3",
+ "crates": [
+  {
+   "crate": "plugins/hexide-bd (python code lines)",
+   "lines": 1265,
+   "limit": 1265
+  }
+ ],
+ "findings": [
+  {
+   "id": "hxd-phase-g.4",
+   "severity": "important",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:18",
+   "summary": "close path: bd read (1.2s) then commands() starts a fresh 1.2s deadline, so ~0.5+1.2+1.2s can still exceed ATM's ~2.15s deadline (confirmed by quality-mgr; missed in my first review)",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}
