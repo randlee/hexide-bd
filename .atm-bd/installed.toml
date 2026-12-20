@@ -8,7 +8,7 @@ version = "0.1.26"
 
 [atm-bd.plugins.hexide-bd-lite.sha256]
 ".atm-bd/hexide-bd-base/formulas/hexide-hotfix.formula.toml.j2" = "3b0ec22265795a5c0b24057a9780a807b9b2b5f693ee91d492255823d0ea6511"
-".atm-bd/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2" = "d391603588c9ec1b697470f0aa66b568879b271605f6f5b347488edc2ee669a2"
+".atm-bd/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2" = "2fe9c0a4f5ba21730ad926bb7837eb49fd36edc5a5779d38383f4edb80cc24c5"
 ".atm-bd/hexide-bd-base/formulas/hexide-phase-end.relations.json" = "b60a3c95ce8218a51c0211b6dbfd1021153330b6cec2e11a18cdbf220437b712"
 ".atm-bd/hexide-bd-base/formulas/hexide-plan.formula.toml.j2" = "3f60a37a9b6844b0269b207c85d657ee7ab2979731070af28fb99a06d5ce08d2"
 ".atm-bd/hexide-bd-base/formulas/hexide-wave-end.formula.toml.j2" = "32e260d53ed1f322fe8b0c03f0a709394932919140bdfd92e51539e5e3c48f6f"
@@ -211,7 +211,7 @@ version = "0.1.26"
 
 [atm-bd.plugins.hexide-bd-swarm.sha256]
 ".atm-bd/hexide-bd-base/formulas/hexide-hotfix.formula.toml.j2" = "3b0ec22265795a5c0b24057a9780a807b9b2b5f693ee91d492255823d0ea6511"
-".atm-bd/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2" = "d391603588c9ec1b697470f0aa66b568879b271605f6f5b347488edc2ee669a2"
+".atm-bd/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2" = "2fe9c0a4f5ba21730ad926bb7837eb49fd36edc5a5779d38383f4edb80cc24c5"
 ".atm-bd/hexide-bd-base/formulas/hexide-phase-end.relations.json" = "b60a3c95ce8218a51c0211b6dbfd1021153330b6cec2e11a18cdbf220437b712"
 ".atm-bd/hexide-bd-base/formulas/hexide-plan.formula.toml.j2" = "3f60a37a9b6844b0269b207c85d657ee7ab2979731070af28fb99a06d5ce08d2"
 ".atm-bd/hexide-bd-base/formulas/hexide-wave-end.formula.toml.j2" = "32e260d53ed1f322fe8b0c03f0a709394932919140bdfd92e51539e5e3c48f6f"

@@ -957,6 +957,26 @@ def test_wave_end_refuses_empty_dev_beads(repo):
     assert "dev_beads" in str(error.value)
 
 
+def test_phase_end_refuses_empty_final_wave_beads(repo):
+    with pytest.raises(Refusal) as error:
+        preview(
+            repo,
+            "hexide-phase-end",
+            {
+                "waves": ["1"],
+                "phase_lead": "lead",
+                "qa": "qa",
+                "architect": "arch",
+                "integration_branch": "phase-h",
+                "final_wave_beads": [],
+            },
+            parent="phase-1",
+            ref="phase_end",
+        )
+    assert error.value.code == "BEADS_RENDER_FAILED"
+    assert "final_wave_beads" in str(error.value)
+
+
 def test_review_and_land_assignments_guard_the_poured_blockers(repo):
     variables = {
         "wave": "1",
