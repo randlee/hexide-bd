@@ -1,0 +1,19 @@
+{
+ "reviewer": "hexide-bd-reviewer hex-lead",
+ "mode": "conservative",
+ "scope": [
+  "PR #370 (hxd-gw10 / hxd-25dy: hook bd read and close budgets 1.2s; 0.1.25)"
+ ],
+ "frozen_head": "354a695105f5aa572d87221e685b5e09d6a8b1e3",
+ "crates": [],
+ "findings": [
+  {
+   "id": "hxd-phase-g.4",
+   "severity": "important",
+   "location": "plugins/hexide-bd/hexide_hook_io.py:18",
+   "summary": "close path: bd read (1.2s) then commands() starts a fresh 1.2s deadline, so ~0.5+1.2+1.2s can still exceed ATM's ~2.15s deadline",
+   "net_line_delta": 0
+  }
+ ],
+ "net_line_delta": 0
+}
