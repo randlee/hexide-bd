@@ -1,0 +1,70 @@
+{
+ "phase": "g",
+ "pr": null,
+ "base": "161f1b0bfcfe054e18662fc8cdfbbebd46199ecd",
+ "final": "9aeb2963e9508020e1badd30fbe9aa7f0a064d8e",
+ "start": "2026-12-20 03:56 UTC",
+ "end": "2026-12-20 05:46 UTC",
+ "wall_h": 1.8,
+ "headline": {
+  "dev_hours": 0.1,
+  "findings": 2,
+  "fixed": 0,
+  "fix_beads": 1
+ },
+ "deliverables": [],
+ "notes": {
+  "H1": "delivered: hxd-zqx2 ruff check + format --check at defaults over plugins/ in CI (hxd-7kqt), released 0.1.24",
+  "H2": "delivered: hxd-25dy hook timeouts, one hook-process deadline shared by bd read and commands (hxd-gw10 + hxd-phase-g.4), released 0.1.25",
+  "H3": "delivered: v0.1.24 and v0.1.25 phase-b/c release reports (hxd-xmgo, hxd-ak9h)"
+ },
+ "agents": [
+  {
+   "agent": "senary",
+   "dev_h": 0.1
+  },
+  {
+   "agent": "hex-quality",
+   "dev_h": 0.0
+  }
+ ],
+ "waves": [],
+ "points": [
+  "base",
+  "w1",
+  "w2",
+  "w3",
+  "final"
+ ],
+ "crates": [],
+ "totals": [],
+ "growth": [],
+ "reviewers": [
+  {
+   "reviewer": "hexide-bd-reviewer",
+   "findings": 1,
+   "fixed": 0,
+   "declined": 0,
+   "duplicate": 0,
+   "decline_rate": "0%"
+  },
+  {
+   "reviewer": "quality-mgr",
+   "findings": 1,
+   "fixed": 0,
+   "declined": 0,
+   "duplicate": 0,
+   "decline_rate": "0%"
+  }
+ ],
+ "repeats": [],
+ "verify": {},
+ "caused": [
+  {
+   "bead": "hxd-zca0",
+   "findings": 2,
+   "title": ""
+  }
+ ],
+ "phase_report": "phase-report.html"
+}

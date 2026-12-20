@@ -1,0 +1,36 @@
+{
+  "reviewer": "arch-hex",
+  "mode": "triage",
+  "scope": [
+    "phase-g wave 1 (hxd-7kqt: ruff check + format --check at defaults over plugins/, lint fixes, 0.1.24)"
+  ],
+  "frozen_head": "0b70b55d41cbd59ccdd4654ba5d2824611f47710",
+  "crates": [
+    {
+      "name": "plugins/hexide-bd",
+      "lines": 1265,
+      "limit": 1265
+    }
+  ],
+  "findings": [],
+  "net_line_delta": 0,
+  "triage": [],
+  "overages": [
+    {
+      "bead": "hxd-7kqt",
+      "line_budget": 0,
+      "measured": 39,
+      "call": "plan gap (a)",
+      "reason": "ruff defaults (I001 import splits) add formatter-only lines; ceiling 1227 -> 1265 measured, line-budget.yml:13"
+    }
+  ],
+  "limit_changes": [
+    {
+      "crate": "plugins/hexide-bd",
+      "from": 1227,
+      "to": 1265,
+      "reason": "hxd-zqx2 ruff defaults, plan gap (a), hxd-7kqt"
+    }
+  ],
+  "summary": "0 findings (review_1 0/0/0, quality 0, CI 9/9). Nothing to pour. One budget miss recorded: hxd-7kqt +39 formatter-only lines (incl. +1 in each of 3 task hook scripts), ceiling 1265. No removal findings."
+}
