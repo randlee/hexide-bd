@@ -40,7 +40,7 @@ commands = "atm hook list --phase e; atm-bd --version"
 id = "walk"
 title = "Probe walk hexide-bd {{ version }} on atm-bd {{ atm_bd_version }}"
 description = """
-Run the probe walk (start a phase, probe beads per agent, task closes across a 15-minute boundary, stop, restore). Done when the walk record has both versions, its rc table and the probe outcomes."""
+Run release/walkthrough.py (bead hxd-l1vs.i_walk-walk), the probe walk (start a phase, probe beads per agent, task closes across a 15-minute boundary, stop, restore). Done when the walk record has both versions, its rc table and the probe outcomes."""
 assignee = "{{ phase_lead }}"
 labels = ["stage:walkthrough", "phase-{{ phase }}"]
 needs = ["versions"]
