@@ -1,0 +1,18 @@
+{
+  "reviewer": "arch-hex",
+  "mode": "retrospective",
+  "scope": ["phase-g"],
+  "frozen_head": "9aeb2963e9508020e1badd30fbe9aa7f0a064d8e",
+  "crates": [{"name": "plugins/hexide-bd", "lines": 1263, "limit": 1265}],
+  "findings": [],
+  "net_line_delta": 0,
+  "summary": "Phase g shipped two releases from three waves: 0.1.24 (ruff check and format at defaults over shipped files) and 0.1.25 (hook timeouts on atm-bd 0.26.0). Code quality held: CI 9/9 every wave, 2 valid findings both fixed in phase, no flaky test merged, and hexide ends at 1263/1265 lines. The weak spot was the architect's plan for the timeout fix. It needed three corrections before it was right: the read only, then the close path (hxd-phase-g.3, found at plan review), then the sum of both (hxd-phase-g.4, found at wave review). Each plan bounded one step and never the hook as a whole. Release plumbing again cost a hot-fix per release (v0.1.24 and v0.1.25 reports) and the dev beads were again poured empty.",
+  "retrospective": {
+    "went_sideways": "(1) The timeout plan (hxd-lzpe) fixed one constant; review found a second (hxd-phase-g.3) and then the summed budget (hxd-phase-g.4), so the fix shipped in wave 3, not wave 2. (2) The fix4 plan's code shape did not survive ruff format (+7 lines over a 0 budget); the plan was corrected, not the ceiling. (3) The import-time DEADLINE made 5 existing tests depend on suite order and time until their fixtures were pinned. (4) The release-report re-render was needed for both releases (4th and 5th repeat of hxd-s1sh). (5) hxd-gw10 and hxd-ak9h were poured with empty paths and commands (hxd-6nzh). (6) Installs run from the stale main checkout put hexide 0.1.17 code into the 0.1.24 and 0.1.25 venvs (atm-bd#585).",
+    "helped": "Root-causing walk19's HOOK.TIMEOUT to hexide in minutes by timing bd directly (0.10 s) against the hook budget, rather than blaming atm-bd 0.26.0. hex-lead challenging the 1.5 s margin and hex-quality's adversarial plan review, which each caught a real gap before release. Deterministic tests: a fake Bd and a controlled clock, no sleeps; the 1.2 s float-subtraction case was fixed by moving the frozen clock to 0, not by adding tolerance. Treating a budget miss caused by the plan's shape as a plan correction (case c) kept the ceiling frozen. Probe walks on every atm-bd and hexide release.",
+    "real_issues": "Timing budgets in hooks must be planned and tested for the whole hook process against ATM's request deadline, not per call. Release flow still needs a manual report re-render each version (hxd-s1sh, arch-hex). Hot-fix pours still leave dev bead paths and commands empty (hxd-6nzh). Walking a release candidate requires editing the primary checkout's version lines, because hooks resolve the venv from the primary checkout (ADR-ABD-0001); Rand's decision is pending via arch-ab. hexide-bd has 2 lines of headroom.",
+    "recommendations": "Land hxd-s1sh and hxd-6nzh before 0.1.26. For any hook timing change, plan one budget for the process and test it end to end under a controlled clock. Run every install from a fresh develop worktree with --wheel. Plan the next feature phase with a removal budget first.",
+    "cancelled": [],
+    "beads": [{"repo": ".", "ids": ["hxd-s1sh", "hxd-6nzh", "hxd-25dy"]}]
+  }
+}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>phase-g hexide report</title>
+  <style type="text/css">
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #ffffff; line-height: 1.5; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e5e7eb; } .section { background: #111827; border-color: #1f2937; } th, td { border-color: #1f2937 !important; } thead th, code { background: #1f2937; } a { color: #93c5fd; } }
+    header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 20px; }
+    .subtitle, .fragment-source { color: #6b7280; }
+    .status { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.8em; border: 1px solid transparent; }
+    .status-info { color: #1e40af; background: #dbeafe; border-color: #3b82f6; }
+    .status-fail { color: #991b1b; background: #fee2e2; border-color: #ef4444; }
+    .section { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.15rem; }
+    .section-summary { font-style: italic; }
+    .icon-button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    .finding { border-top: 1px dashed #e5e7eb; padding-top: 10px; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; min-width: 180px; color: #6b7280; font-size: 0.85rem; }
+    .big { font-size: 1.6rem; font-weight: 700; color: inherit; }
+    td.over { color: #991b1b; font-weight: 700; }
+    .bar-dev { fill: #3b82f6; background: #3b82f6; } .bar-fix { fill: #f59e0b; background: #f59e0b; } .bar-review { fill: #8b5cf6; background: #8b5cf6; }
+    .bar-qa { fill: #10b981; background: #10b981; } .bar-triage { fill: #ef4444; background: #ef4444; } .bar-land { fill: #6b7280; background: #6b7280; } .bar-decision { fill: #ec4899; background: #ec4899; }
+    .legend span { color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>phase-g hexide report</h1>
+  </header>
+  <section class="section summary">
+    <h2>Phase g: what got done</h2>
+    <p><strong>Phase PR:</strong> <span class="status status-fail">none recorded</span> (no <code>pr_url</code> on the phase-end <code>create_pr</code> bead)</p>
+    <div class="cards">
+      <div class="card"><div class="big">0.1 h</div>agent dev/fix time</div>
+      <div class="card"><div class="big">1.8 h</div>wall time (2026-12-20 03:56 UTC &rarr; 2026-12-20 05:46 UTC)</div>
+      <div class="card"><div class="big">0 / 2</div>findings fixed, in 1 fix beads</div>
+    </div>
+    <h3>Notes</h3>
+    <ul>
+      <li><strong>H1:</strong> delivered: hxd-zqx2 ruff check + format --check at defaults over plugins/ in CI (hxd-7kqt), released 0.1.24</li>
+      <li><strong>H2:</strong> delivered: hxd-25dy hook timeouts, one hook-process deadline shared by bd read and commands (hxd-gw10 + hxd-phase-g.4), released 0.1.25</li>
+      <li><strong>H3:</strong> delivered: v0.1.24 and v0.1.25 phase-b/c release reports (hxd-xmgo, hxd-ak9h)</li>
+    </ul>
+    <table>
+      <thead><tr><th scope="col">Item</th><th scope="col">Wave</th><th scope="col">What</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      </tbody>
+    </table>
+    <p class="subtitle">Base <code>161f1b0bfcfe054e18662fc8cdfbbebd46199ecd</code> &rarr; final <code>9aeb2963e9508020e1badd30fbe9aa7f0a064d8e</code>.</p>
+  </section>
+
+  <section class="section">
+    <h2>Cost and time</h2>
+    <table>
+      <thead><tr><th scope="col">Wave</th><th scope="col">Delivers</th><th scope="col">Start (UTC)</th><th scope="col">End (UTC)</th><th scope="col">Wall h</th><th scope="col">Dev/fix agent h</th><th scope="col">Freeze &rarr; triage h</th><th scope="col">Blocked h</th></tr></thead>
+      <tbody>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th scope="col">senary</th><th scope="col">hex-quality</th></tr></thead>
+      <tbody><tr><td>0.1 h</td><td>0.0 h</td></tr></tbody>
+    </table>
+    <p><a href="phase-report.html">Phase timeline and report</a></p>
+  </section>
+
+
+  <section class="section">
+    <h2>Review signal</h2>
+    <table>
+      <thead><tr><th scope="col">Reviewer / check family</th><th scope="col">Findings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decline rate</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">hexide-bd-reviewer</th><td>1</td><td>0</td><td>0</td><td>0</td><td>0%</td></tr>
+        <tr><th scope="row">quality-mgr</th><td>1</td><td>0</td><td>0</td><td>0</td><td>0%</td></tr>
+      </tbody>
+    </table>
+    <h3>Which beads produced findings (git blame of each finding's first line at its frozen head)</h3>
+    <table>
+      <thead><tr><th scope="col">Bead</th><th scope="col">Findings</th><th scope="col">Bead title</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">hxd-zca0</th><td>2</td><td></td></tr>
+      </tbody>
+    </table>
+    <p>Fix check:  (a fix commit that does not touch the finding's file is usually a records or docs change, or a fix that landed elsewhere).</p>
+    <details><summary>Repeat findings (0): the same file and lines flagged again in a later wave</summary>
+    <table>
+      <thead><tr><th scope="col">File</th><th scope="col">First</th><th scope="col">Again</th></tr></thead>
+      <tbody>
+      </tbody>
+    </table>
+    </details>
+  </section>
+  <h2>Wave panels</h2>
+  <table>
+    <thead><tr><th scope="col">Panel</th><th scope="col">Findings / rulings</th><th scope="col">Fixed</th><th scope="col">Declined</th><th scope="col">Duplicate</th><th scope="col">Decision</th><th scope="col">Open</th><th scope="col">Fix beads</th><th scope="col">Net line delta</th><th scope="col">Crates over limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="hexide-wave-1-report.html">wave-1 arch-hex</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="hexide-wave-2-report.html">wave-2 arch-hex</a></th><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="hexide-wave-3-report.html">wave-3 arch-hex</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+      <tr><th scope="row"><a href="#panel-004">phase arch-hex</a></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td></td></tr>
+    </tbody>
+  </table>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-001">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:[&quot;phase-g wave 1 (hxd-7kqt: ruff check + format --check at defaults over plugins/, lint fixes, 0.1.24)&quot;],&quot;frozen_head&quot;:&quot;0b70b55d41cbd59ccdd4654ba5d2824611f47710&quot;,&quot;crates&quot;:[{&quot;name&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1265,&quot;limit&quot;:1265}],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[],&quot;overages&quot;:[{&quot;bead&quot;:&quot;hxd-7kqt&quot;,&quot;line_budget&quot;:0,&quot;measured&quot;:39,&quot;call&quot;:&quot;plan gap (a)&quot;,&quot;reason&quot;:&quot;ruff defaults (I001 import splits) add formatter-only lines; ceiling 1227 -&gt; 1265 measured, line-budget.yml:13&quot;}],&quot;limit_changes&quot;:[{&quot;crate&quot;:&quot;plugins/hexide-bd&quot;,&quot;from&quot;:1227,&quot;to&quot;:1265,&quot;reason&quot;:&quot;hxd-zqx2 ruff defaults, plan gap (a), hxd-7kqt&quot;}],&quot;summary&quot;:&quot;0 findings (review_1 0/0/0, quality 0, CI 9/9). Nothing to pour. One budget miss recorded: hxd-7kqt +39 formatter-only lines (incl. +1 in each of 3 task hook scripts), ceiling 1265. No removal findings.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>0b70b55d41cbd59ccdd4654ba5d2824611f47710</code> · scope phase-g wave 1 (hxd-7kqt: ruff check + format --check at defaults over plugins/, lint fixes, 0.1.24) · net line delta 0</p>
+  <p class="section-summary">0 findings (review_1 0/0/0, quality 0, CI 9/9). Nothing to pour. One budget miss recorded: hxd-7kqt +39 formatter-only lines (incl. +1 in each of 3 task hook scripts), ceiling 1265. No removal findings.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"></th><td>1265</td><td>1265</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+  <article class="finding">
+    <h4>Limit overage: </h4>
+    <dl>
+      <dt>Plan followed</dt><dd></dd>
+      <dt>Over-designed</dt><dd></dd>
+      <dt>Wrong layer</dt><dd></dd>
+      <dt>Missed in plan</dt><dd></dd>
+      <dt>Action</dt><dd></dd>
+    </dl>
+  </article>
+  <p>Limit plugins/hexide-bd: 1227 → 1265 (hxd-zqx2 ruff defaults, plan gap (a), hxd-7kqt)</p>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-002">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:[&quot;phase-g wave 2 (hxd-gw10: hook bd read and child-command timeouts inside ATM&#x27;s request deadline, hxd-25dy, 0.1.25), #370&quot;],&quot;frozen_head&quot;:&quot;354a695105f5aa572d87221e685b5e09d6a8b1e3&quot;,&quot;crates&quot;:[{&quot;name&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1265,&quot;limit&quot;:1265}],&quot;findings&quot;:[&quot;hxd-phase-g.4&quot;],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[{&quot;finding&quot;:&quot;hxd-phase-g.4&quot;,&quot;call&quot;:&quot;fix&quot;,&quot;reason&quot;:&quot;Valid timeout defect: the read and commands() each get a fresh 1.2 s budget, so the close path can reach ~2.9 s, over ATM&#x27;s ~2.15 s. The architect&#x27;s plan hxd-lzpe missed their sum. Fix: one DEADLINE per hook process in hexide_hook_io, shared by the Bd(deadline=) read, commands() and read(); hexide_checks.TIMEOUT removed; net 0 lines; controlled-clock test of read+commands together. Owner senary, fix layer above #370, 0.1.25.&quot;}],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;summary&quot;:&quot;1 finding (review_1: 1 important). 1 fix: hxd-phase-g.4, a shared per-hook deadline (net 0 lines). Budget met: 1265/1265, hxd-gw10 production delta 0. No removal findings.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>354a695105f5aa572d87221e685b5e09d6a8b1e3</code> · scope phase-g wave 2 (hxd-gw10: hook bd read and child-command timeouts inside ATM&#x27;s request deadline, hxd-25dy, 0.1.25), #370 · net line delta 0</p>
+  <p class="section-summary">1 finding (review_1: 1 important). 1 fix: hxd-phase-g.4, a shared per-hook deadline (net 0 lines). Budget met: 1265/1265, hxd-gw10 production delta 0. No removal findings.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"></th><td>1265</td><td>1265</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"></th><td></td><td><code></code></td><td></td><td></td><td>open</td></tr>
+    </tbody>
+  </table>
+  <h3>Triage</h3>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Call</th><th scope="col">Fix bead</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">hxd-phase-g.4</th><td>fix</td><td></td><td>Valid timeout defect: the read and commands() each get a fresh 1.2 s budget, so the close path can reach ~2.9 s, over ATM&#x27;s ~2.15 s. The architect&#x27;s plan hxd-lzpe missed their sum. Fix: one DEADLINE per hook process in hexide_hook_io, shared by the Bd(deadline=) read, commands() and read(); hexide_checks.TIMEOUT removed; net 0 lines; controlled-clock test of read+commands together. Owner senary, fix layer above #370, 0.1.25.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-003">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">triage</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;triage&quot;,&quot;scope&quot;:[&quot;phase-g wave 3 (hxd-phase-g.4 fix4: one hook-process DEADLINE shared by bd read, commands() and read()), PR #372&quot;],&quot;frozen_head&quot;:&quot;3de7a702c98208c844253af893b37adf2973066c&quot;,&quot;crates&quot;:[{&quot;name&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1263,&quot;limit&quot;:1265}],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0,&quot;triage&quot;:[],&quot;overages&quot;:[],&quot;limit_changes&quot;:[],&quot;summary&quot;:&quot;0 findings (review_1 0). Nothing to pour. Budget met: fix4 measured -2 (1265 -&gt;     1263) against budget 0; ceiling unchanged. The arch-hex plan correction (case c) kept it in budget; test fixtures control the clock and deadline, no flaky tests. No removal findings.&quot;}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>3de7a702c98208c844253af893b37adf2973066c</code> · scope phase-g wave 3 (hxd-phase-g.4 fix4: one hook-process DEADLINE shared by bd read, commands() and read()), PR #372 · net line delta 0</p>
+  <p class="section-summary">0 findings (review_1 0). Nothing to pour. Budget met: fix4 measured -2 (1265 -&gt;     1263) against budget 0; ceiling unchanged. The arch-hex plan correction (case c) kept it in budget; test fixtures control the clock and deadline, no flaky tests. No removal findings.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"></th><td>1263</td><td>1265</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section xmlns="http://www.w3.org/1999/xhtml" class="section" id="panel-004">
+  <div class="section-head">
+    <h2>arch-hex <span class="status status-info">retrospective</span></h2>
+    <div class="section-actions"><button type="button" class="icon-button" title="Copy JSON" data-copy-text="{&quot;reviewer&quot;:&quot;arch-hex&quot;,&quot;mode&quot;:&quot;retrospective&quot;,&quot;scope&quot;:[&quot;phase-g&quot;],&quot;frozen_head&quot;:&quot;9aeb2963e9508020e1badd30fbe9aa7f0a064d8e&quot;,&quot;crates&quot;:[{&quot;name&quot;:&quot;plugins/hexide-bd&quot;,&quot;lines&quot;:1263,&quot;limit&quot;:1265}],&quot;findings&quot;:[],&quot;net_line_delta&quot;:0,&quot;summary&quot;:&quot;Phase g shipped two releases from three waves: 0.1.24 (ruff check and format at defaults over shipped files) and 0.1.25 (hook timeouts on atm-bd 0.26.0). Code quality held: CI 9/9 every wave, 2 valid findings both fixed in phase, no flaky test merged, and hexide ends at 1263/1265 lines. The weak spot was the architect&#x27;s plan for the timeout fix. It needed three corrections before it was right: the read only, then the close path (hxd-phase-g.3, found at plan review), then the sum of both (hxd-phase-g.4, found at wave review). Each plan bounded one step and never the hook as a whole. Release plumbing again cost a hot-fix per release (v0.1.24 and v0.1.25 reports) and the dev beads were again poured empty.&quot;,&quot;retrospective&quot;:{&quot;went_sideways&quot;:&quot;(1) The timeout plan (hxd-lzpe) fixed one constant; review found a second (hxd-phase-g.3) and then the summed budget (hxd-phase-g.4), so the fix shipped in wave 3, not wave 2. (2) The fix4 plan&#x27;s code shape did not survive ruff format (+7 lines over a 0 budget); the plan was corrected, not the ceiling. (3) The import-time DEADLINE made 5 existing tests depend on suite order and time until their fixtures were pinned. (4) The release-report re-render was needed for both releases (4th and 5th repeat of hxd-s1sh). (5) hxd-gw10 and hxd-ak9h were poured with empty paths and commands (hxd-6nzh). (6) Installs run from the stale main checkout put hexide 0.1.17 code into the 0.1.24 and 0.1.25 venvs (atm-bd#585).&quot;,&quot;helped&quot;:&quot;Root-causing walk19&#x27;s HOOK.TIMEOUT to hexide in minutes by timing bd directly (0.10 s) against the hook budget, rather than blaming atm-bd 0.26.0. hex-lead challenging the 1.5 s margin and hex-quality&#x27;s adversarial plan review, which each caught a real gap before release. Deterministic tests: a fake Bd and a controlled clock, no sleeps; the 1.2 s float-subtraction case was fixed by moving the frozen clock to 0, not by adding tolerance. Treating a budget miss caused by the plan&#x27;s shape as a plan correction (case c) kept the ceiling frozen. Probe walks on every atm-bd and hexide release.&quot;,&quot;real_issues&quot;:&quot;Timing budgets in hooks must be planned and tested for the whole hook process against ATM&#x27;s request deadline, not per call. Release flow still needs a manual report re-render each version (hxd-s1sh, arch-hex). Hot-fix pours still leave dev bead paths and commands empty (hxd-6nzh). Walking a release candidate requires editing the primary checkout&#x27;s version lines, because hooks resolve the venv from the primary checkout (ADR-ABD-0001); Rand&#x27;s decision is pending via arch-ab. hexide-bd has 2 lines of headroom.&quot;,&quot;recommendations&quot;:&quot;Land hxd-s1sh and hxd-6nzh before 0.1.26. For any hook timing change, plan one budget for the process and test it end to end under a controlled clock. Run every install from a fresh develop worktree with --wheel. Plan the next feature phase with a removal budget first.&quot;,&quot;cancelled&quot;:[],&quot;beads&quot;:[{&quot;repo&quot;:&quot;.&quot;,&quot;ids&quot;:[&quot;hxd-s1sh&quot;,&quot;hxd-6nzh&quot;,&quot;hxd-25dy&quot;]}]}}">{}</button></div>
+  </div>
+  <p class="fragment-source">Head <code>9aeb2963e9508020e1badd30fbe9aa7f0a064d8e</code> · scope phase-g · net line delta 0</p>
+  <p class="section-summary">Phase g shipped two releases from three waves: 0.1.24 (ruff check and format at defaults over shipped files) and 0.1.25 (hook timeouts on atm-bd 0.26.0). Code quality held: CI 9/9 every wave, 2 valid findings both fixed in phase, no flaky test merged, and hexide ends at 1263/1265 lines. The weak spot was the architect&#x27;s plan for the timeout fix. It needed three corrections before it was right: the read only, then the close path (hxd-phase-g.3, found at plan review), then the sum of both (hxd-phase-g.4, found at wave review). Each plan bounded one step and never the hook as a whole. Release plumbing again cost a hot-fix per release (v0.1.24 and v0.1.25 reports) and the dev beads were again poured empty.</p>
+  <table>
+    <thead><tr><th scope="col">Crate</th><th scope="col">Lines</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"></th><td>1263</td><td>1265</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Location</th><th scope="col">Summary</th><th scope="col">Net lines</th><th scope="col">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td colspan="6">No findings.</td></tr>
+    </tbody>
+  </table>
+  <dl>
+    <dt>What went sideways</dt><dd>(1) The timeout plan (hxd-lzpe) fixed one constant; review found a second (hxd-phase-g.3) and then the summed budget (hxd-phase-g.4), so the fix shipped in wave 3, not wave 2. (2) The fix4 plan&#x27;s code shape did not survive ruff format (+7 lines over a 0 budget); the plan was corrected, not the ceiling. (3) The import-time DEADLINE made 5 existing tests depend on suite order and time until their fixtures were pinned. (4) The release-report re-render was needed for both releases (4th and 5th repeat of hxd-s1sh). (5) hxd-gw10 and hxd-ak9h were poured with empty paths and commands (hxd-6nzh). (6) Installs run from the stale main checkout put hexide 0.1.17 code into the 0.1.24 and 0.1.25 venvs (atm-bd#585).</dd>
+    <dt>Techniques that helped</dt><dd>Root-causing walk19&#x27;s HOOK.TIMEOUT to hexide in minutes by timing bd directly (0.10 s) against the hook budget, rather than blaming atm-bd 0.26.0. hex-lead challenging the 1.5 s margin and hex-quality&#x27;s adversarial plan review, which each caught a real gap before release. Deterministic tests: a fake Bd and a controlled clock, no sleeps; the 1.2 s float-subtraction case was fixed by moving the frozen clock to 0, not by adding tolerance. Treating a budget miss caused by the plan&#x27;s shape as a plan correction (case c) kept the ceiling frozen. Probe walks on every atm-bd and hexide release.</dd>
+    <dt>Real issues</dt><dd>Timing budgets in hooks must be planned and tested for the whole hook process against ATM&#x27;s request deadline, not per call. Release flow still needs a manual report re-render each version (hxd-s1sh, arch-hex). Hot-fix pours still leave dev bead paths and commands empty (hxd-6nzh). Walking a release candidate requires editing the primary checkout&#x27;s version lines, because hooks resolve the venv from the primary checkout (ADR-ABD-0001); Rand&#x27;s decision is pending via arch-ab. hexide-bd has 2 lines of headroom.</dd>
+    <dt>Recommendations for next time</dt><dd>Land hxd-s1sh and hxd-6nzh before 0.1.26. For any hook timing change, plan one budget for the process and test it end to end under a controlled clock. Run every install from a fresh develop worktree with --wheel. Plan the next feature phase with a removal budget first.</dd>
+    <dt>Cancelled beads</dt><dd><ul></ul></dd>
+    <dt>Process-improvement beads</dt><dd>hxd-s1sh, hxd-6nzh, hxd-25dy (.)</dd>
+  </dl>
+</section>
+  <script>
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest("[data-copy-text]");
+      if (!button) return;
+      try { await navigator.clipboard.writeText(button.getAttribute("data-copy-text") || ""); button.setAttribute("title", "Copied"); }
+      catch (err) { button.setAttribute("title", "Copy failed"); }
+    });
+  </script>
+</body>
+</html>
