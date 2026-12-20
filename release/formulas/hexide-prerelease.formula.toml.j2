@@ -60,7 +60,7 @@ commands = "gh release view prerelease/v{{ version }}"
 id = "install_land"
 title = "Install prerelease {{ version }} via PR #{{ pr }}, pull develop"
 description = """
-In a worktree off origin/develop, install the approved prerelease hexide-bd {{ version }} wheel per .claude/skills/hexide-bd-lite/SKILL.md (Install), commit the install output, and complete PR #{{ pr }} to develop with it. Then pull develop from remote in ~/github/hexide-bd. Done when PR #{{ pr }} is merged and ~/github/hexide-bd is clean at develop with SKILL.md showing {{ version }}.
+In a worktree off origin/develop, install the approved prerelease hexide-bd {{ version }} wheel per .claude/skills/hexide-bd-lite/SKILL.md (Install), commit the install output, and complete PR #{{ pr }} to develop with it. Then pull develop from remote in ~/github/hexide-bd. Done when PR #{{ pr }} is merged and ~/github/hexide-bd is clean at develop with SKILL.md showing {{ version }}."""
 assignee = "{{ phase_lead }}"
 labels = ["stage:release", "phase-{{ phase }}"]
 needs = ["approve_prerelease"]
