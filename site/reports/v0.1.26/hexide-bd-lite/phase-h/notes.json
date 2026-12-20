@@ -1,0 +1,9 @@
+{
+  "H1": "delivered: hxd-6nzh, hotfix and wave pours refuse missing paths or commands (qo51, fix2)",
+  "H2": "delivered: hxd-s1sh, release-reports check reuses each phase's original report; per-version copies deleted",
+  "H3": "delivered: atm-bd#585, no hexide workaround (hxd-edcn); mirrors byte-copied with installed.toml hashes",
+  "H4": "delivered: CI on atm-bd 0.26.0 (hxd-bcva); E2E runs launcher() copy, #590 withdrawn as hexide test defect",
+  "H5": "delivered (added mid-phase): collector survives history timeouts and counts stage:fix outcomes (hxd-dw8c, hxd-phase-g.11)",
+  "H6": "delivered (added mid-phase): wave-end/phase-end pour-edge guards (hxd-e8m9, hxd-7pox)",
+  "H7": "delivered: release 0.1.26 (main 94cef4b)"
+}

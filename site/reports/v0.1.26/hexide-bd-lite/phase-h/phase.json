@@ -1,0 +1,71 @@
+{
+ "phase": "h",
+ "pr": null,
+ "base": "a984e3832f5d7f704be96238722f1ee8b0f6eb5e",
+ "final": "4fbb2b32d9d95eadfb514c2824b9749cf24c691c",
+ "start": "2026-12-20 08:23 UTC",
+ "end": "2026-12-20 09:33 UTC",
+ "wall_h": 1.2,
+ "headline": {
+  "dev_hours": 0.3,
+  "findings": 2,
+  "fixed": 2,
+  "fix_beads": 4
+ },
+ "deliverables": [],
+ "notes": {
+  "H1": "delivered: hxd-6nzh, hotfix and wave pours refuse missing paths or commands (qo51, fix2)",
+  "H2": "delivered: hxd-s1sh, release-reports check reuses each phase's original report; per-version copies deleted",
+  "H3": "delivered: atm-bd#585, no hexide workaround (hxd-edcn); mirrors byte-copied with installed.toml hashes",
+  "H4": "delivered: CI on atm-bd 0.26.0 (hxd-bcva); E2E runs launcher() copy, #590 withdrawn as hexide test defect",
+  "H5": "delivered (added mid-phase): collector survives history timeouts and counts stage:fix outcomes (hxd-dw8c, hxd-phase-g.11)",
+  "H6": "delivered (added mid-phase): wave-end/phase-end pour-edge guards (hxd-e8m9, hxd-7pox)",
+  "H7": "delivered: release 0.1.26 (main 94cef4b)"
+ },
+ "agents": [
+  {
+   "agent": "senary",
+   "dev_h": 0.3
+  },
+  {
+   "agent": "hex-quality",
+   "dev_h": 0.0
+  }
+ ],
+ "waves": [],
+ "points": [
+  "base",
+  "w1",
+  "final"
+ ],
+ "crates": [],
+ "totals": [],
+ "growth": [],
+ "reviewers": [
+  {
+   "reviewer": "hexide-bd-reviewer",
+   "findings": 2,
+   "fixed": 2,
+   "declined": 0,
+   "duplicate": 0,
+   "decline_rate": "0%"
+  }
+ ],
+ "repeats": [],
+ "verify": {
+  "fix touches file": 2
+ },
+ "caused": [
+  {
+   "bead": "pre-phase or unlabelled",
+   "findings": 1,
+   "title": ""
+  },
+  {
+   "bead": "hxd-6tlo",
+   "findings": 1,
+   "title": "hexide-phase-collect: count stage:fix findings as fixed (hxd-phase-g.11) and"
+  }
+ ],
+ "phase_report": "phase-report.html"
+}

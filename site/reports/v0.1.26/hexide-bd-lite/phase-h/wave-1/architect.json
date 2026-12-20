@@ -1,16 +1,56 @@
 {
   "reviewer": "arch-hex",
   "mode": "triage",
-  "scope": ["phase-h wave 1 (qo51, bcva, 6tlo, fix2, reports, fixplan, edges), PR #378"],
+  "scope": [
+    "phase-h wave 1 (qo51, bcva, 6tlo, fix2, reports, fixplan, edges), PR #378"
+  ],
   "frozen_head": "f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891",
-  "crates": [{"name": "plugins/hexide-bd", "lines": 1271, "limit": 1273}],
-  "findings": ["hxd-phase-h.11", "hxd-phase-h.12"],
+  "crates": [
+    {
+      "name": "plugins/hexide-bd",
+      "lines": 1271,
+      "limit": 1273
+    }
+  ],
+  "findings": [
+    {
+      "id": "hxd-phase-h.11",
+      "severity": "important",
+      "location": "plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2:23",
+      "summary": "phase-end accepts empty final_wave_beads, dropping land_stack edges",
+      "net_line_delta": 0,
+      "outcome": "fixed 54558e85fb8e5cd1c32f5cabb2cc221be7f5de5e"
+    },
+    {
+      "id": "hxd-phase-h.12",
+      "severity": "minor",
+      "location": "plugins/hexide-bd/references/hexide-phase-collect.py:533",
+      "summary": "CollectError catch commented only with atm-bd#589",
+      "net_line_delta": 0,
+      "outcome": "fixed 4fbb2b32d9d95eadfb514c2824b9749cf24c691c"
+    }
+  ],
   "net_line_delta": 0,
   "triage": [
-    {"finding": "hxd-phase-h.11", "call": "fix", "reason": "Valid: plan hxd-qy3d (2) required the phase-end refusal of an empty final_wave_beads; the edges bead delivered only the wave-end half. Fix hxd-phase-h.wave2_fix-fix11: include-error refusal linked to sc-compose#1164, plus test; 0 lines. Owner senary."},
-    {"finding": "hxd-phase-h.12", "call": "fix", "reason": "Catch confirmed, comment wrong: CollectError is the atm task history failure (atm-core#2725), not #589; narrowing would crash on sc-compose's real case. Fix hxd-phase-h.wave2_fix-fix12: the comment links both issues; 0 counted lines. Owner senary."}
+    {
+      "finding": "hxd-phase-h.11",
+      "call": "fix",
+      "reason": "Valid: plan hxd-qy3d (2) required the phase-end refusal of an empty final_wave_beads; the edges bead delivered only the wave-end half. Fix hxd-phase-h.wave2_fix-fix11: include-error refusal linked to sc-compose#1164, plus test; 0 lines. Owner senary."
+    },
+    {
+      "finding": "hxd-phase-h.12",
+      "call": "fix",
+      "reason": "Catch confirmed, comment wrong: CollectError is the atm task history failure (atm-core#2725), not #589; narrowing would crash on sc-compose's real case. Fix hxd-phase-h.wave2_fix-fix12: the comment links both issues; 0 counted lines. Owner senary."
+    }
   ],
   "overages": [],
-  "limit_changes": [{"crate": "plugins/hexide-bd", "from": 1265, "to": 1273, "reason": "plan gap (a), hxd-phase-h.4/.6/.7 and the native collect boundary; five moves, retrospective item"}],
+  "limit_changes": [
+    {
+      "crate": "plugins/hexide-bd",
+      "from": 1265,
+      "to": 1273,
+      "reason": "plan gap (a), hxd-phase-h.4/.6/.7 and the native collect boundary; five moves, retrospective item"
+    }
+  ],
   "summary": "2 findings (review_1: 1 important, 1 minor); QA PASS with 0 new. 2 fixes poured as wave 2: fix11 (phase-end final_wave_beads refusal) and fix12 (CollectError catch linked to atm-core#2725), 0 lines each. Budget met: 1271/1273."
 }

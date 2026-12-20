@@ -1,0 +1,2157 @@
+{
+ "phase": "h",
+ "team": "hexide-bd",
+ "root": "hxd-phase-h",
+ "generated_at": "2026-12-20T09:36:33.291817Z",
+ "sprints": [
+  {
+   "id": "hxd-phase-h",
+   "title": "phase-h: hot-fix hxd-6nzh pour paths/commands, hxd-s1sh release reports, atm-bd#585 install link, CI atm-bd 0.26.0; release 0.1.26",
+   "description": "",
+   "status": "open",
+   "created_at": "2026-12-20T08:15:03Z",
+   "closed_at": null,
+   "children": [
+    "hxd-phase-h.1",
+    "hxd-phase-h.10",
+    "hxd-phase-h.11",
+    "hxd-phase-h.12",
+    "hxd-phase-h.13",
+    "hxd-phase-h.14",
+    "hxd-phase-h.2",
+    "hxd-phase-h.3",
+    "hxd-phase-h.4",
+    "hxd-phase-h.5",
+    "hxd-phase-h.6",
+    "hxd-phase-h.7",
+    "hxd-phase-h.8",
+    "hxd-phase-h.9",
+    "hxd-phase-h.phase_end-architect_final_review",
+    "hxd-phase-h.phase_end-complete_pr",
+    "hxd-phase-h.phase_end-create_pr",
+    "hxd-phase-h.phase_end-findings_audit",
+    "hxd-phase-h.phase_end-fixes_re_review",
+    "hxd-phase-h.phase_end-hexide_retrospective",
+    "hxd-phase-h.phase_end-land_stack",
+    "hxd-phase-h.phase_end-phase_review",
+    "hxd-phase-h.phase_end-stop_phase",
+    "hxd-phase-h.stack",
+    "hxd-phase-h.wave1_edges-edges",
+    "hxd-phase-h.wave1_edges-wave_pr",
+    "hxd-phase-h.wave1_end-hexide_wave_report",
+    "hxd-phase-h.wave1_end-hexide_wave_review_1",
+    "hxd-phase-h.wave1_end-hexide_wave_triage",
+    "hxd-phase-h.wave1_end-quality_wave_review",
+    "hxd-phase-h.wave1_fix2-fix2",
+    "hxd-phase-h.wave1_fix2-wave_pr",
+    "hxd-phase-h.wave1_fixplan-fixplan",
+    "hxd-phase-h.wave1_fixplan-wave_pr",
+    "hxd-phase-h.wave1_reports-reports",
+    "hxd-phase-h.wave1_reports-wave_pr",
+    "hxd-phase-h.wave2_end-hexide_wave_report",
+    "hxd-phase-h.wave2_end-hexide_wave_review_1",
+    "hxd-phase-h.wave2_end-hexide_wave_triage",
+    "hxd-phase-h.wave2_end-quality_wave_review",
+    "hxd-phase-h.wave2_fix-fix11",
+    "hxd-phase-h.wave2_fix-fix12",
+    "hxd-phase-h.wave2_fix-wave_pr",
+    "hxd-phase-h.wave3_collect-collect",
+    "hxd-phase-h.wave3_collect-wave_pr"
+   ],
+   "blocked_hours": 0.0
+  }
+ ],
+ "tasks": [
+  {
+   "task_id": "hxd-phase-h.wave1_fix2-wave_pr",
+   "bead_id": "hxd-phase-h.wave1_fix2-wave_pr",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:23:03.988276+00:00",
+   "started_at": "2026-12-20T08:23:17.730857+00:00",
+   "closed_at": "2026-12-20T08:23:39.919348+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_reports-wave_pr",
+   "bead_id": "hxd-phase-h.wave1_reports-wave_pr",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:24:04.708298+00:00",
+   "started_at": "2026-12-20T08:24:56.999899+00:00",
+   "closed_at": "2026-12-20T08:24:58.494935+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_fixplan-wave_pr",
+   "bead_id": "hxd-phase-h.wave1_fixplan-wave_pr",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:25:04.876967+00:00",
+   "started_at": "2026-12-20T08:25:53.830953+00:00",
+   "closed_at": "2026-12-20T08:25:54.760786+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_fix2-fix2",
+   "bead_id": "hxd-phase-h.wave1_fix2-fix2",
+   "sprint_id": "hxd-phase-h",
+   "type": "fix",
+   "agent": "senary",
+   "role": "dev",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:28:49.414728+00:00",
+   "started_at": "2026-12-20T08:37:17.682956+00:00",
+   "closed_at": "2026-12-20T08:38:33.112859+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_edges-wave_pr",
+   "bead_id": "hxd-phase-h.wave1_edges-wave_pr",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:31:03.824995+00:00",
+   "started_at": "2026-12-20T08:31:26.082582+00:00",
+   "closed_at": "2026-12-20T08:31:26.737095+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_reports-reports",
+   "bead_id": "hxd-phase-h.wave1_reports-reports",
+   "sprint_id": "hxd-phase-h",
+   "type": "dev",
+   "agent": "senary",
+   "role": "dev",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:36:50.626441+00:00",
+   "started_at": "2026-12-20T08:38:48.530305+00:00",
+   "closed_at": "2026-12-20T08:42:35.842603+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_fixplan-fixplan",
+   "bead_id": "hxd-phase-h.wave1_fixplan-fixplan",
+   "sprint_id": "hxd-phase-h",
+   "type": "fix",
+   "agent": "senary",
+   "role": "dev",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:38:34.310250+00:00",
+   "started_at": "2026-12-20T08:43:10.201930+00:00",
+   "closed_at": "2026-12-20T08:47:04.810210+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_edges-edges",
+   "bead_id": "hxd-phase-h.wave1_edges-edges",
+   "sprint_id": "hxd-phase-h",
+   "type": "dev",
+   "agent": "senary",
+   "role": "dev",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:42:37.236616+00:00",
+   "started_at": "2026-12-20T08:47:43.150109+00:00",
+   "closed_at": "2026-12-20T08:53:40.601850+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_end-hexide_wave_review_1",
+   "bead_id": "hxd-phase-h.wave1_end-hexide_wave_review_1",
+   "sprint_id": "hxd-phase-h",
+   "type": "review",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:54:03.831048+00:00",
+   "started_at": "2026-12-20T08:56:04.174974+00:00",
+   "closed_at": "2026-12-20T08:56:19.932548+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_end-quality_wave_review",
+   "bead_id": "hxd-phase-h.wave1_end-quality_wave_review",
+   "sprint_id": "hxd-phase-h",
+   "type": "qa",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:54:03.835145+00:00",
+   "started_at": "2026-12-20T08:54:11.781699+00:00",
+   "closed_at": "2026-12-20T08:56:24.857779+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_end-hexide_wave_triage",
+   "bead_id": "hxd-phase-h.wave1_end-hexide_wave_triage",
+   "sprint_id": "hxd-phase-h",
+   "type": "triage",
+   "agent": "arch-hex",
+   "role": "architect",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:56:26.407990+00:00",
+   "started_at": "2026-12-20T08:57:10.577485+00:00",
+   "closed_at": "2026-12-20T08:57:36.075423+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave1_end-hexide_wave_report",
+   "bead_id": "hxd-phase-h.wave1_end-hexide_wave_report",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:58:04.046818+00:00",
+   "started_at": "2026-12-20T08:58:36.601496+00:00",
+   "closed_at": "2026-12-20T08:59:05.972213+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave2_fix-wave_pr",
+   "bead_id": "hxd-phase-h.wave2_fix-wave_pr",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:58:04.050312+00:00",
+   "started_at": "2026-12-20T08:58:20.614234+00:00",
+   "closed_at": "2026-12-20T08:58:22.402875+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave2_fix-fix11",
+   "bead_id": "hxd-phase-h.wave2_fix-fix11",
+   "sprint_id": "hxd-phase-h",
+   "type": "fix",
+   "agent": "senary",
+   "role": "dev",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:59:04.312016+00:00",
+   "started_at": "2026-12-20T08:59:28.312006+00:00",
+   "closed_at": "2026-12-20T09:01:48.996098+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave2_fix-fix12",
+   "bead_id": "hxd-phase-h.wave2_fix-fix12",
+   "sprint_id": "hxd-phase-h",
+   "type": "fix",
+   "agent": "senary",
+   "role": "dev",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T08:59:04.622027+00:00",
+   "started_at": "2026-12-20T09:02:11.337264+00:00",
+   "closed_at": "2026-12-20T09:03:41.560261+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave2_end-hexide_wave_review_1",
+   "bead_id": "hxd-phase-h.wave2_end-hexide_wave_review_1",
+   "sprint_id": "hxd-phase-h",
+   "type": "review",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:04:03.756836+00:00",
+   "started_at": "2026-12-20T09:04:45.465102+00:00",
+   "closed_at": "2026-12-20T09:04:46.284727+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave2_end-quality_wave_review",
+   "bead_id": "hxd-phase-h.wave2_end-quality_wave_review",
+   "sprint_id": "hxd-phase-h",
+   "type": "qa",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:04:03.760952+00:00",
+   "started_at": "2026-12-20T09:04:07.973963+00:00",
+   "closed_at": "2026-12-20T09:06:32.131957+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave2_end-hexide_wave_triage",
+   "bead_id": "hxd-phase-h.wave2_end-hexide_wave_triage",
+   "sprint_id": "hxd-phase-h",
+   "type": "triage",
+   "agent": "arch-hex",
+   "role": "architect",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:06:33.419787+00:00",
+   "started_at": "2026-12-20T09:06:46.723482+00:00",
+   "closed_at": "2026-12-20T09:07:14.651508+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.wave2_end-hexide_wave_report",
+   "bead_id": "hxd-phase-h.wave2_end-hexide_wave_report",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:08:03.967877+00:00",
+   "started_at": "2026-12-20T09:08:12.426939+00:00",
+   "closed_at": "2026-12-20T09:08:27.975970+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.phase_end-land_stack",
+   "bead_id": "hxd-phase-h.phase_end-land_stack",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:30:04.839962+00:00",
+   "started_at": "2026-12-20T09:30:29.446994+00:00",
+   "closed_at": "2026-12-20T09:30:39.264085+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.phase_end-create_pr",
+   "bead_id": "hxd-phase-h.phase_end-create_pr",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:31:04.708866+00:00",
+   "started_at": "2026-12-20T09:31:16.128875+00:00",
+   "closed_at": "2026-12-20T09:31:17.095192+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.phase_end-architect_final_review",
+   "bead_id": "hxd-phase-h.phase_end-architect_final_review",
+   "sprint_id": "hxd-phase-h",
+   "type": "triage",
+   "agent": "arch-hex",
+   "role": "architect",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:32:04.395513+00:00",
+   "started_at": "2026-12-20T09:32:17.264718+00:00",
+   "closed_at": "2026-12-20T09:32:44.158762+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.phase_end-findings_audit",
+   "bead_id": "hxd-phase-h.phase_end-findings_audit",
+   "sprint_id": "hxd-phase-h",
+   "type": "findings-audit",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:32:04.705760+00:00",
+   "started_at": "2026-12-20T09:32:12.774723+00:00",
+   "closed_at": "2026-12-20T09:32:31.792029+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.phase_end-phase_review",
+   "bead_id": "hxd-phase-h.phase_end-phase_review",
+   "sprint_id": "hxd-phase-h",
+   "type": "qa",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:32:05.016194+00:00",
+   "started_at": "2026-12-20T09:32:38.155891+00:00",
+   "closed_at": "2026-12-20T09:32:51.404110+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.phase_end-fixes_re_review",
+   "bead_id": "hxd-phase-h.phase_end-fixes_re_review",
+   "sprint_id": "hxd-phase-h",
+   "type": "qa",
+   "agent": "hex-quality",
+   "role": "qa",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:32:53.037812+00:00",
+   "started_at": "2026-12-20T09:33:08Z",
+   "closed_at": "2026-12-20T09:33:11.989727+00:00",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "hxd-phase-h.phase_end-hexide_retrospective",
+   "bead_id": "hxd-phase-h.phase_end-hexide_retrospective",
+   "sprint_id": "hxd-phase-h",
+   "type": "review",
+   "agent": "arch-hex",
+   "role": "architect",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:32:53.346753+00:00",
+   "started_at": "2026-12-20T09:33:25.050692+00:00",
+   "closed_at": null,
+   "outcome": "active"
+  },
+  {
+   "task_id": "hxd-phase-h.wave3_collect-wave_pr",
+   "bead_id": "hxd-phase-h.wave3_collect-wave_pr",
+   "sprint_id": "hxd-phase-h",
+   "type": "land",
+   "agent": "hex-lead",
+   "role": "phase-lead",
+   "assigner": "hex-lead",
+   "assigned_at": "2026-12-20T09:36:04.023987+00:00",
+   "started_at": "2026-12-20T09:36:30.686400+00:00",
+   "closed_at": null,
+   "outcome": "active"
+  }
+ ],
+ "beads": {
+  "hxd-phase-h": {
+   "title": "phase-h: hot-fix hxd-6nzh pour paths/commands, hxd-s1sh release reports, atm-bd#585 install link, CI atm-bd 0.26.0; release 0.1.26",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "epic",
+   "labels": [
+    "phase-h",
+    "scope:epic"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:15:02.835Z",
+     "id": "hxd-phase-h",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.1": {
+   "title": "hxd-tfdc plan: existing tests build wave/clear items without paths/commands and will refuse; plan lists only new tests",
+   "description": "Plan hxd-tfdc makes paths and commands required for every hexide-wave work item and every clear hotfix issue. At f832844a5dc5dd0ac9495bda180d48000606c389 plugins/hexide-bd/tests/test_wave_end_formula.py builds such items without paths or commands: test_wave_preview (lines 138-157, items one/two), test_missing_line_budget_refuses_before_pour (items at ~224), test_line_budget_is_numeric_metadata (9 params, ~243), test_wave_preview_preserves_explicit_work_dependencies (~262). After the change those raise BEADS_RENDER_FAILED for the new reason, so the plan's 'tests and ruff green' check fails and the line-budget tests can no longer prove their own refusal. Fix: add to the plan: give every existing test item paths and commands; keep the line_budget refusal asserts on items that have both.",
+   "status": "closed",
+   "close_reason": "fixed in plan: existing test items gain paths/commands (added to hxd-qo51)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:21:11Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:21:10.732Z",
+     "id": "hxd-phase-h.1",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:19:13.633Z",
+     "id": "hxd-phase-h.1",
+     "l": "2026-12-20T08:21:10.149Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.10": {
+   "title": "hxd-yry7 plan: the new refusals do not catch the incident, a request that omits 'relations'",
+   "description": "e8m9/7pox failed because the pour request carried no relations, so no edges were made. Plan (1)-(2) refuse only an empty dev_beads or final_wave_beads variable. A lead who passes dev_beads to render the formula and still skips the atm_bd.relations step (the skipped step in e8m9) pours with no edges and no refusal; the sidecar is applied per step from the request, not from the formula variable (test_wave_end_formula.py:689-704). The plan's stated aim, 'validation at pour', is not met for the failure it cites, and its tests (4) cannot show it because they render the formula alone. Fix: say what the metadata makes checkable and who checks it (for example the lead's land step compares the rendered dev_beads with bd dep list of the review step), or add that check to the plan; otherwise state in the plan that the refusal only guards empty lists and the missing-relations case stays open until sc-compose#1164.",
+   "status": "closed",
+   "close_reason": "fixed in plan (hxd-qy3d notes)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:30:00Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:29:59.651Z",
+     "id": "hxd-phase-h.10",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:29:33.235Z",
+     "id": "hxd-phase-h.10",
+     "l": "2026-12-20T08:29:59.229Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.11": {
+   "title": "phase-h wave-1: hexide-phase-end formula accepts empty final_wave_beads (no refusal, no test), silently dropping land_stack blocks edges",
+   "description": "Frozen f57c2dd. plugins/hexide-bd/bases/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2:23 guards only 'waves'; final_wave_beads (line 6 required, line 38 metadata) has no non-empty refusal. Rendering with final_wave_beads: [] under sc-compose --strict succeeds and emits final_wave_beads = []; relations.json blocks edges are dropped and land-assignment.xml.j2 skips its guard via '{% if final_wave_beads | default([]) %}'. hxd-phase-h.wave1_edges-edges (hxd-7pox) intended phase-end to refuse an empty list, as wave-end does for dev_beads (test_wave_end_refuses_empty_dev_beads). Fix: refusal beside the waves guard citing sc-compose#1164, a Refusal test like the wave-end one, and the byte-copy .atm-bd mirror.",
+   "status": "closed",
+   "close_reason": "fixed 54558e85fb8e5cd1c32f5cabb2cc221be7f5de5e (hxd-phase-h.wave2_fix-fix11): refusal beside the waves guard, sc-compose#1164 link, Refusal test; verified at 4fbb2b32d9d95eadfb514c2824b9749cf24c691c",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:fix"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T09:06:31Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T09:06:30.671Z",
+     "id": "hxd-phase-h.11",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:56:05.964Z",
+     "id": "hxd-phase-h.11",
+     "l": "2026-12-20T09:04:46.098Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.12": {
+   "title": "phase-h wave-1: hexide-phase-collect.py:533 catches CollectError as well as BdError under the atm-bd#589 history-fallback comment",
+   "description": "Frozen f57c2dd. plugins/hexide-bd/references/hexide-phase-collect.py:532-534: '# atm-bd phase_report.collect has no history fallback: https://github.com/randlee/atm-bd/issues/589' then 'except (BdError, CollectError) as error: out[\"phase_report\"] = f\"unavailable: {error}\"'. The collect_phase wrap is ruled in scope (arch-hex 01MA99AGWSS570WVCY38G9EPGV), but CollectError is not a history/dolt failure, so a non-#589 collect error is also reported as 'unavailable' under a #589 comment. Architect: confirm CollectError belongs under #589, else narrow to BdError.",
+   "status": "closed",
+   "close_reason": "fixed 4fbb2b32d9d95eadfb514c2824b9749cf24c691c (hxd-phase-h.wave2_fix-fix12): comment links atm-bd#589 (BdError) and atm-core#2725 (CollectError), AST unchanged; verified",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:fix"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T09:06:31Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T09:06:31.206Z",
+     "id": "hxd-phase-h.12",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:56:06.708Z",
+     "id": "hxd-phase-h.12",
+     "l": "2026-12-20T09:06:30.671Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.13": {
+   "title": "QA PR #379 phase-h wave 1 report at 5f7d72a",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS at 5f7d72a7593611409c118811745cd3c65e3a677e (PR #379): 0 findings; CI 9/9 green; 4 added files under site/reports/v0.1.26/hexide-bd-lite/phase-h; all panels frozen_head f57c2dd = origin/phase-h; my quality panel equal to mine; page re-renders identically from the three JSONs; findings hxd-phase-h.11 and .12 are listed in the review and triage panels and are still open beads (not PR defects)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T09:01:34Z",
+   "closed_at": "2026-12-20T09:01:34Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:01:34.354Z",
+     "id": "hxd-phase-h.13",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:01:33.92Z",
+     "id": "hxd-phase-h.13",
+     "l": "2026-12-20T09:01:33.92Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T09:01:33.479Z",
+     "id": "hxd-phase-h.13",
+     "l": "2026-12-20T09:01:33.479Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.14": {
+   "title": "QA PR #380 phase-h wave 2 report at c95d8e9",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS at c95d8e9be98bca0d17dfc004889d64da6059fa82 (PR #380): 0 findings; CI 9/9 green; 4 added files under site/reports/v0.1.26/hexide-bd-lite/phase-h; panels frozen_head 4fbb2b3 = origin/phase-h, 0 findings each; my quality panel equal to mine; page re-renders identically from the three JSONs",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T09:11:14Z",
+   "closed_at": "2026-12-20T09:11:15Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:11:14.739Z",
+     "id": "hxd-phase-h.14",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:11:14.311Z",
+     "id": "hxd-phase-h.14",
+     "l": "2026-12-20T09:11:14.311Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T09:11:13.78Z",
+     "id": "hxd-phase-h.14",
+     "l": "2026-12-20T09:11:13.78Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.2": {
+   "title": "hxd-tfdc plan: pour requirement for paths/commands is documented nowhere the lead reads (pour.md:26, hot-fix.md:21)",
+   "description": "Plan hxd-tfdc item (5) updates only the wave example at pour.md:18 in both profiles. At f832844a5dc5dd0ac9495bda180d48000606c389 the sentence pour.md:26 states only that line_budget is required ('Every wave work item and hotfix clear issue requires an integer line_budget ... Pour refuses'), and .claude/skills/hexide-bd/modes/hot-fix.md:21 lists the hotfix issue fields as (id, title, description, dev, path) with no line_budget, paths or commands. hex-lead builds the hot-fix pour from these, so the new refusal is the first time they learn paths and commands are needed, and there is no hotfix clear-issue example at all. Fix: extend pour.md:26 in place to name paths and commands beside line_budget (no new paragraph), and change the hot-fix.md:21 field list; skills do not grow, so replace words, not add sections.",
+   "status": "closed",
+   "close_reason": "fixed in plan: pour.md:26 and hot-fix.md:21 name paths/commands, words replaced in place (added to hxd-qo51)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:21:11Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:21:11.419Z",
+     "id": "hxd-phase-h.2",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:19:14.402Z",
+     "id": "hxd-phase-h.2",
+     "l": "2026-12-20T08:21:10.816Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.3": {
+   "title": "hxd-bkcd plan item (3): stage() change does not move the headline findings/fixed counts; they come from the wave panel JSON",
+   "description": "Plan hxd-bkcd (3) says a stage:fix bead with metadata.severity becomes a finding in hexide-phase-collect.py stage(), and 'phase g must then read findings 3, fixed 3'. At f832844a5dc5dd0ac9495bda180d48000606c389 plugins/hexide-bd/references/hexide-phase-collect.py the headline is sum(c['total']) and sum(c['fixed']) over fam (lines 479-480), and fam is filled only from the wave panel JSON findings (lines 357-367). stage() feeds only the dev-hours bars: line 176 'if st == finding: continue' skips the bead there. So the stage() change leaves findings 2 / fixed 0 and only removes .4 from the bars. The 'fixed-count term' is not located either. Fix: name where the extra beads enter: add stage:fix+severity beads (and finding beads closed 'fixed <sha>' that no panel names) into fam, once each, so both totals and the per-reviewer rows stay consistent; drop the stage() edit or say why the bars change; the +3 budget needs recount; test asserts the phase.json headline from a tmp_path phase, not stage() alone.",
+   "status": "closed",
+   "close_reason": "fixed in plan: outcome falls back to the finding bead close_reason at the headline source; stage() change dropped (hxd-6tlo notes)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:22:44Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:22:44.258Z",
+     "id": "hxd-phase-h.3",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:20:45.757Z",
+     "id": "hxd-phase-h.3",
+     "l": "2026-12-20T08:22:43.816Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.4": {
+   "title": "hxd-bgo5 + hxd-bkcd plans: +4 and +3 collector lines against a ceiling of 1265 at 1263 (headroom 2); no raise planned",
+   "description": "At f832844a5dc5dd0ac9495bda180d48000606c389 CEILING is 1265 (.github/workflows/line-budget.yml:13) and plugins/hexide-bd Python is 1263; the count is git ls-files 'plugins/hexide-bd/*.py' minus tests, so references/hexide-phase-collect.py is counted. Plan hxd-bkcd item (3) says +3 'within the ceiling 1265 (now 1263)': 1263+3 = 1266, already over. Plan hxd-bgo5 adds +4 in the same file and says only 'dev keeps a shared ceiling check': together 1270, 5 over. The batch expression, try/except and message also need the BdError import (the existing import line may wrap under ruff format). Both beads would fail python-lines CI, which is the phase-g case again (plan gap a). Fix: state one budget for the pair (+7 plus the import) and either raise CEILING to the recorded figure in the same PR with the reason, or name removals that pay for it; set line_budget on the one dev bead to match.",
+   "status": "closed",
+   "close_reason": "ruled (a) plan gap: bkcd 0 lines; bgo5 +4 needed for typed error; ceiling 1265->1267 with #589 revert note (hxd-6tlo notes)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:22:45Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:22:44.709Z",
+     "id": "hxd-phase-h.4",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:21:30.549Z",
+     "id": "hxd-phase-h.4",
+     "l": "2026-12-20T08:22:44.258Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.5": {
+   "title": "close-timeout E2E runs site-packages route_hook instead of the registered launcher() copy (hexide test defect)",
+   "description": "Lower-module request: atm-bd0.26.0 router launcher path.\nSignature: atm_bd/route_hook.py:78 runpy.run_path(str(Path(__file__).with_name(\"profile-python.py\"))).\nRequired: the router must use a launcher path that exists in its installed package. Both the native macOS0.26.0 wheel and the Linux sdist-built package lack the sibling profile-python.py currently named by route_hook.py; the macOS wheel contains it under atm_bd/skills/atm-beads/scripts/profile-python.py. Upstream owner should select the supported correction.\nWhy: close-timeout E2E now builds verified PyPI0.26.0 sdist on native linux/arm64. On atm task close, route_hook fails before Hexide policy with [Errno2] No such file or directory: /usr/local/lib/python3.11/site-packages/atm_bd/profile-python.py. Both dev and qa fail the preserved CACHE_UNAVAILABLE assertion;633 other tests pass.\nBlocked task: hxd-bcva, phase-h; file plugins/hexide-bd/tests/fixtures/close-timeout-e2e/Dockerfile (0.26.0 sdist pin).\nEvidence: /tmp/senary-ci-0126/pytest.log, full suite2failed/633passed,96.63s. No lower-module edits, no local shim/copy, no assertion changes. Request the upstream packaging fix or a supported artifact from its owner.\n",
+   "status": "closed",
+   "close_reason": "fixed e9777e1c911067db7e6842273f629bc6124b632f (hxd-bcva): runner.py uses atm_bd.profile.launcher(), the registered hook path; Dockerfile on the 0.26.0 sdist (sha256 matches PyPI). Docker E2E not run by hex-quality (no docker here); senary ran it",
+   "type": "bug",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:56:24Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:56:23.695Z",
+     "id": "hxd-phase-h.5",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:24:31.276Z",
+     "id": "hxd-phase-h.5",
+     "l": "2026-12-20T08:56:19.558Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.6": {
+   "title": "hxd-sp92 plan (1): outcome fallback makes a location finding 'fixed' and then f['outcome'] raises KeyError (the phase-g .4 case)",
+   "description": "Plan: o = outcome(f.get('outcome') or bead close_reason). At f832844a5dc5dd0ac9495bda180d48000606c389 hexide-phase-collect.py:372-373, under 'if m:' (finding has a location) and 'if o == fixed:', the sha is read as (f['outcome'].split() + ['',''])[1]. The phase-g wave-2 panel finding hxd-phase-g.4 has location 'plugins/hexide-bd/hexide_hook_io.py:18' and no outcome key; its close_reason starts 'fixed 3de7a70'. With the plan's fallback o is 'fixed', then f['outcome'] raises KeyError and the collector crashes on exactly the case the plan targets. The plan's test (finding without location, or only the headline) would not see it. Fix: resolve the text once (text = f.get('outcome') or close_reason), use it for both o and the sha; test with a finding that has a location, no outcome and a bead closed 'fixed <sha>'.",
+   "status": "closed",
+   "close_reason": "fixed in plan (hxd-fmii ruling in hxd-6tlo notes)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:28:38Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:28:37.753Z",
+     "id": "hxd-phase-h.6",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:27:54.263Z",
+     "id": "hxd-phase-h.6",
+     "l": "2026-12-20T08:28:37.332Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.7": {
+   "title": "hxd-sp92 plan (2): headline 'history: unavailable' is never shown, and the template is outside the dev paths",
+   "description": "Plan: on BdError set phase.json headline 'history': 'unavailable' so 'the report shows the gap honestly'. At f832844a5dc5dd0ac9495bda180d48000606c389 plugins/hexide-bd/references/hexide-wave-report.html.j2 prints only prod_delta, dev_hours and findings/fixed from headline (lines 68-76, 141); no template line reads a history key, and the dev bead paths list does not include the template. The report would show blocked hours missing as 0 and the flag would sit unread in phase.json, the opposite of the stated aim. Fix: name the template edit (one line, replacing words) and add the template and its mirrors to the paths, or drop the flag and say the stderr line is the only signal; the test asserts the rendered page.",
+   "status": "closed",
+   "close_reason": "fixed in plan (hxd-fmii ruling in hxd-6tlo notes)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:28:38Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:28:38.173Z",
+     "id": "hxd-phase-h.7",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:27:54.745Z",
+     "id": "hxd-phase-h.7",
+     "l": "2026-12-20T08:28:37.753Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.8": {
+   "title": "hxd-sp92 plan (2): skipping history on timeout works around the atm-bd history timeout with no linked issue; bead text still says batch",
+   "description": "CLAUDE.md, Upstream gaps: code that works around a bug in atm-bd links a GitHub issue filed on that repo at the workaround, in the same PR; an unlinked workaround is not approved. The re-plan continues with empty history when dolt_history_issues times out and says 'no batching, so no #589 link at the code'. The skip is still a workaround for atm-bd's history timeout (atm-bd#589, open). Its diagnosis (one IN list) is now wrong per the 25-id timeouts, so #589 needs that evidence (or a new issue) and the comment at the try/except links it, 'delete when atm-bd history is fast'. Also hxd-6tlo's title and description still say 'batch the history ids ... link atm-bd#589'; only the notes hold the re-plan, so a dev reading the description codes batching. Fix: add the link and the issue update to the plan, and rewrite the bead description to match.",
+   "status": "closed",
+   "close_reason": "fixed in plan (hxd-fmii ruling in hxd-6tlo notes)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:28:39Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:28:38.737Z",
+     "id": "hxd-phase-h.8",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:27:55.229Z",
+     "id": "hxd-phase-h.8",
+     "l": "2026-12-20T08:28:38.173Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.9": {
+   "title": "hxd-yry7 plan (1): requiring dev_beads breaks every existing hexide-wave-end preview test; plan lists only new tests",
+   "description": "Plan adds dev_beads to hexide-wave-end required_variables and refuses an empty list. At f832844a5dc5dd0ac9495bda180d48000606c389 plugins/hexide-bd/tests/test_wave_end_formula.py renders hexide-wave-end in about a dozen tests (lines ~305, 321, 548, 646, 683, 704, 726 and test_wave_end_requires_review_inputs ~825-851) with variables that carry no dev_beads (only the relations call at 694 passes it). After the change each fails with the new refusal, including the test whose purpose is the other required inputs. Same shape as hxd-phase-h.1. Fix: add to the plan that the shared variables fixture gains dev_beads (two ids, as test 669 uses) and the requires-review-inputs test keeps one omission per case.",
+   "status": "closed",
+   "close_reason": "fixed in plan (hxd-qy3d notes)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "scope:epic",
+    "stage:finding"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": "2026-12-20T08:29:59Z",
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:29:59.229Z",
+     "id": "hxd-phase-h.9",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:29:32.685Z",
+     "id": "hxd-phase-h.9",
+     "l": "2026-12-20T08:29:58.8Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-architect_final_review": {
+   "title": "Architect final review",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS at 4fbb2b32d9d95eadfb514c2824b9749cf24c691c: 0 open findings, 2 wave findings fixed, CI 9/9, 1271/1273, nothing poured",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:triage"
+   ],
+   "claimed_by": "arch-hex",
+   "started_at": "2026-12-20T09:32:17Z",
+   "closed_at": "2026-12-20T09:32:44Z",
+   "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:32:43.877Z",
+     "id": "hxd-phase-h.phase_end-architect_final_review",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:32:16.96Z",
+     "id": "hxd-phase-h.phase_end-architect_final_review",
+     "l": "2026-12-20T09:32:43.247Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-architect_final_review",
+     "l": "2026-12-20T09:32:12.28Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-complete_pr": {
+   "title": "Complete PR to base",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T09:31:27Z",
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-complete_pr",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "open"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:31:26.811Z",
+     "id": "hxd-phase-h.phase_end-complete_pr",
+     "l": "2026-12-20T09:31:27.274Z",
+     "status": "in_progress"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-create_pr": {
+   "title": "Open phase PR",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS: phase PR is #378 (merged 01265f7); phase-h has 0 commits beyond develop; review scope develop a984e38..8e79dfb (#378 #379 #380)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T09:31:16Z",
+   "closed_at": "2026-12-20T09:31:17Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:31:16.889Z",
+     "id": "hxd-phase-h.phase_end-create_pr",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:31:15.765Z",
+     "id": "hxd-phase-h.phase_end-create_pr",
+     "l": "2026-12-20T09:31:15.765Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-create_pr",
+     "l": "2026-12-20T09:30:38.781Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-findings_audit": {
+   "title": "Findings audit",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS: 12 findings audited at pinned origin/phase-h 4fbb2b32d9d95eadfb514c2824b9749cf24c691c (.1-.12; .11 .12 stage:fix found by reconciling the 68-bead tree); .5 .11 .12 fixed with shas that are ancestors of the pin; .1-.4 .6-.10 fixed in plan and each delivered in code at the pin; .8 note: hxd-6tlo description still says batch (stale text, closed bead); CI 9/9 at the pin; 0 unresolved; report /private/tmp/claude-501/s/699400199346/scratchpad/phase-h/findings-audit.md",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:findings-audit"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T09:32:12Z",
+   "closed_at": "2026-12-20T09:32:28Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:32:28.285Z",
+     "id": "hxd-phase-h.phase_end-findings_audit",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:32:12.28Z",
+     "id": "hxd-phase-h.phase_end-findings_audit",
+     "l": "2026-12-20T09:32:16.96Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-findings_audit",
+     "l": "2026-12-20T09:31:39.608Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-fixes_re_review": {
+   "title": "Re-review integration fixes",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS at 4fbb2b32d9d95eadfb514c2824b9749cf24c691c (origin/phase-h): 0 new findings; fixes .5 (e9777e1), .11 (54558e8), .12 (4fbb2b32d9d95eadfb514c2824b9749cf24c691c) are ancestors and were verified when they landed (wave 1 and 2 reviews); the plan-time fixes were audited in the findings audit; head unchanged since the phase review; CI 9/9; no agent reviewers",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T09:33:08Z",
+   "closed_at": "2026-12-20T09:33:11Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:33:11.474Z",
+     "id": "hxd-phase-h.phase_end-fixes_re_review",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:33:08.1Z",
+     "id": "hxd-phase-h.phase_end-fixes_re_review",
+     "l": "2026-12-20T09:33:08.159Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-fixes_re_review",
+     "l": "2026-12-20T09:32:50.801Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-hexide_retrospective": {
+   "title": "Hexide retrospective",
+   "description": "",
+   "status": "in_progress",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:review"
+   ],
+   "claimed_by": "arch-hex",
+   "started_at": "2026-12-20T09:33:08Z",
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:33:08.159Z",
+     "id": "hxd-phase-h.phase_end-hexide_retrospective",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-hexide_retrospective",
+     "l": "2026-12-20T09:33:08.1Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-land_stack": {
+   "title": "Land stack",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS: no stack to land: phase-h is a single PR #378 merged to develop 01265f7 (reports #379 #380, develop 8e79dfb); main 94cef4b = 0.1.26; phase-h has 0 commits beyond develop",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T09:30:29Z",
+   "closed_at": "2026-12-20T09:30:38Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:30:38.781Z",
+     "id": "hxd-phase-h.phase_end-land_stack",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:30:28.955Z",
+     "id": "hxd-phase-h.phase_end-land_stack",
+     "l": "2026-12-20T09:30:28.955Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-land_stack",
+     "l": "2026-12-20T09:30:09.769Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-phase_review": {
+   "title": "Phase-end review",
+   "description": "",
+   "status": "closed",
+   "close_reason": "PASS at 4fbb2b32d9d95eadfb514c2824b9749cf24c691c (origin/phase-h): 0 new findings; CI 9/9 green; waves 1 and 2 reviewed PASS, head unchanged since wave 2; 12 plan and wave findings audited, 0 unresolved; my local pytest on atm-bd 0.26.0 638 passed 6 skipped (no docker); plugin lines 1263 -> 1271 vs CEILING 1273 (bead budget 3 missed by 5, ruled plan gap, five ceiling moves); QA PASS on #379 #380; no agent reviewers. Panel /private/tmp/claude-501/s/699400199346/scratchpad/phase-h/phase-end/quality_wave_review.json",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T09:32:38Z",
+   "closed_at": "2026-12-20T09:32:49Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:32:50.801Z",
+     "id": "hxd-phase-h.phase_end-phase_review",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:32:37.81Z",
+     "id": "hxd-phase-h.phase_end-phase_review",
+     "l": "2026-12-20T09:32:43.877Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-phase_review",
+     "l": "2026-12-20T09:32:28.285Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.phase_end-stop_phase": {
+   "title": "Stop phase",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:30:03.449Z",
+     "id": "hxd-phase-h.phase_end-stop_phase",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.stack": {
+   "title": "phase-h: stack",
+   "description": "",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:stack"
+   ],
+   "claimed_by": null,
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": null,
+     "f": "2026-12-20T08:15:04.117Z",
+     "id": "hxd-phase-h.stack",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_edges-edges": {
+   "title": "Pour-edge guards: wave-end requires dev_beads; review/QA/triage/land start checks blockers closed (hxd-e8m9, hxd-7pox; sc-compose#1164)",
+   "description": "Plan hxd-yry7, final in hxd-qy3d notes (arch-hex). Branch phase-h. (.10) A formula can't see the request's relations, so no hexide render check catches a request without them. That check belongs to sc-compose attach (#1164; arch-ab agrees and declined an atm-bd preflight). hexide catches the failure where the work starts, using words in templates, not code:\n(1) hexide-wave-end.formula.toml.j2 requires dev_beads (non-empty, same include-error refusal, linked '# until https://github.com/randlee/sc-compose/issues/1164 ships') and writes it into the review, QA and triage step metadata as dev_beads.\n(2) The review, QA and triage assignment templates (review-assignment.xml.j2, quality-wave-review-assignment.xml.j2, architect-triage-assignment.xml.j2) get one more clause in step a, replacing words where possible: 'If any id in metadata.dev_beads is not closed, the pour lost its edges (sc-compose#1164): add them with bd dep add <this> <id> --type blocks, tell the phase lead, and stop.'\n(3) hexide-phase-end: final_wave_beads is already required. land-assignment.xml.j2 step a gets the same clause over final_wave_beads (this covers a repour that added a wave, 7pox).\n(4) pour.md line 24 names the relations step inline (as before).\n(.9) The shared wave-end variables fixture in test_wave_end_formula.py gains dev_beads, so every existing preview test renders. test_wave_end_requires_review_inputs keeps its other required-input cases and adds dev_beads empty -> refused.\nTests, deterministic: the render refuses an empty dev_beads; the review, QA and triage metadata carry dev_beads; each of the 4 rendered assignments contains the clause.\nline_budget 0 (templates, docs and tests). Paths: the 2 formulas, the 4 assignment templates, pour.md in both profiles, test_wave_end_formula.py, and byte-copy mirrors. Commands: CI pytest and ruff.\n",
+   "status": "closed",
+   "close_reason": "fixed at f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891; blocker metadata and rendered edge-loss guards; 643 tests and Ruff pass; production delta 0",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:dev"
+   ],
+   "claimed_by": "senary",
+   "started_at": "2026-12-20T08:47:43Z",
+   "closed_at": "2026-12-20T08:53:40Z",
+   "history": [
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:53:40.213Z",
+     "id": "hxd-phase-h.wave1_edges-edges",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:47:42.736Z",
+     "id": "hxd-phase-h.wave1_edges-edges",
+     "l": "2026-12-20T08:53:39.41Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:30:12.035Z",
+     "id": "hxd-phase-h.wave1_edges-edges",
+     "l": "2026-12-20T08:47:04.511Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_edges-wave_pr": {
+   "title": "Open and link wave PR",
+   "description": "Before opening the PR, ensure phase-h has a commit beyond develop: use the cut commit if it is ahead, otherwise run `git commit --allow-empty -m \"wave 1 start\"` on phase-h.\nRun `git push -u origin phase-h` first.\nOpen the PR for wave branch phase-h, based on parent layer develop at e9777e1c911067db7e6842273f629bc6124b632f.\nLink the PR into stack 1 on trunk develop with /sc-gh-stack.\nClose only when /sc-gh-stack-view --stack 1 --trunk develop shows this wave PR linked, COHERENT and mergeable.\n",
+   "status": "closed",
+   "close_reason": "PASS: phase-h PR is #378 (head e9777e1c911067db7e6842273f629bc6124b632f); no second PR; single layer, no gh stack",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T08:31:26Z",
+   "closed_at": "2026-12-20T08:31:26Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:31:26.555Z",
+     "id": "hxd-phase-h.wave1_edges-wave_pr",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:31:25.739Z",
+     "id": "hxd-phase-h.wave1_edges-wave_pr",
+     "l": "2026-12-20T08:31:25.739Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:30:12.035Z",
+     "id": "hxd-phase-h.wave1_edges-wave_pr",
+     "l": "2026-12-20T08:31:25.501Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_end-hexide_wave_report": {
+   "title": "hexide-wave-report",
+   "description": "Assignee: hex-lead (phase lead). Render, commit and PR the phase-h wave 1 hexide-review report per references/land-assignment.xml.j2.\n",
+   "status": "closed",
+   "close_reason": "report PR https://github.com/randlee/hexide-bd/pull/379 at 5f7d72a: 3 panels (review 1 important .11 + 1 minor .12; QA PASS f57c2dd; triage 2 fixes)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T08:58:36Z",
+   "closed_at": "2026-12-20T08:59:06Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:59:05.751Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_report",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:58:36.158Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_report",
+     "l": "2026-12-20T08:58:36.158Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:53:59.645Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_report",
+     "l": "2026-12-20T08:58:22.017Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_end-hexide_wave_review_1": {
+   "title": "hexide-wave-review",
+   "description": "Assignee: hex-lead (phase lead). Mode: conservative.\nUse scope and reduction targets from the pour; preserve the selected mode.Base commit: a984e3832f5d7f704be96238722f1ee8b0f6eb5e. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "FAIL at f57c2dd: conservative review 0 blocking/1 important/1 minor: hxd-phase-h.11 (phase-end accepts empty final_wave_beads), hxd-phase-h.12 (CollectError under #589 comment). pytest 637 passed/6 skipped on atm-bd 0.26.0; ruff gates exit 0. Report /private/tmp/claude-501/s/525318106272/scratchpad/phase-h/wave-1/hexide_wave_review_1.json",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:review"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T08:56:03Z",
+   "closed_at": "2026-12-20T08:56:19Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:56:19.558Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_review_1",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:56:03.442Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_review_1",
+     "l": "2026-12-20T08:56:06.708Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:53:59.645Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_review_1",
+     "l": "2026-12-20T08:54:13.229Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_end-hexide_wave_triage": {
+   "title": "hexide-wave-triage",
+   "description": "Assignee: arch-hex (hexide-bd-architect).\nBase commit: a984e3832f5d7f704be96238722f1ee8b0f6eb5e. Frozen commit: f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "triage: 2 findings -> 2 fixes (fix11 phase-end final_wave_beads refusal; fix12 CollectError comment linked atm-core#2725); 0 lines; budget 1271/1273",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:triage"
+   ],
+   "claimed_by": "arch-hex",
+   "started_at": "2026-12-20T08:57:09Z",
+   "closed_at": "2026-12-20T08:57:36Z",
+   "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T08:57:35.761Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_triage",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T08:57:09.31Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_triage",
+     "l": "2026-12-20T08:57:35.227Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T08:53:59.645Z",
+     "id": "hxd-phase-h.wave1_end-hexide_wave_triage",
+     "l": "2026-12-20T08:56:24.365Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_end-quality_wave_review": {
+   "title": "quality-wave-review",
+   "description": "Assignee: hex-quality. Wave: 1. Mode: conservative.\nBase commit: a984e3832f5d7f704be96238722f1ee8b0f6eb5e. Frozen commit: f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "PASS at f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891 (origin/phase-h): 0 new findings; CI 9/9 green; my local pytest on atm-bd 0.26.0: 637 passed, 6 skipped (no docker here, so the Docker E2E did not run); plan findings .1-.4 .6-.10 each fixed in plan and the delivered code matches the finalized plans (paths/commands refusals plus tests, dev_beads refusal and 4 assignment guards, outcome fallback with a location-finding test, history skip with #589 links, native collect wrapped, template shows unavailable, original-render check with tests, 8 per-version copies v0.1.22-25 b/c deleted, originals v0.1.17/20/21 kept); .5 closed fixed e9777e1; plugin lines 1263 -> 1271 vs CEILING 1273 (bead line_budget 3 missed by 5, accepted by arch-hex as plan gap a, five ceiling moves 1265 1267 1268 1270 1273 noted); no agent reviewers. Panel /private/tmp/claude-501/s/699400199346/scratchpad/phase-h/wave-1/quality_wave_review.json (reports worktree not checked)",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T08:54:11Z",
+   "closed_at": "2026-12-20T08:56:24Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T08:56:24.365Z",
+     "id": "hxd-phase-h.wave1_end-quality_wave_review",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T08:54:11.272Z",
+     "id": "hxd-phase-h.wave1_end-quality_wave_review",
+     "l": "2026-12-20T08:56:23.695Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T08:53:59.645Z",
+     "id": "hxd-phase-h.wave1_end-quality_wave_review",
+     "l": "2026-12-20T08:54:10.856Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_fix2-fix2": {
+   "title": "Fix hxd-phase-h.2: docs name paths and commands as required pour fields",
+   "description": "Finding hxd-phase-h.2 (arch-hex ruling 01MA98N93M5FHBS8W85V2VD30Y). Branch phase-h. (1) pour.md:26 in both profiles: 'requires an integer `line_budget`' becomes 'requires an integer `line_budget`, `paths` and `commands`'. (2) plugins/hexide-bd/skills/hexide-bd/modes/hot-fix.md:21 field list gains `line_budget`, `paths` and `commands`. Mirrors are byte copies (no atm-bd install from a checkout, atm-bd#585). Words only; skills do not grow. Nothing else. Candidate change: senary's commit 2a78719 (phase-h, made before this bead). When cron dispatches this bead, check 2a78719 against the exact wording and paths above, amend on a new commit if needed, and close the bead citing the commit. The bead is the record.",
+   "status": "closed",
+   "close_reason": "fixed at 2a78719c58463bdadf1e461735e45606f6baa737; exact wording and mirrors verified; 637 tests and Ruff pass; no additional changes required",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:fix"
+   ],
+   "claimed_by": "senary",
+   "started_at": "2026-12-20T08:37:17Z",
+   "closed_at": "2026-12-20T08:38:33Z",
+   "history": [
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:38:32.712Z",
+     "id": "hxd-phase-h.wave1_fix2-fix2",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:37:17.362Z",
+     "id": "hxd-phase-h.wave1_fix2-fix2",
+     "l": "2026-12-20T08:38:31.904Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:22:04.959Z",
+     "id": "hxd-phase-h.wave1_fix2-fix2",
+     "l": "2026-12-20T08:36:49.097Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_fix2-wave_pr": {
+   "title": "Open and link wave PR",
+   "description": "Before opening the PR, ensure phase-h has a commit beyond develop: use the cut commit if it is ahead, otherwise run `git commit --allow-empty -m \"wave 1 start\"` on phase-h.\nRun `git push -u origin phase-h` first.\nOpen the PR for wave branch phase-h, based on parent layer develop at 2a78719c58463bdadf1e461735e45606f6baa737.\nLink the PR into stack 1 on trunk develop with /sc-gh-stack.\nClose only when /sc-gh-stack-view --stack 1 --trunk develop shows this wave PR linked, COHERENT and mergeable.\n",
+   "status": "closed",
+   "close_reason": "PASS: PR #378 phase-h -> develop at 2a78719c58463bdadf1e461735e45606f6baa737 opened; single layer, no gh stack (needs >= 2 PRs); stack metadata placeholders noted",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T08:23:17Z",
+   "closed_at": "2026-12-20T08:23:39Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:23:39.529Z",
+     "id": "hxd-phase-h.wave1_fix2-wave_pr",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:23:17.137Z",
+     "id": "hxd-phase-h.wave1_fix2-wave_pr",
+     "l": "2026-12-20T08:23:38.256Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:22:04.959Z",
+     "id": "hxd-phase-h.wave1_fix2-wave_pr",
+     "l": "2026-12-20T08:23:08.805Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_fixplan-fixplan": {
+   "title": "Fix: start-and-transition.md:9 cites planning.md under .atm-bd/atm-beads/resources/ (ab-lead)",
+   "description": "Defect from ab-lead (arch-hex message 01MA98SGPM5T6M2A74E84B5W3Q): start-and-transition.md:9 cites <harness>/skills/atm-beads/resources/planning.md, but atm-bd installs it only under .atm-bd/atm-beads/resources/, and atm-bd phase i deletes the harness copies. Retarget the path to .atm-bd/atm-beads/resources/planning.md. Words only; skill does not grow. Mirrors are byte copies (no atm-bd install from a checkout, atm-bd#585). Branch phase-h, PR #378. Nothing else.",
+   "status": "closed",
+   "close_reason": "fixed at d6570287cb7e5189345e06bfbcda697d8e010b1c; canonical planning resource path and mirrors; 640 tests and Ruff pass; production delta 0",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:fix"
+   ],
+   "claimed_by": "senary",
+   "started_at": "2026-12-20T08:43:09Z",
+   "closed_at": "2026-12-20T08:47:04Z",
+   "history": [
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:47:04.511Z",
+     "id": "hxd-phase-h.wave1_fixplan-fixplan",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:43:09.51Z",
+     "id": "hxd-phase-h.wave1_fixplan-fixplan",
+     "l": "2026-12-20T08:47:03.732Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:24:12.569Z",
+     "id": "hxd-phase-h.wave1_fixplan-fixplan",
+     "l": "2026-12-20T08:42:35.376Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_fixplan-wave_pr": {
+   "title": "Open and link wave PR",
+   "description": "Before opening the PR, ensure phase-h has a commit beyond develop: use the cut commit if it is ahead, otherwise run `git commit --allow-empty -m \"wave 1 start\"` on phase-h.\nRun `git push -u origin phase-h` first.\nOpen the PR for wave branch phase-h, based on parent layer develop at 2a78719c58463bdadf1e461735e45606f6baa737.\nLink the PR into stack 1 on trunk develop with /sc-gh-stack.\nClose only when /sc-gh-stack-view --stack 1 --trunk develop shows this wave PR linked, COHERENT and mergeable.\n",
+   "status": "closed",
+   "close_reason": "PASS: phase-h PR is #378 (head 2a78719c58463bdadf1e461735e45606f6baa737); no second PR; single layer, no gh stack",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T08:25:53Z",
+   "closed_at": "2026-12-20T08:25:54Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:25:54.487Z",
+     "id": "hxd-phase-h.wave1_fixplan-wave_pr",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:25:53.376Z",
+     "id": "hxd-phase-h.wave1_fixplan-wave_pr",
+     "l": "2026-12-20T08:25:53.376Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:24:12.569Z",
+     "id": "hxd-phase-h.wave1_fixplan-wave_pr",
+     "l": "2026-12-20T08:25:32.697Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_reports-reports": {
+   "title": "Release-reports check accepts each phase's original render; delete per-version copies (hxd-s1sh)",
+   "description": "Plan hxd-bkcd (hxd-s1sh), arch-hex. Branch phase-h. (1) In .github/scripts/check_release_reports.py missing_reports(), a completed phase passes if any site/reports/v*/hexide-bd-lite/phase-<p>/index.html exists, i.e. its original render. Use one glob in place of the fixed-version path and keep the message naming the phase. Compile and lint checks stay per version. (2) Delete the per-version copies made only for the gate: phase-b/ and phase-c/ under site/reports/v0.1.22 through v0.1.25/hexide-bd-lite (hxd-9h5o, hxd-rc60, hxd-xmgo, hxd-ak9h). Keep each phase's original render, the earliest version dir holding it, and list every deleted dir in the PR. (3) Deterministic tests with tmp_path: the check passes with the report only under v0.1.21, and fails naming the phase when none exists. The release flow gains no render step. Collector changes are in hxd-6tlo, not here.",
+   "status": "closed",
+   "close_reason": "fixed at 0e7a5af152e73922f362c547bdd0095e9fcc3ae1; 640 tests and Ruff pass; original phase renders accepted, eight duplicate directories deleted and listed in PR #378; production delta 0",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:dev"
+   ],
+   "claimed_by": "senary",
+   "started_at": "2026-12-20T08:38:48Z",
+   "closed_at": "2026-12-20T08:42:35Z",
+   "history": [
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:42:35.376Z",
+     "id": "hxd-phase-h.wave1_reports-reports",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:38:48.19Z",
+     "id": "hxd-phase-h.wave1_reports-reports",
+     "l": "2026-12-20T08:42:08.401Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:23:08.805Z",
+     "id": "hxd-phase-h.wave1_reports-reports",
+     "l": "2026-12-20T08:38:32.712Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave1_reports-wave_pr": {
+   "title": "Open and link wave PR",
+   "description": "Before opening the PR, ensure phase-h has a commit beyond develop: use the cut commit if it is ahead, otherwise run `git commit --allow-empty -m \"wave 1 start\"` on phase-h.\nRun `git push -u origin phase-h` first.\nOpen the PR for wave branch phase-h, based on parent layer develop at 2a78719c58463bdadf1e461735e45606f6baa737.\nLink the PR into stack 1 on trunk develop with /sc-gh-stack.\nClose only when /sc-gh-stack-view --stack 1 --trunk develop shows this wave PR linked, COHERENT and mergeable.\n",
+   "status": "closed",
+   "close_reason": "PASS: phase-h PR is #378 (head 2a78719c58463bdadf1e461735e45606f6baa737); no second PR; single layer, no gh stack",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T08:24:56Z",
+   "closed_at": "2026-12-20T08:24:58Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:24:58.268Z",
+     "id": "hxd-phase-h.wave1_reports-wave_pr",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:24:56.065Z",
+     "id": "hxd-phase-h.wave1_reports-wave_pr",
+     "l": "2026-12-20T08:24:57.548Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:23:08.805Z",
+     "id": "hxd-phase-h.wave1_reports-wave_pr",
+     "l": "2026-12-20T08:24:51.739Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave2_end-hexide_wave_report": {
+   "title": "hexide-wave-report",
+   "description": "Assignee: hex-lead (phase lead). Render, commit and PR the phase-h wave 2 hexide-review report per references/land-assignment.xml.j2.\n",
+   "status": "closed",
+   "close_reason": "report PR https://github.com/randlee/hexide-bd/pull/380 at c95d8e9: 3 panels (review 0, QA PASS, triage 0) all at 4fbb2b3",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T09:08:12Z",
+   "closed_at": "2026-12-20T09:08:28Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:08:27.704Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_report",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:08:12.143Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_report",
+     "l": "2026-12-20T09:08:12.143Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:04:02.149Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_report",
+     "l": "2026-12-20T09:07:33.167Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave2_end-hexide_wave_review_1": {
+   "title": "hexide-wave-review",
+   "description": "Assignee: hex-lead (phase lead). Mode: conservative.\nUse scope and reduction targets from the pour; preserve the selected mode.Base commit: f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "PASS at 4fbb2b3: conservative review 0 blocking/0 important/0 minor. fix11: phase-end refuses empty final_wave_beads beside the waves guard (sc-compose#1164 comment) with test_phase_end_refuses_empty_final_wave_beads; fix12: comment-only, links atm-bd#589 (BdError) and atm-core#2725 (CollectError). Mirrors byte-identical; pytest 638 passed/6 skipped on atm-bd 0.26.0; ruff gates exit 0; production delta 0. Report /private/tmp/claude-501/s/525318106272/scratchpad/phase-h/wave-2/hexide_wave_review_1.json",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:review"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T09:04:45Z",
+   "closed_at": "2026-12-20T09:04:46Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:04:46.098Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_review_1",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:04:45.092Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_review_1",
+     "l": "2026-12-20T09:04:45.092Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:04:02.149Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_review_1",
+     "l": "2026-12-20T09:04:07.675Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave2_end-hexide_wave_triage": {
+   "title": "hexide-wave-triage",
+   "description": "Assignee: arch-hex (hexide-bd-architect).\nBase commit: f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891. Frozen commit: 4fbb2b32d9d95eadfb514c2824b9749cf24c691c. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "triage: 0 findings at 4fbb2b3; nothing poured; budget 1271/1273; panel /private/tmp/claude-501/-Users-randlee-github-hexide-bd/fa2fdbb9-6753-43ba-9dd7-f8033d0980fa/scratchpad/phase-h-report/wave-2/architect.json",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:triage"
+   ],
+   "claimed_by": "arch-hex",
+   "started_at": "2026-12-20T09:06:46Z",
+   "closed_at": "2026-12-20T09:07:14Z",
+   "history": [
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:07:14.403Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_triage",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:06:46.37Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_triage",
+     "l": "2026-12-20T09:07:13.814Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "arch-hex",
+     "f": "2026-12-20T09:04:02.149Z",
+     "id": "hxd-phase-h.wave2_end-hexide_wave_triage",
+     "l": "2026-12-20T09:06:31.722Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave2_end-quality_wave_review": {
+   "title": "quality-wave-review",
+   "description": "Assignee: hex-quality. Wave: 2. Mode: conservative.\nBase commit: f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891. Frozen commit: 4fbb2b32d9d95eadfb514c2824b9749cf24c691c. Report bead: quality_wave_review.\n",
+   "status": "closed",
+   "close_reason": "PASS at 4fbb2b32d9d95eadfb514c2824b9749cf24c691c (origin/phase-h): 0 new findings; CI 9/9 green; my local pytest on atm-bd 0.26.0: 638 passed, 6 skipped (matches dev 644, no docker); .11 and .12 fixed and closed with shas; phase-end refusal, test, .atm-bd formula mirror byte-equal; collector comment-only change, six mirrors equal, atm-core#2725 open; plugin lines 1271 vs CEILING 1273 (delta 0); no agent reviewers. Panel /private/tmp/claude-501/s/699400199346/scratchpad/phase-h/wave-2/quality_wave_review.json",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:qa"
+   ],
+   "claimed_by": "hex-quality",
+   "started_at": "2026-12-20T09:04:08Z",
+   "closed_at": "2026-12-20T09:06:32Z",
+   "history": [
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:06:31.722Z",
+     "id": "hxd-phase-h.wave2_end-quality_wave_review",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:04:07.675Z",
+     "id": "hxd-phase-h.wave2_end-quality_wave_review",
+     "l": "2026-12-20T09:06:31.206Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-quality",
+     "f": "2026-12-20T09:04:02.149Z",
+     "id": "hxd-phase-h.wave2_end-quality_wave_review",
+     "l": "2026-12-20T09:04:04.252Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave2_fix-fix11": {
+   "title": "hxd-phase-h.11: hexide-phase-end refuses empty final_wave_beads (hxd-7pox half of wave1_edges)",
+   "description": "Fix hxd-phase-h.11 (triage arch-hex). At f57c2dd, hexide-phase-end.formula.toml.j2:23 guards only waves, so final_wave_beads: [] renders under --strict and the land_stack blocks edges drop. Add the same include-error refusal for an empty final_wave_beads, with the comment '# until https://github.com/randlee/sc-compose/issues/1164 ships', per plan hxd-qy3d (2). Test: an empty final_wave_beads render is refused, naming the variable; a non-empty one renders land_stack metadata with the ids. Byte-copy mirrors and installed.toml hashes as before.",
+   "status": "closed",
+   "close_reason": "fixed at 54558e85fb8e5cd1c32f5cabb2cc221be7f5de5e; empty final_wave_beads refused; 644 tests and Ruff pass; production delta 0",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:fix"
+   ],
+   "claimed_by": "senary",
+   "started_at": "2026-12-20T08:59:27Z",
+   "closed_at": "2026-12-20T09:01:49Z",
+   "history": [
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T09:01:48.612Z",
+     "id": "hxd-phase-h.wave2_fix-fix11",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:59:27.591Z",
+     "id": "hxd-phase-h.wave2_fix-fix11",
+     "l": "2026-12-20T09:01:47.837Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:57:16.142Z",
+     "id": "hxd-phase-h.wave2_fix-fix11",
+     "l": "2026-12-20T08:59:05.751Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave2_fix-fix12": {
+   "title": "hxd-phase-h.12: link atm-core#2725 at the CollectError catch in hexide-phase-collect.py:533",
+   "description": "Fix hxd-phase-h.12 (triage arch-hex). Keep the CollectError catch: it is the atm task history failure (ATM_MAILBOX_WRITE_FAILED at >=1550 rows), not #589, and narrowing would crash the collector on sc-compose's real case. Correct the comment so each caught error names its own upstream issue: '# atm-bd phase_report.collect has no history fallback (BdError): https://github.com/randlee/atm-bd/issues/589; atm task history fails at >=1550 rows (CollectError): https://github.com/randlee/atm-core/issues/2725; drop when both are fixed'. Comment only, 0 counted lines. Byte-copy mirrors and installed.toml hashes as before.",
+   "status": "closed",
+   "close_reason": "fixed at 4fbb2b32d9d95eadfb514c2824b9749cf24c691c; exact upstream comment links, AST unchanged; 644 tests and Ruff pass; production delta 0",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:fix"
+   ],
+   "claimed_by": "senary",
+   "started_at": "2026-12-20T09:02:11Z",
+   "closed_at": "2026-12-20T09:03:41Z",
+   "history": [
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T09:03:41.172Z",
+     "id": "hxd-phase-h.wave2_fix-fix12",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T09:02:11.054Z",
+     "id": "hxd-phase-h.wave2_fix-fix12",
+     "l": "2026-12-20T09:03:40.356Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T08:57:16.142Z",
+     "id": "hxd-phase-h.wave2_fix-fix12",
+     "l": "2026-12-20T09:01:48.612Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave2_fix-wave_pr": {
+   "title": "Open and link wave PR",
+   "description": "Before opening the PR, ensure phase-h has a commit beyond develop: use the cut commit if it is ahead, otherwise run `git commit --allow-empty -m \"wave 2 start\"` on phase-h.\nRun `git push -u origin phase-h` first.\nOpen the PR for wave branch phase-h, based on parent layer develop at f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891.\nLink the PR into stack 1 on trunk develop with /sc-gh-stack.\nClose only when /sc-gh-stack-view --stack 1 --trunk develop shows this wave PR linked, COHERENT and mergeable.\n",
+   "status": "closed",
+   "close_reason": "PASS: phase-h PR is #378 (head f57c2ddbe21a1f4d26ed950265a8b6a82e3b4891); no second PR; single layer, no gh stack",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T08:58:20Z",
+   "closed_at": "2026-12-20T08:58:22Z",
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:58:22.017Z",
+     "id": "hxd-phase-h.wave2_fix-wave_pr",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "closed"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:58:20.014Z",
+     "id": "hxd-phase-h.wave2_fix-wave_pr",
+     "l": "2026-12-20T08:58:20.014Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T08:57:16.142Z",
+     "id": "hxd-phase-h.wave2_fix-wave_pr",
+     "l": "2026-12-20T08:57:55.87Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave3_collect-collect": {
+   "title": "Collector counts fixed findings and fix beads on consumer data (sc-compose phase-aa: fixed=0, fix_beads=0)",
+   "description": "Defect in 0.1.26, reproduced read-only on sc-compose phase-aa beads (arch-hex). Two root causes, both in plugins/hexide-bd/references/hexide-phase-collect.py, both line-neutral edits:\n(1) Outcome: their review panels write an explicit 'outcome': 'open' at review time (wave-4 hexide_wave_review_1.json: comp-phase-aa.129/.130 'open'), and 'open' is truthy, so src = f.get('outcome') or close_reason never falls back. The bead is the live truth, so read it first: src = beads.get(f['id'], {}).get('close_reason') or f.get('outcome') or ''. Same line count.\n(2) Fix beads: their stage:fix beads are poured under unlabelled hexide-wave molecule roots (comp-ueb4m, comp-44w6l with parent comp-phase-aa; comp-opvkc with no parent). wave_of() walks parents through 'beads', which holds only phase-labelled beads, so the chain breaks at the molecule and returns None, and every such bead drops out of bars (fix_beads=0, dev hours undercounted). Every bead in 'beads' is already phase-labelled, so the final 'return None' becomes 'return 0' (wave unknown, still counted). Same line count.\nTests, deterministic (fixture beads + tmp panel JSON, fake Bd as in test_phase_collect_scope.py): a panel finding with outcome 'open' whose bead close_reason is 'fixed <sha>' counts as fixed; a stage:fix bead whose parent is an unlabelled id outside beads appears in bars and counts in fix_beads. Byte-copy mirrors and installed.toml hashes as before.",
+   "status": "open",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:fix"
+   ],
+   "claimed_by": "senary",
+   "started_at": null,
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "senary",
+     "f": "2026-12-20T09:36:03.106Z",
+     "id": "hxd-phase-h.wave3_collect-collect",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "open"
+    }
+   ]
+  },
+  "hxd-phase-h.wave3_collect-wave_pr": {
+   "title": "Open and link wave PR",
+   "description": "Before opening the PR, ensure phase-h has a commit beyond develop: use the cut commit if it is ahead, otherwise run `git commit --allow-empty -m \"wave 3 start\"` on phase-h.\nRun `git push -u origin phase-h` first.\nOpen the PR for wave branch phase-h, based on parent layer develop at 8e79dfb2d0a57a6d00aa7e74e0fb174f40003907.\nLink the PR into stack 1 on trunk develop with /sc-gh-stack.\nClose only when /sc-gh-stack-view --stack 1 --trunk develop shows this wave PR linked, COHERENT and mergeable.\n",
+   "status": "in_progress",
+   "close_reason": "",
+   "type": "task",
+   "labels": [
+    "phase-h",
+    "stage:land"
+   ],
+   "claimed_by": "hex-lead",
+   "started_at": "2026-12-20T09:36:30Z",
+   "closed_at": null,
+   "history": [
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:36:30.384Z",
+     "id": "hxd-phase-h.wave3_collect-wave_pr",
+     "l": "2026-12-20T09:36:30.384Z",
+     "status": "in_progress"
+    },
+    {
+     "assignee": "hex-lead",
+     "f": "2026-12-20T09:36:03.106Z",
+     "id": "hxd-phase-h.wave3_collect-wave_pr",
+     "l": "2026-12-20T09:36:03.106Z",
+     "status": "open"
+    }
+   ]
+  }
+ },
+ "discrepancies": [
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-h.13",
+   "task_id": "hxd-phase-h.13",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "bead-closed-no-task-close",
+   "bead_id": "hxd-phase-h.14",
+   "task_id": "hxd-phase-h.14",
+   "detail": "bead is closed without a task close"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.1",
+   "task_id": "",
+   "detail": "no triage_reason; fixed in plan: existing test items gain paths/commands (added to hxd-qo51)"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.10",
+   "task_id": "",
+   "detail": "no triage_reason; fixed in plan (hxd-qy3d notes)"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.2",
+   "task_id": "",
+   "detail": "no triage_reason; fixed in plan: pour.md:26 and hot-fix.md:21 name paths/commands, words replaced in place (added to hxd-qo51)"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.3",
+   "task_id": "",
+   "detail": "no triage_reason; fixed in plan: outcome falls back to the finding bead close_reason at the headline source; stage() change dropped (hxd-6tlo notes)"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.4",
+   "task_id": "",
+   "detail": "no triage_reason; ruled (a) plan gap: bkcd 0 lines; bgo5 +4 needed for typed error; ceiling 1265->1267 with #589 revert note (hxd-6tlo notes)"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.5",
+   "task_id": "",
+   "detail": "no triage_reason; fixed e9777e1c911067db7e6842273f629bc6124b632f (hxd-bcva): runner.py uses atm_bd.profile.launcher(), the registered hook path; Dockerfile on the 0.26.0 sdist (sha256 matches PyPI). Docker E2E not run by hex-quality (no docker here); senary ran it"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.6",
+   "task_id": "",
+   "detail": "no triage_reason; fixed in plan (hxd-fmii ruling in hxd-6tlo notes)"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.7",
+   "task_id": "",
+   "detail": "no triage_reason; fixed in plan (hxd-fmii ruling in hxd-6tlo notes)"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.8",
+   "task_id": "",
+   "detail": "no triage_reason; fixed in plan (hxd-fmii ruling in hxd-6tlo notes)"
+  },
+  {
+   "kind": "finding-closed-no-triage-reason",
+   "bead_id": "hxd-phase-h.9",
+   "task_id": "",
+   "detail": "no triage_reason; fixed in plan (hxd-qy3d notes)"
+  }
+ ],
+ "warnings": [],
+ "findings": {
+  "sections": [
+   {
+    "id": "hxd-phase-h",
+    "triage": [
+     {
+      "finding": "hxd-phase-h.1",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed in plan: existing test items gain paths/commands (added to hxd-qo51)",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.10",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed in plan (hxd-qy3d notes)",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.11",
+      "call": "fix",
+      "fix_bead": "hxd-phase-h.wave2_fix-fix11",
+      "reason": "phase-end formula:23 guarded only waves; plan hxd-qy3d (2) refusal undelivered",
+      "decided_by": "hxd-phase-h.wave1_end-hexide_wave_triage"
+     },
+     {
+      "finding": "hxd-phase-h.12",
+      "call": "fix",
+      "fix_bead": "hxd-phase-h.wave2_fix-fix12",
+      "reason": "collect.py:533 CollectError catch is atm-core#2725, comment named only #589",
+      "decided_by": "hxd-phase-h.wave1_end-hexide_wave_triage"
+     },
+     {
+      "finding": "hxd-phase-h.2",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed in plan: pour.md:26 and hot-fix.md:21 name paths/commands, words replaced in place (added to hxd-qo51)",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.3",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed in plan: outcome falls back to the finding bead close_reason at the headline source; stage() change dropped (hxd-6tlo notes)",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.4",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "ruled (a) plan gap: bkcd 0 lines; bgo5 +4 needed for typed error; ceiling 1265->1267 with #589 revert note (hxd-6tlo notes)",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.5",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed e9777e1c911067db7e6842273f629bc6124b632f (hxd-bcva): runner.py uses atm_bd.profile.launcher(), the registered hook path; Dockerfile on the 0.26.0 sdist (sha256 matches PyPI). Docker E2E not run by hex-quality (no docker here); senary ran it",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.6",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed in plan (hxd-fmii ruling in hxd-6tlo notes)",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.7",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed in plan (hxd-fmii ruling in hxd-6tlo notes)",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.8",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed in plan (hxd-fmii ruling in hxd-6tlo notes)",
+      "decided_by": "not recorded"
+     },
+     {
+      "finding": "hxd-phase-h.9",
+      "call": "not recorded",
+      "fix_bead": null,
+      "reason": "fixed in plan (hxd-qy3d notes)",
+      "decided_by": "not recorded"
+     }
+    ],
+    "ratio": {
+     "findings": 12,
+     "triaged": 2,
+     "fix_calls": 2,
+     "fix_beads": 2,
+     "per_fix": 6.0
+    }
+   }
+  ],
+  "ratio": {
+   "findings": 12,
+   "triaged": 2,
+   "fix_calls": 2,
+   "fix_beads": 2,
+   "per_fix": 6.0
+  }
+ },
+ "deferred": []
+}
