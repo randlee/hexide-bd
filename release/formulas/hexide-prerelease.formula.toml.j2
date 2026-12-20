@@ -1,0 +1,78 @@
+---
+name: hexide-prerelease
+version: 1.0.0
+description: "hexide-bd prerelease: publisher runs the sc-publish prerelease workflow, approver checks it, lead installs it locally and lands the PR"
+format: toml
+required_variables: [phase, version, branch, base_commit, phase_lead, publisher, approver, pr]
+defaults:
+  retry_limit: "10 tries, 1 minute apart"
+metadata:
+  examples:
+    default: {"phase": "i", "version": "0.1.28", "branch": "develop", "base_commit": "abc", "phase_lead": "hex-lead", "publisher": "hex-publisher", "approver": "arch-hex", "pr": "999"}
+---
+formula = "hexide-prerelease"
+description = "Prerelease hexide-bd {{ version }} from {{ base_commit }}."
+version = 1
+type = "workflow"
+
+[[steps]]
+id = "prerelease"
+title = "Prerelease {{ version }}"
+description = """
+Run the sc-publish prerelease workflow (scripts/prerelease_tag.py, then .github/workflows/prerelease-archive.yml) for hexide-bd {{ version }} at {{ base_commit }}. Done when GitHub release prerelease/v{{ version }} exists at {{ base_commit }} with its wheel and checksums.txt. Close with the run id; {{ approver }} approves it."""
+assignee = "{{ publisher }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none (no repo edits)"
+commands = "gh release view prerelease/v{{ version }}"
+
+[[steps]]
+id = "approve_prerelease"
+title = "Approve prerelease {{ version }}"
+description = """
+Approve {{ publisher }}'s prerelease/v{{ version }}: run green, tag at {{ base_commit }}, wheel sha256 matches checksums.txt. PASS or findings in the close reason."""
+assignee = "{{ approver }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["prerelease"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none (no repo edits)"
+commands = "gh release view prerelease/v{{ version }}"
+
+[[steps]]
+id = "install_land"
+title = "Install prerelease {{ version }} locally and land PR #{{ pr }}"
+description = """
+Install the approved prerelease hexide-bd {{ version }} wheel in ~/github/hexide-bd per .claude/skills/hexide-bd-lite/SKILL.md (Install), then complete PR #{{ pr }} to develop. Done when SKILL.md there shows {{ version }} and PR #{{ pr }} is merged."""
+assignee = "{{ phase_lead }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["approve_prerelease"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none"
+commands = "atm-bd install output; gh api pulls/{{ pr }} merged"

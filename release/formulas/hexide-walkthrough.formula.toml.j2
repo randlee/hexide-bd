@@ -1,0 +1,57 @@
+---
+name: hexide-walkthrough
+version: 1.0.0
+description: "probe walk of hexide-bd on atm-bd, shared by prerelease, publish and atm-bd dogfood"
+format: toml
+required_variables: [phase, version, atm_bd_version, branch, base_commit, phase_lead, approver]
+defaults:
+  retry_limit: "10 tries, 1 minute apart"
+metadata:
+  examples:
+    default: {"phase": "i", "version": "0.1.28", "atm_bd_version": "0.26.3", "branch": "develop", "base_commit": "abc", "phase_lead": "hex-lead", "approver": "arch-hex"}
+---
+formula = "hexide-walkthrough"
+description = "Walk hexide-bd {{ version }} on atm-bd {{ atm_bd_version }}."
+version = 1
+type = "workflow"
+
+[[steps]]
+id = "walk"
+title = "Walk hexide-bd {{ version }} on atm-bd {{ atm_bd_version }}"
+description = """
+Run the probe walk (start phase e, probes, restore) on ~/github/hexide-bd with hexide-bd {{ version }} and atm-bd {{ atm_bd_version }}. First confirm that the hooks run exactly those versions; refuse if not. Done when the walk record names both versions and its rc table."""
+assignee = "{{ phase_lead }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none (no repo edits)"
+commands = "the probe walk record"
+
+[[steps]]
+id = "walk_verdict"
+title = "Verdict: walk of {{ version }} on {{ atm_bd_version }}"
+description = """
+Rule the walk record: PASS, or findings as fix beads. PASS or FAIL in the close reason."""
+assignee = "{{ approver }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["walk"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none (no repo edits)"
+commands = "none"

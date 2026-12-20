@@ -1,0 +1,99 @@
+---
+name: hexide-publish
+version: 1.0.0
+description: "hexide-bd publish: approver confirms the walked prerelease, publisher runs the sc-publish release workflows, approver checks, lead installs locally and lands"
+format: toml
+required_variables: [phase, version, branch, base_commit, phase_lead, publisher, approver, pr]
+defaults:
+  retry_limit: "10 tries, 1 minute apart"
+metadata:
+  examples:
+    default: {"phase": "i", "version": "0.1.28", "branch": "develop", "base_commit": "abc", "phase_lead": "hex-lead", "publisher": "hex-publisher", "approver": "arch-hex", "pr": "999"}
+---
+formula = "hexide-publish"
+description = "Publish hexide-bd {{ version }} from {{ base_commit }}."
+version = 1
+type = "workflow"
+
+[[steps]]
+id = "walk_gate"
+title = "Confirm prerelease {{ version }} walk-through passed"
+description = """
+Confirm the hexide-walkthrough for prerelease {{ version }} closed PASS, on the bytes to be published. Close with that bead id, or refuse."""
+assignee = "{{ approver }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none (no repo edits)"
+commands = "none"
+
+[[steps]]
+id = "publish"
+title = "Publish {{ version }}"
+description = """
+Run the sc-publish release workflows for hexide-bd {{ version }} (release-preflight.yml, release-candidate.yml, release.yml, pypi-publish.yml in .github/workflows/). Done when v{{ version }} is a GitHub release and on PyPI. Close with the run ids; {{ approver }} approves it."""
+assignee = "{{ publisher }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["walk_gate"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none (no repo edits)"
+commands = "gh release view v{{ version }}; PyPI JSON for hexide-bd {{ version }}"
+
+[[steps]]
+id = "approve_publish"
+title = "Approve publish {{ version }}"
+description = """
+Approve {{ publisher }}'s v{{ version }}: release and PyPI runs green, PyPI sha256 equals the GitHub release assets. PASS or findings in the close reason."""
+assignee = "{{ approver }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["publish"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none (no repo edits)"
+commands = "gh release view v{{ version }}"
+
+[[steps]]
+id = "install_land"
+title = "Install stable {{ version }} locally and land PR #{{ pr }}"
+description = """
+Install the approved stable hexide-bd {{ version }} wheel in ~/github/hexide-bd per .claude/skills/hexide-bd-lite/SKILL.md (Install), then complete PR #{{ pr }} to develop. Done when SKILL.md there shows {{ version }} and PR #{{ pr }} is merged."""
+assignee = "{{ phase_lead }}"
+labels = ["stage:release", "phase-{{ phase }}"]
+needs = ["approve_publish"]
+[steps.metadata]
+line_budget = 0
+phase = "{{ phase }}"
+wave = "release"
+branch = "{{ branch }}"
+base_commit = "{{ base_commit }}"
+template = "references/dev-assignment.xml.j2"
+phase_lead = "{{ phase_lead }}"
+retry_limit = "{{ retry_limit }}"
+module = "release"
+paths = "none"
+commands = "atm-bd install output; gh api pulls/{{ pr }} merged"
