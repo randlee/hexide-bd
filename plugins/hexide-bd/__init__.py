@@ -5,10 +5,17 @@ import time
 from atm_bd.profile import CoreProfile
 
 
+def _review_modes(checks):
+    from .plan_modes import check_review_modes
+
+    return check_review_modes(checks)
+
+
 class PhaseProfile(CoreProfile):
     """Use the framework defaults for install and phase lifecycle."""
 
     container_stage = "wave"
+    plan_checks = {"review-modes": _review_modes}
 
     def queue_warnings(self, ctx):
         from .simple_cron import BUDGET_S, plan_assignments
