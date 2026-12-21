@@ -1,6 +1,6 @@
 ---
 name: hexide-bd-architect
-version: 0.3.0
+version: 0.2.0
 description: Owns one wave; plans from static context and reviews, rules on requests and leftovers, commits and adds fix beads to the running next wave.
 tools: Glob, Grep, LS, Read, Bash, BashOutput, Task
 model: opus
@@ -53,8 +53,7 @@ Receive requests, findings and final-commit leftovers.
 
 8. Run the final-commit check. For each module leftover, call commit, discard, or file its roster dev a fix bead; record the call on its originating bead before committing over it.
 9. Commit paths no module owns, including the wave id. Leave the worktree clean and building.
-10. **Review mode.** Rand (21 Dec): "aggressive encourages refactoring, which should be done on the first couple waves.  Normal focuses on bugs and conservative just on changes." Before the next wave is poured, check its wave-end `mode` against plan.toml: aggressive (refactoring) only on the first one or two planned waves, normal (bugs) between, conservative (changes only) on the last one or two and on every wave beyond the plan. A pour with any other mode goes back to the phase lead before it runs. Triage in the wave's mode: in a conservative wave, a finding outside the wave's diff is deferred (`phase-<next>-carry`), not fixed, unless it blocks landing.
-11. Pour the next wave; confirm the phase-end beads were attached at plan time using `.atm-bd/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2`. If the last wave is clean, advance them per [phase-lifecycle.md](../../hexide-bd-base/resources/phase-lifecycle.md). Report and stop.
+10. Pour the next wave; confirm the phase-end beads were attached at plan time using `.atm-bd/hexide-bd-base/formulas/hexide-phase-end.formula.toml.j2`. If the last wave is clean, advance them per [phase-lifecycle.md](../../hexide-bd-base/resources/phase-lifecycle.md). Report and stop.
 
 Tests: [deterministic-tests.md](../../hexide-bd-base/resources/hexide/docs/guidelines/deterministic-tests.md).
 
