@@ -1,0 +1,39 @@
+---
+metadata:
+  examples:
+    default:
+      phases: [{"phase": "b", "href": "phase-b/index.html", "dates": "2026-01-02 → 2026-01-03", "wall_h": 4.5, "waves": 2, "pr_number": "12", "pr_url": "https://example.invalid/pull/12", "complete": true}]
+  name: hexide-index
+  description: The site's hexide/index.html, one card per phase, most recent first, rendered by hexide-index-render.py.
+required_variables:
+  - phases
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexide reports</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; max-width: 52rem; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6; color: #1a1a2e; }
+    .cards { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+    a.card { display: block; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem 1.25rem; color: inherit; text-decoration: none; }
+    a.card:hover { border-color: #3b82f6; }
+    .card h2 { margin: 0 0 0.25rem; font-size: 1.2rem; color: #1e40af; }
+    .meta { color: #6b7280; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <p><a href="../">&larr; home</a></p>
+  <h1>Hexide reports</h1>
+  <p>One report per phase, most recent first.</p>
+  <div class="cards">
+{% for p in phases %}
+    <a class="card" href="{{ p.href | e }}">
+      <h2>Phase {{ p.phase | e }}{% if not p.complete %} (in progress){% endif %}</h2>
+      <div class="meta">{% if p.dates %}{{ p.dates | e }} · {% endif %}{% if p.wall_h %}{{ p.wall_h }} h wall · {% endif %}{{ p.waves }} wave{% if p.waves != 1 %}s{% endif %}{% if p.pr_number %} · PR #{{ p.pr_number | e }}{% endif %}</div>
+    </a>
+{% endfor %}
+  </div>
+</body>
+</html>
