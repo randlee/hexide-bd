@@ -1,0 +1,773 @@
+{
+ "phase": "d",
+ "pr": null,
+ "base": "71d39a70bcc11a4d288eaf25eab53e1383539182",
+ "final": "dd9515da81daa28ffb7fbc1fd9c62a3c4ed45c40",
+ "start": "2026-12-17 15:31 UTC",
+ "end": "2026-12-19 03:20 UTC",
+ "wall_h": 35.8,
+ "headline": {
+  "dev_hours": 38.0,
+  "findings": 59,
+  "fixed": 1,
+  "fix_beads": 24
+ },
+ "deliverables": [
+  {
+   "id": "1",
+   "what": "\"Out goal today is to get a simple set of cron/hooks nailed down and NOT touched so that we can work on value adds like beads-cache and continuity so bd and ci logic can be consolidated and 'things just work' with very little agent detailed sets to calls necessary\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "2",
+   "what": "\"I don't want changes I am locking down in one hook to impact another hook. If details, such as how names are compared ... name comparison MUST be consistent in assign/close/open\" / \"same_agent should be used to verify in all situations\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "3",
+   "what": "\"task assign would verify that bd and task agree.\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "4",
+   "what": "\"if we block non-typed request, that would disallow any NON phase task\" / \"untyped is non-applicabl[e]\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "5",
+   "what": "\"self-certify should require some acknowledment from the agent that what it is certifying was actually completed.\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "6",
+   "what": "\"there is only one worktree per wave and phase-lead should be responsible for creating wave worktree and stacking properly.\"",
+   "wave": "",
+   "status": ""
+  },
+  {
+   "id": "7",
+   "what": "\"comments or tests are exempt from line count.\" / \"Make sure you added 10% margin for all additions.\"",
+   "wave": "",
+   "status": ""
+  }
+ ],
+ "notes": {
+  "H1": "delivered: simple hook+cron set on the atm-bd minimal router, live on 0.25.49 (stack #331 top dd9515d; lands on GO-RELEASE)",
+  "H2": "delivered: one name rule (atm_bd_types.same_agent) in assign, start and close; hook-strategy rule 2 tests",
+  "H3": "delivered: task.assign checks bd and task agree; BEAD_NOT_READY kept (Rand 18 Dec)",
+  "H4": "delivered: untyped and other-profile requests are not-applicable",
+  "H5": "delivered: certify requires the completion acknowledgement (ANC-151); refused/cancelled closes fixed in wave 6",
+  "H6": "delivered: one worktree per wave, phase-lead opens the wave PR first (.64, fixed .115/.117)",
+  "H7": "partly: comments and tests are exempt from the line count; the 10% margin was not applied to wave-5 budgets (zca0, cuhq misses)"
+ },
+ "agents": [
+  {
+   "agent": "senary",
+   "dev_h": 28.8
+  },
+  {
+   "agent": "hexad",
+   "dev_h": 8.2
+  },
+  {
+   "agent": "hex-lead",
+   "dev_h": 0.8
+  },
+  {
+   "agent": "hex-quality",
+   "dev_h": 0.2
+  }
+ ],
+ "waves": [],
+ "points": [
+  "base",
+  "w1",
+  "w2",
+  "w3",
+  "w4",
+  "w5",
+  "w6",
+  "final"
+ ],
+ "crates": [],
+ "totals": [],
+ "growth": [],
+ "reviewers": [
+  {
+   "reviewer": "hexide-bd-reviewer",
+   "findings": 45,
+   "fixed": 0,
+   "declined": 3,
+   "duplicate": 0,
+   "decline_rate": "7%"
+  },
+  {
+   "reviewer": "quality-mgr",
+   "findings": 14,
+   "fixed": 1,
+   "declined": 2,
+   "duplicate": 1,
+   "decline_rate": "14%"
+  }
+ ],
+ "repeats": [
+  {
+   "file": "plugins/hexide-bd/__init__.py",
+   "first": "wave 1 hxd-phase-d.28",
+   "again": "wave 4 hxd-phase-d.89"
+  },
+  {
+   "file": ".github/workflows/line-budget.yml",
+   "first": "wave 2 hxd-phase-d.49",
+   "again": "wave 3 hxd-phase-d.77"
+  },
+  {
+   "file": ".github/workflows/line-budget.yml",
+   "first": "wave 2 hxd-phase-d.49",
+   "again": "wave 4 hxd-phase-d.86"
+  },
+  {
+   "file": ".github/workflows/line-budget.yml",
+   "first": "wave 3 hxd-phase-d.77",
+   "again": "wave 4 hxd-phase-d.86"
+  },
+  {
+   "file": "plugins/hexide-bd/hexide_checks.py",
+   "first": "wave 4 hxd-phase-d.87",
+   "again": "wave 5 hxd-phase-d.116"
+  }
+ ],
+ "verify": {},
+ "caused": [
+  {
+   "bead": "pre-phase or unlabelled",
+   "findings": 23,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-d.wave1-pr313_self_certify_ack",
+   "findings": 5,
+   "title": "Self-certify acknowledgement on #313 (hxd-phase-d.9, ANC-151)"
+  },
+  {
+   "bead": "hxd-phase-b.wave1-fix_paths",
+   "findings": 2,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-c.wave1-skills_python",
+   "findings": 2,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-d.wave2-hook_check_atm_bd",
+   "findings": 2,
+   "title": "Adopt atm-bd 0.25.37's hook-spec compile stage; delete hexide's"
+  },
+  {
+   "bead": "hxd-8n6s",
+   "findings": 1,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-b.wave2-fix_review_input",
+   "findings": 1,
+   "title": ""
+  },
+  {
+   "bead": "hxd-phase-d.wave1-lite_plugin_folder",
+   "findings": 1,
+   "title": "plugins/hexide-bd-lite/: lite-only profile folder"
+  },
+  {
+   "bead": "hxd-phase-c.wave2fix3-fix_cron",
+   "findings": 1,
+   "title": ""
+  },
+  {
+   "bead": "hxd-vfoj",
+   "findings": 1,
+   "title": ""
+  }
+ ],
+ "gantt": {
+  "width": 1040,
+  "height": 160,
+  "rows": [
+   {
+    "agent": "arch-hex",
+    "y": 20
+   },
+   {
+    "agent": "hex-lead",
+    "y": 44
+   },
+   {
+    "agent": "hex-quality",
+    "y": 68
+   },
+   {
+    "agent": "hexad",
+    "y": 92
+   },
+   {
+    "agent": "senary",
+    "y": 116
+   }
+  ],
+  "ticks": [
+   {
+    "x": 202.2,
+    "label": "17 18h"
+   },
+   {
+    "x": 277.6,
+    "label": "17 21h"
+   },
+   {
+    "x": 353.0,
+    "label": "18 00h"
+   },
+   {
+    "x": 428.4,
+    "label": "18 03h"
+   },
+   {
+    "x": 503.8,
+    "label": "18 06h"
+   },
+   {
+    "x": 579.2,
+    "label": "18 09h"
+   },
+   {
+    "x": 654.6,
+    "label": "18 12h"
+   },
+   {
+    "x": 730.0,
+    "label": "18 15h"
+   },
+   {
+    "x": 805.4,
+    "label": "18 18h"
+   },
+   {
+    "x": 880.8,
+    "label": "18 21h"
+   },
+   {
+    "x": 956.2,
+    "label": "19 00h"
+   },
+   {
+    "x": 1031.6,
+    "label": "19 03h"
+   }
+  ],
+  "bars": [
+   {
+    "x": 1036.2,
+    "w": 3.2,
+    "y": 94,
+    "stage": "dev",
+    "label": "hxd-zubm.wave6_last4_findings-fix_last4 (dev, 0.1 h)"
+   },
+   {
+    "x": 1022.5,
+    "w": 2,
+    "y": 46,
+    "stage": "dev",
+    "label": "hxd-phase-d.121 (dev, 0.0 h)"
+   },
+   {
+    "x": 1022.5,
+    "w": 2,
+    "y": 46,
+    "stage": "dev",
+    "label": "hxd-phase-d.120 (dev, 0.0 h)"
+   },
+   {
+    "x": 1003.7,
+    "w": 2,
+    "y": 22,
+    "stage": "review",
+    "label": "hxd-phase-d.wave6_end-hexide_wave_review_1 (review, 0.0 h)"
+   },
+   {
+    "x": 1004.6,
+    "w": 2,
+    "y": 22,
+    "stage": "triage",
+    "label": "hxd-phase-d.wave6_end-hexide_wave_triage (triage, 0.0 h)"
+   },
+   {
+    "x": 1003.6,
+    "w": 2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.wave6_end-quality_wave_review (qa, 0.0 h)"
+   },
+   {
+    "x": 1000.8,
+    "w": 2,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-29b6 (fix, 0.1 h)"
+   },
+   {
+    "x": 1000.2,
+    "w": 2,
+    "y": 46,
+    "stage": "land",
+    "label": "hxd-oknf (land, 0.0 h)"
+   },
+   {
+    "x": 997.8,
+    "w": 2,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-qbe6.wave5_live_install-live_install_not_ready_fix (dev, 0.0 h)"
+   },
+   {
+    "x": 990.3,
+    "w": 2,
+    "y": 46,
+    "stage": "dev",
+    "label": "hxd-phase-d.107 (dev, 0.0 h)"
+   },
+   {
+    "x": 989.8,
+    "w": 2,
+    "y": 46,
+    "stage": "dev",
+    "label": "hxd-phase-d.99 (dev, 0.0 h)"
+   },
+   {
+    "x": 981.7,
+    "w": 2,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-phase-d.95 (dev, 0.0 h)"
+   },
+   {
+    "x": 995.2,
+    "w": 4.2,
+    "y": 22,
+    "stage": "review",
+    "label": "hxd-phase-d.wave5_end-hexide_wave_review_1 (review, 0.2 h)"
+   },
+   {
+    "x": 999.6,
+    "w": 2,
+    "y": 22,
+    "stage": "triage",
+    "label": "hxd-phase-d.wave5_end-hexide_wave_triage (triage, 0.0 h)"
+   },
+   {
+    "x": 995.2,
+    "w": 2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.wave5_end-quality_wave_review (qa, 0.0 h)"
+   },
+   {
+    "x": 973.7,
+    "w": 6.9,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-zca0 (fix, 0.3 h)"
+   },
+   {
+    "x": 964.5,
+    "w": 2,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-3owg (fix, 0.1 h)"
+   },
+   {
+    "x": 980.8,
+    "w": 14.3,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-cuhq (fix, 0.6 h)"
+   },
+   {
+    "x": 968.2,
+    "w": 3.0,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-ulk9 (fix, 0.1 h)"
+   },
+   {
+    "x": 961.7,
+    "w": 2,
+    "y": 22,
+    "stage": "review",
+    "label": "hxd-phase-d.wave4_end-hexide_wave_review_1 (review, 0.0 h)"
+   },
+   {
+    "x": 963.3,
+    "w": 2,
+    "y": 22,
+    "stage": "triage",
+    "label": "hxd-phase-d.wave4_end-hexide_wave_triage (triage, 0.0 h)"
+   },
+   {
+    "x": 959.3,
+    "w": 2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.wave4_end-quality_wave_review (qa, 0.0 h)"
+   },
+   {
+    "x": 547.2,
+    "w": 3.0,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave3t3-records_evidence_rejudge (fix, 0.1 h)"
+   },
+   {
+    "x": 539.2,
+    "w": 11.1,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave3t2-shared_assets_base_paths (fix, 0.4 h)"
+   },
+   {
+    "x": 536.4,
+    "w": 2.7,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave3-merge_d1_d2 (dev, 0.1 h)"
+   },
+   {
+    "x": 544.3,
+    "w": 2,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave3t1-findings_parent_docs (fix, 0.0 h)"
+   },
+   {
+    "x": 536.0,
+    "w": 194.8,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave3t1-profile_as_data (fix, 7.8 h)"
+   },
+   {
+    "x": 553.0,
+    "w": 10.4,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave3t1-review_launcher_trim (fix, 0.4 h)"
+   },
+   {
+    "x": 545.6,
+    "w": 2,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave3t1-shipped_docs_decided_only (fix, 0.1 h)"
+   },
+   {
+    "x": 537.3,
+    "w": 5.3,
+    "y": 94,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave3-preview_ci_rs (dev, 0.2 h)"
+   },
+   {
+    "x": 542.8,
+    "w": 2,
+    "y": 94,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave3-superseded_pr313_runs (dev, 0.1 h)"
+   },
+   {
+    "x": 535.4,
+    "w": 2,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave1-coreprofile_queues (fix, 0.1 h)"
+   },
+   {
+    "x": 378.4,
+    "w": 2,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave1-site_cards_0_25_44 (fix, 0.1 h)"
+   },
+   {
+    "x": 324.7,
+    "w": 6.2,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave1-pr313_request_invalid (fix, 0.2 h)"
+   },
+   {
+    "x": 301.7,
+    "w": 2,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave2-pr317_item6 (fix, 0.1 h)"
+   },
+   {
+    "x": 297.1,
+    "w": 3.6,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave2-pr317_scope (fix, 0.1 h)"
+   },
+   {
+    "x": 292.5,
+    "w": 2.7,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave2-pr317_wave_md (fix, 0.1 h)"
+   },
+   {
+    "x": 290.2,
+    "w": 2,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave2-overage_authority (fix, 0.0 h)"
+   },
+   {
+    "x": 284.9,
+    "w": 211.9,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave1-pr313_self_certify_ack (fix, 8.4 h)"
+   },
+   {
+    "x": 283.7,
+    "w": 2,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave2-budget_escalation_rand_abc (fix, 0.0 h)"
+   },
+   {
+    "x": 257.8,
+    "w": 2,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave1-pr311_unfold (fix, 0.1 h)"
+   },
+   {
+    "x": 247.1,
+    "w": 2.7,
+    "y": 94,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave2-budget_escalation_instr (dev, 0.1 h)"
+   },
+   {
+    "x": 246.4,
+    "w": 10.4,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave1-pr311_rewrite (fix, 0.4 h)"
+   },
+   {
+    "x": 145.5,
+    "w": 2,
+    "y": 118,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave2-swarm_shared_assets (fix, 0.0 h)"
+   },
+   {
+    "x": 519.5,
+    "w": 2,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave2-hook_check_atm_bd (dev, 0.1 h)"
+   },
+   {
+    "x": 731.2,
+    "w": 226.6,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave3-adopt_router (dev, 9.0 h)"
+   },
+   {
+    "x": 506.4,
+    "w": 10.8,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave2-templates_phase (dev, 0.4 h)"
+   },
+   {
+    "x": 140.1,
+    "w": 2,
+    "y": 94,
+    "stage": "fix",
+    "label": "hxd-phase-d.wave2-reduce_paths (fix, 0.1 h)"
+   },
+   {
+    "x": 564.1,
+    "w": 166.1,
+    "y": 94,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave2-bd_ids_adopt (dev, 6.6 h)"
+   },
+   {
+    "x": 1034.5,
+    "w": 2,
+    "y": 22,
+    "stage": "triage",
+    "label": "hxd-phase-d.phase_end-architect_final_review (triage, 0.0 h)"
+   },
+   {
+    "x": 1034.4,
+    "w": 5.2,
+    "y": 70,
+    "stage": "dev",
+    "label": "hxd-phase-d.phase_end-findings_audit (dev, 0.2 h)"
+   },
+   {
+    "x": 1039.8,
+    "w": 2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.phase_end-fixes_re_review (qa, 0.0 h)"
+   },
+   {
+    "x": 1034.7,
+    "w": 2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.phase_end-phase_review (qa, 0.0 h)"
+   },
+   {
+    "x": 957.2,
+    "w": 4.4,
+    "y": 22,
+    "stage": "review",
+    "label": "hxd-phase-d.wave3_end-hexide_wave_review_1 (review, 0.2 h)"
+   },
+   {
+    "x": 961.8,
+    "w": 2,
+    "y": 22,
+    "stage": "triage",
+    "label": "hxd-phase-d.wave3_end-hexide_wave_triage (triage, 0.1 h)"
+   },
+   {
+    "x": 957.3,
+    "w": 2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.wave3_end-quality_wave_review (qa, 0.1 h)"
+   },
+   {
+    "x": 958.1,
+    "w": 5.6,
+    "y": 94,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave3-lower_ceiling (dev, 0.2 h)"
+   },
+   {
+    "x": 740.0,
+    "w": 2.7,
+    "y": 22,
+    "stage": "review",
+    "label": "hxd-phase-d.wave2_end-hexide_wave_review_1 (review, 0.1 h)"
+   },
+   {
+    "x": 742.7,
+    "w": 2,
+    "y": 22,
+    "stage": "triage",
+    "label": "hxd-phase-d.wave2_end-hexide_wave_triage (triage, 0.0 h)"
+   },
+   {
+    "x": 740.0,
+    "w": 2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.wave2_end-quality_wave_review (qa, 0.0 h)"
+   },
+   {
+    "x": 144.3,
+    "w": 2,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave2-cron_define (dev, 0.0 h)"
+   },
+   {
+    "x": 521.3,
+    "w": 2.3,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave2-cron_skips_queues (dev, 0.1 h)"
+   },
+   {
+    "x": 530.8,
+    "w": 8.4,
+    "y": 46,
+    "stage": "land",
+    "label": "hxd-phase-d.wave1_end-hexide_wave_report (land, 0.3 h)"
+   },
+   {
+    "x": 526.2,
+    "w": 2.8,
+    "y": 22,
+    "stage": "review",
+    "label": "hxd-phase-d.wave1_end-hexide_wave_review_1 (review, 0.1 h)"
+   },
+   {
+    "x": 529.1,
+    "w": 2,
+    "y": 22,
+    "stage": "triage",
+    "label": "hxd-phase-d.wave1_end-hexide_wave_triage (triage, 0.1 h)"
+   },
+   {
+    "x": 526.2,
+    "w": 2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.wave1_end-quality_wave_review (qa, 0.0 h)"
+   },
+   {
+    "x": 505.6,
+    "w": 20.3,
+    "y": 46,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave1-adrs_accepted (dev, 0.8 h)"
+   },
+   {
+    "x": 505.6,
+    "w": 2,
+    "y": 94,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave1-doc_fixes (dev, 0.1 h)"
+   },
+   {
+    "x": 140.1,
+    "w": 4.0,
+    "y": 118,
+    "stage": "dev",
+    "label": "hxd-phase-d.wave1-lite_plugin_folder (dev, 0.2 h)"
+   },
+   {
+    "x": 140.0,
+    "w": 119.9,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.wave1-qa_pr311 (qa, 4.8 h)"
+   },
+   {
+    "x": 262.7,
+    "w": 57.2,
+    "y": 70,
+    "stage": "qa",
+    "label": "hxd-phase-d.wave1-qa_pr313 (qa, 2.3 h)"
+   }
+  ]
+ }
+}
