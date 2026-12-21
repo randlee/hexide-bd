@@ -1,6 +1,4 @@
-"""Review mode per wave, checked by `atm-bd verify` through PhaseProfile.plan_checks (plan check C18)."""
-
-from __future__ import annotations
+"""Review mode per wave (plan check C18), run by `atm-bd verify` as PhaseProfile.plan_checks."""
 
 import tomllib
 from typing import Literal
@@ -13,43 +11,46 @@ class Wave(BaseModel):
     mode: Literal["aggressive", "normal", "conservative"]
 
 
-class _Plan(BaseModel):
-    waves: list[Wave] | None = None
+class Plan(BaseModel):
+    waves: list[Wave] = []
 
 
 def check_review_modes(checks) -> list[str]:
-    plan = f"docs/plans/phase-{checks.phase}/plan.toml"
-    path = checks.repo / plan
-    if not path.is_file():
-        return []
+    path = checks.repo / f"docs/plans/phase-{checks.phase}/plan.toml"
     try:
-        waves = _Plan.model_validate(tomllib.loads(path.read_text(encoding="utf-8"))).waves
+        waves = (
+            Plan.model_validate(tomllib.loads(path.read_text())).waves
+            if path.is_file()
+            else []
+        )
     except (OSError, tomllib.TOMLDecodeError, ValidationError) as error:
-        return [f"{plan}: [[waves]] needs integer n and mode aggressive, normal or conservative: {error}"]
-    if not waves:
-        return []
-    issues: list[str] = []
-    planned: dict[int, str] = {}
-    for wave in waves:
-        if wave.n in planned:
-            issues.append(f"{plan}: wave {wave.n} is listed twice")
-        planned[wave.n] = wave.mode
-    for n, mode in sorted(planned.items()):
-        if mode == "aggressive" and (n > 2 or (n == 2 and len(planned) < 3)):
-            issues.append(
-                f"{plan}: wave {n} is aggressive; aggressive is for wave 1, and wave 2 only when 3+ waves are planned"
-            )
-    last = max(planned)
-    if planned[last] != "conservative":
-        issues.append(f"{plan}: last planned wave {last} is {planned[last]}; it must be conservative")
+        return [
+            f"{path.name}: [[waves]] needs integer n and mode aggressive, normal or conservative: {error}"
+        ]
+    planned = {w.n: w.mode for w in waves}
+    issues = [
+        f"plan.toml: wave {n} is listed twice"
+        for n in sorted(planned)
+        if [w.n for w in waves].count(n) > 1
+    ]
+    issues += [
+        f"plan.toml: wave {n} is aggressive; aggressive is for wave 1, and wave 2 only when 3+ waves are planned"
+        for n, m in sorted(planned.items())
+        if m == "aggressive" and (n > 2 or (n == 2 and len(planned) < 3))
+    ]
+    if planned and planned[last := max(planned)] != "conservative":
+        issues.append(
+            f"plan.toml: last planned wave {last} is {planned[last]}; it must be conservative"
+        )
     for bead in checks.beads:
         meta = bead.get("metadata") or {}
-        if not meta.get("wave_end_role") or "mode" not in meta:
-            continue
-        try:
-            n = int(meta.get("wave"))
-        except (TypeError, ValueError):
-            continue
-        if n in planned and meta["mode"] != planned[n]:
-            issues.append(f"{bead.get('id')}: wave-end mode {meta['mode']} but wave {n} is planned as {planned[n]}")
+        want = (
+            planned.get(int(meta["wave"]))
+            if meta.get("wave_end_role") and str(meta.get("wave", "")).isdigit()
+            else None
+        )
+        if want and meta.get("mode") not in (None, want):
+            issues.append(
+                f"{bead.get('id')}: wave-end mode {meta['mode']} but wave {meta['wave']} is planned as {want}"
+            )
     return issues
