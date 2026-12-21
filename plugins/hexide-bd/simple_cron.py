@@ -1,4 +1,4 @@
-"""Cron tick from diagrams/cron.yaml: close_parents -> bd ready -> assign_actions (Rand 09:35)."""
+"""Cron tick from diagrams/cron.yaml: bd ready -> assign_actions (Rand 09:35)."""
 
 import json
 import sys

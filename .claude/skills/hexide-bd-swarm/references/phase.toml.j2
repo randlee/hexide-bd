@@ -12,6 +12,7 @@ defaults:
   profile: "hexide-bd-lite"
   integration_branch: ""
   external_repo: ""
+  gates: []
 metadata:
   examples:
     default:
@@ -35,3 +36,7 @@ external_repo = {{ external_repo | tojson }}
 
 [plugin]
 profile = {{ profile | tojson }}
+{% if gates %}
+# the repo's full local gates, run once per wave on the frozen head (Rand 21 Dec)
+gates = {{ gates | tojson }}
+{% endif %}

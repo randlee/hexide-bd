@@ -51,13 +51,13 @@ metadata:
 {% if coordinator | default(false) %}
     <step id="parallel"><![CDATA[Coordinating parent: follow plugin `.atm-bd/hexide-bd-base/resources/parallel-work.md` rule 9. Prompt each subagent with its child bead JSON from `bd show <child> --json`; subagents never touch bd or ATM. Apply results; close work children; merge locally, validate and push wave branch; close blocked merge-and-validate child before parent bead.]]></step>
 {% endif %}
-    <step id="f"><![CDATA[Run every supplied command; all must pass. Report only commands run in this task.]]></step>
+    <step id="f"><![CDATA[Run every supplied command; all must pass. Report only commands run in this task, each as a gates entry (command, closing sha, exit code). A flaky check is a defect: make it deterministic; never rerun, skip or retry it.]]></step>
     <step id="budget"><![CDATA[If measured growth exceeds the bead's line_budget, stop and escalate to hexide-bd-architect using `{{ templates | string | cdata_escape }}/budget-escalation.md.j2`; never self-raise or escalate to the owner.]]></step>
     <step id="g"><![CDATA[Commit only assigned paths: `git commit --only -- <your paths>`, first line `{{ task_id | string | cdata_escape }}: <bead title>`, trailer `Bead: {{ task_id | string | cdata_escape }}`. Index lock: wait/retry. Push. Shared wave branch push rejected: someone pushed elsewhere; stop and tell {{ phase_lead | string | cdata_escape }}. Never pull, rebase, stash or force-push shared worktree.]]></step>
     <step id="h"><![CDATA[Read and acknowledge every inbox message.]]></step>
     <step id="i"><![CDATA[Close bead, then task. Fixed: `bd close {{ task_id | string | cdata_escape }} --reason "fixed at <full sha>"`. Not reproducible: `bd close {{ task_id | string | cdata_escape }} --reason "not_reproducible: <test or file:line>"`. Partial: leave bead and task open. Completed: then
 ```
-printf '%s\n' '{"phase":{{ phase | tojson | cdata_escape }},"fixed":"<full sha>"}' | atm task close {{ task_id | string | cdata_escape }} completed --template "{{ templates | string | cdata_escape }}/dev-fixed.md.j2" --vars -
+printf '%s\n' '{"phase":{{ phase | tojson | cdata_escape }},"fixed":"<full sha>","gates":[{"command":"<command>","sha":"<full sha>","exit":0}]}' | atm task close {{ task_id | string | cdata_escape }} completed --template "{{ templates | string | cdata_escape }}/dev-fixed.md.j2" --vars -
 ```
 Not reproducible:
 ```

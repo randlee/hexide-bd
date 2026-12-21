@@ -6,6 +6,7 @@ format: toml
 required_variables: [phase, wave, branch, mode, qa, reduce, base_commit, architect, phase_lead, report_bead, scope, hexide_root, records_root, dev_beads]
 defaults:
   frozen_commit: ""
+  gates: []
 metadata:
   examples:
     default:
@@ -104,6 +105,26 @@ frozen_commit = "{{ frozen_commit }}"
 report_bead = "{{ report_bead }}"
 
 [[steps]]
+id = "hexide_wave_gates"
+title = "hexide-wave-gates"
+description = """
+Assignee: {{ phase_lead }}. Run the repo's full local gates (the phase file's [plugin] gates) once on the frozen head; file each red gate as a finding. Nothing waits for CI.
+"""
+assignee = "{{ phase_lead }}"
+labels = ["stage:qa", "phase-{{ phase }}"]
+[steps.metadata]
+phase = "{{ phase }}"
+branch = "{{ branch }}"
+template = "references/wave-gates-assignment.xml.j2"
+dev_beads = [{% for bead in dev_beads %}"{{ bead }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+phase_lead = "{{ phase_lead }}"
+gates = {{ gates | tojson }}
+wave_end_role = "wave-gates"
+wave = "{{ wave }}"
+base_commit = "{{ base_commit }}"
+frozen_commit = "{{ frozen_commit }}"
+
+[[steps]]
 id = "hexide_wave_triage"
 title = "hexide-wave-triage"
 description = """
@@ -112,7 +133,7 @@ Base commit: {{ base_commit }}. Frozen commit: {{ frozen_commit }}. Report bead:
 """
 assignee = "{{ architect }}"
 labels = ["stage:triage", "phase-{{ phase }}"]
-needs = [{% for target in scopes %}"hexide_wave_review_{{ loop.index }}", {% endfor %}"quality_wave_review"]
+needs = [{% for target in scopes %}"hexide_wave_review_{{ loop.index }}", {% endfor %}"quality_wave_review", "hexide_wave_gates"]
 [steps.metadata]
 phase = "{{ phase }}"
 branch = "{{ branch }}"

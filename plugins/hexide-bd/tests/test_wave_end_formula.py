@@ -384,6 +384,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     graph, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
     assert {n["step"] for n in graph["nodes"] if n["step"]} == {
         "quality_wave_review",
+        "hexide_wave_gates",
         "hexide_wave_review_1",
         "hexide_wave_triage",
         "hexide_wave_report",
@@ -471,6 +472,7 @@ def test_wave_end_preview_contains_every_mandatory_review(repo):
     assert steps["hexide_wave_triage"]["needs"] == [
         "hexide_wave_review_1",
         "quality_wave_review",
+        "hexide_wave_gates",
     ]
     edges = {(e["from"], e["to"], e["type"]) for e in graph["edges"]}
     assert (
@@ -614,7 +616,7 @@ def test_explicit_scopes_are_isolated_and_all_feed_triage(repo):
     }
     graph, steps = preview(repo, "hexide-wave-end", variables, parent="phase-1")
     review_ids = [f"hexide_wave_review_{n}" for n in (1, 2, 3)]
-    assert steps["hexide_wave_triage"]["needs"] == [*review_ids, "quality_wave_review"]
+    assert steps["hexide_wave_triage"]["needs"] == [*review_ids, "quality_wave_review", "hexide_wave_gates"]
     edges = {
         (edge["from"], edge["to"])
         for edge in graph["edges"]
@@ -727,6 +729,7 @@ def test_empty_and_nonaggressive_scopes_inherit_phase_without_skipping(
     assert steps["hexide_wave_triage"]["needs"] == [
         "hexide_wave_review_1",
         "quality_wave_review",
+        "hexide_wave_gates",
     ]
 
 
@@ -776,7 +779,7 @@ def test_plan_time_reviews_and_qa_depend_on_every_dev(repo, mode, reduce):
         for target in targets
         for dev in dev_ids
     } <= edges
-    assert steps["hexide_wave_triage"]["needs"] == [*targets[1:], "quality_wave_review"]
+    assert steps["hexide_wave_triage"]["needs"] == [*targets[1:], "quality_wave_review", "hexide_wave_gates"]
 
 
 def test_plan_time_wave_end_allows_unknown_frozen_commit(repo):

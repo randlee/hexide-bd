@@ -74,6 +74,8 @@ def test_close_template_renders_optional_certification(name, certified, tmp_path
         "identity": "senary",
         "team": "hexide-bd",
     }
+    if name == "dev-fixed.md.j2":
+        values["gates"] = [{"command": "uv run pytest -q", "sha": SHA, "exit": 0}]
     if certified:
         values["certify"] = CERTIFY
     body = render(name, values, tmp_path)
@@ -105,3 +107,8 @@ def test_timeout_acknowledgement_uses_rendered_task_id(name, tmp_path):
     assert CERTIFY in text
     assert f"{CERTIFY} at " not in text
     assert re.search(r"<[^>]+>", text) is None
+
+
+def test_fixed_close_without_gates_is_refused(tmp_path):
+    with pytest.raises(subprocess.CalledProcessError):
+        render("dev-fixed.md.j2", {"phase": "d", "fixed": SHA}, tmp_path)
