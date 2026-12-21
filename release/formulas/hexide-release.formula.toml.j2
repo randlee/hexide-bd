@@ -39,7 +39,7 @@ commands = "gh release view <tag from the release close>"
 id = "install_land"
 title = "Install {{ channel }} via PR, pull develop"
 description = """
-In a worktree on the branch named in the release bead's close, install the {{ channel }} hexide-bd wheel of the version in the release bead's close per .claude/skills/hexide-bd-lite/SKILL.md (Install), naming that version as well as --wheel (workaround for https://github.com/randlee/atm-bd/issues/619), commit the install output, and complete a PR to develop with it. Then pull develop from remote in ~/github/hexide-bd. Done when that PR is merged and ~/github/hexide-bd is clean at develop with SKILL.md showing that version."""
+In a worktree on the branch named in the release bead's close, install both profiles, hexide-bd-lite and hexide-bd-swarm, from the {{ channel }} hexide-bd wheel of the version in the release bead's close per .claude/skills/hexide-bd-lite/SKILL.md (Install), naming that version as well as --wheel (workaround for https://github.com/randlee/atm-bd/issues/619), commit the install output, and complete a PR to develop with it. Then pull develop from remote in ~/github/hexide-bd. Done when that PR is merged and ~/github/hexide-bd is clean at develop with SKILL.md showing that version."""
 assignee = "{{ phase_lead }}"
 labels = ["stage:release", "phase-{{ phase }}"]
 needs = ["release"]
