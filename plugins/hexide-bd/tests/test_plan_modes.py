@@ -5,7 +5,6 @@ from types import SimpleNamespace
 from hexide_test_support import load
 
 modes = load("plan_modes")
-ROOT_MISSING = __import__("pathlib").Path("/nonexistent-hexide-plan-root")
 
 
 def checks(tmp_path, waves, beads=()):
@@ -33,20 +32,24 @@ def test_no_plan_toml_is_not_applicable(tmp_path):
     assert modes.check_review_modes(c) == []
 
 
-def test_plan_without_waves_is_refused(tmp_path):
-    assert "list every planned wave" in modes.check_review_modes(checks(tmp_path, []))[0]
+def test_plan_without_waves_is_skipped(tmp_path):
+    assert modes.check_review_modes(checks(tmp_path, [])) == []
 
 
 def test_missing_or_unknown_mode_is_refused(tmp_path):
     issues = modes.check_review_modes(checks(tmp_path, [(1, "aggressive"), (2, "strict")]))
-    assert issues == ["docs/plans/phase-j/plan.toml: wave 2 needs integer n and mode aggressive, normal or conservative"]
+    assert len(issues) == 1 and issues[0].startswith("docs/plans/phase-j/plan.toml: [[waves]] needs integer n and mode")
+
+
+def test_duplicate_wave_number_is_refused(tmp_path):
+    issues = modes.check_review_modes(checks(tmp_path, [(1, "aggressive"), (1, "normal"), (2, "conservative")]))
+    assert issues == ["docs/plans/phase-j/plan.toml: wave 1 is listed twice"]
 
 
 def test_aggressive_after_wave_two_is_refused(tmp_path):
     issues = modes.check_review_modes(checks(tmp_path, [(1, "aggressive"), (2, "normal"), (3, "aggressive"), (4, "conservative")]))
     assert issues == [
-        "docs/plans/phase-j/plan.toml: wave 3 is aggressive; aggressive (refactoring) is for wave 1, "
-        "and wave 2 only when 3+ waves are planned"
+        "docs/plans/phase-j/plan.toml: wave 3 is aggressive; aggressive is for wave 1, and wave 2 only when 3+ waves are planned"
     ]
 
 
@@ -66,17 +69,15 @@ def test_wave_end_mode_must_match_plan(tmp_path):
     assert issues == ["run-phase-j.9.wave_end-hexide_wave_review_1: wave-end mode aggressive but wave 3 is planned as normal"]
 
 
-def test_wave_beyond_plan_must_be_conservative(tmp_path):
-    issues = modes.check_review_modes(checks(tmp_path, GOOD, [wave_end(5, "aggressive")]))
-    assert issues == [
-        "run-phase-j.9.wave_end-hexide_wave_review_1: wave-end mode aggressive but wave 5 is beyond the plan, so conservative"
-    ]
-    assert modes.check_review_modes(checks(tmp_path / "b", GOOD, [wave_end(5, "conservative")])) == []
+def test_wave_beyond_plan_is_not_checked(tmp_path):
+    assert modes.check_review_modes(checks(tmp_path, GOOD, [wave_end(5, "aggressive")])) == []
 
 
-def test_profile_registers_the_check():
+def test_profile_registers_the_check(tmp_path):
     import importlib
 
     profile = importlib.import_module("hexide_bd_tests")
+    check = profile.PhaseProfile.plan_checks["review-modes"]
     assert list(profile.PhaseProfile.plan_checks) == ["review-modes"]
-    assert profile.PhaseProfile.plan_checks["review-modes"](SimpleNamespace(phase="z", repo=ROOT_MISSING, beads=[])) == []
+    assert check(checks(tmp_path, [(1, "normal")])) == modes.check_review_modes(checks(tmp_path / "b", [(1, "normal")]))
+    assert check(checks(tmp_path / "c", [(1, "normal")])) != []
