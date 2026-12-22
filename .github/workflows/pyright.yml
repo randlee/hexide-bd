@@ -13,4 +13,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: mkdir -p typings && curl -sfL "$ATM_BD_STUB" -o typings/atm_bd_types.pyi
-      - run: uv run --no-project --python 3.12 --with . --with "https://files.pythonhosted.org/packages/b3/2e/cdfa88603296e2ebf3d3745ebeb687edf86878deffc6c9fa790e6ba99792/atm_bd-0.26.0-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=4e9ab6b283d9edd1e614242a9f0ba3e04ffa5b176ebc0cc9031dd63c5fcd8ada" --with pyright==1.1.414 pyright
+      - run: uv run --no-project --python 3.12 --with . --with "https://files.pythonhosted.org/packages/d1/bf/07ed2ec5153301eaed3afa69971e64ea9abbfe428bd2ee7a706932cba0ab/atm_bd-0.26.4-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=56afce3ee7defb27180d9b5177e3d38af9107dd9ed2d1451ce9af96db02a93bb" --with pyright==1.1.414 pyright

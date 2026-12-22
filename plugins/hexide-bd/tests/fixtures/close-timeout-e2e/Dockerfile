@@ -28,11 +28,11 @@ for repo, version, name, digest in assets[os.environ["TARGETARCH"]]:
                     target = pathlib.Path("/usr/local/bin") / pathlib.PurePosixPath(member.name).name
                     target.write_bytes(archive.extractfile(member).read())
                     target.chmod(0o755)
-path = pathlib.Path("/tmp/atm_bd-0.26.0.tar.gz")
-urllib.request.urlretrieve('https://files.pythonhosted.org/packages/ed/03/97468cd845b3e9fb2b66d4469ce340cfa4df6485c7b7ea79104d23a454bd/atm_bd-0.26.0.tar.gz', path)
-assert hashlib.sha256(path.read_bytes()).hexdigest() == '3ef863c5157cbd2d1e38dfe5bf31b5b0385e2e9bed7ae8e5eeaca460e6ae543c', path.name
+path = pathlib.Path("/tmp/atm_bd-0.26.4.tar.gz")
+urllib.request.urlretrieve('https://files.pythonhosted.org/packages/65/84/4c176480c809cde8f25ab21d13dfb302b1218c6352208d25d2f49e686e5b/atm_bd-0.26.4.tar.gz', path)
+assert hashlib.sha256(path.read_bytes()).hexdigest() == '68c9a8afeddbc69657371838cc67e756a9bbee8758cc8b24342d897b1cc1a27a', path.name
 PY
-RUN pip wheel --no-cache-dir --wheel-dir /opt/wheels /tmp/atm_bd-0.26.0.tar.gz && pip install --no-index --find-links /opt/wheels atm-bd==0.26.0
+RUN pip wheel --no-cache-dir --wheel-dir /opt/wheels /tmp/atm_bd-0.26.4.tar.gz && pip install --no-index --find-links /opt/wheels atm-bd==0.26.4
 RUN git init /opt/marketplace && git -C /opt/marketplace remote add origin https://github.com/randlee/synaptic-canvas.git && git -C /opt/marketplace fetch --depth 1 origin 75c276c0ae51f01e2fa4922ede9b154bbb1611b3 && git -C /opt/marketplace checkout --detach FETCH_HEAD
 COPY pyproject.toml setup.py LICENSE /src/
 COPY plugins /src/plugins
