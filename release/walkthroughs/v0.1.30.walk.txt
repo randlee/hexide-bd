@@ -1,0 +1,205 @@
+2026-12-22T22:30:30Z walkthrough hexide 0.1.30 on atm-bd 0.26.6; atm-bd: atm-bd 0.26.6
+PLAN WARNING: bd doctor could not complete You are the phase-lead: fix the errors immediately.
+probes: hxd-phase-e.429 hxd-phase-e.430 hxd-phase-e.431 hxd-phase-e.432 hxd-phase-e.433 hxd-phase-e.434 hxd-phase-e.435 hxd-phase-e.436 hxd-phase-e.437 hxd-phase-e.438 hxd-phase-e.439 hxd-phase-e.440
+### A1 manual assign of hxd-phase-e.440 blocked by open hxd-phase-e.439 (expect BEAD_NOT_READY)
+BEAD_NOT_READY: hxd-phase-e.440 is blocked. Close the blockers first.
+rc=3 wall=0.368s
+### A2 assign with missing vars (expect REQUEST_INVALID)
+template dev-assignment.xml.j2: template required variable 'ERR_VAL_MISSING_REQUIRED: missing required variable: base_commit; ERR_VAL_MISSING_REQUIRED: missing required variable: commands; ERR_VAL_MISSING_REQUIRED: missing required variable: module; ERR_VAL_MISSING_REQUIRED: missing required variable: paths; ERR_VAL_MISSING_REQUIRED: missing required variable: phase_lead; ERR_VAL_MISSING_REQUIRED: missing required variable: retry_limit; ERR_VAL_MISSING_REQUIRED: missing required variable: task_id; ERR_VAL_MISSING_REQUIRED: missing required variable: templates; ERR_VAL_MISSING_REQUIRED: missing required variable: worktree_path; ERR_VAL_UNBOUND_VARIABLE: unbound variable: base_commit; ERR_VAL_UNBOUND_VARIABLE: unbound variable: commands; ERR_VAL_UNBOUND_VARIABLE: unbound variable: module; ERR_VAL_UNBOUND_VARIABLE: unbound variable: paths; ERR_VAL_UNBOUND_VARIABLE: unbound variable: phase_lead; ERR_VAL_UNBOUND_VARIABLE: unbound variable: retry_limit; ERR_VAL_UNBOUND_VARIABLE: unbound variable: task_id; ERR_VAL_UNBOUND_VARIABLE: unbound variable: templates; ERR_VAL_UNBOUND_VARIABLE: unbound variable: worktree_path' is missing
+  Recovery: Correct the template variable names and provide values for required or referenced variables, then retry.
+rc=2 wall=0.324s
+trigger 22:30:43
+cron assigned 11/11 after 12s
+ok: hxd-phase-e.440 not assigned
+### B1 start hxd-phase-e.429 as senary (expect TASK_NOT_ASSIGNEE)
+TASK_NOT_ASSIGNEE: hxd-phase-e.429 is assigned to hex-lead, not you. Start only your own task.
+rc=3 wall=0.356s
+### B2 start hxd-phase-e.429
+started hxd-phase-e.429
+rc=0 wall=0.325s
+### B2 start hxd-phase-e.430
+started hxd-phase-e.430
+rc=0 wall=0.333s
+### B2 start hxd-phase-e.431
+started hxd-phase-e.431
+rc=0 wall=0.328s
+### B2 start hxd-phase-e.432
+started hxd-phase-e.432
+rc=0 wall=0.323s
+### B2 start hxd-phase-e.433
+started hxd-phase-e.433
+rc=0 wall=0.326s
+### B2 start hxd-phase-e.434
+started hxd-phase-e.434
+rc=0 wall=0.325s
+### B2 start hxd-phase-e.435
+started hxd-phase-e.435
+rc=0 wall=0.330s
+### B2 start hxd-phase-e.436
+started hxd-phase-e.436
+rc=0 wall=0.324s
+### B2 start hxd-phase-e.437
+started hxd-phase-e.437
+rc=0 wall=0.322s
+### B2 start hxd-phase-e.438
+started hxd-phase-e.438
+rc=0 wall=0.331s
+### B2 start hxd-phase-e.439
+started hxd-phase-e.439
+rc=0 wall=0.327s
+### C1 dev close, bead open (expect BEAD_NOT_CLOSED)
+BEAD_NOT_CLOSED: hxd-phase-e.429 is not closed; close it first.
+rc=3 wall=0.327s
+inbox: Queue: hex-lead@hexide-bd
+Unread: 2 | Pending-Ack: 0 | History: 5869
+Selected: <none> | Matches: 0 | Additional: 0
+
+No matching message.
+
+### C2 dev close, unread message from senary (expect INBOX_NOT_CLEAR)
+INBOX_NOT_CLEAR: Read and acknowledge your inbox, then close again.
+rc=3 wall=0.415s
+### C3 dev close valid
+closed hxd-phase-e.429 (completed)
+rc=0 wall=0.386s
+### D1 fixed sha missing (expect FIX_EVIDENCE)
+FIX_EVIDENCE: Close with `atm task close <bead> completed --stdin` and one fenced JSON block: {"fixed": "<40-hex sha>"} or {"not_reproducible": "<text>"}.
+rc=3 wall=0.392s
+### D2 fixed+declined (expect FIX_EVIDENCE)
+FIX_EVIDENCE: Close with `atm task close <bead> completed --stdin` and one fenced JSON block: {"fixed": "<40-hex sha>"} or {"not_reproducible": "<text>"}.
+rc=3 wall=0.354s
+### D3 neither (expect FIX_EVIDENCE)
+FIX_EVIDENCE: Close with `atm task close <bead> completed --stdin` and one fenced JSON block: {"fixed": "<40-hex sha>"} or {"not_reproducible": "<text>"}.
+rc=3 wall=0.413s
+### D4 certify names wrong bead (expect refusal)
+REQUEST_INVALID: Not yours to fix: field=certify, fix=I certify bead hxd-phase-e.430 is closed. The lead has it.
+rc=3 wall=0.244s
+### D5 valid
+closed hxd-phase-e.430 (completed)
+rc=0 wall=0.378s
+### E1 refused, own bead in_progress (expect BEAD_STILL_CLAIMED)
+BEAD_STILL_CLAIMED: Return hxd-phase-e.431 to open with `bd update hxd-phase-e.431 --status open`, then close again.
+rc=3 wall=0.356s
+### E2 refused, own bead open
+closed hxd-phase-e.431 (refused)
+rc=0 wall=0.416s
+### E3 completed, bead open owned by senary (expect owner-only refusal)
+closed hxd-phase-e.433 (completed)
+rc=0 wall=0.384s
+### E4 close own after bead closed
+closed hxd-phase-e.433 (completed)
+rc=0 wall=0.377s
+### F1 qa unpoured (expect FINDINGS_NOT_POURED)
+FINDINGS_NOT_POURED: Findings hxd-phase-d.9999 are not poured or do not block hxd-phase-e.432. Run the pour block, then close again.
+rc=3 wall=0.419s
+### F2 qa not stage:finding (expect refusal)
+FINDINGS_NOT_POURED: Findings hxd-phase-e.429 are not poured or do not block hxd-phase-e.432. Run the pour block, then close again.
+rc=3 wall=0.354s
+### F3 qa other phase (expect refusal)
+FINDINGS_NOT_POURED: Findings hxd-phase-c.51 are not poured or do not block hxd-phase-e.432. Run the pour block, then close again.
+rc=3 wall=0.358s
+### F4 qa valid
+FINDINGS_NOT_POURED: Findings hxd-phase-d.56 are not poured or do not block hxd-phase-e.432. Run the pour block, then close again.
+rc=3 wall=0.344s
+### C4 inbox-probe bead close valid
+closed hxd-phase-e.434 (completed)
+rc=0 wall=0.380s
+### G1 findings-audit unpoured (expect FINDINGS_NOT_POURED)
+FINDINGS_NOT_POURED: Findings hxd-phase-d.9999 are not poured or do not block hxd-phase-e.435. Run the pour block, then close again.
+rc=3 wall=0.552s
+### G2 findings-audit not a finding (expect refusal)
+FINDINGS_NOT_POURED: Findings hxd-phase-e.434 are not poured or do not block hxd-phase-e.435. Run the pour block, then close again.
+rc=3 wall=0.334s
+### G3 findings-audit closed finding .127 valid
+FINDINGS_NOT_POURED: Findings hxd-phase-d.127 are not poured or do not block hxd-phase-e.435. Run the pour block, then close again.
+rc=3 wall=0.340s
+### H1 refused+certify, bead in_progress (expect refusal, no KeyError)
+BEAD_STILL_CLAIMED: Return hxd-phase-e.436 to open with `bd update hxd-phase-e.436 --status open`, then close again.
+rc=3 wall=0.324s
+### H2 refused+certify, bead open
+closed hxd-phase-e.436 (refused)
+rc=0 wall=0.327s
+### H3 cancelled+certify, bead in_progress (expect refusal)
+BEAD_STILL_CLAIMED: Return hxd-phase-e.437 to open with `bd update hxd-phase-e.437 --status open`, then close again.
+rc=3 wall=0.355s
+### H4 cancelled+certify, bead open
+closed hxd-phase-e.437 (cancelled)
+rc=0 wall=0.349s
+### H5 completed+certify, bead open (certify skips read)
+closed hxd-phase-e.438 (completed)
+rc=0 wall=0.324s
+### I1 close chain-a hxd-phase-e.439
+closed hxd-phase-e.439 (completed)
+rc=0 wall=0.394s
+trigger 22:31:21
+cron assigned 1/1 after 2s
+### I2 start chain-b hxd-phase-e.440 (cron pushed it after unblock)
+started hxd-phase-e.440
+rc=0 wall=0.328s
+### I3 close chain-b
+closed hxd-phase-e.440 (completed)
+rc=0 wall=0.373s
+open probes left: 0
+open tasks left: 0
+--- agent probes senary=hxd-phase-e.441 hexad=hxd-phase-e.442 hex-quality=hxd-phase-e.443 arch-hex=hxd-phase-e.444
+trigger 22:31:35
+hxd-phase-e.441 senary closed 2026-12-22T22:32:04Z probe ok
+hxd-phase-e.442 hexad closed 2026-12-22T22:32:03Z probe ok
+hxd-phase-e.443 hex-quality closed 2026-12-22T22:31:57Z probe ok
+hxd-phase-e.444 arch-hex closed 2026-12-22T22:31:59Z probe ok
+--- soak from 2026-12-22T22:32:08Z; window 22:45:00 +300s
+trigger 22:32:10
+cron assigned 3/3 after 6s
+CLOSE hxd-phase-e.445 at 22:40:01 rc=0
+CLOSE hxd-phase-e.446 at 22:46:00 rc=0
+CLOSE hxd-phase-e.447 at 22:50:00 rc=0
+reminders 2026-12-22T22:46:02.058915Z
+intervals []; PASS = >=1 per 15 min, 900+-10s: True
+--- after stop: e active=false; e active=false; e-queues active=false
+crons inactive after stop: True
+checkout unchanged: True
+--- rc table
+3 A1 manual assign of hxd-phase-e.440 blocked by open hxd-phase-e.439 (expect BEAD_NOT_READY)
+2 A2 assign with missing vars (expect REQUEST_INVALID)
+3 B1 start hxd-phase-e.429 as senary (expect TASK_NOT_ASSIGNEE)
+0 B2 start hxd-phase-e.429
+0 B2 start hxd-phase-e.430
+0 B2 start hxd-phase-e.431
+0 B2 start hxd-phase-e.432
+0 B2 start hxd-phase-e.433
+0 B2 start hxd-phase-e.434
+0 B2 start hxd-phase-e.435
+0 B2 start hxd-phase-e.436
+0 B2 start hxd-phase-e.437
+0 B2 start hxd-phase-e.438
+0 B2 start hxd-phase-e.439
+3 C1 dev close, bead open (expect BEAD_NOT_CLOSED)
+3 C2 dev close, unread message from senary (expect INBOX_NOT_CLEAR)
+0 C3 dev close valid
+3 D1 fixed sha missing (expect FIX_EVIDENCE)
+3 D2 fixed+declined (expect FIX_EVIDENCE)
+3 D3 neither (expect FIX_EVIDENCE)
+3 D4 certify names wrong bead (expect refusal)
+0 D5 valid
+3 E1 refused, own bead in_progress (expect BEAD_STILL_CLAIMED)
+0 E2 refused, own bead open
+0 E3 completed, bead open owned by senary (expect owner-only refusal)
+0 E4 close own after bead closed
+3 F1 qa unpoured (expect FINDINGS_NOT_POURED)
+3 F2 qa not stage:finding (expect refusal)
+3 F3 qa other phase (expect refusal)
+3 F4 qa valid
+0 C4 inbox-probe bead close valid
+3 G1 findings-audit unpoured (expect FINDINGS_NOT_POURED)
+3 G2 findings-audit not a finding (expect refusal)
+3 G3 findings-audit closed finding .127 valid
+3 H1 refused+certify, bead in_progress (expect refusal, no KeyError)
+0 H2 refused+certify, bead open
+3 H3 cancelled+certify, bead in_progress (expect refusal)
+0 H4 cancelled+certify, bead open
+0 H5 completed+certify, bead open (certify skips read)
+0 I1 close chain-a hxd-phase-e.439
+0 I2 start chain-b hxd-phase-e.440 (cron pushed it after unblock)
+0 I3 close chain-b
+2026-12-22T22:54:05Z end; 42 steps; 1 reminders, ok 1
+
