@@ -177,8 +177,9 @@ def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
         ["register", "task.close"],
         ["register", "task.assign"],
         ["register", "task.start"],
+        ["start", "queues-reminder"],  # atm-bd >=0.26 profile.py queues reminder
     ]
-    assert all("cron" not in command for command in commands)
+    assert [c[3] for c in commands if "cron" in c] == ["queues-reminder"]
 
 
 def test_queue_warnings_render_ready_dev_from_wheel(
