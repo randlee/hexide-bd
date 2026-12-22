@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hexide-bd"
-version = "0.1.29"
+version = "0.1.30"
 description = "Hexide BD skills and agents"
 requires-python = ">=3.11"
-dependencies = ["atm-bd>=0.26.4", "sc-compose>=1.9.0"]
+dependencies = ["atm-bd>=0.26.6", "sc-compose>=1.9.0"]
 license = {text = "MIT"}
 readme = "plugins/hexide-bd/README.md"
 

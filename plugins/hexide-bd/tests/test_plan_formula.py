@@ -12,7 +12,11 @@ FORMULA = PLUGIN / "bases/hexide-bd-base/formulas/hexide-plan.formula.toml.j2"
 
 
 def render(tmp_path, waves, **extra):
-    variables = tmp_path / "vars.json"
+    # bead render, not plain render: only the bead path escapes TOML (sc-compose#1290).
+    template = tmp_path / "plan.formula.toml.j2"
+    template.write_text(FORMULA.read_text())
+    out = tmp_path / "plan.formula.toml"
+    request = tmp_path / "request.json"
     values = {
         "phase": "e",
         "branch": "plan/phase-e",
@@ -22,22 +26,25 @@ def render(tmp_path, waves, **extra):
         "waves": waves,
         **extra,
     }
-    variables.write_text(json.dumps(values))
-    out = subprocess.run(
-        [
-            "sc-compose",
-            "render",
-            "--strict",
-            "--file",
-            str(FORMULA),
-            "--var-file",
-            str(variables),
-        ],
+    request.write_text(
+        json.dumps(
+            {
+                "schema": "sc-compose/beads/v1",
+                "operation": "render",
+                "working_directory": str(tmp_path),
+                "template": str(template),
+                "rendered_formula": str(out),
+                "compose_variables": values,
+                "bead_variables": {},
+            }
+        )
+    )
+    subprocess.run(
+        ["sc-compose", "bead", "render", "--strict", "--request", str(request)],
         capture_output=True,
-        text=True,
         check=True,
-    ).stdout
-    return {step["id"]: step for step in tomllib.loads(out)["steps"]}
+    )
+    return {step["id"]: step for step in tomllib.loads(out.read_text())["steps"]}
 
 
 @pytest.mark.parametrize("waves", [[1], [1, 2, 3]])
