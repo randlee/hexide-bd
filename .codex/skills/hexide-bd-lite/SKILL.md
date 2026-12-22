@@ -1,7 +1,7 @@
 ---
 name: hexide-bd-lite
 description: Install and run the Hexide lite profile.
-version: 0.1.29
+version: 0.1.30
 ---
 
 ## Install
