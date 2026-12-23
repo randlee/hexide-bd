@@ -6,6 +6,7 @@ inputs:
     values:
     - open
     - closed
+    - read-fails
     read: status from the same bd show used for the assignee check
   blockers:
     values:
@@ -28,6 +29,11 @@ decisions:
 - id: ready
   ask: bead open and all blockers closed?
   edges:
+  - id: ready.fails
+    when: read fails
+    given:
+      bead: read-fails
+    to: accept
   - id: ready.closed
     when: bead not open
     given:

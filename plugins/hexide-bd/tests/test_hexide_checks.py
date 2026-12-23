@@ -207,14 +207,17 @@ def test_qa_refusal_names_only_missing_or_mislabelled_findings(route):
         ("task.close", "close", "dev-close", "completed"),
     ],
 )
-def test_read_failure_keeps_cache_refusal(route, monkeypatch, hook, op, kind, result):
+def test_read_failure_matches_hook_policy(route, monkeypatch, hook, op, kind, result):
     def failed_read(self, ids):
         FakeBd.calls.append(list(ids))
         raise RuntimeError("controlled read failure")
 
     monkeypatch.setattr(FakeBd, "show", failed_read)
     reply = outcome(route(request(hook, op, result, kind, assignee="senary"), hook, []))
-    assert "CACHE_UNAVAILABLE" in reply and "controlled read failure" in reply
+    if hook in ("task.start", "task.assign"):
+        assert "pass-through" in reply
+    else:
+        assert "CACHE_UNAVAILABLE" in reply and "controlled read failure" in reply
     assert FakeBd.calls == [[TASK]]
 
 
@@ -302,3 +305,24 @@ def test_certify_does_not_bypass_refused_close_claim(route, result, status, expe
         values={"certify": f"I certify bead {TASK} is closed"},
     )
     assert expected in outcome(route(req, "task.close", [bead(status)]))
+
+
+@pytest.mark.parametrize(
+    "hook,op,kind",
+    [("task.start", "start", "task-start"), ("task.assign", None, "dev-assignment")],
+)
+def test_task_proceeds_when_bd_show_exceeds_hook_budget(
+    route, monkeypatch, hook, op, kind
+):
+    io = load("hexide_hook_io")
+    clock = [0.0]
+    monkeypatch.setattr(io, "monotonic", lambda: clock[0])
+
+    class SlowBd(FakeBd):
+        def show(self, ids):
+            clock[0] = checks.DEADLINE + 0.1
+            raise subprocess.TimeoutExpired(["bd", "show", *ids], checks.DEADLINE)
+
+    monkeypatch.setattr(checks, "Bd", SlowBd)
+    req = request(hook, op, kind=kind, assignee="senary")
+    assert "pass-through" in outcome(routes.route(req, hook, route.repo))

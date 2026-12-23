@@ -11,6 +11,7 @@ flowchart TD
   accept["pass-through"]
   refused_owner["refused: TASK_NOT_ASSIGNEE"]
   refused_ready["refused: BEAD_NOT_READY"]
+  ready -->|"read fails"| accept
   ready -->|"bead not open"| refused_ready
   ready -->|"a blocker not closed"| refused_ready
   ready -->|"open with all blockers closed"| assignee

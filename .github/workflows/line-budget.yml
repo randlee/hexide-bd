@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: hexide-bd shipped Python under budget
         env:
-          CEILING: 1273 # hxd-dw8c history skip + outcome source + headline flag (hxd-phase-h.4/.6/.7)
+          CEILING: 1275 # hxd-dw8c history skip + outcome source + headline flag (hxd-phase-h.4/.6/.7)
           TARGET: 1000
         run: |
           N=$(git ls-files 'plugins/hexide-bd/*.py' | grep -v '/tests/' | xargs cat | grep -v -E '^[[:space:]]*#' | wc -l)

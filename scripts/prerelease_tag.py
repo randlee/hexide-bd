@@ -86,20 +86,24 @@ def main():
                 count=1,
             )
         )
-        profile = root / "plugins/hexide-bd-lite/assets/profile.toml"
-        profile.write_text(
-            re.sub(
-                r'(?m)^version = ".*"$',
-                f'version = "{version}"',
-                profile.read_text(),
-                count=1,
+        profiles = [
+            root / f"plugins/hexide-bd-{name}/assets/profile.toml"
+            for name in ("lite", "swarm")
+        ]
+        for profile in profiles:
+            profile.write_text(
+                re.sub(
+                    r'(?m)^version = ".*"$',
+                    f'version = "{version}"',
+                    profile.read_text(),
+                    count=1,
+                )
             )
-        )
         plugin = root / "plugins/hexide-bd/.claude-plugin/plugin.json"
         metadata = json.loads(plugin.read_text())
         metadata["version"] = version
         plugin.write_text(json.dumps(metadata, indent=2) + "\n")
-        run("git", "add", str(pyproject), str(profile), str(plugin))
+        run("git", "add", str(pyproject), *(str(p) for p in profiles), str(plugin))
         run("git", "commit", "-m", f"chore: prepare prerelease {version}")
     run("git", "push", "origin", f"HEAD:refs/heads/{branch}")
     tag = f"prerelease/v{version}"
