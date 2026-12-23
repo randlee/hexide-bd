@@ -10,6 +10,7 @@ flowchart TD
   assignee["bead assignee is the authenticated caller?"]
   accept["pass-through"]
   refused_owner["refused: TASK_NOT_ASSIGNEE"]
+  assignee -->|"read fails"| accept
   assignee -->|"different"| refused_owner
   assignee -->|"unassigned"| refused_owner
   assignee -->|"yes"| accept

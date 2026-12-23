@@ -76,6 +76,8 @@ def call(name, root, case, party="dev@sc-compose", assignee="dev", task="bo-root
 
     def runner(args, **kwargs):
         calls.append(tuple(args))
+        if "read-fails" in case.values():
+            return subprocess.CompletedProcess(args, 1, "", "bd down")
         return subprocess.CompletedProcess(args, 0, json.dumps([bead]), "")
 
     reply = json.loads(close_harness.routed(json.dumps(payload), root, runner))

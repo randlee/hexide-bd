@@ -7,6 +7,7 @@ inputs:
     - caller
     - other
     - none
+    - read-fails
     read: bd list --id assignee matched to caller.identity and caller.team by atm_bd_types.same_agent
       (bare name = request team)
 baseline:
@@ -16,6 +17,11 @@ decisions:
 - id: assignee
   ask: bead assignee is the authenticated caller?
   edges:
+  - id: assignee.fails
+    when: read fails
+    given:
+      assignee: read-fails
+    to: accept
   - id: assignee.other
     when: different
     given:
