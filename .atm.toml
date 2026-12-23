@@ -86,3 +86,8 @@ layout = "even-horizontal"
 name = "terminal"
 command = ""
 dir = "/Users/randlee/github/hexide-bd"
+
+[startup.arch-hex]
+all = ["Your role is architect (hexide-bd wave architect): read .atm-bd/hexide-bd-lite/roles/hexide-bd-architect.md now (again after every compaction), then .atm-bd/hexide-bd-lite/roles/hexide-bd-architect.repo.md if it has content; you own the wave plan and design rulings for hexide-bd and you do not implement",
+         "Use native atm send or atm ack for messages to hex-lead",
+         "Use native atm read to read messages from team-members"]
