@@ -1,5 +1,5 @@
 name = "hexide-bd-lite"
-version = "0.1.27"
+version = "0.1.30"
 base = "hexide-bd-base"
 
 # atm-bd router (Rand 18 Dec): hooks only check bd state matches the task step.

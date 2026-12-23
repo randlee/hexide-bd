@@ -7,7 +7,7 @@ jobs:
   preview:
     strategy:
       matrix:
-        atm_bd: ['0.26.0', '0.26.3']
+        atm_bd: [latest, minimum]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
       - name: Select published atm-bd wheel
-        run: echo 'ATM_BD_REQUIREMENT=atm-bd==${{ matrix.atm_bd }}' >> "$GITHUB_ENV"
+        run: echo 'ATM_BD_REQUIREMENT=https://files.pythonhosted.org/packages/03/e4/910c4eb57a9f84f48103fa32d5d4fe5401010b150ec46c774b1b43da53f2/atm_bd-0.26.6-cp311-abi3-manylinux_2_34_x86_64.whl#sha256=b128af00d17f00cad54b8e8ace2e92dd39d99afc7772066282ab014b337f2425' >> "$GITHUB_ENV"
       - name: Install old Python for launcher tests
         id: old-python
         run: |
@@ -36,7 +36,7 @@ jobs:
         env:
           ATM_TEST_OLD_PYTHON: ${{ steps.old-python.outputs.python-path }}
       - name: Regenerate diagram ADRs from YAML and reject drift
-        if: matrix.atm_bd == '0.26.3'
+        if: matrix.atm_bd == 'latest'
         run: |
           uv run --python 3.12 --no-project --with pyyaml python scripts/render_diagrams.py
           git diff --exit-code -- plugins/hexide-bd/diagrams docs/hexide-bd/adr site/diagrams

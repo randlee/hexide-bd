@@ -173,15 +173,13 @@ def test_core_profile_registers_installed_hooks_without_cron(tmp_path):
         beads_repo=tmp_path,
     )
     commands = profile.PhaseProfile().start(ctx)
-    assert [command[2:4] for command in commands if command[2] == "register"] == [
+    assert [command[2:4] for command in commands] == [
         ["register", "task.close"],
         ["register", "task.assign"],
         ["register", "task.start"],
+        ["start", "queues-reminder"],  # atm-bd >=0.26 profile.py queues reminder
     ]
-    assert all(
-        command[2] == "register" or command[2:4] == ["start", "queues-reminder"]
-        for command in commands
-    )
+    assert [c[3] for c in commands if "cron" in c] == ["queues-reminder"]
 
 
 def test_queue_warnings_render_ready_dev_from_wheel(
