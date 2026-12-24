@@ -8,6 +8,7 @@ jobs:
     strategy:
       matrix:
         atm_bd: [latest, minimum]
+        sc_compose: [1.9.0, 1.10.1]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +26,7 @@ jobs:
         run: |
           uv python install 3.10
           echo "python-path=$(uv python find 3.10)" >> "$GITHUB_OUTPUT"
-      - run: cargo install sc-compose --version 1.9.0 --locked
+      - run: cargo install sc-compose --version ${{ matrix.sc_compose }} --locked
       - run: sc-compose --version
       - run: uv run --python 3.12 --no-project --with pytest --with "$ATM_BD_REQUIREMENT" python -c "from atm_bd import relations"
       - name: Download the selected atm-bd wheel
