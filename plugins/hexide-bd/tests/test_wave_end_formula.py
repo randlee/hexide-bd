@@ -19,7 +19,7 @@ FORMULAS = Path(__file__).parents[1] / "bases/hexide-bd-base/formulas"
 def repo(tmp_path):
     from atm_bd import relations  # noqa: F401 - fails when the API is missing
 
-    assert shutil.which("sc-compose"), "sc-compose 1.9.0 is required"
+    assert shutil.which("sc-compose"), "sc-compose 1.10.1 is required"
     shutil.copytree(FORMULAS, tmp_path / "formulas")
     (tmp_path / ".beads").mkdir()
     fake = tmp_path / "bd-fake"

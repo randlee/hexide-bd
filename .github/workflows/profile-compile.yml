@@ -16,7 +16,7 @@ jobs:
         with:
           toolchain: 1.100.1
       - uses: astral-sh/setup-uv@v6
-      - run: cargo install sc-compose --version 1.9.0 --locked
+      - run: cargo install sc-compose --version 1.10.1 --locked
       - name: Install and compile profile
         env:
           PROFILE: ${{ matrix.profile }}
