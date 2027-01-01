@@ -13,8 +13,8 @@ python3 scripts/diagram-check/check.py --raptor-root /path/to/raptor --dry-run
 python3 scripts/diagram-check/check.py --raptor-root /path/to/raptor
 ```
 
-Pins: judge-jev installer 0.12.6 from judge-jev commit
-563fcf8ff135770f8ad924c5b4cfd4d912056417; Raptor
+Pins: judge-jev installer 0.14.4 from judge-jev commit
+e0e0de030dd93dc0a493b7c01b7638aee1d2f27d; Raptor
 edbf80f8f7b24dda3edfe1244c65f5ab113a2413 (hot-path-touch). The runner checks
 both the install-lock version and Raptor source HEAD. Build Raptor's debug
 binary and Python environment from that checkout; no global installation.
@@ -27,7 +27,7 @@ The new three-record dry-run extracts 118 statement/edge items.
 
 ## Pending decisions from Rand
 
-1. Approve unreleased Raptor SHA and judge-jev 0.12.6 acquisition in CI.
+1. Approve unreleased Raptor SHA and judge-jev 0.14.4 acquisition in CI.
 2. Specify the TYPESAFE secret binding and fork-PR credential policy.
 3. Decide blocking versus report-only behavior for the live semantic judgment.
 4. Specify who owns/installs the local pre-commit hook.
